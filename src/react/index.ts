@@ -7,3 +7,8 @@ export type { Transport, TransportOptions } from "./transport";
 export { useCardContext } from "./use-card-context";
 export { useComposer } from "./use-composer";
 export type { Attached, Composer, ComposerKey, ComposerOptions } from "./use-composer";
+export { FieldPreview } from "./field-preview";
+export type { FieldPreviewPart, FieldPreviewProps } from "./field-preview";
+export { useCorrections } from "./use-corrections";
+export { usePreview } from "./use-preview";
+export type { Preview, PreviewOptions } from "./use-preview";

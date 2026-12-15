@@ -17,7 +17,7 @@ export type CardView = {
 };
 export type DecisionLine = { action: string; p1: number; margin: number; source: Source; model: string | null; steps: { step: StepName; ms: number }[] };
 
-const present = (patch: Partial<JsonObject>): JsonObject =>
+export const present = (patch: Partial<JsonObject>): JsonObject =>
   Object.fromEntries(Object.entries(patch).filter((entry): entry is [string, JsonValue] => entry[1] !== undefined));
 
 export function cardView(card: Card, config: GenuiConfig, dispatch: (event: ComposerEvent) => void): CardView {
