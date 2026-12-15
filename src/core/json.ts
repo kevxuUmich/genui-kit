@@ -9,3 +9,7 @@ export function canonicalJson(value: JsonValue): string {
   const entries = Object.entries(value).sort(byKey);
   return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(",")}}`;
 }
+
+export function isJsonObject(value: JsonValue | undefined): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
