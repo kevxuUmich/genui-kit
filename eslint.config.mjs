@@ -1,0 +1,117 @@
+import eslint from "@eslint/js";
+import { defineConfig } from "eslint/config";
+import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
+import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
+import noComments from "./eslint-rules/no-comments.mjs";
+
+const SDK = "@typesafe-ai/sdk";
+const HOOKS = ["src/react/use-*.ts", "src/react/use-*.tsx"];
+const TESTS = ["test/**", "**/*.test.*"];
+
+const LAYERS = {
+  core: {
+    bans: "(^|/)(server|react|react-dom|cli)(/|$)|^node:",
+    message: "src/core is the bottom layer and runs anywhere: no React, no Node built-ins, nothing from server, react or cli. Take what it needs as an argument.",
+  },
+  react: {
+    bans: "(^|/)(server|cli)(/|$)|^node:",
+    message: "src/react runs in the browser and builds on src/core alone: no server code, no CLI, no Node built-ins.",
+  },
+  server: {
+    bans: "(^|/)(react|react-dom|cli)(/|$)",
+    message: "src/server returns data and builds on src/core alone. Let src/react draw it.",
+  },
+  cli: {
+    bans: "(^|/)(react|react-dom)(/|$)",
+    message: "src/cli prints. It builds on src/core and src/server, never React.",
+  },
+};
+
+const effects = {
+  name: "react",
+  importNames: ["useEffect", "useLayoutEffect"],
+  message:
+    "Effects live in a src/react/use-*.ts hook. Derive the value during render, reset state with a key, or act in the event handler.",
+};
+
+const restrictImports = (name, paths = []) => [
+  "error",
+  { paths, patterns: [{ regex: LAYERS[name].bans, message: LAYERS[name].message }] },
+];
+
+const TIMERS = ["setTimeout", "setInterval", "requestAnimationFrame", "requestIdleCallback", "queueMicrotask"];
+const timers = (message) => ({
+  "no-restricted-globals": ["error", ...TIMERS.map((name) => ({ name, message }))],
+  "no-restricted-properties": [
+    "error",
+    ...["window", "globalThis"].flatMap((object) => TIMERS.map((property) => ({ object, property, message }))),
+  ],
+});
+
+export default defineConfig(
+  { ignores: ["dist/", "coverage/", "node_modules/", "examples/*/.next/"] },
+  { linterOptions: { reportUnusedDisableDirectives: "error" } },
+  eslint.configs.recommended,
+  comments.recommended,
+  {
+    plugins: { genui: { rules: { "no-comments": noComments } } },
+    rules: {
+      "genui/no-comments": "error",
+      "@eslint-community/eslint-comments/require-description": ["error", { ignore: ["eslint-enable"] }],
+      "@eslint-community/eslint-comments/disable-enable-pair": ["error", { allowWholeFile: true }],
+    },
+  },
+  {
+    files: ["**/*.ts", "**/*.tsx"],
+    extends: [tseslint.configs.strictTypeChecked],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    plugins: { "react-hooks": reactHooks },
+    rules: reactHooks.configs["recommended-latest"].rules,
+  },
+  {
+    files: ["src/**"],
+    ignores: TESTS,
+    rules: {
+      "max-lines": ["error", { max: 300, skipBlankLines: true }],
+      "max-lines-per-function": ["error", { max: 60, skipBlankLines: true }],
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        { paths: [{ name: SDK, message: "Every model call goes through classify(config, text) in src/server/classify.ts." }] },
+      ],
+    },
+  },
+  { files: ["src/server/classify.ts"], rules: { "@typescript-eslint/no-restricted-imports": "off" } },
+  {
+    files: ["src/core/**"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-imports": restrictImports("core"),
+      ...timers("src/core is pure. Take time as an argument and let src/react or src/server keep the clock."),
+    },
+  },
+  { files: ["src/server/**"], ignores: TESTS, rules: { "no-restricted-imports": restrictImports("server") } },
+  { files: ["src/cli/**"], ignores: TESTS, rules: { "no-restricted-imports": restrictImports("cli") } },
+  {
+    files: ["src/react/**"],
+    ignores: [...TESTS, ...HOOKS],
+    rules: {
+      "no-restricted-imports": restrictImports("react", [effects]),
+      ...timers("Timers don't sequence renders. Act in the event handler, use a ref callback, or move the timer into a src/react/use-*.ts hook."),
+    },
+  },
+  { files: HOOKS, ignores: TESTS, rules: { "no-restricted-imports": restrictImports("react") } },
+  {
+    files: ["src/react/**/*.tsx"],
+    ignores: TESTS,
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='style'], JSXAttribute[name.name='className'][value.type='Literal']",
+          message: "The package ships unstyled parts. Take className from the app's props and pass it through.",
+        },
+      ],
+    },
+  },
+);
