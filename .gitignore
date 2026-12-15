@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+demo/dist/
+demo/.wrangler/
+demo/test-results/
+demo/playwright-report/
+.env*
+!.env.example
