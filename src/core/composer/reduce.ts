@@ -1,0 +1,171 @@
+import { decide, force, initialMemory, pinChallenge, promote, rawState, type UiState } from "../decide";
+import { canonicalJson, type JsonValue } from "../json";
+import { thresholdsFor } from "../thresholds";
+import type { Decision, GenuiConfig, Thresholds } from "../types";
+import { applyLine, newCard, pick, setFields, shelved } from "./card";
+import { initialComposer, type Card, type ComposerEvent, type ComposerState } from "./state";
+import { canConfirm } from "./view";
+
+const editable = (card: Card | null): card is Card => card !== null && card.stage !== "running" && card.stage !== "done";
+const sameQuery = (a: JsonValue | null, b: JsonValue | null) => canonicalJson(a) === canonicalJson(b);
+const withCard = (state: ComposerState, card: Card): ComposerState => ({ ...state, card });
+
+function reconcile(state: ComposerState): ComposerState {
+  const { card, memory } = state;
+  if (state.dismissed || (card && card.stage !== "shown")) return state;
+  const ui = memory.ui;
+  const target = ui.kind === "committed" ? ui.action : null;
+  if ((card?.action ?? null) === target) return state;
+  const shelf = card ? { ...state.shelf, [card.action]: shelved(card) } : state.shelf;
+  if (target === null) return { ...state, card: null, shelf };
+  const { [target]: back, ...rest } = shelf;
+  const chosenBy = ui.kind === "committed" && ui.forced === true ? "person" : "app";
+  return { ...state, shelf: rest, card: { ...(back ?? newCard(target, chosenBy)), chosenBy } };
+}
+
+function typed(state: ComposerState, text: string): ComposerState {
+  if (state.card?.stage === "done") return { ...initialComposer, text };
+  if (text === state.text) return state;
+  const card = state.card;
+  const fill = card?.fill;
+  const cut = card && fill?.status === "filling" ? { ...card, fill: { ...fill, status: "cut" as const } } : card;
+  const next: ComposerState = { ...state, text, decision: null, local: null, card: cut };
+  return text.trim() ? next : reconcile({ ...next, memory: initialMemory });
+}
+
+function offerFrom(state: ComposerState, card: Card, raw: UiState): ComposerState {
+  if (raw.kind !== "committed") return state;
+  const offer = raw.action === card.action ? null : raw.action;
+  return offer === card.offer ? state : withCard(state, { ...card, offer });
+}
+
+function pinOffer(state: ComposerState, decision: Decision, t: Thresholds): ComposerState {
+  const pinned = state.decision?.action;
+  const challenge = pinned === undefined ? null : pinChallenge(pinned, decision, t);
+  return challenge && state.card ? withCard(state, { ...state.card, offer: challenge[1] }) : state;
+}
+
+function decided(state: ComposerState, text: string, decision: Decision, config: GenuiConfig): ComposerState {
+  if (text !== state.text) return state;
+  const t = thresholdsFor(config, decision);
+  const heldModel = state.heldModel || decision.source === "model";
+  const local = decision.source === "user" || decision.source === "pin" ? decision.source : null;
+  if (local === null) {
+    if (decision.source === "offline" && state.heldModel) return state;
+    if (state.local === "user") return { ...state, heldModel };
+    if (state.local === "pin") return pinOffer({ ...state, heldModel }, decision, t);
+  }
+  const next: ComposerState = { ...state, decision, memory: decide(state.memory, decision, text, t), local, heldModel };
+  if (next.card && next.card.stage !== "shown") return offerFrom(next, next.card, rawState(decision, t));
+  return reconcile(next.card ? withCard(next, { ...next.card, offer: null }) : next);
+}
+
+function forced(state: ComposerState, action: string, config: GenuiConfig): ComposerState {
+  if (!Object.hasOwn(config.actions, action) || state.card?.stage === "running") return state;
+  const memory = force(action, state.text);
+  const card = state.card;
+  if (card?.action === action) return { ...state, memory, dismissed: false, card: { ...card, chosenBy: "person", offer: null } };
+  return reconcile({ ...state, memory, dismissed: false, card: card ? shelved(card) : null });
+}
+
+function promoted(state: ComposerState): ComposerState {
+  if (state.dismissed || state.memory.ui.kind !== "ghost") return state;
+  return reconcile({ ...state, memory: promote(state.memory) });
+}
+
+function opened(state: ComposerState, key: string): ComposerState {
+  if (state.dismissed) return state;
+  const next = state.card ? state : promoted(state);
+  const card = next.card;
+  if (!card || card.stage !== "shown") return next;
+  return withCard(next, { ...card, stage: "open", key, fill: card.fill?.text === next.text ? card.fill : null });
+}
+
+function fillStarted(state: ComposerState, text: string, action: string): ComposerState {
+  const card = state.card;
+  if (!editable(card) || card.action !== action || text !== state.text) return state;
+  return withCard(state, { ...card, fill: { text, status: "filling", set: [], steps: [] } });
+}
+
+function filling(state: ComposerState, text: string, action: string) {
+  const card = state.card;
+  const fill = card?.fill;
+  if (!card || !fill || card.action !== action || text !== state.text || fill.text !== text || fill.status !== "filling") return null;
+  return { card, fill };
+}
+
+function fillLine(state: ComposerState, event: Extract<ComposerEvent, { type: "fillLine" }>, config: GenuiConfig): ComposerState {
+  const live = filling(state, event.text, event.action);
+  const spec = config.actions[event.action];
+  return live && spec ? withCard(state, applyLine(live.card, live.fill, event.line, spec)) : state;
+}
+
+function fillCut(state: ComposerState, text: string, action: string): ComposerState {
+  const live = filling(state, text, action);
+  return live ? withCard(state, { ...live.card, fill: { ...live.fill, status: "cut" } }) : state;
+}
+
+function context(state: ComposerState, event: Extract<ComposerEvent, { type: `context${string}` }>): ComposerState {
+  const card = state.card;
+  if (!card) return state;
+  if (event.type === "contextAsked") return withCard(state, { ...card, asked: { query: event.query } });
+  if (!card.asked || !sameQuery(card.asked.query, event.query)) return state;
+  if (event.type === "contextFailed") return withCard(state, { ...card, context: undefined });
+  return withCard(state, { ...card, context: event.answer.context ?? undefined, account: event.answer.account });
+}
+
+function edit(state: ComposerState, event: Extract<ComposerEvent, { type: "set" | "picked" }>, config: GenuiConfig): ComposerState {
+  const card = state.card;
+  const spec = card ? config.actions[card.action] : undefined;
+  if (!editable(card) || !spec) return state;
+  return withCard(state, event.type === "set" ? setFields(card, event.patch, spec) : pick(card, event.field, event.candidate, spec));
+}
+
+function ran(state: ComposerState, event: Extract<ComposerEvent, { type: "ran" }>): ComposerState {
+  const card = state.card;
+  if (card?.stage !== "running") return state;
+  if (event.answer.ok) return { ...state, text: "", card: { ...card, stage: "done", result: event.answer.result, error: null } };
+  return withCard(state, { ...card, stage: "failed", error: event.answer.error });
+}
+
+function dismissed(state: ComposerState): ComposerState {
+  const card = state.card;
+  if (card?.stage === "running") return state;
+  return { ...state, dismissed: true, card: null, shelf: card ? { ...state.shelf, [card.action]: shelved(card) } : state.shelf };
+}
+
+export function reduce(state: ComposerState, event: ComposerEvent, config: GenuiConfig): ComposerState {
+  switch (event.type) {
+    case "typed":
+      return typed(state, event.text);
+    case "decided":
+      return decided(state, event.text, event.decision, config);
+    case "forced":
+      return forced(state, event.action, config);
+    case "promoted":
+      return promoted(state);
+    case "opened":
+      return opened(state, event.key);
+    case "fillStarted":
+      return fillStarted(state, event.text, event.action);
+    case "fillLine":
+      return fillLine(state, event, config);
+    case "fillCut":
+      return fillCut(state, event.text, event.action);
+    case "contextAsked":
+    case "contextAnswered":
+    case "contextFailed":
+      return context(state, event);
+    case "set":
+    case "picked":
+      return edit(state, event, config);
+    case "confirmed":
+      return state.card && canConfirm(state.card, config) ? withCard(state, { ...state.card, stage: "running", error: null }) : state;
+    case "ran":
+      return ran(state, event);
+    case "sent":
+      return initialComposer;
+    case "dismissed":
+      return dismissed(state);
+  }
+}

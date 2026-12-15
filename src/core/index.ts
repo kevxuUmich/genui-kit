@@ -1,3 +1,10 @@
+export { canConfirm, contextWanted, fillWanted, attachment } from "./composer/view";
+export { hasValue, missingFields } from "./composer/card";
+export { keyIntent } from "./composer/keys";
+export type { KeyInfo, KeyIntent } from "./composer/keys";
+export { reduce } from "./composer/reduce";
+export { initialComposer } from "./composer/state";
+export type { Card, ComposerEvent, ComposerState, Fill, Stage } from "./composer/state";
 export { keepCorrection, resolveLocal } from "./corrections";
 export type { Correction, CorrectionStore } from "./corrections";
 export {
