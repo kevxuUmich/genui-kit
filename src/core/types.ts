@@ -1,0 +1,50 @@
+import type { JsonObject, JsonValue } from "./json";
+
+export type FieldKind = "parsed" | "entity" | "text";
+export type FieldSpec = { label: string; kind: FieldKind; lookup?: string; many?: boolean; required?: boolean };
+export type Candidate = { id: string; label: string; detail: string; value: JsonValue };
+export type ParseContext = { now: Date; timeZone: string; locale: string };
+export type ActionSpec = {
+  label: string;
+  criterion: string;
+  examples: string[];
+  pins?: string[];
+  tool?: string;
+  fields: Record<string, FieldSpec>;
+  parse?: (text: string, ctx: ParseContext) => JsonObject;
+  contextQuery?: (fields: JsonObject) => JsonValue | null;
+  commitAt?: number;
+};
+export type Thresholds = {
+  inputBelow: number;
+  commitAt: number;
+  chooseGap: number;
+  chooseFloor: number;
+  challengerOverride: number;
+  challengerWins: number;
+  dropBelow: number;
+  forcedChangeRatio: number;
+};
+export type GenuiConfig = {
+  question: string;
+  none: string;
+  actions: Record<string, ActionSpec>;
+  thresholds?: { model?: Partial<Thresholds>; offline?: Partial<Thresholds>; models?: Record<string, Partial<Thresholds>> };
+};
+export type Source = "user" | "pin" | "model" | "offline";
+export type Decision = {
+  action: string;
+  probabilities: Record<string, number>;
+  source: Source;
+  model: string | null;
+  confidence?: number;
+};
+export type FieldsOf<A extends ActionSpec> = {
+  -readonly [K in keyof A["fields"]]?: A["fields"][K]["kind"] extends "text"
+    ? string
+    : A["fields"][K]["kind"] extends "entity"
+      ? A["fields"][K]["many"] extends true
+        ? Candidate[]
+        : Candidate
+      : JsonValue;
+};
