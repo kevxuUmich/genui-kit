@@ -1,0 +1,44 @@
+import { expect, test } from "vitest";
+import { fieldsSchema, requestSchema } from "../../src/server";
+import { config } from "../fixtures/config";
+
+const event = {
+  messageId: "6f1c2b8e-1d2a-4b7e-9a3c-1f2e3d4c5b6a",
+  action: "send_email",
+  probabilities: { send_email: 0.8, none: 0.2 },
+  source: "model",
+  model: "m-1",
+  outcome: "sent",
+};
+const dana = { id: "c1", label: "Dana Lee", detail: "dana.lee@company.example", value: "dana.lee@company.example" };
+const validEmail = { to: [dana], subject: "Q3", body: "Hi Dana" };
+
+test("an observe event never carries text", () => {
+  expect(requestSchema(config, 2000).safeParse({ op: "observe", event }).success).toBe(true);
+  expect(requestSchema(config, 2000).safeParse({ op: "observe", event: { ...event, text: "hi" } }).success).toBe(false);
+});
+
+test("fields are checked by kind, and nothing extra gets in", () => {
+  const send = fieldsSchema(config.actions.send_email);
+  expect(send.safeParse(validEmail).success).toBe(true);
+  expect(send.safeParse({ ...validEmail, subject: 3 }).success).toBe(false);
+  expect(send.safeParse({ ...validEmail, cc: "x" }).success).toBe(false);
+  expect(send.safeParse({ subject: "Q3", body: "Hi" }).success).toBe(false);
+});
+
+test("a message over maxText is refused", () => {
+  expect(requestSchema(config, 300).safeParse({ op: "decide", text: "a".repeat(300) }).success).toBe(true);
+  expect(requestSchema(config, 300).safeParse({ op: "decide", text: "a".repeat(301) }).success).toBe(false);
+});
+
+test("an action the config does not have, a short key or a made-up time zone is refused", () => {
+  const schema = requestSchema(config, 2000);
+  expect(schema.safeParse({ op: "fill", text: "hi", action: "send_email", timeZone: "Asia/Tokyo" }).success).toBe(true);
+  expect(schema.safeParse({ op: "fill", text: "hi", action: "launch_rocket", timeZone: "Asia/Tokyo" }).success).toBe(false);
+  expect(schema.safeParse({ op: "fill", text: "hi", action: "send_email", timeZone: "Mars/Olympus" }).success).toBe(false);
+  expect(schema.safeParse({ op: "run", action: "send_email", fields: {}, key: "short", text: "hi" }).success).toBe(false);
+});
+
+test("a required text field that is only spaces is empty", () => {
+  expect(fieldsSchema(config.actions.send_email).safeParse({ ...validEmail, subject: "  " }).success).toBe(false);
+});

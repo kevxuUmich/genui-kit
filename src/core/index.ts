@@ -20,6 +20,22 @@ export { LRU } from "./lru";
 export { normalise, words } from "./normalise";
 export { createOfflineMatcher } from "./offline";
 export { matchPin } from "./pins";
+export type {
+  Account,
+  ContextAnswer,
+  ContextRequest,
+  DecideRequest,
+  FillLine,
+  FillRequest,
+  ObserveEvent,
+  ObserveRequest,
+  Op,
+  RouteError,
+  RouteRequest,
+  RunAnswer,
+  RunRequest,
+  StepName,
+} from "./protocol";
 export { rankCandidates } from "./rank";
 export { changesBetween, fieldsFromSchema } from "./schema-fields";
 export type { Change, PreviewRow } from "./schema-fields";
