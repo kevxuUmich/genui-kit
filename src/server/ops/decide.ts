@@ -12,7 +12,7 @@ function fromAnswer(answer: ClassifyAnswer): Decision {
   return decision;
 }
 
-function inputFor(config: GenuiConfig, text: string): ClassifyInput {
+export function classifyInput(config: GenuiConfig, text: string): ClassifyInput {
   const options = Object.entries(config.actions).map(([name, spec]) => ({ name, definition: spec.criterion }));
   return { question: config.question, none: config.none, options, text };
 }
@@ -34,7 +34,7 @@ export function createDecide(config: GenuiConfig, classifier: Classifier | undef
     const key = [ctx.org, normalise(request.text)].join("\u0000");
     const cached = cache.get(key);
     if (cached) return json(200, { decision: cached });
-    const answer = await ask(classifier, inputFor(config, request.text), ctx);
+    const answer = await ask(classifier, classifyInput(config, request.text), ctx);
     if (!answer) return json(200, { decision: offline(request.text) });
     const decision = fromAnswer(answer);
     cache.set(key, decision);

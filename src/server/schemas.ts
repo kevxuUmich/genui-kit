@@ -3,7 +3,7 @@ import type { ActionSpec, FieldSpec, GenuiConfig, JsonObject, JsonValue, RouteRe
 
 export const jsonValue: z.ZodType<JsonValue> = z.json();
 
-const candidate = z.strictObject({ id: z.string(), label: z.string(), detail: z.string(), value: jsonValue });
+export const candidate = z.strictObject({ id: z.string(), label: z.string(), detail: z.string(), value: jsonValue });
 
 const filled = (value: JsonValue | undefined) =>
   value !== undefined && value !== null && !(typeof value === "string" && value.trim() === "") && !(Array.isArray(value) && value.length === 0);

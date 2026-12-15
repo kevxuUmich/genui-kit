@@ -1,0 +1,6 @@
+[
+  { "text": "email the deck to dana", "expect": "send_email" },
+  { "text": "lunch with maya friday at noon", "expect": "create_event" },
+  { "text": "tell the team the deploy is green", "expect": "post_message" },
+  { "text": "what time is it", "expect": "none" }
+]

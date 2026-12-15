@@ -13,5 +13,6 @@ export type {
 } from "./bindings";
 export { ConfigError, WriterAuthError } from "./errors";
 export { createHandler } from "./handler";
+export { classifyInput } from "./ops/decide";
 export { fieldsSchema, jsonValue, requestSchema } from "./schemas";
 export { validateConfig } from "./validate";
