@@ -1,10 +1,12 @@
 import type { GenuiConfig, RouteRequest } from "../core";
 import type { Bindings, Ctx, Identity } from "./bindings";
-import { routeError } from "./errors";
+import { logFailure, routeError } from "./errors";
 import { guard } from "./guard";
+import { createContext } from "./ops/context";
 import { createDecide } from "./ops/decide";
 import { createFill } from "./ops/fill";
 import { createObserve } from "./ops/observe";
+import { createRun } from "./ops/run";
 import { defaultRateLimit } from "./rate-limit";
 import { requestSchema } from "./schemas";
 import { validateConfig } from "./validate";
@@ -39,8 +41,7 @@ function withHeaders(response: Response, headers: Headers): Response {
 
 function failure(error: unknown, op: string): Response {
   if (error instanceof Response) return error;
-  const what = error instanceof Error ? `${error.name}: ${error.message}` : "a non-Error value";
-  console.error(`genui-kit: the ${op} op failed with ${what}`);
+  logFailure(`the ${op} op`, error);
   return routeError(500, "server");
 }
 
@@ -51,6 +52,22 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
   const decide = createDecide(config, bindings.classify);
   const observe = createObserve(bindings);
   const fill = createFill(config, bindings);
+  const context = createContext(bindings);
+  const run = createRun(config, bindings);
+  const answer = async (route: RouteRequest, ctx: Ctx): Promise<Response> => {
+    switch (route.op) {
+      case "decide":
+        return decide(route, ctx);
+      case "fill":
+        return fill(route, ctx);
+      case "context":
+        return context(route, ctx);
+      case "run":
+        return run(route, ctx);
+      case "observe":
+        return observe(route, ctx);
+    }
+  };
   return async (request) => {
     let op = "guard";
     try {
@@ -66,10 +83,7 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
       const ctx = contextFor(request, who, route, headers, bindings.now?.() ?? new Date());
       const limited = await (bindings.rateLimit ? bindings.rateLimit(route.op, ctx) : fallbackLimit(route.op, ctx));
       if (limited) return withHeaders(limited, headers);
-      if (route.op === "decide") return withHeaders(await decide(route, ctx), headers);
-      if (route.op === "observe") return withHeaders(await observe(route, ctx), headers);
-      if (route.op === "fill") return withHeaders(fill(route, ctx), headers);
-      return routeError(400, "bad_request");
+      return withHeaders(await answer(route, ctx), headers);
     } catch (error) {
       return failure(error, op);
     }

@@ -17,6 +17,10 @@ export class LRU<K, V> {
     if (this.#map.size > this.max) this.#map.delete(this.#map.keys().next().value as K);
   }
 
+  delete(key: K) {
+    this.#map.delete(key);
+  }
+
   get size() {
     return this.#map.size;
   }

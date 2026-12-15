@@ -26,3 +26,8 @@ export function json(status: number, body: unknown, headers?: HeadersInit): Resp
 export function routeError(status: number, error: RouteError["error"], headers?: HeadersInit): Response {
   return json(status, { error } satisfies RouteError, headers);
 }
+
+export function logFailure(what: string, error: unknown): void {
+  const reason = error instanceof Error ? `${error.name}: ${error.message}` : "a non-Error value";
+  console.error(`genui-kit: ${what} failed with ${reason}`);
+}
