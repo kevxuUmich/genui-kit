@@ -25,6 +25,7 @@ export type Bindings = {
   identify(request: Request): Identity | null | Promise<Identity | null>;
   origins: string[] | ((origin: string | null) => boolean);
   maxText?: number;
+  now?: () => Date;
   classify?: Classifier;
   write?: Writer;
   lookup?: Record<string, (query: string, ctx: Ctx) => Promise<Candidate[]>>;

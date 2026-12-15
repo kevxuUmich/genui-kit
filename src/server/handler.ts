@@ -3,6 +3,7 @@ import type { Bindings, Ctx, Identity } from "./bindings";
 import { routeError } from "./errors";
 import { guard } from "./guard";
 import { createDecide } from "./ops/decide";
+import { createFill } from "./ops/fill";
 import { createObserve } from "./ops/observe";
 import { defaultRateLimit } from "./rate-limit";
 import { requestSchema } from "./schemas";
@@ -18,14 +19,14 @@ function parse(body: string): unknown {
   }
 }
 
-function contextFor(request: Request, who: Identity, route: RouteRequest, headers: Headers): Ctx {
+function contextFor(request: Request, who: Identity, route: RouteRequest, headers: Headers, now: Date): Ctx {
   return {
     request,
     signal: request.signal,
     org: who.org,
     user: who.user,
     timeZone: route.op === "fill" ? route.timeZone : "UTC",
-    now: new Date(),
+    now,
     key: route.op === "run" ? route.key : "",
     setHeader: (name, value) => { headers.set(name, value); },
   };
@@ -49,6 +50,7 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
   const fallbackLimit = defaultRateLimit();
   const decide = createDecide(config, bindings.classify);
   const observe = createObserve(bindings);
+  const fill = createFill(config, bindings);
   return async (request) => {
     let op = "guard";
     try {
@@ -61,11 +63,12 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
       const route = parsed.data;
       op = route.op;
       const headers = new Headers();
-      const ctx = contextFor(request, who, route, headers);
+      const ctx = contextFor(request, who, route, headers, bindings.now?.() ?? new Date());
       const limited = await (bindings.rateLimit ? bindings.rateLimit(route.op, ctx) : fallbackLimit(route.op, ctx));
       if (limited) return withHeaders(limited, headers);
       if (route.op === "decide") return withHeaders(await decide(route, ctx), headers);
       if (route.op === "observe") return withHeaders(await observe(route, ctx), headers);
+      if (route.op === "fill") return withHeaders(fill(route, ctx), headers);
       return routeError(400, "bad_request");
     } catch (error) {
       return failure(error, op);
