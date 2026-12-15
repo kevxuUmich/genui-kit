@@ -1,0 +1,225 @@
+/* Copyright (c) 2026 Shapeshift contributors. MIT License. */
+import { useMemo, useReducer, useRef, useState, type RefObject } from "react";
+import {
+  attachment,
+  canConfirm,
+  correctable,
+  fillWanted,
+  initialComposer,
+  keyIntent,
+  normalise,
+  reduce,
+  type Candidate,
+  type ComposerEvent,
+  type ComposerState,
+  type CorrectionStore,
+  type Decision,
+  type GenuiConfig,
+  type JsonObject,
+  type UiState,
+} from "../core";
+import { cardView, lineOf, type CardView, type DecisionLine } from "./card-view";
+import { newId } from "./id";
+import { localCorrections } from "./local-store";
+import type { Transport } from "./transport";
+import { useCardContext } from "./use-card-context";
+import { useDecide, type Decider } from "./use-decide";
+import { useFill } from "./use-fill";
+
+export type Attached = { action: string; fields: JsonObject; chosenBy: "person" | "app" };
+export type ComposerOptions = {
+  config: GenuiConfig;
+  transport: Transport;
+  who: { org: string; user: string };
+  corrections?: CorrectionStore;
+  shadow?: boolean;
+  timeZone?: string;
+  onSend(text: string, attached: Attached | null): void;
+};
+export type ComposerKey = {
+  key: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  isComposing?: boolean | undefined;
+  keyCode?: number | undefined;
+  nativeEvent?: { isComposing?: boolean | undefined } | undefined;
+  preventDefault(): void;
+};
+export type Composer = {
+  text: string;
+  setText: (text: string) => void;
+  ui: UiState;
+  card: CardView | null;
+  line: DecisionLine | null;
+  onKeyDown: (event: ComposerKey, popover?: boolean) => void;
+  review: () => void;
+  confirm: () => void;
+  sendToAgent: () => void;
+  dismiss: () => void;
+  force: (action: string) => void;
+  pick: (field: string, candidate: Candidate) => void;
+};
+
+type Ctx = {
+  state: ComposerState;
+  view: ComposerState;
+  options: ComposerOptions;
+  dispatch: (event: ComposerEvent) => void;
+  decider: Decider;
+  store: CorrectionStore;
+  messageId: string;
+  lastKey: RefObject<number>;
+  newMessage(): void;
+};
+
+const INPUT: UiState = { kind: "input" };
+const RUN_FAILED = "The action did not run.";
+const live = (view: ComposerState) => (view.dismissed || !view.card || view.card.stage === "running" || view.card.stage === "done" ? null : view.card);
+
+function remember(c: Ctx, text: string, action: string): void {
+  if (!correctable(text)) return;
+  c.store.save(normalise(text), action).then(
+    () => {
+      c.decider.reload();
+    },
+    () => undefined,
+  );
+}
+
+function observe(c: Ctx, decision: Decision, outcome: "sent" | "left"): void {
+  const { action, probabilities, source, model } = decision;
+  const event = { messageId: c.messageId, action, probabilities, source, model, outcome };
+  c.options.transport.observe(event, { signal: new AbortController().signal, messageId: c.messageId }).catch(() => undefined);
+}
+
+function typeText(c: Ctx, text: string): void {
+  const { state } = c;
+  if (c.options.shadow && !text.trim() && state.text.trim() && state.decision) {
+    observe(c, state.decision, "left");
+    c.newMessage();
+  }
+  c.lastKey.current = Date.now();
+  c.dispatch({ type: "typed", text });
+  c.decider.type(text);
+}
+
+function open(c: Ctx): void {
+  if (live(c.view)?.stage !== "shown") return;
+  const event: ComposerEvent = { type: "opened", key: newId() };
+  c.dispatch(event);
+  const wanted = fillWanted(reduce(c.state, event, c.options.config), c.options.config);
+  if (wanted?.now) c.dispatch({ type: "fillStarted", text: wanted.text, action: wanted.action });
+}
+
+async function confirm(c: Ctx): Promise<void> {
+  const card = live(c.view);
+  const text = c.state.text;
+  if (!card?.key || !canConfirm(card, c.options.config)) return;
+  c.decider.cancel();
+  if (card.chosenBy === "person") remember(c, text, card.action);
+  c.dispatch({ type: "confirmed" });
+  const request = { action: card.action, fields: card.fields, key: card.key, text };
+  const answer = await c.options.transport
+    .run(request, { signal: new AbortController().signal, messageId: c.messageId })
+    .catch(() => ({ ok: false as const, error: RUN_FAILED }));
+  c.dispatch({ type: "ran", answer });
+  if (answer.ok) c.newMessage();
+}
+
+function submit(c: Ctx, attach: boolean): void {
+  const { state, options } = c;
+  const attached = attach ? attachment(c.view) : null;
+  if (attached?.chosenBy === "person") remember(c, state.text, attached.action);
+  c.decider.cancel();
+  if (options.shadow) {
+    const decided = state.decision ? Promise.resolve(state.decision) : c.decider.now(state.text);
+    void decided.then((decision) => {
+      if (decision) observe(c, decision, "sent");
+    });
+  }
+  options.onSend(state.text, attached);
+  c.dispatch({ type: "sent" });
+  c.newMessage();
+}
+
+function keyDown(c: Ctx, event: ComposerKey, popover: boolean): void {
+  const composing = event.isComposing === true || event.nativeEvent?.isComposing === true || event.keyCode === 229;
+  const info = { key: event.key, mod: event.metaKey || event.ctrlKey, shift: event.shiftKey, composing, popover };
+  const intent = keyIntent(info, c.view, c.options.config);
+  if (intent !== null || (info.key === "Enter" && !info.shift && !composing && !popover)) event.preventDefault();
+  if (intent === "open") open(c);
+  if (intent === "confirm") void confirm(c);
+  if (intent === "send" || intent === "sendToAgent") submit(c, intent === "sendToAgent");
+  if (intent === "dismiss") c.dispatch({ type: "dismissed" });
+  if (intent === "promote") c.dispatch({ type: "promoted" });
+}
+
+function sendToAgent(c: Ctx): void {
+  if (live(c.view)) submit(c, true);
+}
+
+function force(c: Ctx, action: string): void {
+  c.decider.forget(c.state.text);
+  c.dispatch({ type: "forced", action });
+}
+
+function handlers(ctx: () => Ctx): Omit<Composer, "text" | "ui" | "card" | "line"> {
+  return {
+    setText(text) {
+      typeText(ctx(), text);
+    },
+    onKeyDown(event, popover) {
+      keyDown(ctx(), event, popover ?? false);
+    },
+    review() {
+      open(ctx());
+    },
+    confirm() {
+      void confirm(ctx());
+    },
+    sendToAgent() {
+      sendToAgent(ctx());
+    },
+    dismiss() {
+      ctx().dispatch({ type: "dismissed" });
+    },
+    force(action) {
+      force(ctx(), action);
+    },
+    pick(field, candidate) {
+      ctx().dispatch({ type: "picked", field, candidate });
+    },
+  };
+}
+
+function useStore(options: ComposerOptions): CorrectionStore {
+  const { corrections } = options;
+  const { org, user } = options.who;
+  return useMemo(() => corrections ?? localCorrections({ org, user }), [corrections, org, user]);
+}
+
+export function useComposer(options: ComposerOptions): Composer {
+  const { config, transport, shadow = false } = options;
+  const [state, dispatch] = useReducer((current: ComposerState, event: ComposerEvent) => reduce(current, event, config), initialComposer);
+  const [messageId, setMessageId] = useState(newId);
+  const lastKey = useRef(0);
+  const store = useStore(options);
+  const decider = useDecide({ config, transport, store, dispatch, messageId, who: options.who });
+  const view = shadow ? { ...state, card: null, dismissed: true } : state;
+  const timeZone = options.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  useFill({ state, config, transport, dispatch, messageId, timeZone, lastKey, enabled: !shadow });
+  const card = view.dismissed ? null : view.card;
+  useCardContext(card, card ? config.actions[card.action] : undefined, transport, dispatch, messageId);
+  const newMessage = () => {
+    setMessageId(newId());
+  };
+  const ctx = (): Ctx => ({ state, view, options, dispatch, decider, store, messageId, lastKey, newMessage });
+  return {
+    text: state.text,
+    ui: view.dismissed ? INPUT : view.memory.ui,
+    card: card ? cardView(card, config, dispatch) : null,
+    line: shadow ? null : lineOf(state.decision, state.card),
+    ...handlers(ctx),
+  };
+}

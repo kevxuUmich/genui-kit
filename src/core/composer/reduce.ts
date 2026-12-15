@@ -121,6 +121,13 @@ function edit(state: ComposerState, event: Extract<ComposerEvent, { type: "set" 
   return withCard(state, event.type === "set" ? setFields(card, event.patch, spec) : pick(card, event.field, event.candidate, spec));
 }
 
+function confirmed(state: ComposerState, config: GenuiConfig): ComposerState {
+  const card = state.card;
+  if (!card || !canConfirm(card, config)) return state;
+  const fill = card.fill?.status === "filling" ? { ...card.fill, status: "cut" as const } : card.fill;
+  return withCard(state, { ...card, stage: "running", error: null, fill });
+}
+
 function ran(state: ComposerState, event: Extract<ComposerEvent, { type: "ran" }>): ComposerState {
   const card = state.card;
   if (card?.stage !== "running") return state;
@@ -160,7 +167,7 @@ export function reduce(state: ComposerState, event: ComposerEvent, config: Genui
     case "picked":
       return edit(state, event, config);
     case "confirmed":
-      return state.card && canConfirm(state.card, config) ? withCard(state, { ...state.card, stage: "running", error: null }) : state;
+      return confirmed(state, config);
     case "ran":
       return ran(state, event);
     case "sent":

@@ -1,5 +1,5 @@
 import { fillTarget } from "../decide";
-import { canonicalJson, type JsonObject, type JsonValue } from "../json";
+import type { JsonObject, JsonValue } from "../json";
 import { thresholdsFor } from "../thresholds";
 import type { ActionSpec, GenuiConfig } from "../types";
 import { missingFields } from "./card";
@@ -24,21 +24,13 @@ export function fillWanted(state: ComposerState, config: GenuiConfig): { text: s
   return fillTarget(state.memory, state.decision, thresholdsFor(config, state.decision)) === card.action ? want(false) : null;
 }
 
-function queryOf(spec: ActionSpec | undefined, fields: JsonObject): JsonValue | null {
+export function contextQueryOf(spec: ActionSpec | undefined, fields: JsonObject): JsonValue | null {
   if (!spec?.contextQuery) return null;
   try {
     return spec.contextQuery(fields) ?? null;
   } catch {
     return null;
   }
-}
-
-export function contextWanted(state: ComposerState, config: GenuiConfig): { action: string; query: JsonValue | null } | null {
-  const card = visible(state);
-  if (!card || card.stage === "running" || card.stage === "done") return null;
-  const query = queryOf(config.actions[card.action], card.fields);
-  if (card.asked && canonicalJson(card.asked.query) === canonicalJson(query)) return null;
-  return { action: card.action, query };
 }
 
 export function attachment(state: ComposerState): { action: string; fields: JsonObject; chosenBy: "person" | "app" } | null {

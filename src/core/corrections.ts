@@ -12,8 +12,10 @@ export type CorrectionStore = {
 const KEPT = 200;
 const MIN_WORDS = 3;
 
+export const correctable = (text: string): boolean => words(text).length >= MIN_WORDS;
+
 export function keepCorrection(list: Correction[], text: string, action: string, now: number): Correction[] {
-  if (words(text).length < MIN_WORDS) return list;
+  if (!correctable(text)) return list;
   const key = normalise(text);
   return [...list.filter((c) => c.text !== key), { text: key, action, savedAt: now }]
     .sort((a, b) => a.savedAt - b.savedAt)

@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
-import { attachment, canConfirm, contextWanted, fillWanted, initialComposer, type ComposerEvent, type GenuiConfig, type JsonObject, type JsonValue } from "../../src/core";
+import { attachment, canConfirm, contextQueryOf, fillWanted, initialComposer, type ComposerEvent, type JsonObject, type JsonValue } from "../../src/core";
 import { config } from "../fixtures/config";
 import {
-  TEXT, answer, cardOf, committedTo, cut, danaLee, danaOrtiz, decided, end, forced, ghostOf, line, local, opened, openCard, picked, q3Deck, refill, run, runWith,
-  set, startFill, sure, typed, zed,
+  TEXT, answer, cardOf, committedTo, cut, danaLee, danaOrtiz, decided, end, forced, ghostOf, line, local, opened, openCard, picked, q3Deck, refill, run, set, startFill, sure, typed, zed,
 } from "./composer-helpers";
 
 const texts = (fields: JsonObject) => ({ step: "texts" as const, fields, ms: 5 });
@@ -96,28 +95,20 @@ test("Confirm waits for required fields and open picks, never for context", () =
   expect(canConfirm(cardOf(run(committedTo("send_email"), set({ to: [danaLee], subject: "Q3", body: "Hi" }))), config)).toBe(false);
 });
 
-test("context is asked when the card first shows, then only when its query's value changes", () => {
-  const contextQuery = (fields: JsonObject): JsonValue | null => (typeof fields["start"] === "string" ? { day: fields["start"].slice(0, 10) } : null);
-  const cfg: GenuiConfig = { ...config, actions: { ...config.actions, create_event: { ...config.actions.create_event, contextQuery } } };
-  let s = runWith(cfg, initialComposer, typed("lunch with sam friday at noon"), decided(sure("create_event")));
-  expect(contextWanted(s, cfg)).toEqual({ action: "create_event", query: null });
-  s = runWith(cfg, s, { type: "contextAsked", query: null });
-  expect(contextWanted(s, cfg)).toBeNull();
-  s = runWith(cfg, s, set({ start: "2026-12-18T12:00" }));
-  expect(contextWanted(s, cfg)).toEqual({ action: "create_event", query: { day: "2026-12-18" } });
-  s = runWith(cfg, s, { type: "contextAsked", query: { day: "2026-12-18" } }, set({ start: "2026-12-18T15:00", title: "Lunch" }));
-  expect(contextWanted(s, cfg)).toBeNull();
-  s = runWith(cfg, s, set({ start: "2026-12-19T12:00" }));
-  expect(contextWanted(s, cfg)).toEqual({ action: "create_event", query: { day: "2026-12-19" } });
-});
-
-test("a contextQuery that throws on half-filled fields asks with no query", () => {
+test("a contextQuery that throws on half-filled fields gives no query", () => {
   const contextQuery = (fields: JsonObject): JsonValue | null => {
     if (typeof fields["start"] !== "string") throw new TypeError("start is not set yet");
     return fields["start"];
   };
-  const cfg: GenuiConfig = { ...config, actions: { ...config.actions, create_event: { ...config.actions.create_event, contextQuery } } };
-  expect(contextWanted(runWith(cfg, initialComposer, typed("lunch with sam"), decided(sure("create_event"))), cfg)).toEqual({ action: "create_event", query: null });
+  const spec = { ...config.actions.create_event, contextQuery };
+  expect([contextQueryOf(spec, {}), contextQueryOf(spec, { start: "2026-12-18T12:00" })]).toEqual([null, "2026-12-18T12:00"]);
+  expect([contextQueryOf(config.actions.create_event, { start: "x" }), contextQueryOf(undefined, {})]).toEqual([null, null]);
+});
+
+test("confirming cuts a fill that is still running, so a late line never reaches the card", () => {
+  const s = run(openCard("send_email"), line(texts({ subject: "Q3", body: "Hi" })), set({ to: [danaLee] }), { type: "confirmed" });
+  expect(cardOf(s)).toMatchObject({ stage: "running", fill: { status: "cut" } });
+  expect(run(s, line(texts({ subject: "Late" })))).toBe(s);
 });
 
 test("a context answer for an old query is dropped, and a failed one leaves the card without context", () => {

@@ -1,0 +1,99 @@
+import { expect, test, vi } from "vitest";
+import type { FillLine } from "../../src/core";
+import { fetchTransport, TransportError } from "../../src/react";
+
+const options = { signal: new AbortController().signal, messageId: "m-1" };
+const decision = { action: "send_email", probabilities: { send_email: 0.9, none: 0.1 }, source: "model", model: "jev-1" };
+const lines: FillLine[] = [
+  { step: "parse", fields: {}, ms: 1 },
+  { step: "texts", fields: { subject: "Q3 deck" }, ms: 800 },
+  { step: "end", complete: false, missing: ["to"], picks: [] },
+];
+
+function body(request: RequestInit | undefined): unknown {
+  return JSON.parse(typeof request?.body === "string" ? request.body : "null");
+}
+
+test("it posts JSON with the op, and reads NDJSON lines as they arrive", async () => {
+  const encoder = new TextEncoder();
+  const stream = { controller: null as ReadableStreamDefaultController<Uint8Array> | null };
+  const fetch = vi.fn<typeof globalThis.fetch>((_url, request) => {
+    const sent = body(request) as { op: string };
+    if (sent.op === "decide") return Promise.resolve(Response.json({ decision }));
+    const ndjson = new ReadableStream<Uint8Array>({ start: (controller) => void (stream.controller = controller) });
+    return Promise.resolve(new Response(ndjson, { headers: { "Content-Type": "application/x-ndjson" } }));
+  });
+  const transport = fetchTransport("/api/genui", { fetch, headers: { "X-Org": "o1" } });
+  await expect(transport.decide("email dana", options)).resolves.toEqual(decision);
+  const [url, request] = fetch.mock.calls[0] ?? [];
+  expect([url, request?.method, request?.signal, body(request)]).toEqual(["/api/genui", "POST", options.signal, { op: "decide", text: "email dana" }]);
+  expect(new Headers(request?.headers).get("Content-Type")).toBe("application/json");
+  expect(new Headers(request?.headers).get("X-Org")).toBe("o1");
+  const fill = transport.fill({ text: "email dana", action: "send_email", timeZone: "UTC" }, options)[Symbol.asyncIterator]();
+  const first = fill.next();
+  await vi.waitFor(() => { expect(stream.controller).not.toBeNull(); });
+  stream.controller?.enqueue(encoder.encode(`${JSON.stringify(lines[0])}\n${JSON.stringify(lines[1]).slice(0, 9)}`));
+  expect(await first).toEqual({ done: false, value: lines[0] });
+  stream.controller?.enqueue(encoder.encode(`${JSON.stringify(lines[1]).slice(9)}\n${JSON.stringify(lines[2])}\n`));
+  stream.controller?.close();
+  expect([await fill.next(), await fill.next(), await fill.next()]).toEqual([
+    { done: false, value: lines[1] },
+    { done: false, value: lines[2] },
+    { done: true, value: undefined },
+  ]);
+  expect(body(fetch.mock.calls[1]?.[1])).toEqual({ op: "fill", text: "email dana", action: "send_email", timeZone: "UTC" });
+});
+
+test("a route error is a TransportError with its status and code", async () => {
+  const transport = fetchTransport("/api/genui", { fetch: () => Promise.resolve(Response.json({ error: "cap" }, { status: 429 })) });
+  await expect(transport.decide("hi", options)).rejects.toMatchObject({ status: 429, code: "cap" });
+  await expect(transport.decide("hi", options)).rejects.toBeInstanceOf(TransportError);
+  const proxy = fetchTransport("/api/genui", { fetch: () => Promise.resolve(new Response("<html>Bad gateway</html>", { status: 502 })) });
+  await expect(proxy.run({ action: "send_email", fields: {}, key: "k", text: "hi" }, options)).rejects.toMatchObject({ status: 502, code: "unknown" });
+});
+
+test("an answer that is not the protocol's shape is a TransportError rather than a crash in the card", async () => {
+  const answer = (value: unknown) => fetchTransport("/api/genui", { fetch: () => Promise.resolve(Response.json(value)) });
+  await expect(answer({ decision: { action: 1 } }).decide("hi", options)).rejects.toMatchObject({ status: 200, code: "bad_response" });
+  await expect(answer({ context: null }).context({ action: "send_email", query: null }, options)).rejects.toMatchObject({ code: "bad_response" });
+  await expect(answer("<html>").run({ action: "send_email", fields: {}, key: "k", text: "hi" }, options)).rejects.toMatchObject({ code: "bad_response" });
+  const garbled = fetchTransport("/api/genui", { fetch: () => Promise.resolve(new Response(`${JSON.stringify(lines[1])}\n{"step":"texts"}\n`)) });
+  const read: FillLine[] = [];
+  const reading = (async () => {
+    for await (const line of garbled.fill({ text: "hi", action: "send_email", timeZone: "UTC" }, options)) read.push(line);
+  })();
+  await expect(reading).rejects.toMatchObject({ code: "bad_response" });
+  expect(read).toEqual([lines[1]]);
+});
+
+test("context, run and observe post their ops, a failed run is an answer, and an abort stays an abort", async () => {
+  const answers: Record<string, Response> = {
+    context: Response.json({ context: { busy: [] }, account: { id: "a-1", label: "you@company.example" } }),
+    run: Response.json({ ok: false, error: "The action did not run." }),
+    observe: new Response(null, { status: 204 }),
+  };
+  const fetch = vi.fn<typeof globalThis.fetch>((_url, request) => {
+    request?.signal?.throwIfAborted();
+    const answer = answers[(body(request) as { op: string }).op];
+    return answer ? Promise.resolve(answer) : Promise.reject(new Error("no answer"));
+  });
+  const transport = fetchTransport("/api/genui", { fetch });
+  await expect(transport.context({ action: "send_email", query: { day: "2026-12-18" } }, options)).resolves.toEqual({
+    context: { busy: [] },
+    account: { id: "a-1", label: "you@company.example" },
+  });
+  await expect(transport.run({ action: "send_email", fields: { subject: "Hi" }, key: "k-1", text: "hi" }, options)).resolves.toEqual({
+    ok: false,
+    error: "The action did not run.",
+  });
+  const event = { messageId: "m-1", action: "send_email", probabilities: { send_email: 1 }, source: "pin" as const, model: null, outcome: "sent" as const };
+  await expect(transport.observe(event, options)).resolves.toBeUndefined();
+  expect(fetch.mock.calls.map(([, request]) => body(request))).toEqual([
+    { op: "context", action: "send_email", query: { day: "2026-12-18" } },
+    { op: "run", action: "send_email", fields: { subject: "Hi" }, key: "k-1", text: "hi" },
+    { op: "observe", event },
+  ]);
+  const stopped = new AbortController();
+  stopped.abort();
+  await expect(transport.decide("hi", { signal: stopped.signal, messageId: "m-2" })).rejects.toMatchObject({ name: "AbortError" });
+});
