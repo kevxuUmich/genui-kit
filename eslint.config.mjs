@@ -85,8 +85,12 @@ export default defineConfig(
     extends: [tseslint.configs.strictTypeChecked],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     plugins: { "react-hooks": reactHooks },
-    rules: reactHooks.configs["recommended-latest"].rules,
+    rules: {
+      ...reactHooks.configs["recommended-latest"].rules,
+      "@typescript-eslint/only-throw-error": ["error", { allow: [{ from: "lib", name: "Response" }] }],
+    },
   },
+  { files: TESTS, rules: { "@typescript-eslint/require-await": "off" } },
   {
     files: ["src/**"],
     ignores: TESTS,
