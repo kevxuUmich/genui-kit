@@ -5,6 +5,7 @@ export { canonicalJson } from "./json";
 export type { JsonObject, JsonValue } from "./json";
 export { LRU } from "./lru";
 export { normalise, words } from "./normalise";
+export { createOfflineMatcher } from "./offline";
 export { matchPin } from "./pins";
 export type {
   ActionSpec,
