@@ -8,6 +8,9 @@ const rules = async (filePath: string, code: string) =>
 test("a model SDK is imported only by its default binding's file", async () => {
   expect(await rules("src/server/index.ts", 'import "@anthropic-ai/sdk";\n')).toContain("@typescript-eslint/no-restricted-imports");
   expect(await rules("src/server/index.ts", 'import "@typesafe-ai/sdk";\n')).toContain("@typescript-eslint/no-restricted-imports");
+  expect(await rules("src/server/claude.ts", 'import "@typesafe-ai/sdk";\n')).toContain("@typescript-eslint/no-restricted-imports");
+  expect(await rules("src/server/typesafe.ts", 'import "@anthropic-ai/sdk/helpers/zod";\n')).toContain("@typescript-eslint/no-restricted-imports");
+  expect(await rules("src/server/claude.ts", 'import "@anthropic-ai/sdk/helpers/zod";\n')).not.toContain("@typescript-eslint/no-restricted-imports");
 });
 
 test("server code runs on Web APIs alone", async () => {

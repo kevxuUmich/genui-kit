@@ -1,5 +1,5 @@
 import { readNdjson, type FillLine } from "../../src/core";
-import type { Bindings, Classifier } from "../../src/server";
+import type { Bindings, Classifier, Ctx } from "../../src/server";
 
 export const ORIGIN = "https://app.example";
 
@@ -41,4 +41,9 @@ export function bindings(overrides: Partial<Bindings> = {}): Bindings {
 
 export function classifier(answer: Classifier["classify"]): Classifier {
   return { maxOptions: 255, classify: answer };
+}
+
+export function testCtx(): Ctx {
+  const request = post({ op: "decide", text: "x" });
+  return { request, signal: request.signal, org: "o1", user: "u1", timeZone: "UTC", now: new Date(), key: "", setHeader: () => undefined };
 }
