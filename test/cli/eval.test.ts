@@ -95,7 +95,7 @@ test("an answer from a model with no thresholds of its own is called uncalibrate
 
 test("--fill reports each field and the pass rate", async () => {
   const writer: Writer = {
-    entities: () => Promise.resolve({ to: ["dana"], attachment: ["q3 deck"] }),
+    entities: () => Promise.resolve({ to: ["dana"], attachment: ["the q3 deck"] }),
     texts: () => Promise.resolve({ subject: "Q3 deck", body: "Here it is." }),
   };
   expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill: FILL }, { write: writer, out })).toBe(0);

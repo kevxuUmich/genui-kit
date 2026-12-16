@@ -20,3 +20,28 @@ test("its answer has every action and none, sums to 1, and says it was offline",
   expect(Object.values(d.probabilities).reduce((a, b) => a + b)).toBeCloseTo(1, 9);
   expect(d).toMatchObject({ source: "offline", model: "offline" });
 });
+
+const tiny = (actions: Record<string, string[]>) =>
+  createOfflineMatcher({
+    question: "What is the person asking for?",
+    none: "None of these",
+    actions: Object.fromEntries(
+      Object.entries(actions).map(([id, examples]) => [id, { label: id, criterion: id, examples, fields: {} }]),
+    ),
+  });
+
+test("weekdays, months and numbers each count as one word, so a new date still matches", () => {
+  const match = tiny({ event: ["lunch friday at noon"], leave: ["out dec 21"], email: ["email the notes"] });
+  expect(match("dinner saturday at 7").action).toBe("event");
+  expect(match("away march 3").action).toBe("leave");
+});
+
+test("a plural matches its singular", () => {
+  const match = tiny({ email: ["email the note"], issue: ["fix the crash"] });
+  expect(match("emails").action).toBe("email");
+  expect(match("crashes").action).toBe("issue");
+});
+
+test("a contraction's lone letters match nothing", () => {
+  expect(tiny({ done: ["it's done"] })("what's new").action).toBe("none");
+});

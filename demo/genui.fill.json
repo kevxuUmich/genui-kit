@@ -1,0 +1,209 @@
+[
+  {
+    "text": "email maya the q3 deck",
+    "action": "send_email",
+    "expect": {
+      "to": [
+        "maya-chen"
+      ],
+      "attachment": "q3-deck",
+      "subject": "Q3 deck"
+    },
+    "candidates": {
+      "contact": [
+        {
+          "id": "dana-lee",
+          "label": "Dana Lee",
+          "detail": "dana.lee@company.example",
+          "value": "dana.lee@company.example"
+        },
+        {
+          "id": "dana-ortiz",
+          "label": "Dana Ortiz",
+          "detail": "dana.ortiz@company.example",
+          "value": "dana.ortiz@company.example"
+        },
+        {
+          "id": "sam-rivera",
+          "label": "Sam Rivera",
+          "detail": "sam.rivera@company.example",
+          "value": "sam.rivera@company.example"
+        },
+        {
+          "id": "maya-chen",
+          "label": "Maya Chen",
+          "detail": "maya.chen@company.example",
+          "value": "maya.chen@company.example"
+        },
+        {
+          "id": "priya-shah",
+          "label": "Priya Shah",
+          "detail": "priya.shah@company.example",
+          "value": "priya.shah@company.example"
+        }
+      ],
+      "file": [
+        {
+          "id": "q3-deck",
+          "label": "Q3 deck.pdf",
+          "detail": "Finance / Quarterly reviews",
+          "value": "q3-deck"
+        },
+        {
+          "id": "q3-notes",
+          "label": "Q3 review notes.docx",
+          "detail": "Finance / Quarterly reviews",
+          "value": "q3-notes"
+        },
+        {
+          "id": "roadmap",
+          "label": "Roadmap 2027.pdf",
+          "detail": "Product / Planning",
+          "value": "roadmap"
+        },
+        {
+          "id": "friday-notes",
+          "label": "Notes from Friday.docx",
+          "detail": "Team / Meetings",
+          "value": "friday-notes"
+        },
+        {
+          "id": "offsite",
+          "label": "Offsite agenda.docx",
+          "detail": "Team / Events",
+          "value": "offsite"
+        }
+      ]
+    }
+  },
+  {
+    "text": "tell the team standup moved to 10:30",
+    "action": "post_message",
+    "expect": {
+      "channel": "team",
+      "message": "Standup moved to 10:30"
+    },
+    "candidates": {
+      "channel": [
+        {
+          "id": "team",
+          "label": "#team",
+          "detail": "Everyone on the team",
+          "value": "team"
+        },
+        {
+          "id": "design",
+          "label": "#design",
+          "detail": "Design reviews and critiques",
+          "value": "design"
+        },
+        {
+          "id": "eng",
+          "label": "#eng",
+          "detail": "Engineering",
+          "value": "eng"
+        },
+        {
+          "id": "launch",
+          "label": "#launch",
+          "detail": "The spring launch",
+          "value": "launch"
+        }
+      ]
+    }
+  },
+  {
+    "text": "lunch with sam friday at noon",
+    "action": "create_event",
+    "expect": {
+      "title": "Lunch with Sam",
+      "guests": [
+        "sam-rivera"
+      ]
+    },
+    "candidates": {
+      "contact": [
+        {
+          "id": "dana-lee",
+          "label": "Dana Lee",
+          "detail": "dana.lee@company.example",
+          "value": "dana.lee@company.example"
+        },
+        {
+          "id": "dana-ortiz",
+          "label": "Dana Ortiz",
+          "detail": "dana.ortiz@company.example",
+          "value": "dana.ortiz@company.example"
+        },
+        {
+          "id": "sam-rivera",
+          "label": "Sam Rivera",
+          "detail": "sam.rivera@company.example",
+          "value": "sam.rivera@company.example"
+        },
+        {
+          "id": "maya-chen",
+          "label": "Maya Chen",
+          "detail": "maya.chen@company.example",
+          "value": "maya.chen@company.example"
+        },
+        {
+          "id": "priya-shah",
+          "label": "Priya Shah",
+          "detail": "priya.shah@company.example",
+          "value": "priya.shah@company.example"
+        }
+      ]
+    }
+  },
+  {
+    "text": "out dec 21 through jan 1 for the holidays",
+    "action": "request_time_off",
+    "expect": {
+      "note": "Holidays"
+    },
+    "candidates": {}
+  },
+  {
+    "text": "priya should fix the login redirect, high priority",
+    "action": "create_issue",
+    "expect": {
+      "title": "Fix the login redirect",
+      "assignee": "priya-shah"
+    },
+    "candidates": {
+      "contact": [
+        {
+          "id": "dana-lee",
+          "label": "Dana Lee",
+          "detail": "dana.lee@company.example",
+          "value": "dana.lee@company.example"
+        },
+        {
+          "id": "dana-ortiz",
+          "label": "Dana Ortiz",
+          "detail": "dana.ortiz@company.example",
+          "value": "dana.ortiz@company.example"
+        },
+        {
+          "id": "sam-rivera",
+          "label": "Sam Rivera",
+          "detail": "sam.rivera@company.example",
+          "value": "sam.rivera@company.example"
+        },
+        {
+          "id": "maya-chen",
+          "label": "Maya Chen",
+          "detail": "maya.chen@company.example",
+          "value": "maya.chen@company.example"
+        },
+        {
+          "id": "priya-shah",
+          "label": "Priya Shah",
+          "detail": "priya.shah@company.example",
+          "value": "priya.shah@company.example"
+        }
+      ]
+    }
+  }
+]

@@ -54,8 +54,10 @@ const failed = (text: string, error: unknown) =>
     ? `The writer has no credential it can use (${error.message}): set ANTHROPIC_API_KEY, or run \`ant auth login\`, and run the fill again.`
     : `The writer failed on "${text}": ${messageOf(error)}`;
 
+const FILLER = new Set(["the", "a", "an", "my", "our"]);
+
 function search(candidates: Candidate[], query: string): Candidate[] {
-  const wanted = words(query);
+  const wanted = words(query).filter((word) => !FILLER.has(word));
   return candidates.filter((each) => {
     const known = words(`${each.label} ${each.detail}`);
     return wanted.every((word) => known.some((have) => have.startsWith(word)));

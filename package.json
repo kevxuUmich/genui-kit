@@ -9,6 +9,9 @@
   "files": [
     "dist"
   ],
+  "workspaces": [
+    "demo"
+  ],
   "bin": {
     "genui": "./dist/cli.js"
   },
@@ -66,10 +69,11 @@
   },
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p demo",
     "lint": "eslint .",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm run build && npm test"
+    "check": "npm run lint && npm run typecheck && npm run build && npm test",
+    "eval": "node dist/cli.js eval --config demo/src/genui.config.ts --cases demo/genui.eval.json"
   },
   "dependencies": {
     "jiti": "2.7.0",

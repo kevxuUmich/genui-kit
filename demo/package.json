@@ -1,0 +1,10 @@
+{
+  "name": "genui-kit-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "chrono-node": "2.10.3",
+    "genui-kit": "file:.."
+  }
+}
