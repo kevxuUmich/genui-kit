@@ -2,8 +2,9 @@ import { createOfflineMatcher, rawState, thresholdsFor, type UiState } from "gen
 import { validateConfig } from "genui-kit/server";
 import { expect, test } from "vitest";
 import heldOut from "../genui.eval.json" with { type: "json" };
+import { channelQuery } from "../cards/message/logic";
+import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
-import { lookups } from "../src/lookups";
 
 const SUGGESTIONS = [
   ["email dana the q3 deck", "send_email"],
@@ -13,10 +14,15 @@ const SUGGESTIONS = [
   ["dana should fix the login redirect, high priority", "create_issue"],
 ] as const;
 
-test("the config validates with the demo's lookups", () => {
+test("the config validates with the demo's bindings", () => {
+  const bindings = demoBindings({ identify: () => null, origins: () => true });
   expect(() => {
-    validateConfig(config, { lookup: lookups, classify: { maxOptions: 255 } });
+    validateConfig(config, { lookup: bindings.lookup ?? {}, context: bindings.context ?? {}, classify: { maxOptions: 255 } });
   }).not.toThrow();
+});
+
+test("the message card's context is asked for by channel", () => {
+  expect(config.actions.post_message.contextQuery).toBe(channelQuery);
 });
 
 test.each(SUGGESTIONS)("offline, '%s' lands on %s", (text, action) => {

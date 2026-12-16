@@ -12,14 +12,14 @@ test("a suggestion typed shows its ghost, then its card, and Enter fills it from
     return route.fulfill({ json: sure(body.text === SUGGESTION ? 0.94 : 0.55) });
   });
   await page.goto("/");
-  const message = page.getByRole("textbox", { name: "Message" });
+  const message = page.getByRole("textbox", { name: "Message", exact: true });
   await message.pressSequentially("email dana");
   await expect(page.getByRole("status")).toContainText("Send an email");
   await message.pressSequentially(" the q3 deck");
   const card = page.getByRole("region", { name: "Send an email" });
   await expect(card).toBeVisible();
   await message.press("Enter");
-  await expect(card).toContainText(SUBJECT);
+  await expect(card.getByLabel("Subject", { exact: true })).toHaveValue(SUBJECT);
   await expect(card).toContainText("Q3 deck.pdf");
   await expect(page.getByRole("button", { name: /Dana Lee/u })).toBeVisible();
   await expect(page.getByRole("button", { name: /Dana Ortiz/u })).toBeVisible();

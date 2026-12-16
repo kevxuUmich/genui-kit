@@ -4,5 +4,5 @@
     "tsBuildInfoFile": "./node_modules/.tmp/node.tsbuildinfo",
     "types": ["node"]
   },
-  "include": ["*.ts", "e2e", "test/aliases.test.ts"]
+  "include": ["*.ts", "e2e", "test/aliases.test.ts", "test/guide.test.ts"]
 }

@@ -2,6 +2,7 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/app.tsbuildinfo",
+    "types": ["vite/client"],
     "paths": {
       "genui-kit": ["../src/core/index.ts"],
       "genui-kit/server": ["../src/server/index.ts"],
@@ -10,6 +11,6 @@
       "genui-kit/react": ["../src/react/index.ts"]
     }
   },
-  "include": ["src", "worker", "test"],
-  "exclude": ["test/aliases.test.ts"]
+  "include": ["src", "cards", "worker", "test"],
+  "exclude": ["test/aliases.test.ts", "test/guide.test.ts"]
 }

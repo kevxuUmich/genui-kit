@@ -53,6 +53,11 @@ const effects = (where) => ({
   message: `Effects live in a ${where} hook. Derive the value during render, reset state with a key, or act in the event handler.`,
 });
 
+const CARD = {
+  regex: "^(?!(react|react-dom|react-dom/client|genui-kit|genui-kit/react|vitest)$)(?!\\./(?:(?!\\.\\./).)*$).*",
+  message: "A card imports only react, genui-kit and its own files, so it copies into an app whole.",
+};
+
 const restrictImports = (name, paths = []) => ["error", { paths, patterns: LAYERS[name] }];
 const restrictSdks = (...names) => ["error", { patterns: names.map((name) => SDKS[name]) }];
 
@@ -129,6 +134,12 @@ export default defineConfig(
       "no-restricted-imports": ["error", { paths: [effects("use-*.ts")] }],
       ...timers("Timers don't sequence renders. Act in the event handler, or move the timer into a use-*.ts hook."),
     },
+  },
+  { files: ["demo/cards/**"], rules: { "no-restricted-imports": ["error", { patterns: [CARD] }] } },
+  {
+    files: ["demo/cards/**"],
+    ignores: [...TESTS, ...DEMO_HOOKS],
+    rules: { "no-restricted-imports": ["error", { paths: [effects("use-*.ts")], patterns: [CARD] }] },
   },
   {
     files: ["src/react/**/*.tsx"],

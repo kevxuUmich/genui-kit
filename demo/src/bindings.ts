@@ -1,5 +1,6 @@
 import type { Account, JsonObject } from "genui-kit";
 import type { Bindings, Classifier, Identity, Writer } from "genui-kit/server";
+import { channelContext } from "./data/messages";
 import config from "./genui.config";
 import { lookups } from "./lookups";
 
@@ -23,6 +24,7 @@ export function demoBindings({ identify, origins, classify, write }: DemoOptions
     origins,
     maxText: MAX_TEXT,
     lookup: lookups,
+    context: { post_message: (query, ctx) => Promise.resolve(channelContext(query, ctx.now)) },
     run,
     record: () => Promise.resolve(),
     account: () => Promise.resolve(ACCOUNT),

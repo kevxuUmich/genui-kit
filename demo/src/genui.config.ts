@@ -1,4 +1,5 @@
 import { defineConfig } from "genui-kit";
+import { channelQuery } from "../cards/message/logic";
 import { readIssue } from "./parse/issue";
 import { readRange } from "./parse/range";
 import { readTimes } from "./parse/times";
@@ -43,6 +44,7 @@ export default defineConfig({
       ],
       pins: ["post a message"],
       tool: "chat_post_message",
+      contextQuery: channelQuery,
       fields: {
         channel: { label: "Channel", kind: "entity", lookup: "channel", required: true },
         message: { label: "Message", kind: "text", required: true },

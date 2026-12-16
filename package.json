@@ -77,7 +77,7 @@
     "demo": "vite dev demo --port 5181 --strictPort",
     "demo:build": "vite build demo",
     "demo:preview": "vite preview demo --port 4181 --strictPort",
-    "e2e": "npm run demo:build && playwright test -c demo/playwright.config.ts"
+    "e2e": "playwright test -c demo/playwright.config.ts"
   },
   "dependencies": {
     "jiti": "2.7.0",

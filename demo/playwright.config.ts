@@ -13,9 +13,11 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
-    command: "npm run demo:preview",
+    command: "npm run demo:build && npm run demo:preview",
     cwd: fileURLToPath(new URL("..", import.meta.url)),
+    env: { GENUI_HARNESS: "1" },
     url: PREVIEW,
-    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+    reuseExistingServer: false,
   },
 });

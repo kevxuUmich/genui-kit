@@ -31,3 +31,11 @@ test("a recording answers its own text only, and a replay on another day reads f
   expect(onSaturday).toMatchObject({ title: TITLE, start: { dateTime: "2026-12-25T12:00", timeZone: ZONE } });
   expect(await filled(tuesday, `${LUNCH} please`, "create_event")).not.toHaveProperty("title");
 });
+
+test("the route answers a channel's context for the message card, by the route's clock", async () => {
+  const route = localRoute(() => new Date("2026-12-15T18:00:00Z"));
+  const body = (await (await post(route, { op: "context", action: "post_message", query: { channel: "team" } })).json()) as { context: { channel: string; members: number; recent: { at: string }[] } };
+  expect(body.context.channel).toBe("team");
+  expect(body.context.members).toBe(12);
+  expect(body.context.recent.every((post) => post.at < "2026-12-15T18:00:00.000Z")).toBe(true);
+});

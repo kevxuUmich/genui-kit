@@ -20,3 +20,13 @@ test("server code runs on Web APIs alone", async () => {
 test("effects stay in hooks", async () => {
   expect(await rules("src/react/index.ts", 'import { useEffect } from "react";\nexport const e = useEffect;\n')).toContain("no-restricted-imports");
 });
+
+test("a card imports only react, genui-kit and its own folder", async () => {
+  expect(await rules("demo/cards/mail/Card.tsx", 'import { x } from "../event/logic";\nexport const y = x;\n')).toContain("no-restricted-imports");
+  expect(await rules("demo/cards/mail/Card.tsx", 'import { x } from "../../src/bindings";\nexport const y = x;\n')).toContain("no-restricted-imports");
+  expect(await rules("demo/cards/mail/Card.tsx", 'import { createHandler } from "genui-kit/server";\nexport const y = createHandler;\n')).toContain("no-restricted-imports");
+  expect(await rules("demo/cards/mail/logic.test.ts", 'import { x } from "../../src/bindings";\nexport const y = x;\n')).toContain("no-restricted-imports");
+  const allowed = 'import { useState } from "react";\nimport type { Candidate } from "genui-kit";\nimport type { LookAlikeProps } from "genui-kit/react";\nimport { describe } from "./logic";\nimport "./card.css";\nexport const all: unknown[] = [useState, describe];\nexport type T = [Candidate, LookAlikeProps];\n';
+  expect(await rules("demo/cards/mail/Card.tsx", allowed)).not.toContain("no-restricted-imports");
+  expect(await rules("demo/cards/mail/logic.test.ts", 'import { expect, test } from "vitest";\nimport { describe } from "./logic";\ntest("t", () => { expect(describe).toBeDefined(); });\n')).not.toContain("no-restricted-imports");
+});
