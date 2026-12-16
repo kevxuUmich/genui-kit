@@ -121,7 +121,8 @@ It fetches nothing, so the card stays plain data in and plain data out.
 A field `set` names is the person's from then on, and the fill never writes over it.
 - A field the person is in keeps what they see while a fill arrives for it, and the fill's value lands when they leave the field, unless they typed.
 - Every edit a pointer can make, a keyboard can make: a recipient's remove button takes Backspace as well as a click.
-- `describe(patch, fields)` returns the sentence read out for an edit, such as "Removed Sam Rivera", from the patch and the fields before it.
+- `describe(patch, fields, context)` returns the sentence read out for an edit, such as "Removed Sam Rivera", from the patch, the fields before it and the card's context.
+The event card's reads the new day and times and, once both calendars are in, the clash: "Friday, December 18, 12:45 to 1:45 PM. Overlaps Sam's busy time."
 It returns an empty string for typing, which a screen reader already echoes.
 - `mode: "record"` draws what ran, and edits nothing.
 - Under reduced motion nothing slides, and an edit lands at once.

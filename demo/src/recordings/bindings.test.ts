@@ -39,3 +39,11 @@ test("the route answers a channel's context for the message card, by the route's
   expect(body.context.members).toBe(12);
   expect(body.context.recent.every((post) => post.at < "2026-12-15T18:00:00.000Z")).toBe(true);
 });
+
+test("the route answers the week's calendars for the event card, the person's first", async () => {
+  const route = localRoute(() => new Date("2026-12-15T18:00:00Z"));
+  const query = { week: "2026-12-14", timeZone: "America/New_York", guests: ["sam-rivera"] };
+  const body = (await (await post(route, { op: "context", action: "create_event", query })).json()) as { context: { week: string; people: { id: string }[] } };
+  expect(body.context.week).toBe("2026-12-14");
+  expect(body.context.people.map((person) => person.id)).toEqual(["you", "sam-rivera"]);
+});

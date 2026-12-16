@@ -2,6 +2,7 @@ import { createOfflineMatcher, rawState, thresholdsFor, type UiState } from "gen
 import { validateConfig } from "genui-kit/server";
 import { expect, test } from "vitest";
 import heldOut from "../genui.eval.json" with { type: "json" };
+import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
@@ -23,6 +24,10 @@ test("the config validates with the demo's bindings", () => {
 
 test("the message card's context is asked for by channel", () => {
   expect(config.actions.post_message.contextQuery).toBe(channelQuery);
+});
+
+test("the event card's context is asked for by week, zone and guests", () => {
+  expect(config.actions.create_event.contextQuery).toBe(eventQuery);
 });
 
 test.each(SUGGESTIONS)("offline, '%s' lands on %s", (text, action) => {

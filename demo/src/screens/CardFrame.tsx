@@ -18,7 +18,7 @@ export function CardFrame({ view, composer, size }: FrameProps): ReactElement {
   const lookAlike = lookAlikes[toolOf(view.action)];
   const [said, setSaid] = useState("");
   const set = (patch: Partial<JsonObject>) => {
-    const sentence = lookAlike?.describe(defined(patch), view.props.fields) ?? "";
+    const sentence = lookAlike?.describe(defined(patch), view.props.fields, view.props.context) ?? "";
     if (sentence) setSaid(sentence);
     view.props.set(patch);
   };

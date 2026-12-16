@@ -1,30 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-
-declare global {
-  interface Window {
-    harness: { fill(patch: Record<string, unknown>): void };
-  }
-}
-
-type Edit = (page: Page) => Promise<void>;
-type Size = "card" | "panel";
-
-async function fieldsAfter(page: Page, card: string, edit: Edit, size: Size = "card"): Promise<unknown> {
-  await page.goto(`/harness.html?card=${card}&size=${size}`);
-  await edit(page);
-  return JSON.parse((await page.getByTestId("fields").textContent()) ?? "null") as unknown;
-}
-
-async function tabTo(page: Page, role: "button" | "textbox", name: string): Promise<void> {
-  const target = page.getByRole(role, { name, exact: true });
-  for (let presses = 0; presses < 40; presses += 1) {
-    if (await target.evaluate((element) => element === document.activeElement)) return;
-    await page.keyboard.press("Tab");
-  }
-  throw new Error(`Tab never reached ${name}`);
-}
-
-const caretOf = (page: Page, label: string) => page.getByLabel(label, { exact: true }).evaluate((element) => (element as HTMLInputElement).selectionStart);
+import { caretOf, fieldsAfter, tabTo } from "./harness-page";
 
 const mail = {
   byPointer: async (page: Page) => {

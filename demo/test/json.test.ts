@@ -1,5 +1,6 @@
 import type { FieldsOf, JsonObject, JsonValue } from "genui-kit";
 import { expect, test } from "vitest";
+import type { EventFields } from "../cards/event/logic";
 import type { MailFields } from "../cards/mail/logic";
 import type { MessageFields } from "../cards/message/logic";
 import config from "../src/genui.config";
@@ -13,6 +14,7 @@ type Fits<Card, Action extends Actions[keyof Actions]> = Same<Settled<Card>, Set
 const fits: Record<string, true> = {
   mail: true satisfies Fits<MailFields, Actions["send_email"]>,
   message: true satisfies Fits<MessageFields, Actions["post_message"]>,
+  event: true satisfies Fits<EventFields, Actions["create_event"]>,
 };
 
 const cards = import.meta.glob("../cards/*/Card.tsx");
@@ -21,7 +23,7 @@ const cardFolders = () => Object.keys(cards).map((path) => path.split("/")[2] ??
 const fixtureOf = (kind: string) => fixtures[`../cards/${kind}/fixture.ts`];
 
 test("the demo has cards", () => {
-  expect(cardFolders()).toEqual(expect.arrayContaining(["mail", "message"]));
+  expect(cardFolders()).toEqual(expect.arrayContaining(["mail", "message", "event"]));
 });
 
 test.each(cardFolders())("%s: its fixture round-trips through JSON", (kind) => {

@@ -2,6 +2,7 @@ import type { JsonObject, JsonValue } from "genui-kit";
 import type { CardView } from "genui-kit/react";
 import { StrictMode, useSyncExternalStore, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
+import { fixture as event } from "../../cards/event/fixture";
 import { fixture as mail } from "../../cards/mail/fixture";
 import { fixture as message } from "../../cards/message/fixture";
 import { CardFrame, type FrameComposer } from "../screens/CardFrame";
@@ -20,6 +21,7 @@ type State = { fields: JsonObject; mine: ReadonlySet<string> };
 const CARDS: Record<string, { action: string; fixture: Fixture }> = {
   mail: { action: "send_email", fixture: mail },
   message: { action: "post_message", fixture: message },
+  event: { action: "create_event", fixture: event },
 };
 const MODES = ["compose", "approve", "record"] as const;
 const NOTHING: FrameComposer = { pick: () => undefined, review: () => undefined, confirm: () => undefined, sendToAgent: () => undefined, dismiss: () => undefined, force: () => undefined };

@@ -1,4 +1,5 @@
 import { defineConfig } from "genui-kit";
+import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
 import { readIssue } from "./parse/issue";
 import { readRange } from "./parse/range";
@@ -71,6 +72,7 @@ export default defineConfig({
         guests: { label: "Guests", kind: "entity", lookup: "contact", many: true },
       },
       parse: readTimes,
+      contextQuery: eventQuery,
     },
     request_time_off: {
       label: "Request time off",
