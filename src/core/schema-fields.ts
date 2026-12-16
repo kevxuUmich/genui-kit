@@ -14,8 +14,8 @@ function labelOf(property: JsonValue | undefined, name: string): string {
 
 export function fieldsFromSchema(schema: JsonObject, args: JsonObject, before?: JsonObject): PreviewRow[] {
   const properties = isJsonObject(schema.properties) ? schema.properties : {};
-  const named = Object.keys(properties).filter((name) => name in args);
-  const unnamed = Object.keys(args).filter((name) => !(name in properties));
+  const named = Object.keys(properties).filter((name) => Object.hasOwn(args, name));
+  const unnamed = Object.keys(args).filter((name) => !Object.hasOwn(properties, name));
   return [...named, ...unnamed].map((name) => {
     const value = args[name] ?? null;
     const row: PreviewRow = { name, label: labelOf(properties[name], name), value };

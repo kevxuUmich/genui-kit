@@ -1,7 +1,7 @@
 import { normalise, rankCandidates, type ActionSpec, type Candidate, type FieldSpec, type FillLine, type FillRequest, type GenuiConfig, type JsonObject, type JsonValue } from "../../core";
 import type { Bindings, Ctx, Writer, WriterInput } from "../bindings";
-import { WriterAuthError } from "../errors";
-import { createMemo } from "../memo";
+import { failureLog, WriterAuthError, type FailureLog } from "../errors";
+import { ANSWER_MS, clockOf, createMemo, WRITER_MS } from "../memo";
 import { channel, ndjsonResponse } from "../ndjson";
 
 const QUERIES_PER_FIELD = 10;
@@ -21,14 +21,15 @@ export function localeOf(request: Request): string {
   }
 }
 
-function parseStep(run: Run): void {
+function parseStep(steps: Steps, run: Run): void {
   const start = performance.now();
   const parsedNames = new Set(fieldsOf(run.spec, "parsed").map(([name]) => name));
   let fields: JsonObject = {};
   try {
     const all = run.spec.parse?.(run.request.text, { now: run.ctx.now, timeZone: run.request.timeZone, locale: localeOf(run.ctx.request) }) ?? {};
     fields = Object.fromEntries(Object.entries(all).filter(([name]) => parsedNames.has(name)));
-  } catch {
+  } catch (error) {
+    steps.log(`the parse function for ${run.request.action}`, error);
     return;
   }
   for (const [name, value] of Object.entries(fields)) if (hasValue(value)) run.filled.add(name);
@@ -56,16 +57,17 @@ type Steps = {
   entities: Memo<Record<string, string[]> | null>;
   texts: Memo<Record<string, string> | null>;
   writer: { current: Writer | undefined };
+  log: FailureLog;
 };
 
-async function write<V>(steps: Steps, memo: Memo<V | null>, key: JsonValue[], call: () => Promise<V | null>): Promise<V | null> {
+async function write<V>(steps: Steps, run: Run, memo: Memo<V | null>, key: JsonValue[], call: () => Promise<V | null>): Promise<V | null> {
   try {
     return await memo(key, call);
   } catch (error) {
     if (error instanceof WriterAuthError && steps.writer.current) {
       steps.writer.current = undefined;
       console.error("genui-kit: the writer's credential was refused, so fills go on without it");
-    }
+    } else if (!run.ctx.signal.aborted) steps.log("the writer", error);
     return null;
   }
 }
@@ -97,7 +99,8 @@ async function lookupStep(steps: Steps, run: Run, field: string, query: string):
   let found: Candidate[];
   try {
     found = await steps.lookups([run.ctx.org, run.ctx.user, "lookup", name, query], () => lookup(query, run.ctx));
-  } catch {
+  } catch (error) {
+    if (!run.ctx.signal.aborted) steps.log(`the lookup binding for ${name}`, error);
     return;
   }
   if (!run.ctx.signal.aborted) run.push(lookupLine(run, field, query, found, since(start)));
@@ -108,7 +111,7 @@ async function entitiesStep(steps: Steps, run: Run): Promise<void> {
   if (!writer || fieldsOf(run.spec, "entity").length === 0) return;
   const start = performance.now();
   const key = [run.ctx.org, run.ctx.user, "entities", run.request.action, run.request.text];
-  const names = await write(steps, steps.entities, key, () => writer.entities(writerInput(run, "entity"), run.ctx));
+  const names = await write(steps, run, steps.entities, key, () => writer.entities(writerInput(run, "entity"), run.ctx));
   if (!names || run.ctx.signal.aborted) return;
   const queries = queriesFrom(names, run.spec);
   run.push({ step: "entities", queries, ms: since(start) });
@@ -120,7 +123,7 @@ async function textsStep(steps: Steps, run: Run): Promise<void> {
   if (!writer || fieldsOf(run.spec, "text").length === 0) return;
   const start = performance.now();
   const key = [run.ctx.org, run.ctx.user, "texts", run.request.action, run.request.text];
-  const texts = await write(steps, steps.texts, key, () => writer.texts(writerInput(run, "text"), run.ctx));
+  const texts = await write(steps, run, steps.texts, key, () => writer.texts(writerInput(run, "text"), run.ctx));
   if (!texts || run.ctx.signal.aborted) return;
   const names = new Set(fieldsOf(run.spec, "text").map(([name]) => name));
   const fields = Object.fromEntries(Object.entries(texts).filter(([name, value]) => names.has(name) && typeof value === "string"));
@@ -138,23 +141,26 @@ function endLine(run: Run): FillLine {
 export function createFill(config: GenuiConfig, bindings: Bindings) {
   const steps: Steps = {
     bindings,
-    lookups: createMemo(500),
-    entities: createMemo(500),
-    texts: createMemo(500),
+    lookups: createMemo(500, ANSWER_MS, clockOf(bindings)),
+    entities: createMemo(500, WRITER_MS, clockOf(bindings)),
+    texts: createMemo(500, WRITER_MS, clockOf(bindings)),
     writer: { current: bindings.write },
+    log: failureLog(),
   };
-  return (request: FillRequest, ctx: Ctx): Response => {
+  return (request: FillRequest, outer: Ctx): Response => {
     const lines = channel<FillLine>();
+    const cancel = new AbortController();
+    const ctx: Ctx = { ...outer, signal: AbortSignal.any([outer.signal, cancel.signal]) };
     const spec = config.actions[request.action];
     if (spec) {
       const run: Run = { request, spec, ctx, push: (line) => { lines.push(line); }, filled: new Set(), picks: new Set() };
-      parseStep(run);
+      parseStep(steps, run);
       void Promise.all([textsStep(steps, run), entitiesStep(steps, run)])
         .then(() => {
           if (!ctx.signal.aborted) run.push(endLine(run));
         })
         .finally(() => { lines.close(); });
     } else lines.close();
-    return ndjsonResponse(lines.drain());
+    return ndjsonResponse(lines.drain(), () => { cancel.abort(); });
   };
 }

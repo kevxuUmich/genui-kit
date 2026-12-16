@@ -7,8 +7,8 @@ export type KeyIntent = "open" | "confirm" | "send" | "sendToAgent" | "dismiss" 
 
 function enter(key: KeyInfo, card: Card | null, text: string, config: GenuiConfig): KeyIntent | null {
   if (key.shift) return null;
-  if (!card) return text.trim() ? "send" : null;
-  if (card.stage === "running" || card.stage === "done") return null;
+  if (!card || card.stage === "done") return text.trim() ? "send" : null;
+  if (card.stage === "running") return null;
   if (key.mod) return "sendToAgent";
   if (card.stage === "shown") return "open";
   return canConfirm(card, config) ? "confirm" : null;

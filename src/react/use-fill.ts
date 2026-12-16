@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import { fillWanted, type ComposerEvent, type ComposerState, type GenuiConfig } from "../core";
-import type { Transport } from "./transport";
+import type { OnError, Transport } from "./transport";
 import { useLatest } from "./use-latest";
 
 const FILL_MS = 400;
@@ -14,8 +14,9 @@ type FillOptions = {
   timeZone: string;
   lastKey: RefObject<number>;
   enabled: boolean;
+  onError?: OnError | undefined;
 };
-type Live = Pick<FillOptions, "transport" | "dispatch" | "messageId" | "timeZone" | "lastKey">;
+type Live = Pick<FillOptions, "transport" | "dispatch" | "messageId" | "timeZone" | "lastKey" | "onError">;
 
 async function stream(o: Live, text: string, action: string, signal: AbortSignal): Promise<void> {
   const cut = () => {
@@ -27,7 +28,8 @@ async function stream(o: Live, text: string, action: string, signal: AbortSignal
       o.dispatch({ type: "fillLine", text, action, line });
     }
     cut();
-  } catch {
+  } catch (error) {
+    if (!signal.aborted) o.onError?.("fill", error);
     cut();
   }
 }

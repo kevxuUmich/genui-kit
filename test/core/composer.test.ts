@@ -42,7 +42,7 @@ test("a cut stream keeps what arrived, stops filling, and confirms once the pers
 test("typing while the card is open keeps it open and fills around the person's edits", () => {
   const before = run(openCard("send_email"), line(texts({ subject: "Q3", body: "Hi" })), set({ subject: "Mine" }));
   let s = run(before, typed("email dana the q3 deck now"));
-  expect(cardOf(s)).toMatchObject({ stage: "open", fill: { status: "cut" } });
+  expect(cardOf(s)).toMatchObject({ stage: "open", fill: { status: "stale" } });
   const late: ComposerEvent = { type: "fillLine", text: before.text, action: "send_email", line: texts({ body: "Late" }) };
   expect(run(s, late)).toBe(s);
   expect(fillWanted(s, config)).toEqual({ text: "email dana the q3 deck now", action: "send_email", now: false });
@@ -90,7 +90,7 @@ test("Confirm waits for required fields and open picks, never for context", () =
   s = run(s, { type: "contextAsked", query: { thread: "t-1" } });
   expect(canConfirm(cardOf(s), config)).toBe(false);
   s = run(s, picked("to", danaLee));
-  expect(cardOf(s)).toMatchObject({ fields: { to: [danaLee] }, picks: {}, context: undefined, mine: ["to"] });
+  expect(cardOf(s)).toMatchObject({ fields: { to: [danaLee] }, context: undefined, mine: [] });
   expect(canConfirm(cardOf(s), config)).toBe(true);
   expect(canConfirm(cardOf(run(committedTo("send_email"), set({ to: [danaLee], subject: "Q3", body: "Hi" }))), config)).toBe(false);
 });

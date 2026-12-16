@@ -18,7 +18,7 @@ export function fieldsSchema(action: ActionSpec): z.ZodType<JsonObject> {
   const specs = Object.entries(action.fields);
   return z.record(z.string(), jsonValue).check((ctx) => {
     for (const name of Object.keys(ctx.value)) {
-      if (!(name in action.fields)) ctx.issues.push({ code: "custom", message: `Unknown field "${name}".`, input: ctx.value, path: [name] });
+      if (!Object.hasOwn(action.fields, name)) ctx.issues.push({ code: "custom", message: `Unknown field "${name}".`, input: ctx.value, path: [name] });
     }
     for (const [name, spec] of specs) {
       const value = ctx.value[name];

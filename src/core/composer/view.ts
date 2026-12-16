@@ -9,14 +9,14 @@ const visible = (state: ComposerState) => (state.dismissed ? null : state.card);
 
 export function canConfirm(card: Card, config: GenuiConfig): boolean {
   if (card.stage !== "open" && card.stage !== "failed") return false;
-  return Object.keys(card.picks).length === 0 && missingFields(card, config).length === 0;
+  return card.picks.every((choice) => choice.chosen !== null) && missingFields(card, config).length === 0;
 }
 
 export function fillWanted(state: ComposerState, config: GenuiConfig): { text: string; action: string; now: boolean } | null {
   const card = visible(state);
-  if (!card || !state.text.trim() || card.fill?.text === state.text) return null;
+  if (!card || !state.text.trim() || (card.fill?.text === state.text && card.fill.status !== "stale")) return null;
   const want = (now: boolean) => ({ text: state.text, action: card.action, now });
-  if (card.stage === "open" || card.stage === "failed") return want(card.fill === null);
+  if (card.stage === "open") return want(card.fill === null);
   if (card.stage !== "shown") return null;
   const ui = state.memory.ui;
   if (ui.kind === "committed" && ui.forced === true && ui.action === card.action) return want(false);

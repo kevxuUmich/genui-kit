@@ -34,3 +34,8 @@ test("FieldsOf types each kind of field", () => {
   expectTypeOf<FieldsOf<typeof config.actions.send_email>>()
     .toEqualTypeOf<{ to?: Candidate[]; attachment?: Candidate; subject?: string; body?: string }>();
 });
+
+test("a stored correction to an action the config does not have is ignored, even one named like a built-in", () => {
+  const list = ["constructor", "toString"].map((action, i) => ({ text: "ping the team about lunch", action, savedAt: i }));
+  expect(resolveLocal(config, list, "ping the team about lunch")).toBeNull();
+});

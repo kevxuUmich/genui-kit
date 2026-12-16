@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { LRU, normalise, resolveLocal, type ComposerEvent, type Correction, type CorrectionStore, type Decision, type GenuiConfig } from "../core";
-import type { Transport } from "./transport";
+import type { OnError, Transport } from "./transport";
 import { useLatest } from "./use-latest";
 
 const DECIDE_MS = 120;
@@ -15,6 +15,7 @@ type DecideOptions = {
   dispatch: (event: ComposerEvent) => void;
   messageId: string;
   who: { org: string; user: string };
+  onError?: OnError | undefined;
 };
 
 export type Decider = {
@@ -40,7 +41,8 @@ async function ask(engine: Engine, o: DecideOptions, text: string, signal: Abort
     const decision = await o.transport.decide(text, { signal, messageId: o.messageId });
     if (decision.source === "model") engine.cache.set(keyOf(o, text), decision);
     return signal.aborted ? null : decision;
-  } catch {
+  } catch (error) {
+    if (!signal.aborted) o.onError?.("decide", error);
     return null;
   }
 }
@@ -79,12 +81,14 @@ function now(engine: Engine, o: DecideOptions, text: string): Promise<Decision |
   return known ? Promise.resolve(known) : ask(engine, o, text, new AbortController().signal);
 }
 
-function load(engine: Engine, store: CorrectionStore, live: () => boolean = () => true): void {
+function load(engine: Engine, store: CorrectionStore, onError: OnError | undefined, live: () => boolean = () => true): void {
   store.list().then(
     (list) => {
       if (live()) engine.corrections = list;
     },
-    () => undefined,
+    (error: unknown) => {
+      onError?.("corrections", error);
+    },
   );
 }
 
@@ -95,11 +99,11 @@ export function useDecide(o: DecideOptions): Decider {
   const { store } = o;
   useEffect(() => {
     let live = true;
-    load(engine(), store, () => live);
+    load(engine(), store, latest.current.onError, () => live);
     return () => {
       live = false;
     };
-  }, [store]);
+  }, [store, latest]);
   useEffect(
     () => () => {
       stop(engine().pending);
@@ -118,7 +122,7 @@ export function useDecide(o: DecideOptions): Decider {
       engine().cache.delete(keyOf(latest.current, text));
     },
     reload() {
-      load(engine(), latest.current.store);
+      load(engine(), latest.current.store, latest.current.onError);
     },
   };
 }

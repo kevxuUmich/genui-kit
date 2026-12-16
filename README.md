@@ -105,7 +105,11 @@ export const action = ({ request }: ActionFunctionArgs) => genui(request);
 Every binding gets `ctx`, with the request, its abort signal, the org and the person from `identify`, the time zone and the time.
 `identify` returns `{ org, user }` from the app's own session, or null, which answers 401 before anything else runs.
 A lookup answers only what this person may see, the way the app's own screens would.
-`run` is called only after the person confirms, with fields that were checked on the server against the config.
+`context` gets its query from the browser too, so it answers the same way: only what this person may see.
+`run` is called when the browser confirms a card, with fields checked on the server against the config.
+The route is an endpoint like any other, so `run` checks that this person may take the action, the way the app's own endpoint for it would; a confirm proves only that a request arrived.
+A retry of a failed run sends the same key, which `run` gets as `ctx.key`.
+`createHandler` remembers a key's success only in its own process, so an action that must never happen twice uses that key with the app's own idempotency.
 Without `classify` the offline matcher decides, and without `write` the person fills the fields.
 
 ## The composer
@@ -130,7 +134,9 @@ export function Composer({ who, send }: { who: { org: string; user: string }; se
 }
 ```
 
-- `composer.card` is the card to draw, or null, with its look-alike props, the required fields still missing, the candidates left to pick from, and whether Confirm is ready.
+- `composer.card` is the card to draw, or null, with its look-alike props, the required fields still missing, each name still waiting on a pick with its candidates, and whether Confirm is ready.
+- A run that fails sets the card's `error` and `errorCode`: `did_not_run` when the route refused it or `run` threw, and `may_have_run` when its answer was lost on the way back, so the person checks before trying again.
+- `composer.line` is the decision behind the card, kept and marked `stale` while the next one is asked, and gone when the message ends.
 - `composer.ui` says where the decision stands: `input`, a `ghost` that Tab promotes to the card, `choose` between two close actions, or `committed`.
 - Enter on a committed card opens it to confirm, and Enter again runs it; Esc dismisses it, and Mod+Enter sends the message to the agent with the card attached.
 - `review`, `confirm`, `dismiss`, `sendToAgent`, `pick` and `force` are the same steps for buttons and chips.

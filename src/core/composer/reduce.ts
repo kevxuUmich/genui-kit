@@ -23,13 +23,19 @@ function reconcile(state: ComposerState): ComposerState {
   return { ...state, shelf: rest, card: { ...(back ?? newCard(target, chosenBy)), chosenBy } };
 }
 
+export function messageEndsOnClear(state: ComposerState): boolean {
+  const stage = state.card?.stage;
+  return stage !== "open" && stage !== "failed" && stage !== "running";
+}
+
 function typed(state: ComposerState, text: string): ComposerState {
   if (state.card?.stage === "done") return { ...initialComposer, text };
   if (text === state.text) return state;
+  if (!text.trim() && messageEndsOnClear(state)) return { ...initialComposer, text };
   const card = state.card;
   const fill = card?.fill;
-  const cut = card && fill?.status === "filling" ? { ...card, fill: { ...fill, status: "cut" as const } } : card;
-  const next: ComposerState = { ...state, text, decision: null, local: null, card: cut };
+  const stale = card && fill?.status === "filling" ? { ...card, fill: { ...fill, status: "stale" as const } } : card;
+  const next: ComposerState = { ...state, text, decision: null, local: null, card: stale };
   return text.trim() ? next : reconcile({ ...next, memory: initialMemory });
 }
 
@@ -55,17 +61,20 @@ function decided(state: ComposerState, text: string, decision: Decision, config:
     if (state.local === "user") return { ...state, heldModel };
     if (state.local === "pin") return pinOffer({ ...state, heldModel }, decision, t);
   }
-  const next: ComposerState = { ...state, decision, memory: decide(state.memory, decision, text, t), local, heldModel };
+  const next: ComposerState = { ...state, decision, last: decision, memory: decide(state.memory, decision, text, t), local, heldModel };
   if (next.card && next.card.stage !== "shown") return offerFrom(next, next.card, rawState(decision, t));
   return reconcile(next.card ? withCard(next, { ...next.card, offer: null }) : next);
 }
 
-function forced(state: ComposerState, action: string, config: GenuiConfig): ComposerState {
+function forced(state: ComposerState, event: Extract<ComposerEvent, { type: "forced" }>, config: GenuiConfig): ComposerState {
+  const { action, key } = event;
   if (!Object.hasOwn(config.actions, action) || state.card?.stage === "running") return state;
   const memory = force(action, state.text);
   const card = state.card;
   if (card?.action === action) return { ...state, memory, dismissed: false, card: { ...card, chosenBy: "person", offer: null } };
-  return reconcile({ ...state, memory, dismissed: false, card: card ? shelved(card) : null });
+  const next = reconcile({ ...state, memory, dismissed: false, card: card ? shelved(card) : null });
+  const wasOpen = card?.stage === "open" || card?.stage === "failed";
+  return wasOpen && key !== undefined && next.card ? withCard(next, { ...next.card, stage: "open", key }) : next;
 }
 
 function promoted(state: ComposerState): ComposerState {
@@ -125,19 +134,23 @@ function confirmed(state: ComposerState, config: GenuiConfig): ComposerState {
   const card = state.card;
   if (!card || !canConfirm(card, config)) return state;
   const fill = card.fill?.status === "filling" ? { ...card.fill, status: "cut" as const } : card.fill;
-  return withCard(state, { ...card, stage: "running", error: null, fill });
+  return withCard(state, { ...card, stage: "running", error: null, errorCode: null, fill, text: card.text ?? state.text });
 }
 
 function ran(state: ComposerState, event: Extract<ComposerEvent, { type: "ran" }>): ComposerState {
   const card = state.card;
   if (card?.stage !== "running") return state;
-  if (event.answer.ok) return { ...state, text: "", card: { ...card, stage: "done", result: event.answer.result, error: null } };
-  return withCard(state, { ...card, stage: "failed", error: event.answer.error });
+  if (event.answer.ok) {
+    const text = state.text === card.text ? "" : state.text;
+    return { ...state, text, card: { ...card, stage: "done", result: event.answer.result, error: null } };
+  }
+  return withCard(state, { ...card, stage: "failed", error: event.answer.error, errorCode: event.mayHaveRun === true ? "may_have_run" : "did_not_run" });
 }
 
 function dismissed(state: ComposerState): ComposerState {
   const card = state.card;
   if (card?.stage === "running") return state;
+  if (card?.stage === "done") return { ...initialComposer, text: state.text };
   return { ...state, dismissed: true, card: null, shelf: card ? { ...state.shelf, [card.action]: shelved(card) } : state.shelf };
 }
 
@@ -148,7 +161,7 @@ export function reduce(state: ComposerState, event: ComposerEvent, config: Genui
     case "decided":
       return decided(state, event.text, event.decision, config);
     case "forced":
-      return forced(state, event.action, config);
+      return forced(state, event, config);
     case "promoted":
       return promoted(state);
     case "opened":

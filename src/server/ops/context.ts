@@ -1,11 +1,11 @@
 import type { ContextAnswer, ContextRequest, JsonValue } from "../../core";
 import type { Bindings, Ctx } from "../bindings";
 import { json, logFailure } from "../errors";
-import { createMemo } from "../memo";
+import { ANSWER_MS, clockOf, createMemo } from "../memo";
 import { accountOf } from "./account";
 
 export function createContext(bindings: Bindings) {
-  const memo = createMemo<JsonValue>(500);
+  const memo = createMemo<JsonValue>(500, ANSWER_MS, clockOf(bindings));
 
   async function contextOf(request: ContextRequest, ctx: Ctx): Promise<JsonValue | null> {
     const { action, query } = request;

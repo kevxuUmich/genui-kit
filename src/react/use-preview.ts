@@ -3,10 +3,10 @@ import { canonicalJson, changesBetween, initialComposer, reduce, type Account, t
 import { present } from "./card-view";
 import { newId } from "./id";
 import type { LookAlikeProps } from "./look-alike";
-import type { Transport } from "./transport";
+import type { OnError, Transport } from "./transport";
 import { useCardContext } from "./use-card-context";
 
-export type PreviewOptions = { config: GenuiConfig; transport: Transport; action?: string; ran?: boolean };
+export type PreviewOptions = { config: GenuiConfig; transport: Transport; action?: string; ran?: boolean; onError?: OnError };
 export type Preview<F extends JsonObject> = { action: string | null; props: Omit<LookAlikeProps<F>, "size">; changes: Change[]; account: Account | null };
 
 function actionOf(config: GenuiConfig, toolName: string, named: string | undefined): string | null {
@@ -17,9 +17,10 @@ function actionOf(config: GenuiConfig, toolName: string, named: string | undefin
 const cardFor = (action: string, fields: JsonObject): Card => ({
   action,
   key: null,
+  text: null,
   fields,
   mine: [],
-  picks: {},
+  picks: [],
   fill: null,
   asked: null,
   context: undefined,
@@ -27,6 +28,7 @@ const cardFor = (action: string, fields: JsonObject): Card => ({
   stage: "open",
   result: null,
   error: null,
+  errorCode: null,
   chosenBy: "app",
   offer: null,
 });
@@ -35,14 +37,20 @@ export function usePreview<F extends JsonObject>(toolName: string, args: F, opti
   const { config, transport, ran = false } = options;
   const action = actionOf(config, toolName, options.action);
   const key = canonicalJson([action, args]);
-  const base: ComposerState = { ...initialComposer, card: action === null ? null : cardFor(action, args) };
   const [stored, setStored] = useState<{ key: string; state: ComposerState } | null>(null);
   const [messageId] = useState(newId);
-  const card = (stored?.key === key ? stored.state : base).card;
-  const dispatch = (event: ComposerEvent) => {
-    setStored((previous) => ({ key, state: reduce(previous?.key === key ? previous.state : base, event, config) }));
+  const current = (previous: typeof stored): ComposerState => {
+    if (previous?.key === key) return previous.state;
+    if (action === null) return initialComposer;
+    const last = previous?.state.card;
+    const kept = last?.action === action ? { asked: last.asked, context: last.context, account: last.account } : {};
+    return { ...initialComposer, card: { ...cardFor(action, args), ...kept } };
   };
-  useCardContext(ran ? null : card, action === null ? undefined : config.actions[action], transport, dispatch, messageId);
+  const card = current(stored).card;
+  const dispatch = (event: ComposerEvent) => {
+    setStored((previous) => ({ key, state: reduce(current(previous), event, config) }));
+  };
+  useCardContext(ran ? null : card, action === null ? undefined : config.actions[action], transport, dispatch, messageId, options.onError);
   return {
     action,
     props: {

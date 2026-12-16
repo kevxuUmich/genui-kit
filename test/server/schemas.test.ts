@@ -42,3 +42,11 @@ test("an action the config does not have, a short key or a made-up time zone is 
 test("a required text field that is only spaces is empty", () => {
   expect(fieldsSchema(config.actions.send_email).safeParse({ ...validEmail, subject: "  " }).success).toBe(false);
 });
+
+test("a field named like an object built-in is unknown, not taken for one of the action's fields", () => {
+  const fields = { to: [{ id: "c-1", label: "Dana", detail: "d", value: "d" }], subject: "Q3", body: "Hi" };
+  const parse = (name: string) => fieldsSchema(config.actions.send_email).safeParse(JSON.parse(`${JSON.stringify(fields).slice(0, -1)},"${name}":"x"}`));
+  for (const name of ["constructor", "toString", "hasOwnProperty"]) expect(parse(name).success, name).toBe(false);
+  const proto = parse("__proto__");
+  expect(proto.success && Object.hasOwn(proto.data, "__proto__")).toBe(false);
+});

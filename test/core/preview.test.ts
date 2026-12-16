@@ -45,3 +45,11 @@ test("a value missing on one side of a change is null", () => {
     { field: "b", before: null, after: 2 },
   ]);
 });
+
+test("an argument named like an object built-in still shows, and a property it does not set never does", () => {
+  const schema = { type: "object", properties: { subject: { title: "Subject" }, toString: { title: "Text" } } };
+  expect(fieldsFromSchema(schema, { subject: "Q3", constructor: "x" })).toEqual([
+    { name: "subject", label: "Subject", value: "Q3" },
+    { name: "constructor", label: "constructor", value: "x" },
+  ]);
+});

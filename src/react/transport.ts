@@ -2,6 +2,8 @@ import * as z from "zod/mini";
 import { readNdjson, type ContextAnswer, type Decision, type FillLine, type JsonObject, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer } from "../core";
 
 export type TransportOptions = { signal: AbortSignal; messageId: string };
+export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections";
+export type OnError = (op: ErrorOp, error: unknown) => void;
 export type Transport = {
   decide(text: string, o: TransportOptions): Promise<Decision>;
   fill(request: { text: string; action: string; timeZone: string }, o: TransportOptions): AsyncIterable<FillLine>;

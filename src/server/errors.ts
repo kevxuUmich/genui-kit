@@ -31,3 +31,15 @@ export function logFailure(what: string, error: unknown): void {
   const reason = error instanceof Error ? `${error.name}: ${error.message}` : "a non-Error value";
   console.error(`genui-kit: ${what} failed with ${reason}`);
 }
+
+export type FailureLog = (what: string, error: unknown) => void;
+
+export function failureLog(): FailureLog {
+  const seen = new Set<string>();
+  return (what, error) => {
+    const kind = `${what}\u0000${error instanceof Error ? error.name : typeof error}`;
+    if (seen.has(kind)) return;
+    seen.add(kind);
+    logFailure(what, error);
+  };
+}

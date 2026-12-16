@@ -1,6 +1,6 @@
 import type { FillLine } from "../core";
 
-export function ndjsonResponse(lines: AsyncIterable<FillLine>): Response {
+export function ndjsonResponse(lines: AsyncIterable<FillLine>, onCancel: () => void = () => undefined): Response {
   const encoder = new TextEncoder();
   const iterator = lines[Symbol.asyncIterator]();
   const body = new ReadableStream<Uint8Array>({
@@ -10,6 +10,7 @@ export function ndjsonResponse(lines: AsyncIterable<FillLine>): Response {
       else controller.enqueue(encoder.encode(`${JSON.stringify(next.value)}\n`));
     },
     async cancel() {
+      onCancel();
       await iterator.return?.();
     },
   });

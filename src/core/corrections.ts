@@ -29,7 +29,7 @@ function certain(config: GenuiConfig, action: string, source: Source): Decision 
 
 export function resolveLocal(config: GenuiConfig, corrections: Correction[], text: string): Decision | null {
   const key = normalise(text);
-  const corrected = corrections.find((c) => c.text === key && c.action in config.actions);
+  const corrected = corrections.find((c) => c.text === key && Object.hasOwn(config.actions, c.action));
   if (corrected) return certain(config, corrected.action, "user");
   const pinned = matchPin(config, text);
   return pinned === null ? null : certain(config, pinned, "pin");

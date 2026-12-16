@@ -82,3 +82,20 @@ test("FieldPreview shows before and after for an edit, and carries no styles of 
   rerender(<FieldPreview {...props} className="preview" classNames={classNames} />);
   expect(Array.from(container.querySelectorAll("[class]"), (node) => node.getAttribute("class"))).toEqual(["preview", "n", "a", "rs", "r", "l", "v", "b", "r", "l", "v"]);
 });
+
+test("new arguments under the same context query keep the answer in flight, and it lands without wiping an edit", async () => {
+  const f = fakeTransport();
+  const cfg = withContext(() => ({ thread: "t-1" }));
+  const { result, rerender } = renderHook(({ sent }) => usePreview("mail_send", sent, { config: cfg, transport: f.transport }), {
+    initialProps: { sent: args },
+  });
+  rerender({ sent: { ...args, body: "Here it is, again." } });
+  act(() => {
+    result.current.props.set({ subject: "Q3 numbers" });
+  });
+  await settle(f.context(0), { context: { thread: ["earlier"] }, account: { id: "a-1", label: "you@company.example" } });
+  expect(result.current).toMatchObject({ props: { context: { thread: ["earlier"] }, fields: { subject: "Q3 numbers" } }, account: { id: "a-1" } });
+  rerender({ sent: { ...args, body: "Third time." } });
+  expect(result.current).toMatchObject({ props: { context: { thread: ["earlier"] }, fields: { subject: "Q3", body: "Third time." } } });
+  expect(f.transport.context).toHaveBeenCalledTimes(1);
+});

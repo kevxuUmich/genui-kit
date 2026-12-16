@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { canonicalJson, contextQueryOf, type ActionSpec, type Card, type ComposerEvent, type JsonValue } from "../core";
-import type { Transport } from "./transport";
+import type { OnError, Transport } from "./transport";
 import { useLatest } from "./use-latest";
 
 export function useCardContext(
@@ -9,8 +9,9 @@ export function useCardContext(
   transport: Transport,
   dispatch: (event: ComposerEvent) => void,
   messageId: string,
+  onError?: OnError,
 ): void {
-  const latest = useLatest({ transport, dispatch, messageId });
+  const latest = useLatest({ transport, dispatch, messageId, onError });
   const active = card !== null && card.stage !== "running" && card.stage !== "done";
   const name = active ? card.action : null;
   const queryKey = active ? canonicalJson(contextQueryOf(action, card.fields)) : null;
@@ -19,13 +20,15 @@ export function useCardContext(
     const query = JSON.parse(queryKey) as JsonValue;
     const controller = new AbortController();
     const live = latest.current;
+    const land = (event: ComposerEvent) => {
+      if (!controller.signal.aborted) latest.current.dispatch(event);
+    };
     live.dispatch({ type: "contextAsked", query });
     live.transport.context({ action: name, query }, { signal: controller.signal, messageId: live.messageId }).then(
-      (answer) => {
-        if (!controller.signal.aborted) live.dispatch({ type: "contextAnswered", query, answer });
-      },
-      () => {
-        if (!controller.signal.aborted) live.dispatch({ type: "contextFailed", query });
+      (answer) => { land({ type: "contextAnswered", query, answer }); },
+      (error: unknown) => {
+        if (!controller.signal.aborted) latest.current.onError?.("context", error);
+        land({ type: "contextFailed", query });
       },
     );
     return () => {

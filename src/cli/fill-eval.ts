@@ -98,7 +98,7 @@ function compare(each: FillCase, card: Card): FieldResult[] {
     const got = kind === "entity" ? (Array.isArray(value) ? value.map(idOf) : idOf(value)) : value;
     const matched =
       kind === "text" && typeof got === "string" && typeof expected === "string" ? normalise(got) === normalise(expected) : canonicalJson(got) === canonicalJson(expected);
-    return { field, matched, got, expected, picks: (card.picks[field] ?? []).map((one) => one.id) };
+    return { field, matched, got, expected, picks: card.picks.filter((one) => one.field === field && one.chosen === null).flatMap((one) => one.candidates.map((c) => c.id)) };
   });
 }
 

@@ -3,14 +3,17 @@ import type { JsonObject, JsonValue } from "../json";
 import type { Account, ContextAnswer, FillLine, RunAnswer, StepName } from "../protocol";
 import type { Candidate, Decision, Source } from "../types";
 
+export type Choice = { field: string; query: string; candidates: Candidate[]; chosen: Candidate | null; text: string };
+export type RunErrorCode = "did_not_run" | "may_have_run";
 export type Stage = "shown" | "open" | "running" | "done" | "failed";
-export type Fill = { text: string; status: "filling" | "done" | "cut"; set: string[]; steps: { step: StepName; ms: number }[] };
+export type Fill = { text: string; status: "filling" | "done" | "cut" | "stale"; set: string[]; steps: { step: StepName; ms: number }[] };
 export type Card = {
   action: string;
   key: string | null;
+  text: string | null;
   fields: JsonObject;
   mine: string[];
-  picks: Record<string, Candidate[]>;
+  picks: Choice[];
   fill: Fill | null;
   asked: { query: JsonValue | null } | null;
   context: JsonValue | undefined;
@@ -18,12 +21,14 @@ export type Card = {
   stage: Stage;
   result: JsonValue | null;
   error: string | null;
+  errorCode: RunErrorCode | null;
   chosenBy: "person" | "app";
   offer: string | null;
 };
 export type ComposerState = {
   text: string;
   decision: Decision | null;
+  last: Decision | null;
   memory: DecideMemory;
   local: Source | null;
   heldModel: boolean;
@@ -34,7 +39,7 @@ export type ComposerState = {
 export type ComposerEvent =
   | { type: "typed"; text: string }
   | { type: "decided"; text: string; decision: Decision }
-  | { type: "forced"; action: string }
+  | { type: "forced"; action: string; key?: string }
   | { type: "promoted" }
   | { type: "opened"; key: string }
   | { type: "fillStarted"; text: string; action: string }
@@ -46,13 +51,14 @@ export type ComposerEvent =
   | { type: "set"; patch: JsonObject }
   | { type: "picked"; field: string; candidate: Candidate }
   | { type: "confirmed" }
-  | { type: "ran"; answer: RunAnswer }
+  | { type: "ran"; answer: RunAnswer; mayHaveRun?: boolean }
   | { type: "sent" }
   | { type: "dismissed" };
 
 export const initialComposer: ComposerState = {
   text: "",
   decision: null,
+  last: null,
   memory: initialMemory,
   local: null,
   heldModel: false,
