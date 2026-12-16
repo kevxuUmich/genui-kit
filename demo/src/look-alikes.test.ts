@@ -10,6 +10,6 @@ test("every look-alike is registered under the exact name of a tool the agent ca
   for (const name of Object.keys(lookAlikes)) expect(tools).toContain(name);
 });
 
-test("the mail, message and event look-alikes are registered", () => {
-  expect(Object.keys(lookAlikes)).toEqual(expect.arrayContaining(["mail_send", "chat_post_message", "calendar_create_event"]));
+test("the mail, message, event and time-off look-alikes are registered", () => {
+  expect(Object.keys(lookAlikes)).toEqual(expect.arrayContaining(["mail_send", "chat_post_message", "calendar_create_event", "hr_request_time_off"]));
 });

@@ -120,7 +120,7 @@ function Title({ value, readOnly, onChange }: { value: string; readOnly: boolean
       className="ev-title"
       aria-label="Title"
       autoComplete="off"
-      placeholder="Add a title"
+      placeholder={readOnly ? "No title" : "Add a title"}
       readOnly={readOnly}
       value={draft ?? value}
       onFocus={() => { setDraft(value); }}

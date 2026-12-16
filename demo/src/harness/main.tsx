@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { fixture as event } from "../../cards/event/fixture";
 import { fixture as mail } from "../../cards/mail/fixture";
 import { fixture as message } from "../../cards/message/fixture";
+import { fixture as timeOff } from "../../cards/time-off/fixture";
 import { CardFrame, type FrameComposer } from "../screens/CardFrame";
 import { defined, labelOf } from "../screens/fields";
 import "../tokens.css";
@@ -22,6 +23,7 @@ const CARDS: Record<string, { action: string; fixture: Fixture }> = {
   mail: { action: "send_email", fixture: mail },
   message: { action: "post_message", fixture: message },
   event: { action: "create_event", fixture: event },
+  "time-off": { action: "request_time_off", fixture: timeOff },
 };
 const MODES = ["compose", "approve", "record"] as const;
 const NOTHING: FrameComposer = { pick: () => undefined, review: () => undefined, confirm: () => undefined, sendToAgent: () => undefined, dismiss: () => undefined, force: () => undefined };

@@ -92,5 +92,6 @@ test("record mode draws the event where it ran, and nothing moves it", async ({ 
   await expect(event(page)).toHaveCount(0);
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Lunch with Sam");
   await expect(page.getByLabel("Title", { exact: true })).toHaveAttribute("readonly", "");
+  await expect(page.getByLabel("Title", { exact: true })).toHaveAttribute("placeholder", "No title");
   await expect(page.getByRole("button", { name: "Thu 17", exact: true })).toBeDisabled();
 });

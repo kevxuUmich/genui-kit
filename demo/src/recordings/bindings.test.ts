@@ -40,6 +40,14 @@ test("the route answers a channel's context for the message card, by the route's
   expect(body.context.recent.every((post) => post.at < "2026-12-15T18:00:00.000Z")).toBe(true);
 });
 
+test("the route answers the days left, the holidays and the team's time off for the time-off card, by the route's clock", async () => {
+  const route = localRoute(() => new Date("2026-12-16T18:00:00Z"));
+  const body = (await (await post(route, { op: "context", action: "request_time_off", query: { year: 2026 } })).json()) as { context: { today: string; daysLeft: number; holidays: { date: string }[] } };
+  expect(body.context.today).toBe("2026-12-16");
+  expect(body.context.daysLeft).toBe(12);
+  expect(body.context.holidays.map((holiday) => holiday.date)).toContain("2026-12-25");
+});
+
 test("the route answers the week's calendars for the event card, the person's first", async () => {
   const route = localRoute(() => new Date("2026-12-15T18:00:00Z"));
   const query = { week: "2026-12-14", timeZone: "America/New_York", guests: ["sam-rivera"] };

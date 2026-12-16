@@ -15,7 +15,7 @@ export async function fieldsAfter(page: Page, card: string, edit: Edit, size: Si
   return JSON.parse((await page.getByTestId("fields").textContent()) ?? "null") as unknown;
 }
 
-export async function tabTo(page: Page, role: "button" | "textbox", name: string | RegExp): Promise<void> {
+export async function tabTo(page: Page, role: "button" | "textbox" | "grid", name: string | RegExp): Promise<void> {
   const target = page.getByRole(role, typeof name === "string" ? { name, exact: true } : { name });
   for (let presses = 0; presses < 40; presses += 1) {
     if (await target.evaluate((element) => element === document.activeElement)) return;

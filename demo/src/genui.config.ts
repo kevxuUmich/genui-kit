@@ -1,6 +1,7 @@
 import { defineConfig } from "genui-kit";
 import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
+import { timeOffQuery } from "../cards/time-off/logic";
 import { readIssue } from "./parse/issue";
 import { readRange } from "./parse/range";
 import { readTimes } from "./parse/times";
@@ -94,6 +95,7 @@ export default defineConfig({
         note: { label: "Note", kind: "text" },
       },
       parse: readRange,
+      contextQuery: timeOffQuery,
     },
     create_issue: {
       label: "Create an issue",
