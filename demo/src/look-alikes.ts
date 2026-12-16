@@ -3,6 +3,8 @@ import type { LookAlikeProps } from "genui-kit/react";
 import type { ComponentType } from "react";
 import { Card as Event } from "../cards/event/Card";
 import { describe as describeEvent } from "../cards/event/logic";
+import { Card as Issue } from "../cards/issue/Card";
+import { describe as describeIssue } from "../cards/issue/logic";
 import { Card as Mail } from "../cards/mail/Card";
 import { describe as describeMail } from "../cards/mail/logic";
 import { Card as Message } from "../cards/message/Card";
@@ -22,4 +24,5 @@ export const lookAlikes: Record<string, LookAlike> = {
   chat_post_message: lookAlike(Message, describeMessage),
   calendar_create_event: lookAlike(Event, describeEvent),
   hr_request_time_off: lookAlike(TimeOff, describeTimeOff),
+  tracker_create_issue: lookAlike(Issue, describeIssue),
 };

@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import heldOut from "../genui.eval.json" with { type: "json" };
 import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
+import { boardQuery } from "../cards/issue/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
@@ -53,4 +54,8 @@ test.each(heldOut)("offline, '$text' shows $expect and no other card", ({ text, 
   const ui = offline(text);
   if (action === "none") expect(shown(ui)).toEqual([]);
   else expect(shown(ui)).toContain(action);
+});
+
+test("the issue card's board is asked for once, the same for every issue", () => {
+  expect(config.actions.create_issue.contextQuery).toBe(boardQuery);
 });

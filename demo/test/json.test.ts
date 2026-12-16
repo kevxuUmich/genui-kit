@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import type { EventFields } from "../cards/event/logic";
 import type { MailFields } from "../cards/mail/logic";
 import type { MessageFields } from "../cards/message/logic";
+import type { IssueFields } from "../cards/issue/logic";
 import type { TimeOffFields } from "../cards/time-off/logic";
 import config from "../src/genui.config";
 
@@ -17,6 +18,7 @@ const fits: Record<string, true> = {
   message: true satisfies Fits<MessageFields, Actions["post_message"]>,
   event: true satisfies Fits<EventFields, Actions["create_event"]>,
   "time-off": true satisfies Fits<TimeOffFields, Actions["request_time_off"]>,
+  issue: true satisfies Fits<IssueFields, Actions["create_issue"]>,
 };
 
 const cards = import.meta.glob("../cards/*/Card.tsx");
@@ -25,7 +27,7 @@ const cardFolders = () => Object.keys(cards).map((path) => path.split("/")[2] ??
 const fixtureOf = (kind: string) => fixtures[`../cards/${kind}/fixture.ts`];
 
 test("the demo has cards", () => {
-  expect(cardFolders()).toEqual(expect.arrayContaining(["mail", "message", "event", "time-off"]));
+  expect(cardFolders()).toEqual(expect.arrayContaining(["mail", "message", "event", "time-off", "issue"]));
 });
 
 test.each(cardFolders())("%s: its fixture round-trips through JSON", (kind) => {

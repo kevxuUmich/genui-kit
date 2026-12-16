@@ -1,6 +1,7 @@
 import { defineConfig } from "genui-kit";
 import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
+import { boardQuery } from "../cards/issue/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
 import { readIssue } from "./parse/issue";
 import { readRange } from "./parse/range";
@@ -121,6 +122,7 @@ export default defineConfig({
         position: { label: "Position", kind: "parsed" },
       },
       parse: (text) => readIssue(text),
+      contextQuery: boardQuery,
     },
   },
 });

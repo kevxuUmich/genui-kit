@@ -2,6 +2,7 @@ import type { Account, JsonObject } from "genui-kit";
 import type { Bindings, Classifier, Identity, Writer } from "genui-kit/server";
 import { calendarContext } from "./data/calendars";
 import { channelContext } from "./data/messages";
+import { boardContext } from "./data/board";
 import { timeOffContext } from "./data/time-off";
 import config from "./genui.config";
 import { lookups } from "./lookups";
@@ -30,6 +31,7 @@ export function demoBindings({ identify, origins, classify, write }: DemoOptions
       post_message: (query, ctx) => Promise.resolve(channelContext(query, ctx.now)),
       create_event: (query) => Promise.resolve(calendarContext(query)),
       request_time_off: (query, ctx) => Promise.resolve(timeOffContext(query, ctx.now)),
+      create_issue: (query) => Promise.resolve(boardContext(query)),
     },
     run,
     record: () => Promise.resolve(),
