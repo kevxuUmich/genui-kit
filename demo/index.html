@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>genui-kit</title>
+    <meta name="description" content="Type what you want done, and the card for it appears as you type." />
+    <style>
+      :root { color-scheme: light; --ink: #1c1c1f; --soft: #6a6a72; --faint: #8c8c94; --rule: #dedee3; --paper: #fafafa; --focus: #2f5fe3; }
+      body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+      main { max-width: 640px; margin: 48px auto; padding: 0 20px; }
+      h1 { font-size: 20px; margin: 0 0 16px; }
+      textarea { box-sizing: border-box; width: 100%; min-height: 64px; padding: 12px; font: inherit; color: inherit; border: 1px solid var(--rule); border-radius: 10px; background: white; resize: vertical; }
+      button { font: inherit; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: white; color: inherit; cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+      button:active { transform: scale(0.97); }
+      button:disabled { opacity: 0.45; cursor: default; transform: none; }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      kbd { font: 12px ui-monospace, monospace; padding: 0 4px; border: 1px solid var(--rule); border-radius: 4px; }
+      .ghost { min-height: 1.5em; margin: 6px 0 0; color: var(--faint); }
+      .note, .line { margin: 6px 0 0; font-size: 12px; color: var(--soft); }
+      .line { font-family: ui-monospace, monospace; }
+      .chips, .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .card { margin-top: 16px; padding: 16px; border: 1px solid var(--rule); border-radius: 12px; background: white; }
+      .card .name { margin: 0; font-weight: 600; }
+      .card .account { margin: 2px 0 0; font-size: 13px; color: var(--soft); }
+      .rows { display: grid; grid-template-columns: 112px 1fr; gap: 6px 12px; margin: 12px 0 0; }
+      .row { display: contents; }
+      .label { color: var(--soft); }
+      .value { margin: 0; white-space: pre-wrap; }
+      .thread { margin: 32px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      .thread li { padding: 10px 12px; border-radius: 10px; background: white; border: 1px solid var(--rule); }
+      .thread small { display: block; color: var(--soft); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -42,3 +42,9 @@ jobs:
 
       - name: Eval, offline
         run: npm run eval
+
+      - name: Browsers for the demo
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Demo, built and driven in Chromium and WebKit
+        run: npm run e2e

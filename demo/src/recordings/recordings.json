@@ -1,0 +1,114 @@
+{
+  "source": "seeded",
+  "recordedAt": null,
+  "models": {
+    "decide": null,
+    "write": null
+  },
+  "answers": {
+    "email dana the q3 deck": {
+      "decision": {
+        "probabilities": {
+          "send_email": 0.93,
+          "post_message": 0.014,
+          "create_event": 0.014,
+          "request_time_off": 0.014,
+          "create_issue": 0.014,
+          "none": 0.014
+        },
+        "model": "sample"
+      },
+      "entities": {
+        "to": [
+          "dana"
+        ],
+        "attachment": [
+          "the q3 deck"
+        ]
+      },
+      "texts": {
+        "subject": "Q3 deck",
+        "body": "Hi Dana,\n\nHere's the Q3 deck. Let me know if you have any questions.\n\nThanks"
+      }
+    },
+    "tell the team standup moved to 10:30": {
+      "decision": {
+        "probabilities": {
+          "send_email": 0.018,
+          "post_message": 0.91,
+          "create_event": 0.018,
+          "request_time_off": 0.018,
+          "create_issue": 0.018,
+          "none": 0.018
+        },
+        "model": "sample"
+      },
+      "entities": {
+        "channel": [
+          "the team"
+        ]
+      },
+      "texts": {
+        "message": "Heads up: standup has moved to 10:30."
+      }
+    },
+    "lunch with sam friday at noon": {
+      "decision": {
+        "probabilities": {
+          "send_email": 0.01,
+          "post_message": 0.01,
+          "create_event": 0.95,
+          "request_time_off": 0.01,
+          "create_issue": 0.01,
+          "none": 0.01
+        },
+        "model": "sample"
+      },
+      "entities": {
+        "guests": [
+          "sam"
+        ]
+      },
+      "texts": {
+        "title": "Lunch with Sam"
+      }
+    },
+    "out dec 21 through jan 1": {
+      "decision": {
+        "probabilities": {
+          "send_email": 0.022,
+          "post_message": 0.022,
+          "create_event": 0.022,
+          "request_time_off": 0.89,
+          "create_issue": 0.022,
+          "none": 0.022
+        },
+        "model": "sample"
+      },
+      "entities": {},
+      "texts": {}
+    },
+    "dana should fix the login redirect, high priority": {
+      "decision": {
+        "probabilities": {
+          "send_email": 0.016,
+          "post_message": 0.016,
+          "create_event": 0.016,
+          "request_time_off": 0.016,
+          "create_issue": 0.92,
+          "none": 0.016
+        },
+        "model": "sample"
+      },
+      "entities": {
+        "assignee": [
+          "dana"
+        ]
+      },
+      "texts": {
+        "title": "Fix the login redirect",
+        "description": "The login redirect needs fixing."
+      }
+    }
+  }
+}

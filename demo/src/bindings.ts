@@ -1,0 +1,32 @@
+import type { Account, JsonObject } from "genui-kit";
+import type { Bindings, Classifier, Identity, Writer } from "genui-kit/server";
+import config from "./genui.config";
+import { lookups } from "./lookups";
+
+type DemoOptions = {
+  identify: (request: Request) => Identity | null;
+  origins: Bindings["origins"];
+  classify?: Classifier;
+  write?: Writer;
+};
+
+const MAX_TEXT = 300;
+const ACCOUNT: Account = { id: "you", label: "you@company.example" };
+
+const wouldRun = (action: string, tool: string) => (fields: JsonObject) => Promise.resolve({ sent: false, action, tool, arguments: fields });
+
+const run = Object.fromEntries(Object.entries(config.actions).map(([action, spec]) => [action, wouldRun(action, spec.tool)]));
+
+export function demoBindings({ identify, origins, classify, write }: DemoOptions): Bindings {
+  return {
+    identify,
+    origins,
+    maxText: MAX_TEXT,
+    lookup: lookups,
+    run,
+    record: () => Promise.resolve(),
+    account: () => Promise.resolve(ACCOUNT),
+    ...(classify ? { classify } : {}),
+    ...(write ? { write } : {}),
+  };
+}

@@ -1,0 +1,33 @@
+import { expect, test } from "vitest";
+import { localRoute } from "../local-route";
+import recordings from "./recordings.json" with { type: "json" };
+
+type Route = (request: Request) => Promise<Response>;
+const ZONE = "America/Los_Angeles";
+const LUNCH = "lunch with sam friday at noon";
+const TITLE = recordings.answers[LUNCH].texts.title;
+
+const post = (route: Route, body: unknown) =>
+  route(new Request("https://local.invalid/api/genui", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
+
+async function decisionOf(route: Route, text: string): Promise<{ action: string; source: string }> {
+  const body = (await (await post(route, { op: "decide", text })).json()) as { decision: { action: string; source: string } };
+  return body.decision;
+}
+
+async function filled(route: Route, text: string, action: string): Promise<Record<string, unknown>> {
+  const response = await post(route, { op: "fill", text, action, timeZone: ZONE });
+  const lines = (await response.text()).trim().split("\n").map((raw) => JSON.parse(raw) as { step: string; fields?: Record<string, unknown> });
+  return Object.assign({}, ...lines.map((item) => item.fields ?? {})) as Record<string, unknown>;
+}
+
+test("a recording answers its own text only, and a replay on another day reads friday as the coming one", async () => {
+  const tuesday = localRoute(() => new Date("2026-12-15T18:00:00Z"));
+  expect(await decisionOf(tuesday, "Lunch with  Sam friday at noon")).toMatchObject({ action: "create_event", source: "model" });
+  expect(await decisionOf(tuesday, `${LUNCH} please`)).toMatchObject({ source: "offline" });
+  const onTuesday = await filled(tuesday, LUNCH, "create_event");
+  expect(onTuesday).toMatchObject({ title: TITLE, start: { dateTime: "2026-12-18T12:00", timeZone: ZONE } });
+  const onSaturday = await filled(localRoute(() => new Date("2026-12-19T18:00:00Z")), LUNCH, "create_event");
+  expect(onSaturday).toMatchObject({ title: TITLE, start: { dateTime: "2026-12-25T12:00", timeZone: ZONE } });
+  expect(await filled(tuesday, `${LUNCH} please`, "create_event")).not.toHaveProperty("title");
+});
