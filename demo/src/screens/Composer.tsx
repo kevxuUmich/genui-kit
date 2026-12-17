@@ -5,7 +5,14 @@ import { CardFrame } from "./CardFrame";
 import { labelOf } from "./fields";
 import { Tools } from "./Wireframe";
 
-type BoxProps = { composer: Kit; label: string; placeholder: string; tools: number; field: RefObject<HTMLTextAreaElement | null> };
+type BoxProps = {
+  composer: Kit;
+  label: string;
+  placeholder: string;
+  tools: number;
+  field: RefObject<HTMLTextAreaElement | null>;
+  onTake?: ((text: string) => void) | undefined;
+};
 
 const SEND = { key: "Enter", metaKey: true, ctrlKey: false, shiftKey: false, preventDefault: () => undefined };
 
@@ -16,13 +23,13 @@ function said(composer: Kit): string {
   return ui.kind === "choose" ? `${labelOf(ui.options[0])}, or ${labelOf(ui.options[1])}?` : "";
 }
 
-export function Status({ composer }: { composer: Kit }): ReactElement {
-  return <p className="sr" role="status">{said(composer)}</p>;
+export function Status({ composer, quiet }: { composer: Kit; quiet: boolean }): ReactElement {
+  return <p className="sr" role="status">{quiet ? "" : said(composer)}</p>;
 }
 
-export function Slot({ composer }: { composer: Kit }): ReactElement | null {
+export function Slot({ composer, quiet }: { composer: Kit; quiet: boolean }): ReactElement | null {
   const { card, ui } = composer;
-  if (card) return <CardFrame view={card} composer={composer} size="card" />;
+  if (card) return <CardFrame view={card} composer={composer} size="card" quiet={quiet} />;
   if (ui.kind === "ghost") {
     return (
       <div className="gk-sugg">
@@ -48,7 +55,7 @@ export function Slot({ composer }: { composer: Kit }): ReactElement | null {
   );
 }
 
-export function ComposerBox({ composer, label, placeholder, tools, field }: BoxProps): ReactElement {
+export function ComposerBox({ composer, label, placeholder, tools, field, onTake }: BoxProps): ReactElement {
   const running = composer.card?.stage === "running";
   return (
     <div className="composer">
@@ -60,7 +67,8 @@ export function ComposerBox({ composer, label, placeholder, tools, field }: BoxP
         placeholder={placeholder}
         maxLength={300}
         value={composer.text}
-        onChange={(event) => { composer.setText(event.target.value); }}
+        onPointerDown={() => { onTake?.(composer.text); }}
+        onChange={(event) => { (onTake ?? composer.setText)(event.target.value); }}
         onKeyDown={composer.onKeyDown}
       />
       <div className="crow">

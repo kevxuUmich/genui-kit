@@ -7,14 +7,14 @@ import { defined, fieldLabel, labelOf, schemaOf, shown, toolOf } from "./fields"
 import "./card-frame.css";
 
 export type FrameComposer = Pick<Composer, "pick" | "review" | "confirm" | "sendToAgent" | "dismiss" | "force">;
-type FrameProps = { view: CardView; composer: FrameComposer; size: "card" | "panel" };
+type FrameProps = { view: CardView; composer: FrameComposer; size: "card" | "panel"; quiet?: boolean };
 
 const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/u.test(navigator.userAgent) ? "⌘" : "Ctrl";
 
 const resultOf = (result: JsonValue | null): string =>
   isJsonObject(result) && result.sent === false ? "Nothing was sent, because no app stands behind this page." : "Done.";
 
-export function CardFrame({ view, composer, size }: FrameProps): ReactElement {
+export function CardFrame({ view, composer, size, quiet = false }: FrameProps): ReactElement {
   const lookAlike = lookAlikes[toolOf(view.action)];
   const [said, setSaid] = useState("");
   const set = (patch: Partial<JsonObject>) => {
@@ -45,7 +45,7 @@ export function CardFrame({ view, composer, size }: FrameProps): ReactElement {
       {view.error ? <p className="frame-note frame-error" role="alert">{view.error}</p> : null}
       {size === "card" && view.stage === "done" ? <p className="frame-note">{resultOf(view.result)}</p> : null}
       {size === "card" ? <Actions view={view} composer={composer} open={open} /> : null}
-      <p className="frame-live" aria-live="polite">{view.stage === "done" ? resultOf(view.result) : said}</p>
+      <p className="frame-live" aria-live="polite">{quiet ? "" : view.stage === "done" ? resultOf(view.result) : said}</p>
     </Frame>
   );
 }

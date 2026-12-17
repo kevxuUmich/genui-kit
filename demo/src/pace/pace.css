@@ -1,0 +1,79 @@
+body {
+  margin: 0;
+  font: 16px/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 720px;
+  padding: 48px 24px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font: 500 32px/1.1 var(--serif);
+}
+
+.msgs {
+  display: grid;
+  gap: 28px;
+  padding: 0;
+  margin: 32px 0;
+  list-style: none;
+}
+
+.text {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+}
+
+[data-state="done"] textarea {
+  border-color: var(--ok);
+}
+
+[data-state="wrong"] textarea {
+  border-color: var(--warn);
+}
+
+.note {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+button {
+  height: 40px;
+  padding: 0 16px;
+  font: 500 15px/1 var(--sans);
+  color: var(--on-accent);
+  cursor: pointer;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+:is(textarea, button):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}

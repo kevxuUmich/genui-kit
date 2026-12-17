@@ -2,7 +2,7 @@ import { normalise } from "genui-kit";
 import type { ClassifyAnswer, Classifier, Writer, WriterInput } from "genui-kit/server";
 import seeded from "./recordings.json" with { type: "json" };
 
-type Answer = { decision: ClassifyAnswer; entities: Record<string, string[]>; texts: Record<string, string> };
+type Answer = { decision: ClassifyAnswer; entities?: Record<string, string[]>; texts?: Record<string, string> };
 export type Recordings = {
   source: "seeded" | "recorded";
   recordedAt: string | null;

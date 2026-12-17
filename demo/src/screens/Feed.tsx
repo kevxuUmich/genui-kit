@@ -1,6 +1,6 @@
 import type { JsonObject } from "genui-kit";
 import { usePreview, type Transport } from "genui-kit/react";
-import { useId, useRef, useState, type ReactElement, type TransitionEvent } from "react";
+import { useId, useRef, useState, type MouseEvent, type ReactElement, type TransitionEvent } from "react";
 import config from "../genui.config";
 import { lookAlikes } from "../look-alikes";
 import { ActionIcon } from "./ActionIcon";
@@ -8,13 +8,15 @@ import { approvals, changedText, titleOf, type Approval } from "./feed-items";
 import { defined, toolOf } from "./fields";
 import type { Entry } from "./Record";
 
+type How = "keyboard" | "pointer" | null;
 type Props = { transport: Transport; onDone: (entry: Entry) => void };
-type CardProps = { item: Approval; transport: Transport; going: boolean; onDone: (entry: Entry, keyboard: boolean) => void; onGone: () => void };
+type CardProps = { item: Approval; transport: Transport; going: boolean; onDone: (entry: Entry, how: How) => void; onGone: () => void };
 
 const ITEMS = approvals(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
 const RUN_FAILED = "That didn't go through. Try again.";
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const howOf = (event: MouseEvent<HTMLButtonElement>): How => (!event.isTrusted ? null : event.detail === 0 ? "keyboard" : "pointer");
 
 export function Feed({ transport, onDone }: Props): ReactElement {
   const id = useId();
@@ -23,9 +25,9 @@ export function Feed({ transport, onDone }: Props): ReactElement {
   const [gone, setGone] = useState<string[]>([]);
   const waiting = ITEMS.filter((item) => !gone.includes(item.id));
   const count = waiting.filter((item) => !going.includes(item.id)).length;
-  const leave = (item: Approval, entry: Entry, keyboard: boolean) => {
+  const leave = (item: Approval, entry: Entry, how: How) => {
     onDone(entry);
-    heading.current?.focus({ preventScroll: true, focusVisible: keyboard });
+    if (how) heading.current?.focus({ preventScroll: true, focusVisible: how === "keyboard" });
     if (still()) setGone((list) => [...list, item.id]);
     else setGoing((list) => [...list, item.id]);
   };
@@ -40,7 +42,7 @@ export function Feed({ transport, onDone }: Props): ReactElement {
           item={item}
           transport={transport}
           going={going.includes(item.id)}
-          onDone={(entry, keyboard) => { leave(item, entry, keyboard); }}
+          onDone={(entry, how) => { leave(item, entry, how); }}
           onGone={() => { setGone((list) => [...list, item.id]); }}
         />
       ))}
@@ -63,27 +65,27 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
     if (sentence) setSaid(sentence);
     preview.props.set(patch);
   };
-  const confirm = async (keyboard: boolean) => {
+  const confirm = async (how: How) => {
     setBusy(true);
     setError(null);
     const request = { action: item.action, fields, key: crypto.randomUUID(), text: item.heading };
     const answer = await transport.run(request, { signal: new AbortController().signal, messageId: crypto.randomUUID() }).catch(() => null);
     if (answer?.ok === true) {
       const meta = `${item.tool}${preview.account ? ` as ${preview.account.label}` : ""} · nothing was sent`;
-      onDone({ kind: "ran", title: titleOf(item, fields), detail: changed, meta }, keyboard);
+      onDone({ kind: "ran", title: titleOf(item, fields), detail: changed, meta }, how);
       return;
     }
     setBusy(false);
     setError(RUN_FAILED);
   };
-  const ask = (keyboard: boolean) => {
-    onDone({ kind: "sent", title: "Sent to the agent", detail: item.heading, meta: changed ?? "The card as the agent drafted it" }, keyboard);
+  const ask = (how: How) => {
+    onDone({ kind: "sent", title: "Sent to the agent", detail: item.heading, meta: changed ?? "The card as the agent drafted it" }, how);
   };
   const ended = (event: TransitionEvent<HTMLElement>) => {
     if (event.target === event.currentTarget && event.propertyName === "grid-template-rows") onGone();
   };
   return (
-    <article className="dc" data-state={going ? "gone" : undefined} aria-labelledby={titleId} inert={going} onTransitionEnd={ended}>
+    <article className="dc" data-item={item.id} data-state={going ? "gone" : undefined} aria-labelledby={titleId} inert={going} onTransitionEnd={ended}>
       <div className="dc-c">
         <div className="dc-in">
           <header className="dc-h">
@@ -101,8 +103,8 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
           {changed ? <p className="dc-n dc-changed">{changed}</p> : null}
           {error ? <p className="dc-n dc-error" role="alert">{error}</p> : null}
           <div className="dc-f">
-            <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(event.detail === 0); }}>Confirm</button>
-            <button type="button" className="btn" data-kind="ghost" disabled={busy} onClick={(event) => { ask(event.detail === 0); }}>Ask agent</button>
+            <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(howOf(event)); }}>Confirm</button>
+            <button type="button" className="btn" data-kind="ghost" disabled={busy} onClick={(event) => { ask(howOf(event)); }}>Ask agent</button>
           </div>
           <p className="sr" aria-live="polite">{said}</p>
         </div>
