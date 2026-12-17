@@ -1,0 +1,14 @@
+[
+  {
+    "text": "email dana the q3 deck",
+    "action": "send_email",
+    "expect": { "to": ["c-dana"], "attachment": "f-q3", "subject": "Q3 deck", "body": "Here is the Q3 deck." },
+    "candidates": {
+      "contact": [
+        { "id": "c-dana", "label": "Dana Ruiz", "detail": "dana@company.example", "value": "dana@company.example" },
+        { "id": "c-dan", "label": "Dan Brown", "detail": "dan@company.example", "value": "dan@company.example" }
+      ],
+      "file": [{ "id": "f-q3", "label": "Q3 deck.pdf", "detail": "Shared drive", "value": "f-q3" }]
+    }
+  }
+]

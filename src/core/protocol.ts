@@ -1,0 +1,31 @@
+import type { JsonObject, JsonValue } from "./json";
+import type { Candidate, Source } from "./types";
+
+export type Op = "decide" | "fill" | "context" | "run" | "observe";
+export type DecideRequest = { op: "decide"; text: string; timeZone: string };
+export type FillRequest = { op: "fill"; text: string; action: string; timeZone: string };
+export type ContextRequest = { op: "context"; action: string; query: JsonValue | null; timeZone: string };
+export type RunRequest = { op: "run"; action: string; fields: JsonObject; key: string; text: string; timeZone: string };
+export type ObserveEvent = {
+  messageId: string;
+  action: string;
+  probabilities: Record<string, number>;
+  source: Source;
+  model: string | null;
+  outcome: "sent" | "left";
+};
+export type ObserveRequest = { op: "observe"; event: ObserveEvent; timeZone: string };
+export type RouteRequest = DecideRequest | FillRequest | ContextRequest | RunRequest | ObserveRequest;
+export type Account = { id: string; label: string };
+export type ContextAnswer = { context: JsonValue | null; account: Account | null };
+export type StepName = "parse" | "entities" | "lookup" | "texts";
+export type FillLine =
+  | { step: "parse"; fields: JsonObject; ms: number }
+  | { step: "entities"; queries: Record<string, string[]>; ms: number }
+  | { step: "lookup"; field: string; query: string; value?: Candidate; candidates?: Candidate[]; miss?: true; ms: number }
+  | { step: "texts"; fields: JsonObject; ms: number }
+  | { step: "end"; complete: boolean; missing: string[]; picks: string[] };
+export type RunAnswer = { ok: true; result: JsonValue } | { ok: false; error: string };
+export type RouteError = {
+  error: "limit" | "cap" | "unauthorized" | "forbidden" | "bad_request" | "too_large" | "unsupported" | "server";
+};

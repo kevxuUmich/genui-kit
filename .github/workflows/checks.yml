@@ -34,8 +34,51 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Build
+        run: npm run build
+
       - name: Tests
         run: npm test
 
       - name: Eval, offline
         run: npm run eval
+
+      - name: The Worker bundles for a deploy
+        run: npm run demo:build && npx wrangler deploy --dry-run --cwd demo
+
+      - name: Browsers for the demo
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Demo, built and driven in Chromium and WebKit
+        run: npm run e2e
+
+      - name: Traces of the browser tests that failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-traces
+          path: demo/test-results
+          retention-days: 14
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY == 'on'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Deploy, once the recordings and the pace are real
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

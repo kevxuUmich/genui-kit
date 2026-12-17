@@ -166,10 +166,12 @@ genui-kit requires Node 22 or newer: Node 20 reached its end of life in April 20
 The app mounts one route, and the request's body names the step:
 
 - `{ "op": "decide", "text" }` at each pause in typing, answered with one JSON result.
-- `{ "op": "fill", "text", "action", "timeZone" }` once a card commits, and again on Enter.
+- `{ "op": "fill", "text", "action" }` once a card commits, and again on Enter.
 It is answered as newline-delimited JSON: one line per step with the fields it set, then a last line with `complete` and, if false, the reason.
 - `{ "op": "context", "action", "query" }` when an action's context query changes, answered with one JSON result.
 - `{ "op": "run", "action", "fields", "key" }` on confirm, where `key` is the card's idempotency key, answered with the action's result.
+
+Every request also carries `"timeZone"`, the person's IANA time zone, which the composer sends and the route checks, so every binding reads dates as the person means them.
 
 `createHandler` returns a function from a Web `Request` to a `Response`.
 Next route handlers and Workers take it as it is, React Router actions and Hono take it in one line, and an Express or Vite middleware adapts it in a few.
@@ -210,6 +212,7 @@ Every binding receives `ctx = { request, signal, org, user, timeZone, now, key, 
 
 - `identify(request)` returns `{ org, user }`, or null, which answers 401 before anything else runs.
 - `signal` is the request's `AbortSignal`, so an aborted fill stops its lookups too.
+- `timeZone` is the zone the request carried, the person's own, never the server's.
 - A binding may throw a `Response`, such as a redirect to log in, and `createHandler` returns it unchanged.
 - `setHeader` adds a header to the route's response, such as a refreshed session cookie.
 - Without `classify` the offline matcher decides, and without `write` the person fills the fields.
@@ -426,6 +429,7 @@ interface CorrectionStore {
   list(): Promise<{ text: string; action: string; savedAt: number }[]>;
   save(text: string, action: string): Promise<void>;
   remove(text: string): Promise<void>;
+  subscribe?(listener: () => void): () => void;
 }
 ```
 
@@ -434,6 +438,8 @@ An app that wants corrections on every device passes a store whose methods call 
 - A correction is saved when the person confirms or sends after picking an action, not at the pick, under the exact normalised text sent, and only for text of three words or more.
 - It matches that exact text only.
 At most 200 are kept per person, the oldest dropped first, and `useCorrections` lists them so an app can let the person remove one.
+- A store's `subscribe` tells every composer and `useCorrections` on the page when its list changes, so a correction saved or removed in one place holds in all of them at once.
+The default store has it; a store without it is read when a composer mounts and after that composer's own saves.
 - A pick clears the browser's cached decision for that text.
 
 ### Previews for tool calls

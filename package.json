@@ -1,0 +1,127 @@
+{
+  "name": "genui-kit",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist"
+  ],
+  "workspaces": [
+    "demo"
+  ],
+  "bin": {
+    "genui": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
+      }
+    },
+    "./server/typesafe": {
+      "import": {
+        "types": "./dist/server/typesafe.d.ts",
+        "default": "./dist/server/typesafe.js"
+      },
+      "require": {
+        "types": "./dist/server/typesafe.d.cts",
+        "default": "./dist/server/typesafe.cjs"
+      }
+    },
+    "./server/claude": {
+      "import": {
+        "types": "./dist/server/claude.d.ts",
+        "default": "./dist/server/claude.js"
+      },
+      "require": {
+        "types": "./dist/server/claude.d.cts",
+        "default": "./dist/server/claude.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "wrangler types --cwd demo --strict-vars=false --check && tsc --noEmit && tsc -b demo",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test",
+    "eval": "node dist/cli.js eval --config demo/src/genui.config.ts --cases demo/genui.eval.json",
+    "demo": "vite dev demo --port 5181 --strictPort",
+    "demo:build": "vite build demo",
+    "demo:preview": "vite preview demo --port 4181 --strictPort",
+    "demo:types": "wrangler types --cwd demo --strict-vars=false",
+    "predeploy": "node demo/scripts/predeploy.ts",
+    "deploy": "vite build demo && wrangler deploy --cwd demo",
+    "e2e": "playwright test -c demo/playwright.config.ts"
+  },
+  "dependencies": {
+    "jiti": "2.7.0",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": "^1",
+    "@typesafe-ai/sdk": "~0.7.0",
+    "react": "^19"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": {
+      "optional": true
+    },
+    "@typesafe-ai/sdk": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.16.0",
+    "@cloudflare/vitest-plugin": "1.12.1",
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/js": "9.39.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@typesafe-ai/sdk": "0.7.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "happy-dom": "21.0.4",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

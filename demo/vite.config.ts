@@ -1,0 +1,49 @@
+import { writeFileSync } from "node:fs";
+import type { IncomingMessage } from "node:http";
+import { fileURLToPath } from "node:url";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import react from "@vitejs/plugin-react";
+import { defineConfig, type Plugin } from "vite";
+import { viteAliases } from "./aliases.ts";
+import { paceFile, recorded, sameOrigin } from "./src/pace/take.ts";
+
+const page = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+const pages = process.env.GENUI_HARNESS === "1" ? { index: page("index.html"), harness: page("harness.html") } : { index: page("index.html") };
+
+async function bodyOf(request: IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(Buffer.from(chunk as Uint8Array));
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+function paceRecorder(): Plugin {
+  return {
+    name: "genui-kit-pace",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/__pace", (request, response) => {
+        if (request.method !== "POST" || !sameOrigin(request.headers.origin, request.headers.host)) {
+          response.statusCode = request.method === "POST" ? 403 : 405;
+          response.end();
+          return;
+        }
+        bodyOf(request)
+          .then((body) => {
+            writeFileSync(page("src/scenes/pace.json"), paceFile(recorded(body, new Date())));
+            response.statusCode = 204;
+            response.end();
+          })
+          .catch((error: unknown) => {
+            response.statusCode = 400;
+            response.end(error instanceof Error ? error.message : "That pace could not be read.");
+          });
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  resolve: { alias: viteAliases },
+  plugins: [paceRecorder(), react(), cloudflare()],
+  environments: { client: { build: { rolldownOptions: { input: pages } } } },
+});

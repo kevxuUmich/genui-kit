@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>genui-kit card harness</title>
+    <style>
+      body { margin: 0; font: 14px/1.5 var(--sans); color: var(--ink); background: var(--rail); }
+      main { display: grid; gap: 16px; max-width: 640px; margin: 32px auto; padding: 0 16px; }
+      main[data-size="panel"] { max-width: 520px; }
+      pre { margin: 0; padding: 12px 14px; overflow: auto; font: 12px/1.5 var(--mono); color: var(--ink-2); white-space: pre-wrap; background: var(--surface-2); border-radius: 10px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/harness/main.tsx"></script>
+  </body>
+</html>

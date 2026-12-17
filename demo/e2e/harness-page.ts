@@ -1,0 +1,27 @@
+import type { Page } from "@playwright/test";
+
+declare global {
+  interface Window {
+    harness: { fill(patch: Record<string, unknown>): void };
+  }
+}
+
+export type Edit = (page: Page) => Promise<void>;
+export type Size = "card" | "panel";
+
+export async function fieldsAfter(page: Page, card: string, edit: Edit, size: Size = "card"): Promise<unknown> {
+  await page.goto(`/harness.html?card=${card}&size=${size}`);
+  await edit(page);
+  return JSON.parse((await page.getByTestId("fields").textContent()) ?? "null") as unknown;
+}
+
+export async function tabTo(page: Page, role: "button" | "textbox" | "grid", name: string | RegExp): Promise<void> {
+  const target = page.getByRole(role, typeof name === "string" ? { name, exact: true } : { name });
+  for (let presses = 0; presses < 40; presses += 1) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Tab never reached ${String(name)}`);
+}
+
+export const caretOf = (page: Page, label: string) => page.getByLabel(label, { exact: true }).evaluate((element) => (element as HTMLInputElement).selectionStart);

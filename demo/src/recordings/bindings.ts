@@ -1,0 +1,40 @@
+import { normalise } from "genui-kit";
+import type { ClassifyAnswer, Classifier, Writer, WriterInput } from "genui-kit/server";
+import seeded from "./recordings.json" with { type: "json" };
+
+type Answer = { decision: ClassifyAnswer; entities?: Record<string, string[]>; texts?: Record<string, string> };
+export type Recordings = {
+  source: "seeded" | "recorded";
+  recordedAt: string | null;
+  models: { decide: string | null; write: string | null };
+  answers: Record<string, Answer>;
+};
+
+const TYPESAFE_MAX_OPTIONS = 255;
+
+export const recordings = seeded as Recordings;
+
+const answerTo = (from: Recordings, text: string): Answer | undefined => from.answers[normalise(text)];
+
+function topOf(decision: ClassifyAnswer): string {
+  const [top] = Object.entries(decision.probabilities).sort((a, b) => b[1] - a[1]);
+  return top?.[0] ?? "none";
+}
+
+export function recordedClassifier(from: Recordings): Classifier {
+  return {
+    maxOptions: TYPESAFE_MAX_OPTIONS,
+    classify: (input) => Promise.resolve(answerTo(from, input.text)?.decision ?? null),
+  };
+}
+
+export function recordedWriter(from: Recordings): Writer {
+  const answerFor = (input: WriterInput) => {
+    const answer = answerTo(from, input.text);
+    return answer && topOf(answer.decision) === input.action.id ? answer : undefined;
+  };
+  return {
+    entities: (input) => Promise.resolve(answerFor(input)?.entities ?? null),
+    texts: (input) => Promise.resolve(answerFor(input)?.texts ?? null),
+  };
+}
