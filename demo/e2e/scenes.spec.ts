@@ -6,6 +6,19 @@ const HOME = "tell the team standup moved to 10:30";
 
 test.use({ scenes: "playing" });
 
+const SHADOWS_OFF = "*, *::before, *::after { box-shadow: none !important; }";
+
+test.beforeEach("Linux WebKit paints shadows in software, at about a frame a second on this page, and a scene plays a beat a frame, so there it plays without them", async ({ page, browserName }) => {
+  if (browserName !== "webkit" || process.platform !== "linux") return;
+  await page.addInitScript((css) => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = css;
+      document.head.append(style);
+    });
+  }, SHADOWS_OFF);
+});
+
 const chatOf = (page: Page) => page.getByRole("region", { name: "A chat assistant" });
 const homeOf = (page: Page) => page.getByRole("region", { name: "An agent home" });
 const chatBox = (page: Page) => chatOf(page).getByRole("textbox", { name: "Message the assistant" });
