@@ -10,7 +10,10 @@ export default defineConfig({
   use: { baseURL: PREVIEW, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"], trace: { mode: "retain-on-failure", screenshots: false } },
+    },
   ],
   webServer: {
     command: "npm run demo:build && npm run demo:preview",
