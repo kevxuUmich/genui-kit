@@ -73,8 +73,10 @@ export function People({ people, labelledBy, editable, addresses, onRemove, onEm
       {people.map((person) => (
         <li key={person.id} className="mail-person" title={person.detail}>
           <span className="mail-avatar" data-tone={toneOf(person.label)} aria-hidden="true">{initials(person.label)}</span>
-          <span className="mail-name">{person.label}</span>
-          {addresses ? <span className="mail-address">{person.detail}</span> : null}
+          <span className="mail-identity">
+            <span className="mail-name">{person.label}</span>
+            {addresses ? <span className="mail-address">{person.detail}</span> : null}
+          </span>
           {editable ? (
             <button
               type="button"

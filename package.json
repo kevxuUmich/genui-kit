@@ -7,7 +7,9 @@
     "node": ">=22"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs/idempotency.md",
+    "docs/verification.md"
   ],
   "workspaces": [
     "demo"
@@ -34,6 +36,16 @@
       "require": {
         "types": "./dist/server.d.cts",
         "default": "./dist/server.cjs"
+      }
+    },
+    "./server/testing": {
+      "import": {
+        "types": "./dist/server/testing.d.ts",
+        "default": "./dist/server/testing.js"
+      },
+      "require": {
+        "types": "./dist/server/testing.d.cts",
+        "default": "./dist/server/testing.cjs"
       }
     },
     "./server/typesafe": {
@@ -72,7 +84,8 @@
     "typecheck": "wrangler types --cwd demo --strict-vars=false --check && tsc --noEmit && tsc -b demo",
     "lint": "eslint .",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm run build && npm test",
+    "test:package": "npm run build && node scripts/check-package.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test:package && npm test && npm run eval && npm run demo:build && node scripts/budgets.mjs",
     "eval": "node dist/cli.js eval --config demo/src/genui.config.ts --cases demo/genui.eval.json",
     "demo": "vite dev demo --port 5181 --strictPort",
     "demo:build": "vite build demo",
@@ -80,7 +93,12 @@
     "demo:types": "wrangler types --cwd demo --strict-vars=false",
     "predeploy": "node demo/scripts/predeploy.ts",
     "deploy": "vite build demo && wrangler deploy --cwd demo",
-    "e2e": "playwright test -c demo/playwright.config.ts"
+    "e2e": "playwright test -c demo/playwright.config.ts",
+    "test:visual": "GENUI_HARNESS=1 npm run demo:build && node scripts/visual.mjs",
+    "visual:update": "npm run test:visual -- --update-snapshots=all",
+    "test:mutation": "stryker run",
+    "posttest:mutation": "node scripts/mutation-report.mjs",
+    "test:budgets": "npm run test:package && npm run demo:build && node scripts/budgets.mjs"
   },
   "dependencies": {
     "jiti": "2.7.0",
@@ -107,12 +125,15 @@
     "@cloudflare/vitest-plugin": "1.12.1",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "9.39.5",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@typesafe-ai/sdk": "0.7.0",
+    "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "happy-dom": "21.0.4",

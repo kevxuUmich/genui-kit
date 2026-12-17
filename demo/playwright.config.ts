@@ -1,7 +1,8 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 
-const PREVIEW = "http://localhost:4181";
+const port = Number(process.env.GENUI_PREVIEW_PORT ?? 4181);
+const PREVIEW = `http://localhost:${String(port)}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -16,7 +17,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run demo:build && npm run demo:preview",
+    command: `npm run demo:build && vite preview demo --port ${String(port)} --strictPort`,
     cwd: fileURLToPath(new URL("..", import.meta.url)),
     env: { GENUI_HARNESS: "1" },
     url: PREVIEW,

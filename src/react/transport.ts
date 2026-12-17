@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { readNdjson, type ContextAnswer, type Decision, type FillLine, type JsonObject, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer } from "../core";
+import { readNdjson, uncertainRun, uncertainStatus, type ContextAnswer, type Decision, type FillLine, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer, type RunRequest } from "../core";
 
 export type TransportOptions = { signal: AbortSignal; messageId: string; timeZone: string };
 export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections";
@@ -8,7 +8,7 @@ export type Transport = {
   decide(text: string, o: TransportOptions): Promise<Decision>;
   fill(request: { text: string; action: string }, o: TransportOptions): AsyncIterable<FillLine>;
   context(request: { action: string; query: JsonValue | null }, o: TransportOptions): Promise<ContextAnswer>;
-  run(request: { action: string; fields: JsonObject; key: string; text: string }, o: TransportOptions): Promise<RunAnswer>;
+  run(request: Omit<RunRequest, "op" | "timeZone">, o: TransportOptions): Promise<RunAnswer>;
   observe(event: ObserveEvent, o: TransportOptions): Promise<void>;
 };
 
@@ -21,6 +21,11 @@ export class TransportError extends Error {
     this.status = status;
     this.code = code;
   }
+}
+
+export function runFailure(error: unknown): Extract<RunAnswer, { ok: false }> {
+  if (!(error instanceof TransportError) || uncertainStatus(error.status) || error.code === "bad_response" || error.code === "key_conflict") return uncertainRun;
+  return { ok: false, error: "The action did not run." };
 }
 
 const json = z.json();
@@ -36,7 +41,7 @@ const decided = z.object({
   }),
 });
 const contextAnswer = z.object({ context: json, account: z.nullable(z.object({ id: z.string(), label: z.string() })) });
-const runAnswer = z.discriminatedUnion("ok", [z.object({ ok: z.literal(true), result: json }), z.object({ ok: z.literal(false), error: z.string() })]);
+const runAnswer = z.discriminatedUnion("ok", [z.object({ ok: z.literal(true), result: json }), z.object({ ok: z.literal(false), error: z.string(), mayHaveRun: z.optional(z.boolean()) })]);
 const fillLine = z.discriminatedUnion("step", [
   z.object({ step: z.literal("parse"), fields, ms: z.number() }),
   z.object({ step: z.literal("entities"), queries: z.record(z.string(), z.array(z.string())), ms: z.number() }),

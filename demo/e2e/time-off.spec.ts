@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fieldsAfter, tabTo } from "./harness-page";
+import { coalesceMoves, fieldsAfter, pointAt, tabTo } from "./harness-page";
 
 const DATES = "Dates off";
 const day = (page: Page, name: string) => page.getByRole("gridcell", { name: new RegExp(`^${name}`, "u") });
@@ -13,9 +13,8 @@ async function centre(locator: Locator): Promise<{ x: number; y: number }> {
 }
 
 async function press(page: Page, from: Locator, to: Locator): Promise<void> {
-  const start = await centre(from);
+  await pointAt(from);
   const end = await centre(to);
-  await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(end.x, end.y, { steps: 12 });
 }
@@ -115,11 +114,13 @@ for (const [font, spacing] of [["the page's font", "normal"], ["a wide font", "0
     await page.setViewportSize({ width: 375, height: 900 });
     await page.goto("/harness.html?card=time-off");
     await page.addStyleTag({ content: `.to { letter-spacing: ${spacing}; }` });
+    const skips = page.getByText("Skips Christmas Day and New Year's Day");
+    expect(await skips.evaluate((line) => line.scrollWidth <= line.clientWidth && line.scrollHeight <= line.clientHeight)).toBe(true);
     const target = day(page, "Wednesday, December 30");
     const before = await target.boundingBox();
     await press(page, day(page, "Monday, December 28"), target);
     await expect(page.getByText("Uses 3 of your 12 days")).toBeVisible();
-    await expect(page.getByText("Skips Christmas Day and New Year's Day")).toHaveCount(0);
+    await expect(skips).toHaveCount(0);
     expect(await target.boundingBox()).toEqual(before);
     await page.mouse.up();
   });
@@ -169,4 +170,10 @@ test("record mode draws the dates that ran, and nothing moves them", async ({ pa
   await expect(page.getByText("Mon, Dec 21", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Note", { exact: true })).toHaveAttribute("readonly", "");
   await expect(page.getByLabel("Note", { exact: true })).toHaveAttribute("placeholder", "No note");
+});
+
+test("a quick sweep uses the release day even when move events were coalesced", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await coalesceMoves(page);
+  expect(await fieldsAfter(page, "time-off", bySweep, "panel")).toEqual({ from: "2026-12-22", to: "2027-01-08" });
 });

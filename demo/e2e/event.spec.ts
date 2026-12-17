@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fieldsAfter, tabTo, type Size } from "./harness-page";
+import { fieldsAfter, pointAt, tabTo, type Size } from "./harness-page";
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -7,6 +7,7 @@ const EVENT = /^Lunch with Sam/u;
 const event = (page: Page) => page.getByRole("button", { name: EVENT });
 
 async function boxOf(locator: Locator): Promise<Box> {
+  await pointAt(locator);
   const box = await locator.boundingBox();
   if (box === null) throw new Error("The element is not drawn.");
   return box;

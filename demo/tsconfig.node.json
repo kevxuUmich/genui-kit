@@ -10,6 +10,6 @@
       "genui-kit/server/claude": ["../src/server/claude.ts"]
     }
   },
-  "include": ["*.ts", "e2e", "scripts", "test/aliases.test.ts", "test/guide.test.ts"],
+  "include": ["*.ts", "e2e", "visual", "scripts", "test/aliases.test.ts", "test/guide.test.ts"],
   "exclude": ["worker-configuration.d.ts"]
 }

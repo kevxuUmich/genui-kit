@@ -19,6 +19,7 @@ export type Writer = {
   entities(input: WriterInput, ctx: Ctx): Promise<Record<string, string[]> | null>;
   texts(input: WriterInput, ctx: Ctx): Promise<Record<string, string> | null>;
 };
+export type Reconciliation = { status: "succeeded"; result: JsonValue } | { status: "not_run" } | { status: "unknown" };
 export type RecordEntry = { action: string; text: string; fields: JsonObject; result: JsonValue; at: string };
 export type RunLogLine = { org: string; user: string; action: string; account: string | null; key: string; ok: boolean };
 export type Bindings = {
@@ -31,6 +32,7 @@ export type Bindings = {
   lookup?: Record<string, (query: string, ctx: Ctx) => Promise<Candidate[]>>;
   context?: Record<string, (query: JsonValue, ctx: Ctx) => Promise<JsonValue>>;
   run: Record<string, (fields: JsonObject, ctx: Ctx) => Promise<JsonValue>>;
+  reconcile?: Record<string, (fields: JsonObject, ctx: Ctx) => Promise<Reconciliation>>;
   record?(entry: RecordEntry, ctx: Ctx): Promise<void>;
   account?(action: string, ctx: Ctx): Promise<Account | null>;
   allowed?(action: string, ctx: Ctx): Promise<boolean>;

@@ -1,0 +1,191 @@
+.to-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.to-range {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--to-line-2);
+  border-radius: 12px;
+}
+
+.to-range::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  content: "";
+  background: var(--to-line-2);
+}
+
+.to-range:has([aria-pressed="true"])::before {
+  content: none;
+}
+
+.to-edge {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  justify-content: center;
+  min-width: 0;
+  min-height: 58px;
+  margin: -1px;
+  padding: 8px 15px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+}
+
+.to-edge small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--to-ink-3);
+}
+
+.to-edge b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.to-edge b:not([data-empty]) {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  height: 22px;
+}
+
+.to-edge b span {
+  white-space: pre;
+}
+
+.to-edge b span:last-child {
+  order: -1;
+}
+
+@container to (max-width: 260px) {
+  .to-edge {
+    padding-inline: 9px;
+  }
+
+  .to-edge b {
+    font-size: 14px;
+  }
+}
+
+.to-edge b[data-empty] {
+  font-weight: 500;
+  color: var(--to-ink-3);
+}
+
+button.to-edge {
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.to-edge:not([aria-pressed="true"]):hover {
+    background: var(--to-wf);
+  }
+}
+
+button.to-edge[aria-pressed="true"] {
+  background: var(--to-surface);
+  box-shadow: inset 0 0 0 2px var(--to-ink);
+}
+
+button.to-edge:focus-visible {
+  position: relative;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--to-surface), 0 0 0 4px var(--to-accent);
+}
+
+button.to-edge[aria-pressed="true"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--to-ink), 0 0 0 2px var(--to-surface), 0 0 0 4px var(--to-accent);
+}
+
+.to-sum {
+  min-width: 0;
+  min-height: 2lh;
+  margin: 0 2px;
+  color: var(--to-ink-2);
+}
+
+.to-sum p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.to-sum p:first-child {
+  font-weight: 600;
+  color: var(--to-ink);
+}
+
+@container to (max-width: 340px) {
+  .to-sum {
+    min-height: 3lh;
+  }
+
+  .to-sum p + p {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.to-sum[data-over] p:first-child {
+  color: var(--to-warn);
+}
+
+.to-team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--to-ink-2);
+}
+
+.to-team-head {
+  font-weight: 600;
+  color: var(--to-ink);
+}
+
+.to-team ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.to-team li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.to-swatch {
+  width: 12px;
+  height: 4px;
+  background: var(--tone);
+  border-radius: 2px;
+}
+
+.to-mut {
+  color: var(--to-ink-3);
+}

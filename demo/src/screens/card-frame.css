@@ -1,7 +1,10 @@
+@import "./frame-actions.css";
+
 .frame {
   position: relative;
   display: grid;
   container: frame / inline-size;
+  grid-template-columns: minmax(0, 1fr);
   font: 14px/1.5 var(--sans);
   color: var(--ink);
   background: var(--surface);
@@ -72,11 +75,36 @@
 .frame-account {
   min-width: 0;
   margin-left: auto;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 12px;
   color: var(--ink-3);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+@container frame (max-width: 390px) {
+  .frame-head {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 0 10px;
+  }
+
+  .frame-icon {
+    grid-row: 1 / 3;
+  }
+
+  .frame-title {
+    white-space: normal;
+  }
+
+  .frame-account {
+    grid-column: 2 / -1;
+    margin-left: 0;
+  }
+
+  .frame-chip:has(small) {
+    flex-direction: column;
+    width: 100%;
+    border-radius: 10px;
+  }
 }
 
 .frame-body {
@@ -88,6 +116,7 @@
 }
 
 .frame-pick {
+  overflow-wrap: anywhere;
   padding: 0 14px 12px;
 }
 
@@ -109,8 +138,11 @@
 
 .frame-chip {
   display: inline-flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 0 6px;
   align-items: baseline;
+  text-align: left;
+  overflow-wrap: anywhere;
   min-height: 32px;
   padding: 5px 12px;
   font: inherit;
@@ -120,7 +152,7 @@
   cursor: pointer;
   background: var(--surface);
   border: 1px solid var(--line-2);
-  border-radius: 999px;
+  border-radius: 16px;
   transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease);
 }
 
@@ -143,126 +175,6 @@
 
 .frame-error {
   color: var(--warn);
-}
-
-.frame-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  padding: 10px 14px;
-  background: var(--band);
-  border-top: 1px solid var(--line);
-}
-
-.frame-btn {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  height: 32px;
-  padding: 0 12px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  transition: transform 160ms var(--ease), background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
-}
-
-.frame-btn[data-kind="primary"] {
-  color: var(--on-accent);
-  background: var(--accent);
-}
-
-.frame-btn[data-kind="outline"] {
-  color: var(--ink);
-  background: var(--surface);
-  border-color: var(--line-2);
-}
-
-.frame-btn[data-kind="ghost"] {
-  margin-left: auto;
-  color: var(--ink-2);
-  background: transparent;
-}
-
-.frame-btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.frame-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.frame-btn kbd {
-  padding: 2px 5px;
-  font: 500 11px/1.2 var(--mono);
-  color: var(--ink-3);
-  background: var(--wf);
-  border-radius: 4px;
-}
-
-.frame-btn[data-kind="primary"] kbd {
-  color: inherit;
-  background: rgb(255 255 255 / 0.18);
-}
-
-.frame-btn:focus-visible,
-.frame-chip:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .frame-chip:hover {
-    background: var(--accent-soft);
-    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  }
-
-  .frame-btn[data-kind="primary"]:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 88%, var(--ink));
-  }
-
-  .frame-btn[data-kind="outline"]:hover,
-  .frame-btn[data-kind="ghost"]:hover {
-    background: var(--wf);
-  }
-}
-
-@media (pointer: coarse) {
-  .frame-btn {
-    height: 44px;
-  }
-
-  .frame-chip {
-    min-height: 44px;
-  }
-}
-
-@container frame (max-width: 460px) {
-  .frame-foot {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .frame-btn {
-    justify-content: center;
-  }
-
-  .frame-btn[data-kind="primary"] {
-    grid-column: 1 / -1;
-  }
-
-  .frame-btn[data-kind="ghost"] {
-    margin-left: 0;
-  }
-
-  .frame-btn kbd {
-    display: none;
-  }
 }
 
 .frame-preview {
@@ -305,6 +217,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .frame-btn,
+  .frame-chip {
+    transition: none;
+  }
+
   .frame-filling::before {
     animation: none;
   }

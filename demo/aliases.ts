@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 export const SOURCES: Record<string, string> = {
   "genui-kit": "src/core/index.ts",
   "genui-kit/server": "src/server/index.ts",
+  "genui-kit/server/testing": "src/server/testing.ts",
   "genui-kit/server/typesafe": "src/server/typesafe.ts",
   "genui-kit/server/claude": "src/server/claude.ts",
   "genui-kit/react": "src/react/index.ts",

@@ -1,15 +1,18 @@
 import { fillTarget } from "../decide";
+import { validField } from "../fields";
 import type { JsonObject, JsonValue } from "../json";
 import { thresholdsFor } from "../thresholds";
 import type { ActionSpec, GenuiConfig } from "../types";
-import { missingFields } from "./card";
 import type { Card, ComposerState } from "./state";
 
 const visible = (state: ComposerState) => (state.dismissed ? null : state.card);
 
 export function canConfirm(card: Card, config: GenuiConfig): boolean {
   if (card.stage !== "open" && card.stage !== "failed") return false;
-  return card.picks.every((choice) => choice.chosen !== null) && missingFields(card, config).length === 0;
+  const spec = config.actions[card.action];
+  if (!spec || card.picks.some((choice) => choice.chosen === null)) return false;
+  if (Object.keys(card.fields).some((name) => !Object.hasOwn(spec.fields, name))) return false;
+  return Object.entries(spec.fields).every(([name, field]) => validField(field, card.fields[name]));
 }
 
 export function fillWanted(state: ComposerState, config: GenuiConfig): { text: string; action: string; now: boolean } | null {

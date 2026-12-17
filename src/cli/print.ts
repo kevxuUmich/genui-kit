@@ -1,7 +1,7 @@
 import type { JsonValue } from "../core";
 
 export type Row = { text: string; expect: string; action: string; p: number; margin: number; model: string };
-export type FieldResult = { field: string; matched: boolean; got: JsonValue; expected: JsonValue; picks: string[] };
+export type FieldResult = { field: string; matched: boolean; got: JsonValue; expected: JsonValue; picks: string[]; expectedPicks: string[] };
 
 const two = (n: number) => n.toFixed(2);
 const widest = (values: string[]) => Math.max(0, ...values.map((value) => value.length));
@@ -32,6 +32,7 @@ export function fieldLines(text: string, action: string, results: FieldResult[])
   const line = (result: FieldResult) => {
     const notes = [
       result.matched ? null : `expected ${JSON.stringify(result.expected)}`,
+      result.matched || result.expectedPicks.length === 0 ? null : `expected picks ${result.expectedPicks.join(", ")}`,
       result.picks.length === 0 ? null : `left to pick from ${result.picks.join(", ")}`,
     ].filter((note) => note !== null);
     return ["", result.field.padEnd(field), result.matched ? "match" : "miss ", JSON.stringify(result.got), ...notes].join("  ").trimEnd();

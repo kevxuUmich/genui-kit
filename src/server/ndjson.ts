@@ -30,7 +30,7 @@ export function channel<T>() {
       queue.push(item);
       nudge();
     },
-    close() {
+    close: () => {
       open = false;
       nudge();
     },

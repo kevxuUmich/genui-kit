@@ -99,3 +99,53 @@ test("a fill that has begun live stays live, and a request the composer cancels 
   await expect(t.decide("hi", { signal: cancel.signal, messageId: "m2", timeZone: "UTC" })).rejects.toThrow("cancelled");
   expect([t.pathOf("m1"), t.pathOf("m2")]).toEqual(["live", "live"]);
 });
+
+test("a missing live run receipt cannot turn into a second, local run, even after the route switches", async () => {
+  const live = fake("model", LIVE);
+  const local = fake("offline", LOCAL);
+  const clock = gates();
+  const t = demoTransport(live, local, { wait: clock.wait });
+  const request = { key: "submitted-key", text: "send", action: "send_email", fields: {} };
+  const options = { signal, messageId: "m1", timeZone: "UTC" };
+  live.run.mockReturnValueOnce(never());
+  const pending = t.run(request, options);
+  clock.lapse(0);
+  await expect(pending).rejects.toMatchObject({ status: 408 });
+  live.decide.mockRejectedValueOnce(new TransportError(429, "cap"));
+  await decide(t, "hi there", "m1");
+  await expect(t.run(request, options)).resolves.toEqual({ ok: true, result: "model" });
+  expect(local.run).not.toHaveBeenCalled();
+});
+
+test("a live run refusal or ambiguous failure reaches the person without replay", async () => {
+  const live = fake("model", LIVE);
+  const local = fake("offline", LOCAL);
+  const t = demoTransport(live, local);
+  for (const error of [new TransportError(403, "forbidden"), new TransportError(503, "server"), new TypeError("offline")]) {
+    live.run.mockRejectedValueOnce(error);
+    const request = { key: error.message, text: "send", action: "send_email", fields: {} };
+    await expect(t.run(request, { signal, messageId: "m1", timeZone: "UTC" })).rejects.toBe(error);
+  }
+  expect(local.run).not.toHaveBeenCalled();
+});
+
+test("a canceled decision and fill cannot switch a message to local when the provider never replies", async () => {
+  const live = fake("model", LIVE);
+  const local = fake("offline", LOCAL);
+  const clock = gates();
+  const transport = demoTransport(live, local, { wait: clock.wait });
+  live.decide.mockReturnValueOnce(never());
+  live.fill.mockReturnValueOnce(stalled());
+  const controller = new AbortController();
+  const options = { signal: controller.signal, messageId: "draft", timeZone: "UTC" };
+  const deciding = transport.decide("email Sam", options);
+  const reading = transport.fill({ text: "email Sam", action: "send_email" }, options)[Symbol.asyncIterator]().next();
+  controller.abort();
+  clock.lapse(0);
+  clock.lapse(1);
+  const outcomes = await Promise.allSettled([deciding, reading]);
+  expect(outcomes).toMatchObject([{ status: "rejected", reason: { name: "AbortError" } }, { status: "rejected", reason: { name: "AbortError" } }]);
+  expect(transport.pathOf("draft")).toBe("live");
+  expect(local.decide).not.toHaveBeenCalled();
+  expect(local.fill).not.toHaveBeenCalled();
+});

@@ -36,7 +36,8 @@ export function useSweep(onSweep: (sweep: Sweep) => void, onTap: (day: string) =
     const now = live.current;
     if (now?.pointer !== event.pointerId) return;
     hold(null);
-    if (now.moved) onSweep({ anchor: now.anchor, over: now.over });
+    const over = dayAt(event) ?? now.over;
+    if (now.moved || over !== now.anchor) onSweep({ anchor: now.anchor, over });
     else onTap(now.anchor);
   };
   const onPointerCancel: Handler = (event) => {

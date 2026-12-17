@@ -3,15 +3,9 @@ import { vi } from "vitest";
 import type { Candidate, ContextAnswer, CorrectionStore, Decision, FillLine, GenuiConfig, JsonObject, JsonValue, RunAnswer } from "../../src/core";
 import { useComposer, type Transport } from "../../src/react";
 import { config } from "../fixtures/config";
+import { deferred, type Deferred } from "../schedule";
 
 type Options = Parameters<typeof useComposer>[0];
-export type Deferred<T> = { promise: Promise<T>; resolve(value: T): void; reject(error: unknown): void };
-
-export function deferred<T>(): Deferred<T> {
-  const box: { resolve?: (value: T) => void; reject?: (error: unknown) => void } = {};
-  const promise = new Promise<T>((resolve, reject) => Object.assign(box, { resolve, reject }));
-  return { promise, resolve: (value) => box.resolve?.(value), reject: (error) => box.reject?.(error) };
-}
 
 export function lineStream() {
   const queue: FillLine[] = [];

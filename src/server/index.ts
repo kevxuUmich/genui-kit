@@ -6,12 +6,13 @@ export type {
   Classifier,
   Ctx,
   Identity,
+  Reconciliation,
   RecordEntry,
   RunLogLine,
   Writer,
   WriterInput,
 } from "./bindings";
-export { ConfigError, WriterAuthError } from "./errors";
+export { ConfigError, RunNotStartedError, WriterAuthError } from "./errors";
 export { createHandler } from "./handler";
 export { classifyInput } from "./ops/decide";
 export { fieldsSchema, jsonValue, requestSchema } from "./schemas";

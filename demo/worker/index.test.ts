@@ -51,7 +51,7 @@ test("the route logs no text", async () => {
   const at = origin();
   const env = envWith(KEYS);
   await (await worker.fetch(post(at, { op: "decide", text: TEXT, timeZone: "UTC" }), env)).text();
-  await (await worker.fetch(post(at, { op: "fill", text: TEXT, action: "send_email", timeZone: "UTC" }), env)).text();
+  await (await worker.fetch(post(at, { op: "fill", text: TEXT, action: "send_email", timeZone: "UTC" }), env)).arrayBuffer();
   expect(asked.filter((body) => body.includes(MARK)).length).toBeGreaterThanOrEqual(2);
   expect(lines.filter((line) => line.includes("failed")).length).toBeGreaterThanOrEqual(2);
   expect(lines.filter((line) => line.includes(MARK))).toEqual([]);

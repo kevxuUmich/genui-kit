@@ -1,0 +1,114 @@
+.mail-empty {
+  margin: 0;
+  color: var(--mail-ink-3);
+}
+
+.mail-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mail-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 4px 2px 3px;
+  font-size: 13px;
+  background: var(--mail-surface-2);
+  border: 1px solid var(--mail-line);
+  border-radius: 14px;
+  transition: opacity 180ms var(--mail-ease), transform 180ms var(--mail-ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.mail-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--mail-on-tone);
+  background: var(--mail-tone-0);
+  border-radius: 50%;
+}
+
+.mail-avatar[data-tone="1"] { background: var(--mail-tone-1); }
+.mail-avatar[data-tone="2"] { background: var(--mail-tone-2); }
+.mail-avatar[data-tone="3"] { background: var(--mail-tone-3); }
+.mail-avatar[data-tone="4"] { background: var(--mail-tone-4); }
+.mail-avatar[data-tone="5"] { background: var(--mail-tone-5); }
+
+.mail-identity {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@container mail (max-width: 340px) {
+  .mail-row:has(.mail-people) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+.mail-name {
+  font-weight: 500;
+}
+
+.mail-address {
+  font-size: 12px;
+  color: var(--mail-ink-3);
+}
+
+.mail-x {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--mail-ink-3);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--mail-ease);
+}
+
+.mail-x::before {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+
+.mail-x:active {
+  transform: scale(0.92);
+}
+
+.mail-x:focus-visible {
+  outline: 2px solid var(--mail-accent);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mail-x:hover {
+    color: var(--mail-ink);
+    background: var(--mail-wf-2);
+  }
+}

@@ -1,5 +1,5 @@
-import type { JsonObject } from "genui-kit";
-import { usePreview, type Transport } from "genui-kit/react";
+import { uncertainRun, type JsonObject, type RunAnswer } from "genui-kit";
+import { runFailure, usePreview, type Transport } from "genui-kit/react";
 import { useId, useRef, useState, type MouseEvent, type ReactElement, type TransitionEvent } from "react";
 import config from "../genui.config";
 import { lookAlikes } from "../look-alikes";
@@ -13,7 +13,6 @@ type Props = { transport: Transport; onDone: (entry: Entry) => void };
 type CardProps = { item: Approval; transport: Transport; going: boolean; onDone: (entry: Entry, how: How) => void; onGone: () => void };
 
 const ITEMS = approvals(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
-const RUN_FAILED = "That didn't go through. Try again.";
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const howOf = (event: MouseEvent<HTMLButtonElement>): How => (!event.isTrusted ? null : event.detail === 0 ? "keyboard" : "pointer");
@@ -57,26 +56,30 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
   const lookAlike = lookAlikes[toolOf(item.action)];
   const [said, setSaid] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [key] = useState(() => crypto.randomUUID());
+  const [failure, setFailure] = useState<Extract<RunAnswer, { ok: false }> | null>(null);
+  const uncertain = failure?.mayHaveRun === true;
+  const frozen = busy || uncertain;
   const changed = changedText(preview.changes);
   const { fields, context } = preview.props;
   const set = (patch: Partial<JsonObject>) => {
+    if (frozen) return;
     const sentence = lookAlike?.describe(defined(patch), fields, context) ?? "";
     if (sentence) setSaid(sentence);
     preview.props.set(patch);
   };
   const confirm = async (how: How) => {
     setBusy(true);
-    setError(null);
-    const request = { action: item.action, fields, key: crypto.randomUUID(), text: item.heading };
-    const answer = await transport.run(request, { signal: new AbortController().signal, messageId: crypto.randomUUID(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).catch(() => null);
-    if (answer?.ok === true) {
+    const check = uncertain ? { checkOnly: true as const } : {};
+    const request = { action: item.action, fields, key, text: item.heading, ...check };
+    const answer = await transport.run(request, { signal: new AbortController().signal, messageId: key, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).catch(runFailure);
+    if (answer.ok) {
       const meta = `${item.tool}${preview.account ? ` as ${preview.account.label}` : ""} · nothing was sent`;
       onDone({ kind: "ran", title: titleOf(item, fields), detail: changed, meta }, how);
       return;
     }
     setBusy(false);
-    setError(RUN_FAILED);
+    setFailure(uncertain && answer.mayHaveRun !== false ? uncertainRun : answer);
   };
   const ask = (how: How) => {
     onDone({ kind: "sent", title: "Sent to the agent", detail: item.heading, meta: changed ?? "The card as the agent drafted it" }, how);
@@ -98,13 +101,13 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
               </span>
             </span>
           </header>
-          {lookAlike ? <lookAlike.Card {...preview.props} set={set} size="card" /> : null}
+          {lookAlike ? <lookAlike.Card {...preview.props} mode={frozen ? "record" : preview.props.mode} set={set} size="card" /> : null}
           {item.was || item.note ? <p className="dc-n">{item.was ? <>Was {item.was}. </> : null}{item.note}</p> : null}
           {changed ? <p className="dc-n dc-changed">{changed}</p> : null}
-          {error ? <p className="dc-n dc-error" role="alert">{error}</p> : null}
+          {failure ? <p className="dc-n dc-error" role="alert">{failure.error}</p> : null}
           <div className="dc-f">
-            <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(howOf(event)); }}>Confirm</button>
-            <button type="button" className="btn" data-kind="ghost" disabled={busy} onClick={(event) => { ask(howOf(event)); }}>Ask agent</button>
+            <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(howOf(event)); }}>{uncertain ? "Check status" : "Confirm"}</button>
+            <button type="button" className="btn" data-kind="ghost" disabled={frozen} onClick={(event) => { ask(howOf(event)); }}>Ask agent</button>
           </div>
           <p className="sr" aria-live="polite">{said}</p>
         </div>

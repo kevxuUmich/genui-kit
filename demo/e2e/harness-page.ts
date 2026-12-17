@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 declare global {
   interface Window {
@@ -25,3 +25,18 @@ export async function tabTo(page: Page, role: "button" | "textbox" | "grid", nam
 }
 
 export const caretOf = (page: Page, label: string) => page.getByLabel(label, { exact: true }).evaluate((element) => (element as HTMLInputElement).selectionStart);
+
+export async function pointAt(locator: Locator) {
+  await expect.poll(async () => {
+    await locator.hover();
+    return locator.evaluate((element) => element.matches(":hover"));
+  }, { message: "The browser must hit the target before starting a drag." }).toBe(true);
+}
+
+export async function coalesceMoves(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener("pointermove", (event) => {
+      if (event.buttons === 1) event.stopImmediatePropagation();
+    }, { capture: true });
+  });
+}

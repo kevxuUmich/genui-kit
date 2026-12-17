@@ -17,17 +17,25 @@ export type DecideMemory = {
 export const initialMemory: DecideMemory = { ui: { kind: "input" }, challenger: null, forcedText: null };
 
 export function levenshtein(a: string, b: string): number {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const shorter = Math.min(a.length, b.length);
+  let start = 0;
+  while (start < shorter && a.charCodeAt(start) === b.charCodeAt(start)) start++;
+  let end = 0;
+  while (end < shorter - start && a.charCodeAt(a.length - end - 1) === b.charCodeAt(b.length - end - 1)) end++;
+  if (start + end === shorter) return Math.abs(a.length - b.length);
+  return editDistance(a.slice(start, a.length - end), b.slice(start, b.length - end));
+}
+
+function editDistance(a: string, b: string): number {
+  let prev = Uint32Array.from({ length: b.length + 1 }, (_, i) => i);
+  let cur = new Uint32Array(prev.length);
   for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
+    cur[0] = i;
     for (let j = 1; j <= b.length; j++) {
       const substitution = (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1);
       cur[j] = Math.min((prev[j] ?? 0) + 1, (cur[j - 1] ?? 0) + 1, substitution);
     }
-    prev = cur;
+    [prev, cur] = [cur, prev];
   }
   return prev[b.length] ?? 0;
 }

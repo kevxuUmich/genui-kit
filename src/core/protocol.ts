@@ -5,7 +5,7 @@ export type Op = "decide" | "fill" | "context" | "run" | "observe";
 export type DecideRequest = { op: "decide"; text: string; timeZone: string };
 export type FillRequest = { op: "fill"; text: string; action: string; timeZone: string };
 export type ContextRequest = { op: "context"; action: string; query: JsonValue | null; timeZone: string };
-export type RunRequest = { op: "run"; action: string; fields: JsonObject; key: string; text: string; timeZone: string };
+export type RunRequest = { op: "run"; action: string; fields: JsonObject; key: string; text: string; timeZone: string; checkOnly?: true | undefined };
 export type ObserveEvent = {
   messageId: string;
   action: string;
@@ -25,7 +25,9 @@ export type FillLine =
   | { step: "lookup"; field: string; query: string; value?: Candidate; candidates?: Candidate[]; miss?: true; ms: number }
   | { step: "texts"; fields: JsonObject; ms: number }
   | { step: "end"; complete: boolean; missing: string[]; picks: string[] };
-export type RunAnswer = { ok: true; result: JsonValue } | { ok: false; error: string };
+export const uncertainRun = Object.freeze({ ok: false, error: "The action may have run. Check before you try again.", mayHaveRun: true } as const);
+export const uncertainStatus = (status: number) => status === 408 || status >= 500;
+export type RunAnswer = { ok: true; result: JsonValue } | { ok: false; error: string; mayHaveRun?: boolean | undefined };
 export type RouteError = {
-  error: "limit" | "cap" | "unauthorized" | "forbidden" | "bad_request" | "too_large" | "unsupported" | "server";
+  error: "limit" | "cap" | "unauthorized" | "forbidden" | "bad_request" | "too_large" | "unsupported" | "key_conflict" | "server";
 };

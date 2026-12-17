@@ -56,7 +56,7 @@ export function Slot({ composer, quiet }: { composer: Kit; quiet: boolean }): Re
 }
 
 export function ComposerBox({ composer, label, placeholder, tools, field, onTake }: BoxProps): ReactElement {
-  const running = composer.card?.stage === "running";
+  const running = composer.card?.stage === "running" || composer.card?.errorCode === "may_have_run";
   return (
     <div className="composer">
       <textarea

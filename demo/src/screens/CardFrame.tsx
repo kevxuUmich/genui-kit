@@ -1,5 +1,5 @@
 import { isJsonObject, type JsonObject, type JsonValue } from "genui-kit";
-import { FieldPreview, type CardView, type Composer } from "genui-kit/react";
+import { FieldPreview, type CardView, type Composer, type OpenPick } from "genui-kit/react";
 import { useId, useState, type ReactElement } from "react";
 import { lookAlikes } from "../look-alikes";
 import { ActionIcon } from "./ActionIcon";
@@ -40,7 +40,7 @@ export function CardFrame({ view, composer, size, quiet = false }: FrameProps): 
         )}
       </div>
       {size === "card" ? <Offer view={view} composer={composer} /> : null}
-      <Picks view={view} composer={composer} />
+      {view.picks.map((pick) => <PickGroup key={JSON.stringify([pick.field, pick.query])} action={view.action} pick={pick} composer={composer} />)}
       {size === "card" && open && view.missing.length > 0 ? <p className="frame-note">Still to fill: {view.missing.map((field) => fieldLabel(view.action, field)).join(", ")}</p> : null}
       {view.error ? <p className="frame-note frame-error" role="alert">{view.error}</p> : null}
       {size === "card" && view.stage === "done" ? <p className="frame-note">{resultOf(view.result)}</p> : null}
@@ -52,7 +52,7 @@ export function CardFrame({ view, composer, size, quiet = false }: FrameProps): 
 
 function Offer({ view, composer }: { view: CardView; composer: FrameComposer }): ReactElement | null {
   const { offer } = view;
-  if (offer === null) return null;
+  if (offer === null || view.errorCode === "may_have_run") return null;
   return (
     <div className="frame-pick" role="group" aria-label="Or">
       <p className="frame-ask" aria-hidden="true">Or</p>
@@ -63,32 +63,33 @@ function Offer({ view, composer }: { view: CardView; composer: FrameComposer }):
   );
 }
 
-function Picks({ view, composer }: { view: CardView; composer: FrameComposer }): ReactElement[] {
+function PickGroup({ action, pick, composer }: { action: string; pick: OpenPick; composer: FrameComposer }): ReactElement {
   const id = useId();
-  return view.picks.map((pick) => (
-    <div key={pick.field} className="frame-pick" role="group" aria-labelledby={`${id}-${pick.field}`}>
-      <p className="frame-ask" id={`${id}-${pick.field}`}>{fieldLabel(view.action, pick.field)}: which “{pick.query}”?</p>
+  return (
+    <div className="frame-pick" role="group" aria-labelledby={id}>
+      <p className="frame-ask" id={id}>{fieldLabel(action, pick.field)}: which “{pick.query}”?</p>
       <div className="frame-chips">
         {pick.candidates.map((candidate) => (
-          <button key={candidate.id} type="button" className="frame-chip" onClick={() => { composer.pick(pick.field, candidate); }}>
+          <button key={candidate.id} type="button" className="frame-chip" onClick={() => { composer.pick(pick.field, candidate, pick.query); }}>
             {candidate.label} <small>{candidate.detail}</small>
           </button>
         ))}
       </div>
     </div>
-  ));
+  );
 }
 
 function Actions({ view, composer, open }: { view: CardView; composer: FrameComposer; open: boolean }): ReactElement {
+  const uncertain = view.errorCode === "may_have_run";
   return (
     <div className="frame-foot">
       {view.stage === "shown" ? (
         <button type="button" className="frame-btn" data-kind="primary" onClick={composer.review}>Review <kbd aria-hidden="true">⏎</kbd></button>
       ) : null}
       {open ? (
-        <button type="button" className="frame-btn" data-kind="primary" disabled={!view.canConfirm} onClick={composer.confirm}>{view.label} <kbd aria-hidden="true">⏎</kbd></button>
+        <button type="button" className="frame-btn" data-kind="primary" disabled={!view.canConfirm} onClick={composer.confirm}>{uncertain ? "Check status" : view.label} <kbd aria-hidden="true">⏎</kbd></button>
       ) : null}
-      {view.stage === "done" ? null : (
+      {view.stage === "done" || uncertain || view.stage === "running" ? null : (
         <button type="button" className="frame-btn" data-kind="outline" onClick={composer.sendToAgent}>Send to agent <kbd aria-hidden="true">{MOD} ⏎</kbd></button>
       )}
       {view.stage === "running" ? null : (

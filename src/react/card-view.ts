@@ -38,7 +38,7 @@ export function cardView(card: Card, config: GenuiConfig, dispatch: (event: Comp
       fields: card.fields,
       context: card.context,
       set: (patch) => { dispatch({ type: "set", patch: present(patch) }); },
-      mode: card.stage === "done" ? "record" : "compose",
+      mode: card.stage === "done" || card.stage === "running" || card.errorCode === "may_have_run" ? "record" : "compose",
     },
     picks: card.picks.filter((choice) => choice.chosen === null).map(({ field, query, candidates }) => ({ field, query, candidates })),
     missing: missingFields(card, config),

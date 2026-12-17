@@ -6,6 +6,8 @@ import type { MessageFields } from "../cards/message/logic";
 import type { IssueFields } from "../cards/issue/logic";
 import type { TimeOffFields } from "../cards/time-off/logic";
 import config from "../src/genui.config";
+import { scenario } from "../src/harness/scenarios";
+import { cards as visualCards, examples, nameOf } from "../visual/cases";
 
 type Fixture = { fields: JsonObject; context: JsonValue | undefined };
 type Actions = typeof config.actions;
@@ -26,8 +28,11 @@ const fixtures = import.meta.glob<Fixture>("../cards/*/fixture.ts", { eager: tru
 const cardFolders = () => Object.keys(cards).map((path) => path.split("/")[2] ?? path);
 const fixtureOf = (kind: string) => fixtures[`../cards/${kind}/fixture.ts`];
 
-test("the demo has cards", () => {
-  expect(cardFolders()).toEqual(expect.arrayContaining(["mail", "message", "event", "time-off", "issue"]));
+test("every action and card has a matching visual and accessibility fixture", () => {
+  expect(cardFolders().sort()).toEqual(visualCards.toSorted());
+  const actions = visualCards.map((card) => scenario(new URLSearchParams({ card })).card?.action);
+  expect(actions.sort()).toEqual(Object.keys(config.actions).sort());
+  expect(new Set(examples.map(nameOf)).size).toBe(examples.length);
 });
 
 test.each(cardFolders())("%s: its fixture round-trips through JSON", (kind) => {

@@ -1,0 +1,247 @@
+.to-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 32px;
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.to-month {
+  --to-cell: min(44px, 100cqw / 7);
+
+  display: grid;
+  row-gap: 2px;
+  align-content: start;
+  container: to-month / inline-size;
+}
+
+.to-month-name {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.to-weekdays,
+.to-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.to-weekdays span {
+  font-size: 12px;
+  line-height: 26px;
+  color: var(--to-ink-3);
+  text-align: center;
+}
+
+.to-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--to-cell);
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.to-grid:not([role="grid"]) .to-day {
+  cursor: default;
+}
+
+.to-day::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+}
+
+.to-day[data-in]::before {
+  background: var(--to-band);
+}
+
+.to-day[data-edge="from"]::before {
+  left: 50%;
+}
+
+.to-day[data-edge="to"]::before {
+  right: 50%;
+}
+
+.to-day[data-row-start]::before {
+  border-radius: 999px 0 0 999px;
+}
+
+.to-day[data-row-end]::before {
+  border-radius: 0 999px 999px 0;
+}
+
+.to-day[data-row-start][data-row-end]::before {
+  border-radius: 999px;
+}
+
+.to-day:is([data-edge="both"], [data-edge="from"][data-row-end], [data-edge="to"][data-row-start])::before {
+  content: none;
+}
+
+.to-num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--to-cell);
+  height: var(--to-cell);
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 50%;
+}
+
+.to-day[data-weekend] .to-num {
+  color: var(--to-ink-3);
+}
+
+.to-day[data-edge] .to-num {
+  color: var(--to-surface);
+  background: var(--to-ink);
+}
+
+.to-day[data-holiday] .to-num::after {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  content: "";
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.to-day[aria-disabled="true"] {
+  cursor: default;
+}
+
+.to-day[aria-disabled="true"] .to-num {
+  color: color-mix(in srgb, var(--to-ink-3) 55%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .to-grid[role="grid"] .to-day:not([aria-disabled="true"], [data-edge]):hover .to-num {
+    box-shadow: inset 0 0 0 1.5px var(--to-ink);
+  }
+}
+
+.to-grid:focus-visible .to-day[data-active] {
+  z-index: 1;
+}
+
+.to-grid:focus-visible .to-day[data-active] .to-num {
+  box-shadow: 0 0 0 2px var(--to-surface), 0 0 0 4px var(--to-accent);
+}
+
+.to[data-size="card"] .to-month + .to-month {
+  display: none;
+}
+
+@container to-cal (min-width: 520px) {
+  .to[data-size="card"] .to-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .to[data-size="card"] .to-month + .to-month {
+    display: grid;
+  }
+}
+
+.to[data-size="panel"] .to-grid {
+  row-gap: 14px;
+}
+
+.to[data-size="panel"] .to-month {
+  --to-cell: 42px;
+
+  row-gap: 0;
+}
+
+.to[data-size="panel"] .to-month-name {
+  justify-items: start;
+  padding-left: 2px;
+}
+
+.to[data-size="panel"] .to-nav[data-dir="prev"] {
+  right: 32px;
+  left: auto;
+}
+
+.to[data-size="panel"] .to-weekdays span {
+  padding-left: 9px;
+  text-align: left;
+}
+
+.to[data-size="panel"] .to-week {
+  border-top: 1px solid var(--to-line);
+}
+
+.to[data-size="panel"] .to-week:last-child {
+  border-bottom: 1px solid var(--to-line);
+}
+
+.to[data-size="panel"] .to-week > * + * {
+  border-left: 1px solid var(--to-line);
+}
+
+.to[data-size="panel"] .to-day {
+  place-items: start;
+  padding: 5px 0 0 5px;
+}
+
+.to[data-size="panel"] .to-num {
+  width: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.to[data-size="panel"] .to-day[data-holiday] .to-num::after {
+  top: 50%;
+  bottom: auto;
+  left: 100%;
+  margin: -2px 0 0 4px;
+  background: var(--to-ink-2);
+}
+
+.to[data-size="panel"] .to-day::before {
+  border-radius: 0;
+}
+
+.to[data-size="panel"] .to-day[data-in]::before {
+  right: 0;
+  left: 0;
+  content: "";
+  background: color-mix(in srgb, var(--to-accent) 9%, transparent);
+}
+
+.to-out {
+  position: absolute;
+  right: 0;
+  bottom: calc(5px + var(--lane) * 7px);
+  left: -1px;
+  height: 4px;
+  pointer-events: none;
+  background: var(--tone);
+}
+
+.to-out[data-start] {
+  left: 4px;
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+}
+
+.to-out[data-end] {
+  right: 4px;
+  border-top-right-radius: 2px;
+  border-bottom-right-radius: 2px;
+}

@@ -9,7 +9,7 @@ export default defineConfig({
     projects: [
       { test: { name: "package", include: ["test/**/*.test.ts"], environment: "node" } },
       { test: { name: "react", include: ["test/react/**/*.test.tsx"], environment: "happy-dom", setupFiles: ["test/react/setup.ts"] } },
-      { test: { name: "rules", include: ["eslint-rules/**/*.test.mjs"] } },
+      { test: { name: "rules", include: ["eslint-rules/**/*.test.mjs", "scripts/**/*.test.mjs"] } },
       {
         test: { name: "demo", include: ["demo/**/*.test.ts"], exclude: [...configDefaults.exclude, "demo/worker/**"], environment: "node" },
         resolve: { alias: viteAliases },

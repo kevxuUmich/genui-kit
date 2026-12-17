@@ -10,6 +10,10 @@ export class ConfigError extends Error {
   }
 }
 
+export class RunNotStartedError extends Error {
+  override name = "RunNotStartedError";
+}
+
 export class WriterAuthError extends Error {
   constructor(message = "The writer's credential was refused.") {
     super(message);

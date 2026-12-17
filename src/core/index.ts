@@ -1,5 +1,6 @@
 export { attachment, canConfirm, contextQueryOf, fillWanted } from "./composer/view";
-export { hasValue, missingFields } from "./composer/card";
+export { hasValue, validField } from "./fields";
+export { missingFields } from "./composer/card";
 export { keyIntent } from "./composer/keys";
 export type { KeyInfo, KeyIntent } from "./composer/keys";
 export { messageEndsOnClear, reduce } from "./composer/reduce";
@@ -44,6 +45,7 @@ export type {
   RunRequest,
   StepName,
 } from "./protocol";
+export { uncertainRun, uncertainStatus } from "./protocol";
 export { rankCandidates } from "./rank";
 export { changesBetween, fieldsFromSchema } from "./schema-fields";
 export type { Change, PreviewRow } from "./schema-fields";

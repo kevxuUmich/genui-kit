@@ -45,3 +45,19 @@ test("a plural matches its singular", () => {
 test("a contraction's lone letters match nothing", () => {
   expect(tiny({ done: ["it's done"] })("what's new").action).toBe("none");
 });
+
+test("leading negations and questions do not trigger a command, even when it is a pin", () => {
+  for (const prefix of ["Please, don’t", "DO NOT", "don't", "Could you please not", "How do I", "Did you", "Have you already"]) {
+    expect(decide(`${prefix} send an email to Dana?`).action, prefix).toBe("none");
+  }
+  expect(decide("send an email saying don't send the Q3 deck").action).toBe("send_email");
+  expect(decide("tell the team how to do the build").action).toBe("post_message");
+});
+
+test("a config can explicitly recognize help requests and negative commands", () => {
+  const match = tiny({ help: ["how do I email"], stop: ["do not email"], send: ["email"] });
+  expect(match("how can I email Dana?").action).toBe("help");
+  expect(match("please don't email Dana").action).toBe("stop");
+  expect(match("could you email Dana?").action).toBe("send");
+  expect(match("how do I print?").action).toBe("none");
+});

@@ -1,6 +1,7 @@
-import { createOfflineMatcher, LRU, normalise, type DecideRequest, type Decision, type GenuiConfig } from "../../core";
+import { createOfflineMatcher, normalise, type DecideRequest, type Decision, type GenuiConfig } from "../../core";
 import type { ClassifyAnswer, ClassifyInput, Classifier, Ctx } from "../bindings";
 import { failureLog, json, type FailureLog } from "../errors";
+import { createMemo } from "../memo";
 
 function fromAnswer(answer: ClassifyAnswer): Decision {
   const [action = "none"] = Object.entries(answer.probabilities).reduce<[string, number] | []>(
@@ -30,16 +31,14 @@ async function ask(classifier: Classifier | undefined, input: ClassifyInput, ctx
 
 export function createDecide(config: GenuiConfig, classifier: Classifier | undefined) {
   const offline = createOfflineMatcher(config);
-  const cache = new LRU<string, Decision>(1000);
+  const memo = createMemo<Decision | null>(1000);
   const log = failureLog();
   return async (request: DecideRequest, ctx: Ctx): Promise<Response> => {
-    const key = [ctx.org, normalise(request.text)].join("\u0000");
-    const cached = cache.get(key);
-    if (cached) return json(200, { decision: cached });
-    const answer = await ask(classifier, classifyInput(config, request.text), ctx, log);
-    if (!answer) return json(200, { decision: offline(request.text) });
-    const decision = fromAnswer(answer);
-    cache.set(key, decision);
-    return json(200, { decision });
+    if (ctx.signal.aborted) return json(200, { decision: offline(request.text) });
+    const decision = await memo([ctx.org, normalise(request.text)], ctx.signal, async () => {
+      const answer = await ask(classifier, classifyInput(config, request.text), ctx, log);
+      return answer ? fromAnswer(answer) : null;
+    });
+    return json(200, { decision: decision ?? offline(request.text) });
   };
 }

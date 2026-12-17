@@ -21,9 +21,16 @@ function token(word: string): string {
   return word;
 }
 
-const contentWords = (phrase: string) => [
-  ...new Set(words(phrase).filter((word) => !STOPWORDS.has(word) && (word.length > 1 || /\d/u.test(word))).map(token)),
-];
+const NEGATIVE = /^(?:(?:can|could|would|will) you )?(?:please )?(?:do not|don ?t|not|never)\b/u;
+const QUESTION = /^(?:how (?:do i|can i|to|much|many)|(?:did|have) (?:you|we|i)|(?:what|where|when|why|who) (?:is|was|are|were|did|has|have|does|do|can|will))\b/u;
+
+function phraseOf(text: string) {
+  const phrase = words(text).join(" ");
+  const prefix = NEGATIVE.test(phrase) ? NEGATIVE : QUESTION.test(phrase) ? QUESTION : null;
+  const rest = prefix ? phrase.replace(prefix, "") : phrase;
+  const content = rest.split(" ").filter((word) => !STOPWORDS.has(word) && (word.length > 1 || /\d/u.test(word)));
+  return { prefix, tokens: [...new Set(content.map(token))] };
+}
 
 function phraseScore(said: Set<string>, phrase: string[]): number {
   const found = phrase.filter((word) => said.has(word)).length;
@@ -38,13 +45,14 @@ export function createOfflineMatcher(
   const noneScore = options.noneScore ?? 0.22;
   const phrases = Object.entries(config.actions).map(([id, spec]) => ({
     id,
-    phrases: [...spec.examples, ...(spec.pins ?? []), spec.criterion].map(contentWords).filter((p) => p.length > 0),
+    phrases: [...spec.examples, ...(spec.pins ?? []), spec.criterion].map(phraseOf).filter((p) => p.tokens.length > 0),
   }));
   return (text) => {
-    const said = new Set(contentWords(text));
+    const { prefix, tokens } = phraseOf(text);
+    const said = new Set(tokens);
     const scores: [string, number][] = [
       ["none", noneScore],
-      ...phrases.map(({ id, phrases: list }): [string, number] => [id, Math.max(0, ...list.map((p) => phraseScore(said, p)))]),
+      ...phrases.map(({ id, phrases: list }): [string, number] => [id, Math.max(0, ...list.map((p) => p.prefix === prefix ? phraseScore(said, p.tokens) : 0))]),
     ];
     const top = Math.max(...scores.map(([, score]) => score));
     const weights = scores.map(([id, score]): [string, number] => [id, Math.exp((score - top) / temperature)]);

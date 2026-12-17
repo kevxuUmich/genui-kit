@@ -1,0 +1,53 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { build } from "esbuild";
+import pkg from "../package.json" with { type: "json" };
+import { totalGzip } from "./limits.mjs";
+
+const root = join(import.meta.dirname, "..");
+const limits = {
+  ".": 7_300,
+  "./react": 19_000,
+  "./server": 39_000,
+  "./server/testing": 41_000,
+  "./server/claude": 103_000,
+  "./server/typesafe": 700,
+};
+
+async function bundled(entry) {
+  const { outputFiles } = await build({
+    absWorkingDir: root,
+    entryPoints: [entry],
+    outdir: "out",
+    write: false,
+    bundle: true,
+    minify: true,
+    format: "esm",
+    platform: "browser",
+    target: "es2022",
+    external: Object.keys(pkg.peerDependencies),
+  });
+  return outputFiles.map((file) => file.contents);
+}
+
+function assets(folder, pattern) {
+  const dir = join(root, "demo/dist", folder);
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && pattern.test(entry.name))
+    .map((entry) => readFileSync(join(entry.parentPath, entry.name)));
+}
+
+export async function bundles() {
+  if (existsSync(join(root, "demo/dist/client/harness.html"))) throw new Error("Build the production demo without GENUI_HARNESS before measuring.");
+  const size = (name, chunks, limit) => ({ name, actual: totalGzip(chunks), limit, unit: "gzip bytes" });
+  const entries = await Promise.all(Object.entries(pkg.exports).map(async ([name, entry]) => {
+    const label = name === "." ? pkg.name : pkg.name + name.slice(1);
+    return size(label, await bundled(entry.import.default), limits[name]);
+  }));
+  return [
+    ...entries,
+    size("Demo JavaScript", assets("client", /\.m?js$/u), 158_000),
+    size("Demo CSS", assets("client", /\.css$/u), 12_800),
+    size("Worker JavaScript", assets("genui_kit_demo", /\.m?js$/u), 390_000),
+  ];
+}

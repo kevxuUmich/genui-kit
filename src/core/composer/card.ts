@@ -1,7 +1,8 @@
+import { hasValue } from "../fields";
 import { isJsonObject, type JsonObject, type JsonValue } from "../json";
 import type { FillLine } from "../protocol";
 import type { ActionSpec, Candidate, GenuiConfig } from "../types";
-import type { Card, Choice, Fill } from "./state";
+import type { Card, Choice, ComposerEvent, Fill } from "./state";
 
 export function newCard(action: string, chosenBy: Card["chosenBy"]): Card {
   return {
@@ -24,12 +25,16 @@ export function newCard(action: string, chosenBy: Card["chosenBy"]): Card {
   };
 }
 
-export const shelved = (card: Card): Card => ({ ...card, stage: "shown", key: null, text: null, fill: null, offer: null, result: null, error: null, errorCode: null });
-
-export function hasValue(value: JsonValue | undefined): boolean {
-  if (typeof value === "string") return value.trim() !== "";
-  return value !== undefined && value !== null && !(Array.isArray(value) && value.length === 0);
+export function invalidateFill(card: Card): Card {
+  const fields = Object.fromEntries(Object.entries(card.fields).filter(([name]) => card.mine.includes(name)));
+  const picks = card.picks.filter((choice) => choice.chosen !== null);
+  const fill = card.fill ? { ...card.fill, status: "stale" as const, set: [] } : null;
+  return { ...card, fields, picks, fill };
 }
+
+export const shelved = (card: Card): Card => ({
+  ...invalidateFill(card), stage: "shown", key: null, text: null, fill: null, offer: null, result: null, error: null, errorCode: null,
+});
 
 export function missingFields(card: Card, config: GenuiConfig): string[] {
   const spec = config.actions[card.action];
@@ -61,12 +66,12 @@ function writeAll(card: Card, fill: Fill, fields: JsonObject, spec: ActionSpec):
 
 function remembered(card: Card, field: string, query: string, candidates: Candidate[]): Candidate | null {
   const answer = card.picks.find((choice) => choice.field === field && choice.chosen !== null && sameName(choice.query, query))?.chosen;
-  return answer && candidates.some((one) => one.id === answer.id) ? answer : null;
+  return answer ? candidates.find((one) => one.id === answer.id) ?? null : null;
 }
 
 function lookup(card: Card, fill: Fill, line: Extract<FillLine, { step: "lookup" }>, spec: ActionSpec): Card {
   const field = Object.hasOwn(spec.fields, line.field) ? spec.fields[line.field] : undefined;
-  if (!field || card.mine.includes(line.field)) return card;
+  if (field?.kind !== "entity" || card.mine.includes(line.field)) return card;
   const many = field.many === true;
   const list = fill.set.includes(line.field) ? card.fields[line.field] : [];
   const candidates = line.candidates ?? [];
@@ -105,11 +110,18 @@ export function setFields(card: Card, patch: JsonObject, spec: ActionSpec): Card
   return { ...card, fields, mine: [...new Set([...card.mine, ...names])], picks: card.picks.filter((choice) => !names.includes(choice.field)) };
 }
 
-export function pick(card: Card, name: string, candidate: Candidate, spec: ActionSpec): Card {
+export function pick(card: Card, event: Extract<ComposerEvent, { type: "picked" }>, spec: ActionSpec): Card {
+  const { field: name, candidate, query } = event;
   const field = Object.hasOwn(spec.fields, name) ? spec.fields[name] : undefined;
-  const choice = card.picks.find((one) => one.field === name && one.chosen === null && one.candidates.some((c) => c.id === candidate.id));
-  const chosen = choice?.candidates.find((one) => one.id === candidate.id);
-  if (field?.kind !== "entity" || !choice || !chosen) return card;
+  if (field?.kind !== "entity") return card;
+  const matches = card.picks.flatMap((choice) => {
+    if (choice.field !== name || choice.chosen !== null || (query !== undefined && choice.query !== query)) return [];
+    const chosen = choice.candidates.find((option) => option.id === candidate.id);
+    return chosen ? [{ choice, chosen }] : [];
+  });
+  const [match] = matches;
+  if (!match || matches.length !== 1) return card;
+  const { choice, chosen } = match;
   const value = field.many === true ? appendOnce(card.fields[name], chosen) : chosen;
   const picks = card.picks.map((one) => (one === choice ? { ...one, chosen } : one));
   return { ...card, fields: { ...card.fields, [name]: value }, picks };

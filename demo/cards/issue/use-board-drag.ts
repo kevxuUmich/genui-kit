@@ -124,7 +124,7 @@ function createDrag(setLift: (lift: Lift | null) => void) {
     issue.focus({ preventScroll: true, focusVisible: false });
   };
 
-  const onPointerMove: Handler = (event) => {
+  const trackPointer: Handler = (event) => {
     const held = press;
     if (held?.pointer !== event.pointerId || !options) return;
     if (!held.lifted) {
@@ -144,6 +144,7 @@ function createDrag(setLift: (lift: Lift | null) => void) {
 
   const onPointerUp: Handler = (event) => {
     if (press?.pointer !== event.pointerId) return;
+    trackPointer(event);
     if (!press.lifted || !lift) {
       press = null;
       return;
@@ -224,7 +225,7 @@ function createDrag(setLift: (lift: Lift | null) => void) {
         window.removeEventListener("keydown", onKey, true);
       };
     },
-    handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel },
+    handlers: { onPointerDown, onPointerMove: trackPointer, onPointerUp, onPointerCancel },
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
       if (press || !options) return;
       const next = options.keyMove(event.key);

@@ -93,12 +93,12 @@ test("an answer from a model with no thresholds of its own is called uncalibrate
   expect(printed()).not.toContain("uncalibrated");
 });
 
-test("--fill reports each field and the pass rate", async () => {
+test("--fill fails on any field mismatch and reports the pass rate", async () => {
   const writer: Writer = {
     entities: () => Promise.resolve({ to: ["dana"], attachment: ["the q3 deck"] }),
     texts: () => Promise.resolve({ subject: "Q3 deck", body: "Here it is." }),
   };
-  expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill: FILL }, { write: writer, out })).toBe(0);
+  expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill: FILL }, { write: writer, out })).toBe(1);
   expect(printed()).toMatch(/to\s+match\s+\["c-dana"\]/);
   expect(printed()).toMatch(/attachment\s+match\s+"f-q3"/);
   expect(printed()).toMatch(/subject\s+match\s+"Q3 deck"/);
@@ -142,4 +142,98 @@ test("the command line reads into options, and a mistake prints the usage", () =
     expect(readArgs(argv)).toMatchObject({ code: 2, print: expect.stringContaining("Usage: genui eval") as unknown });
   }
   expect(readArgs(["--help"])).toMatchObject({ code: 0, print: expect.stringContaining("Usage: genui eval") as unknown });
+});
+
+test("only held-out cases contribute to per-action scores and the UI error counts", async () => {
+  const mixed = model("test", (text) => {
+    if (text === "email the deck to dana") return spread("send_email", 0.53, "create_event", 0.43);
+    if (text === "lunch with maya friday at noon") return spread("create_event", 0.55, "none", 0.2);
+    if (text === "tell the team the deploy is green") return spread("none", 0.9, "post_message", 0.08);
+    if (text === "what time is it") return spread("send_email", 0.96, "none", 0.04);
+    return sure(text);
+  });
+  expect(await runEval({ config: CONFIG, online: true, minMargin: MIN }, { classify: mixed, out })).toBe(1);
+  expect(printed()).toContain("held-out answers 2/4 correct");
+  expect(printed()).toContain("send_email 1/1");
+  expect(printed()).toContain("post_message 0/1");
+  expect(printed()).toContain("none 0/1");
+  expect(printed()).toContain("1 committed (1 wrong), 1 ghost, 1 choose, 1 input");
+  expect(printed()).toContain("1/1 unwanted suggestions, 1/3 missed actions");
+});
+
+test("an empty or repeated held-out set and a pin counted twice cannot inflate the score", async () => {
+  const probe = { text: "email sam tomorrow", expect: "send_email" };
+  for (const cases of [[], [probe, { ...probe, text: " EMAIL SAM tomorrow!" }], [{ ...probe, text: "send an email" }]]) {
+    expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, cases: file("bad.json", cases) }, { out })).toBe(2);
+  }
+});
+
+test("malformed probability maps are never scored as correct abstentions", async () => {
+  const cases = file("none.json", [{ text: "unrelated", expect: "none" }]);
+  for (const probabilities of [{}, { none: 1.1 }, { none: Number.NaN }, { invented: 0.7, none: 0.3 }, { none: 0 }]) {
+    const classify = model("test", () => probabilities);
+    expect(await runEval({ config: CONFIG, cases, online: true, minMargin: MIN }, { classify, out })).toBe(2);
+  }
+});
+
+test("no threshold can prevent a wrong commit at probability one", async () => {
+  const classify = model("test", () => ({ send_email: 1, none: 0 }));
+  expect(await runEval({ config: CONFIG, online: true, minMargin: MIN }, { classify, out })).toBe(1);
+  expect(printed()).toContain("no safe floor");
+  expect(printed()).not.toContain("floor 1.01");
+});
+
+test("a field can require a specific set of unresolved candidates", async () => {
+  const candidates = ["d1", "d2"].map((id) => ({ id, label: "Dana", detail: id, value: id }));
+  const item = { text: "email Dana", action: "send_email", expect: { to: [] }, candidates: { contact: candidates } };
+  const write: Writer = { entities: async () => ({ to: ["Dana"] }), texts: async () => ({}) };
+  const run = (picks: string[]) => runEval({ config: CONFIG, online: false, minMargin: MIN, fill: file("fill.json", [{ ...item, picks: { to: picks } }]) }, { write, out });
+  expect(await run(["d2", "d1"])).toBe(0);
+  expect(printed()).toContain("left to pick from d1, d2");
+  expect(await run(["d1", "d3"])).toBe(1);
+  expect(printed()).toContain("expected picks d1, d3");
+  const noPicks = { ...item, expect: { to: null }, picks: { to: ["d1", "d2"] } };
+  const missing: Writer = { entities: async () => ({}), texts: async () => ({}) };
+  expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill: file("fill.json", [noPicks]) }, { write: missing, out })).toBe(1);
+});
+
+test("an empty fill file, an empty expectation, or picks for a non-entity fail before using the writer", async () => {
+  const item = { text: "email Dana", action: "send_email", expect: {} };
+  const entities = vi.fn(async () => ({}));
+  const write = { entities, texts: async () => ({}) };
+  for (const cases of [[], [item], [{ ...item, expect: { body: null }, picks: { body: ["one", "two"] } }]]) {
+    expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill: file("fill.json", cases) }, { write, out })).toBe(2);
+  }
+  expect(entities).not.toHaveBeenCalled();
+});
+
+test("a writer that returns no answer cannot pass a null field check", async () => {
+  const fill = file("fill.json", [{ text: "email Dana", action: "send_email", expect: { to: null } }]);
+  const write: Writer = { entities: async () => null, texts: async () => ({}) };
+  expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill }, { write, out })).toBe(2);
+  expect(printed()).toContain("no answer");
+});
+
+test("a lookup with only filler words cannot select the only contact", async () => {
+  const item = {
+    text: "email the", action: "send_email", expect: { to: null },
+    candidates: { contact: [{ id: "d1", label: "Dana", detail: "Sales", value: "d1" }] },
+  };
+  const write: Writer = { entities: async () => ({ to: ["the"] }), texts: async () => ({}) };
+  expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill: file("fill.json", [item]) }, { write, out })).toBe(0);
+});
+
+test("an invalid fill suite is rejected before any online decision calls", async () => {
+  const classify = model("test", sure);
+  const fill = file("broken.json", [{ action: "send_email", text: "email Dana", expect: { unknown: "Dana" } }]);
+  expect(await runEval({ config: CONFIG, online: true, minMargin: MIN, fill }, { classify, out })).toBe(2);
+  expect(classify.classify).not.toHaveBeenCalled();
+});
+
+test("the summary distinguishes an untested category from a zero error rate", async () => {
+  const cases = file("one.json", [{ text: "email Dana the deck", expect: "send_email" }]);
+  expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, cases }, { out })).toBe(0);
+  expect(printed()).toContain("held-out answers 1/1 correct");
+  expect(printed()).toContain("unwanted suggestions untested");
+  expect(printed()).not.toContain("0/0");
 });

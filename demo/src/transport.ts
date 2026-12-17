@@ -1,4 +1,4 @@
-import type { FillLine } from "genui-kit";
+import { LRU, type FillLine } from "genui-kit";
 import { TransportError, type Transport, type TransportOptions } from "genui-kit/react";
 
 export const LIVE_WAIT_MS = 4000;
@@ -10,8 +10,9 @@ export type DemoTransport = Transport & { pathOf(messageId: string): Path; subsc
 
 const LAPSED = Symbol("lapsed");
 
-async function within<T>(answer: Promise<T>, wait: AbortSignal): Promise<T | typeof LAPSED> {
+async function within<T>(answer: Promise<T>, timeout: AbortSignal, signal: AbortSignal): Promise<T | typeof LAPSED> {
   const done = new AbortController();
+  const wait = AbortSignal.any([timeout, signal]);
   const lapsed = new Promise<typeof LAPSED>((resolve) => {
     const lapse = () => {
       resolve(LAPSED);
@@ -20,7 +21,9 @@ async function within<T>(answer: Promise<T>, wait: AbortSignal): Promise<T | typ
     wait.addEventListener("abort", lapse, { once: true, signal: done.signal });
   });
   try {
-    return await Promise.race([answer, lapsed]);
+    const result = await Promise.race([answer, lapsed]);
+    signal.throwIfAborted();
+    return result;
   } finally {
     done.abort();
   }
@@ -30,6 +33,28 @@ async function* resumed(first: IteratorResult<FillLine>, lines: AsyncIterator<Fi
   if (first.done === true) return;
   yield first.value;
   yield* { [Symbol.asyncIterator]: () => lines };
+}
+
+function routeRuns(live: Transport, local: Transport, pathOf: (id: string) => Path, wait: NonNullable<Options["wait"]>): Transport["run"] {
+  const routes = new LRU<string, Path>(1000);
+  return async (request, options) => {
+    const prior = routes.get(request.key);
+    const path = prior ?? pathOf(options.messageId);
+    routes.set(request.key, path);
+    if (path === "local") return local.run(request, options);
+    const cut = new AbortController();
+    const signal = AbortSignal.any([options.signal, cut.signal]);
+    try {
+      const answer = await within(live.run(request, { ...options, signal }), wait(LIVE_WAIT_MS), options.signal);
+      if (answer !== LAPSED) return answer;
+      cut.abort();
+      throw new TransportError(408, "timeout");
+    } catch (error) {
+      if (prior || options.signal.aborted || !(error instanceof TransportError) || error.status !== 429 || error.code !== "cap") throw error;
+      routes.set(request.key, "local");
+      return local.run(request, options);
+    }
+  };
 }
 
 export function demoTransport(live: Transport, local: Transport, { wait = (ms) => AbortSignal.timeout(ms) }: Options = {}): DemoTransport {
@@ -48,7 +73,7 @@ export function demoTransport(live: Transport, local: Transport, { wait = (ms) =
     if (pathOf(o.messageId) === "live") {
       const cut = new AbortController();
       try {
-        const answer = await within(ask(live, { ...o, signal: AbortSignal.any([o.signal, cut.signal]) }), wait(LIVE_WAIT_MS));
+        const answer = await within(ask(live, { ...o, signal: AbortSignal.any([o.signal, cut.signal]) }), wait(LIVE_WAIT_MS), o.signal);
         if (answer !== LAPSED) return answer;
         cut.abort();
         leave(o.messageId, null);
@@ -64,7 +89,7 @@ export function demoTransport(live: Transport, local: Transport, { wait = (ms) =
     const cut = new AbortController();
     const lines = live.fill(request, { ...o, signal: AbortSignal.any([o.signal, cut.signal]) })[Symbol.asyncIterator]();
     try {
-      const first = await within(lines.next(), wait(LIVE_WAIT_MS));
+      const first = await within(lines.next(), wait(LIVE_WAIT_MS), o.signal);
       if (first !== LAPSED) return resumed(first, lines);
       cut.abort();
       leave(o.messageId, null);
@@ -82,7 +107,7 @@ export function demoTransport(live: Transport, local: Transport, { wait = (ms) =
       yield* begun ?? local.fill(request, o);
     },
     context: (request, o) => attempt(o, (from, p) => from.context(request, p)),
-    run: (request, o) => attempt(o, (from, p) => from.run(request, p)),
+    run: routeRuns(live, local, pathOf, wait),
     observe: (event, o) => attempt(o, (from, p) => from.observe(event, p)),
     pathOf,
     subscribe(listener) {

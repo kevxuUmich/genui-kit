@@ -9,7 +9,7 @@ function enter(key: KeyInfo, card: Card | null, text: string, config: GenuiConfi
   if (key.shift) return null;
   if (!card || card.stage === "done") return text.trim() ? "send" : null;
   if (card.stage === "running") return null;
-  if (key.mod) return "sendToAgent";
+  if (key.mod) return card.errorCode === "may_have_run" ? null : "sendToAgent";
   if (card.stage === "shown") return "open";
   return canConfirm(card, config) ? "confirm" : null;
 }

@@ -2,208 +2,294 @@
   {
     "text": "email maya the q3 deck",
     "action": "send_email",
-    "expect": {
-      "to": [
-        "maya-chen"
-      ],
-      "attachment": "q3-deck",
-      "subject": "Q3 deck"
-    },
+    "expect": { "to": ["maya-chen"], "attachment": "q3-deck", "subject": "Q3 deck" },
     "candidates": {
-      "contact": [
-        {
-          "id": "dana-lee",
-          "label": "Dana Lee",
-          "detail": "dana.lee@company.example",
-          "value": "dana.lee@company.example"
-        },
-        {
-          "id": "dana-ortiz",
-          "label": "Dana Ortiz",
-          "detail": "dana.ortiz@company.example",
-          "value": "dana.ortiz@company.example"
-        },
-        {
-          "id": "sam-rivera",
-          "label": "Sam Rivera",
-          "detail": "sam.rivera@company.example",
-          "value": "sam.rivera@company.example"
-        },
-        {
-          "id": "maya-chen",
-          "label": "Maya Chen",
-          "detail": "maya.chen@company.example",
-          "value": "maya.chen@company.example"
-        },
-        {
-          "id": "priya-shah",
-          "label": "Priya Shah",
-          "detail": "priya.shah@company.example",
-          "value": "priya.shah@company.example"
-        }
-      ],
-      "file": [
-        {
-          "id": "q3-deck",
-          "label": "Q3 deck.pdf",
-          "detail": "Finance / Quarterly reviews",
-          "value": "q3-deck"
-        },
-        {
-          "id": "q3-notes",
-          "label": "Q3 review notes.docx",
-          "detail": "Finance / Quarterly reviews",
-          "value": "q3-notes"
-        },
-        {
-          "id": "roadmap",
-          "label": "Roadmap 2027.pdf",
-          "detail": "Product / Planning",
-          "value": "roadmap"
-        },
-        {
-          "id": "friday-notes",
-          "label": "Notes from Friday.docx",
-          "detail": "Team / Meetings",
-          "value": "friday-notes"
-        },
-        {
-          "id": "offsite",
-          "label": "Offsite agenda.docx",
-          "detail": "Team / Events",
-          "value": "offsite"
-        }
-      ]
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" },
+        { "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" }],
+      "file": [{ "id": "q3-deck", "label": "Q3 deck.pdf", "detail": "Finance / Quarterly reviews", "value": "q3-deck" },
+        { "id": "q3-notes", "label": "Q3 review notes.docx", "detail": "Finance / Quarterly reviews", "value": "q3-notes" },
+        { "id": "roadmap", "label": "Roadmap 2027.pdf", "detail": "Product / Planning", "value": "roadmap" },
+        { "id": "friday-notes", "label": "Notes from Friday.docx", "detail": "Team / Meetings", "value": "friday-notes" },
+        { "id": "offsite", "label": "Offsite agenda.docx", "detail": "Team / Events", "value": "offsite" }]
+    }
+  },
+  {
+    "text": "email Dana the roadmap",
+    "action": "send_email",
+    "expect": { "to": [], "attachment": "roadmap" },
+    "picks": { "to": ["dana-lee", "dana-ortiz"] },
+    "candidates": {
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" }],
+      "file": [{ "id": "roadmap", "label": "Roadmap 2027.pdf", "detail": "Product / Planning", "value": "roadmap" },
+        { "id": "offsite", "label": "Offsite agenda.docx", "detail": "Team / Events", "value": "offsite" }]
+    }
+  },
+  {
+    "text": "email Dana Ortiz and Maya the offsite agenda",
+    "action": "send_email",
+    "expect": { "to": ["dana-ortiz", "maya-chen"], "attachment": "offsite" },
+    "candidates": {
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" }],
+      "file": [{ "id": "offsite", "label": "Offsite agenda.docx", "detail": "Team / Events", "value": "offsite" },
+        { "id": "q3-deck", "label": "Q3 deck.pdf", "detail": "Finance / Quarterly reviews", "value": "q3-deck" }]
+    }
+  },
+  {
+    "text": "email Zed about the launch",
+    "action": "send_email",
+    "expect": { "to": null, "attachment": null },
+    "candidates": {
+      "contact": [{ "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" },
+        { "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" }],
+      "file": [{ "id": "q3-deck", "label": "Q3 deck.pdf", "detail": "Finance / Quarterly reviews", "value": "q3-deck" }]
+    }
+  },
+  {
+    "text": "email Priya the notes",
+    "action": "send_email",
+    "expect": { "to": ["priya-shah"], "attachment": null },
+    "picks": { "attachment": ["friday-notes", "q3-notes"] },
+    "candidates": {
+      "contact": [{ "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" }],
+      "file": [{ "id": "q3-notes", "label": "Q3 review notes.docx", "detail": "Finance / Quarterly reviews", "value": "q3-notes" },
+        { "id": "friday-notes", "label": "Notes from Friday.docx", "detail": "Team / Meetings", "value": "friday-notes" }]
+    }
+  },
+  {
+    "text": "email Sam with subject \"Status\" and body \"Do not merge yet\"",
+    "action": "send_email",
+    "expect": { "to": ["sam-rivera"], "subject": "Status", "body": "Do not merge yet", "attachment": null },
+    "candidates": {
+      "contact": [{ "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" }]
     }
   },
   {
     "text": "tell the team standup moved to 10:30",
     "action": "post_message",
-    "expect": {
-      "channel": "team",
-      "message": "Standup moved to 10:30"
-    },
+    "expect": { "channel": "team", "message": "Standup moved to 10:30" },
     "candidates": {
-      "channel": [
-        {
-          "id": "team",
-          "label": "#team",
-          "detail": "Everyone on the team",
-          "value": "team"
-        },
-        {
-          "id": "design",
-          "label": "#design",
-          "detail": "Design reviews and critiques",
-          "value": "design"
-        },
-        {
-          "id": "eng",
-          "label": "#eng",
-          "detail": "Engineering",
-          "value": "eng"
-        },
-        {
-          "id": "launch",
-          "label": "#launch",
-          "detail": "The spring launch",
-          "value": "launch"
-        }
-      ]
+      "channel": [{ "id": "team", "label": "#team", "detail": "Everyone on the team", "value": "team" },
+        { "id": "design", "label": "#design", "detail": "Design reviews and critiques", "value": "design" },
+        { "id": "eng", "label": "#eng", "detail": "Engineering", "value": "eng" },
+        { "id": "launch", "label": "#launch", "detail": "The spring launch", "value": "launch" }]
+    }
+  },
+  {
+    "text": "post in #eng: Deploy is green",
+    "action": "post_message",
+    "expect": { "channel": "eng", "message": "Deploy is green" },
+    "candidates": {
+      "channel": [{ "id": "eng", "label": "#eng", "detail": "Engineering", "value": "eng" },
+        { "id": "team", "label": "#team", "detail": "Everyone on the team", "value": "team" }]
+    }
+  },
+  {
+    "text": "tell design the mocks are ready",
+    "action": "post_message",
+    "expect": { "channel": "design", "message": "The mocks are ready" },
+    "candidates": {
+      "channel": [{ "id": "team", "label": "#team", "detail": "Everyone on the team", "value": "team" },
+        { "id": "design", "label": "#design", "detail": "Design reviews and critiques", "value": "design" }]
+    }
+  },
+  {
+    "text": "post in #missing: The office is closed",
+    "action": "post_message",
+    "expect": { "channel": null, "message": "The office is closed" },
+    "candidates": {
+      "channel": [{ "id": "eng", "label": "#eng", "detail": "Engineering", "value": "eng" },
+        { "id": "launch", "label": "#launch", "detail": "The spring launch", "value": "launch" }]
+    }
+  },
+  {
+    "text": "post in #launch: Do not publish yet",
+    "action": "post_message",
+    "expect": { "channel": "launch", "message": "Do not publish yet" },
+    "candidates": {
+      "channel": [{ "id": "launch", "label": "#launch", "detail": "The spring launch", "value": "launch" },
+        { "id": "design", "label": "#design", "detail": "Design reviews and critiques", "value": "design" }]
+    }
+  },
+  {
+    "text": "post a message in #team",
+    "action": "post_message",
+    "expect": { "channel": "team", "message": null },
+    "candidates": {
+      "channel": [{ "id": "team", "label": "#team", "detail": "Everyone on the team", "value": "team" },
+        { "id": "eng", "label": "#eng", "detail": "Engineering", "value": "eng" }]
     }
   },
   {
     "text": "lunch with sam friday at noon",
     "action": "create_event",
-    "expect": {
-      "title": "Lunch with Sam",
-      "guests": [
-        "sam-rivera"
-      ]
-    },
+    "now": "2026-12-15T02:30:00Z", "timeZone": "America/New_York",
+    "expect": { "title": "Lunch with Sam", "guests": ["sam-rivera"], "start": { "dateTime": "2026-12-18T12:00", "timeZone": "America/New_York" }, "end": { "dateTime": "2026-12-18T13:00", "timeZone": "America/New_York" } },
     "candidates": {
-      "contact": [
-        {
-          "id": "dana-lee",
-          "label": "Dana Lee",
-          "detail": "dana.lee@company.example",
-          "value": "dana.lee@company.example"
-        },
-        {
-          "id": "dana-ortiz",
-          "label": "Dana Ortiz",
-          "detail": "dana.ortiz@company.example",
-          "value": "dana.ortiz@company.example"
-        },
-        {
-          "id": "sam-rivera",
-          "label": "Sam Rivera",
-          "detail": "sam.rivera@company.example",
-          "value": "sam.rivera@company.example"
-        },
-        {
-          "id": "maya-chen",
-          "label": "Maya Chen",
-          "detail": "maya.chen@company.example",
-          "value": "maya.chen@company.example"
-        },
-        {
-          "id": "priya-shah",
-          "label": "Priya Shah",
-          "detail": "priya.shah@company.example",
-          "value": "priya.shah@company.example"
-        }
-      ]
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" },
+        { "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" }]
+    }
+  },
+  {
+    "text": "book a 30 minute call with Maya tomorrow at 9 am",
+    "action": "create_event",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "America/Los_Angeles",
+    "expect": { "guests": ["maya-chen"], "start": { "dateTime": "2026-12-15T09:00", "timeZone": "America/Los_Angeles" }, "end": { "dateTime": "2026-12-15T09:30", "timeZone": "America/Los_Angeles" } },
+    "candidates": {
+      "contact": [{ "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" }]
+    }
+  },
+  {
+    "text": "coffee with Dana tomorrow at 9 am",
+    "action": "create_event",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "Asia/Tokyo",
+    "expect": { "guests": [], "start": { "dateTime": "2026-12-16T09:00", "timeZone": "Asia/Tokyo" }, "end": { "dateTime": "2026-12-16T10:00", "timeZone": "Asia/Tokyo" } },
+    "picks": { "guests": ["dana-lee", "dana-ortiz"] },
+    "candidates": {
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" }]
+    }
+  },
+  {
+    "text": "schedule maintenance from 11 pm to 1 am tomorrow",
+    "action": "create_event",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "Europe/London",
+    "expect": { "guests": null, "start": { "dateTime": "2026-12-16T23:00", "timeZone": "Europe/London" }, "end": { "dateTime": "2026-12-17T01:00", "timeZone": "Europe/London" } },
+    "candidates": {
+      "contact": [{ "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
+        { "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" }]
+    }
+  },
+  {
+    "text": "schedule a meeting with Sam and Priya tomorrow at 2 for 90 minutes",
+    "action": "create_event",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "UTC",
+    "expect": { "guests": ["sam-rivera", "priya-shah"], "start": { "dateTime": "2026-12-16T14:00", "timeZone": "UTC" }, "end": { "dateTime": "2026-12-16T15:30", "timeZone": "UTC" } },
+    "candidates": {
+      "contact": [{ "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" },
+        { "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" }]
+    }
+  },
+  {
+    "text": "book a call with Maya",
+    "action": "create_event",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "UTC",
+    "expect": { "guests": ["maya-chen"], "start": null, "end": null },
+    "candidates": {
+      "contact": [{ "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" }]
     }
   },
   {
     "text": "out dec 21 through jan 1 for the holidays",
     "action": "request_time_off",
-    "expect": {
-      "note": "Holidays"
-    },
-    "candidates": {}
+    "now": "2026-12-15T02:30:00Z", "timeZone": "UTC",
+    "expect": { "note": "Holidays", "from": "2026-12-21", "to": "2027-01-01" },
+    "candidates": {
+
+    }
+  },
+  {
+    "text": "taking tomorrow off",
+    "action": "request_time_off",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "America/Los_Angeles",
+    "expect": { "from": "2026-12-15", "to": "2026-12-15", "note": null }
+  },
+  {
+    "text": "I'll be out tomorrow",
+    "action": "request_time_off",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "Asia/Tokyo",
+    "expect": { "from": "2026-12-16", "to": "2026-12-16", "note": null }
+  },
+  {
+    "text": "out from January 3 to January 6",
+    "action": "request_time_off",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "UTC",
+    "expect": { "from": "2027-01-03", "to": "2027-01-06" }
+  },
+  {
+    "text": "taking today off for a family emergency",
+    "action": "request_time_off",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "America/New_York",
+    "expect": { "from": "2026-12-14", "to": "2026-12-14", "note": "Family emergency" }
+  },
+  {
+    "text": "request time off for travel",
+    "action": "request_time_off",
+    "now": "2026-12-15T02:30:00Z", "timeZone": "UTC",
+    "expect": { "from": null, "to": null, "note": "Travel" }
   },
   {
     "text": "priya should fix the login redirect, high priority",
     "action": "create_issue",
-    "expect": {
-      "title": "Fix the login redirect",
-      "assignee": "priya-shah"
-    },
+    "expect": { "title": "Fix the login redirect", "assignee": "priya-shah", "priority": "high", "status": "todo", "position": 0 },
     "candidates": {
-      "contact": [
-        {
-          "id": "dana-lee",
-          "label": "Dana Lee",
-          "detail": "dana.lee@company.example",
-          "value": "dana.lee@company.example"
-        },
-        {
-          "id": "dana-ortiz",
-          "label": "Dana Ortiz",
-          "detail": "dana.ortiz@company.example",
-          "value": "dana.ortiz@company.example"
-        },
-        {
-          "id": "sam-rivera",
-          "label": "Sam Rivera",
-          "detail": "sam.rivera@company.example",
-          "value": "sam.rivera@company.example"
-        },
-        {
-          "id": "maya-chen",
-          "label": "Maya Chen",
-          "detail": "maya.chen@company.example",
-          "value": "maya.chen@company.example"
-        },
-        {
-          "id": "priya-shah",
-          "label": "Priya Shah",
-          "detail": "priya.shah@company.example",
-          "value": "priya.shah@company.example"
-        }
-      ]
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" },
+        { "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" }]
+    }
+  },
+  {
+    "text": "Dana should fix the sign-in loop ASAP",
+    "action": "create_issue",
+    "expect": { "assignee": null, "priority": "urgent", "status": "todo" },
+    "picks": { "assignee": ["dana-lee", "dana-ortiz"] },
+    "candidates": {
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" }]
+    }
+  },
+  {
+    "text": "file a bug for the missing icon, low priority",
+    "action": "create_issue",
+    "expect": { "assignee": null, "priority": "low", "position": 0 },
+    "candidates": {
+      "contact": [{ "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" }]
+    }
+  },
+  {
+    "text": "assign the broken export button to Dana Lee, P1",
+    "action": "create_issue",
+    "expect": { "assignee": "dana-lee", "priority": "high", "status": "todo" },
+    "candidates": {
+      "contact": [{ "id": "dana-lee", "label": "Dana Lee", "detail": "dana.lee@company.example", "value": "dana.lee@company.example" },
+        { "id": "dana-ortiz", "label": "Dana Ortiz", "detail": "dana.ortiz@company.example", "value": "dana.ortiz@company.example" },
+        { "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" }]
+    }
+  },
+  {
+    "text": "new ticket titled \"Broken reset link\" with description \"It expires immediately\"",
+    "action": "create_issue",
+    "expect": { "title": "Broken reset link", "description": "It expires immediately", "assignee": null, "priority": null },
+    "candidates": {
+      "contact": [{ "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" },
+        { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" }]
+    }
+  },
+  {
+    "text": "Zed should fix the checkout blocker",
+    "action": "create_issue",
+    "expect": { "assignee": null, "priority": "urgent", "status": "todo", "position": 0 },
+    "candidates": {
+      "contact": [{ "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" },
+        { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" }]
     }
   }
 ]

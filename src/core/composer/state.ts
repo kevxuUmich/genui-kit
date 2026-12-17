@@ -49,7 +49,7 @@ export type ComposerEvent =
   | { type: "contextAnswered"; query: JsonValue | null; answer: ContextAnswer }
   | { type: "contextFailed"; query: JsonValue | null }
   | { type: "set"; patch: JsonObject }
-  | { type: "picked"; field: string; candidate: Candidate }
+  | { type: "picked"; field: string; candidate: Candidate; query?: string | undefined }
   | { type: "confirmed" }
   | { type: "ran"; answer: RunAnswer; mayHaveRun?: boolean }
   | { type: "sent" }
