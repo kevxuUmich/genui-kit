@@ -2,7 +2,13 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/node.tsbuildinfo",
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "genui-kit": ["../src/core/index.ts"],
+      "genui-kit/server": ["../src/server/index.ts"],
+      "genui-kit/server/typesafe": ["../src/server/typesafe.ts"],
+      "genui-kit/server/claude": ["../src/server/claude.ts"]
+    }
   },
   "include": ["*.ts", "e2e", "scripts", "test/aliases.test.ts", "test/guide.test.ts"],
   "exclude": ["worker-configuration.d.ts"]

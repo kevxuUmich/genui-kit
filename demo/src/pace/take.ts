@@ -12,7 +12,7 @@ export function next(take: Take, text: string, value: string, at: number): Take 
   return { value, gaps: [...take.gaps, take.last === null ? 0 : Math.round(at - take.last)], last: at, wrong: false };
 }
 
-const dayOf = (at: Date): string => [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+export const dayOf = (at: Date): string => [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
 
 export function recorded(body: string, now: Date): Pace {
   const { texts } = JSON.parse(body) as { texts?: Record<string, unknown> };
