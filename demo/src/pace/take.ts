@@ -1,5 +1,5 @@
-import { characters, timeline } from "../scenes/player";
-import { CHAT_SCENE, HOME_SCENE, SCENE_MESSAGES, type Pace } from "../scenes/script";
+import { characters, timeline } from "../scenes/player.ts";
+import { CHAT_SCENE, HOME_SCENE, SCENE_MESSAGES, type Pace } from "../scenes/script.ts";
 
 export type Take = { value: string; gaps: number[]; last: number | null; wrong: boolean };
 

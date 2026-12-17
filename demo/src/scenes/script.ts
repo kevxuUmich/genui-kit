@@ -1,4 +1,4 @@
-import { characters } from "./player";
+import { characters } from "./player.ts";
 
 export type Pace = { source: "seeded" | "recorded"; recordedAt: string | null; texts: Record<string, number[]> };
 export type SceneStep = { type: "type"; text: string } | { type: "wait"; ms: number } | { type: "key"; key: "Enter" }
