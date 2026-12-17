@@ -72,12 +72,15 @@ test("a forced choice is held through exactly the configured edit ratio in eithe
   expect(changedSubstantially("abc", "abc", 0)).toBe(false);
 });
 
-test("editing a long prompt preserves the distance at either end and across a common middle", () => {
-  const text = "tomorrow ".repeat(220);
-  expect(levenshtein(text + "a", text + "b")).toBe(1);
-  expect(levenshtein("a" + text, "b" + text)).toBe(1);
-  expect(levenshtein("a" + text + "b", "b" + text + "a")).toBe(2);
-  expect(levenshtein(text + "next" + text, text + "last" + text)).toBe(3);
+const longText = "tomorrow ".repeat(220);
+
+test.each([
+  ["the end", longText + "a", longText + "b", 1],
+  ["the start", "a" + longText, "b" + longText, 1],
+  ["both ends", "a" + longText + "b", "b" + longText + "a", 2],
+  ["the middle", longText + "next" + longText, longText + "last" + longText, 3],
+] as const)("edit distance counts changes at %s of a long prompt", (_, from, to, expected) => {
+  expect(levenshtein(from, to)).toBe(expected);
 });
 
 test.each([
