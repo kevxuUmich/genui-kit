@@ -1,0 +1,74 @@
+import type { Composer as Kit } from "genui-kit/react";
+import type { ReactElement, RefObject } from "react";
+import { ActionIcon } from "./ActionIcon";
+import { CardFrame } from "./CardFrame";
+import { labelOf } from "./fields";
+import { Tools } from "./Wireframe";
+
+type BoxProps = { composer: Kit; label: string; placeholder: string; tools: number; field: RefObject<HTMLTextAreaElement | null> };
+
+const SEND = { key: "Enter", metaKey: true, ctrlKey: false, shiftKey: false, preventDefault: () => undefined };
+
+function said(composer: Kit): string {
+  const { ui, card } = composer;
+  if (card) return "";
+  if (ui.kind === "ghost") return `${labelOf(ui.action)}. Tab takes it.`;
+  return ui.kind === "choose" ? `${labelOf(ui.options[0])}, or ${labelOf(ui.options[1])}?` : "";
+}
+
+export function Status({ composer }: { composer: Kit }): ReactElement {
+  return <p className="sr" role="status">{said(composer)}</p>;
+}
+
+export function Slot({ composer }: { composer: Kit }): ReactElement | null {
+  const { card, ui } = composer;
+  if (card) return <CardFrame view={card} composer={composer} size="card" />;
+  if (ui.kind === "ghost") {
+    return (
+      <div className="gk-sugg">
+        <button type="button" className="pill" data-ghost="" onClick={() => { composer.force(ui.action); }}>
+          <ActionIcon action={ui.action} />
+          {labelOf(ui.action)}
+          <kbd aria-hidden="true">Tab</kbd>
+        </button>
+      </div>
+    );
+  }
+  if (ui.kind !== "choose") return null;
+  return (
+    <div className="gk-sugg" role="group" aria-label="Which did you mean?">
+      <span className="pill-q" aria-hidden="true">Did you mean</span>
+      {ui.options.map((action) => (
+        <button key={action} type="button" className="pill" onClick={() => { composer.force(action); }}>
+          <ActionIcon action={action} />
+          {labelOf(action)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ComposerBox({ composer, label, placeholder, tools, field }: BoxProps): ReactElement {
+  const running = composer.card?.stage === "running";
+  return (
+    <div className="composer">
+      <textarea
+        ref={field}
+        rows={1}
+        enterKeyHint="send"
+        aria-label={label}
+        placeholder={placeholder}
+        maxLength={300}
+        value={composer.text}
+        onChange={(event) => { composer.setText(event.target.value); }}
+        onKeyDown={composer.onKeyDown}
+      />
+      <div className="crow">
+        <Tools count={tools} />
+        <button type="button" className="send" aria-label="Send" disabled={running || !composer.text.trim()} onClick={() => { composer.onKeyDown(SEND); }}>
+          <svg className="i" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" /></svg>
+        </button>
+      </div>
+    </div>
+  );
+}

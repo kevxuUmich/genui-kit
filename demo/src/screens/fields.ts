@@ -26,3 +26,10 @@ export const shown = (fields: JsonObject): JsonObject =>
 
 export const defined = (patch: Partial<JsonObject>): JsonObject =>
   Object.fromEntries(Object.entries(patch).filter((entry): entry is [string, JsonValue] => entry[1] !== undefined));
+
+export function summary(action: string, fields: JsonObject): string {
+  const values = shown(fields);
+  return Object.keys(ACTIONS[action]?.fields ?? {})
+    .flatMap((name) => (Object.hasOwn(values, name) ? [`${fieldLabel(action, name)}: ${display(values[name])}`] : []))
+    .join(" · ");
+}

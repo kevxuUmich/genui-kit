@@ -23,8 +23,9 @@ export function CardFrame({ view, composer, size }: FrameProps): ReactElement {
     view.props.set(patch);
   };
   const open = view.stage === "open" || view.stage === "failed";
+  const Frame = size === "card" ? "section" : "div";
   return (
-    <section className="frame" data-size={size} aria-label={view.label}>
+    <Frame className="frame" data-size={size} role={size === "card" ? undefined : "group"} aria-label={view.label}>
       <header className="frame-head">
         <span className="frame-icon" aria-hidden="true"><ActionIcon action={view.action} /></span>
         <span className="frame-title">{view.label}</span>
@@ -38,14 +39,14 @@ export function CardFrame({ view, composer, size }: FrameProps): ReactElement {
           <FieldPreview toolName={view.label} schema={schemaOf(view.action)} args={shown(view.props.fields)} className="frame-preview" classNames={{ name: "frame-hidden", rows: "frame-rows", row: "frame-row", label: "frame-label", value: "frame-value" }} />
         )}
       </div>
-      <Offer view={view} composer={composer} />
+      {size === "card" ? <Offer view={view} composer={composer} /> : null}
       <Picks view={view} composer={composer} />
       {size === "card" && open && view.missing.length > 0 ? <p className="frame-note">Still to fill: {view.missing.map((field) => fieldLabel(view.action, field)).join(", ")}</p> : null}
       {view.error ? <p className="frame-note frame-error" role="alert">{view.error}</p> : null}
       {size === "card" && view.stage === "done" ? <p className="frame-note">{resultOf(view.result)}</p> : null}
       {size === "card" ? <Actions view={view} composer={composer} open={open} /> : null}
       <p className="frame-live" aria-live="polite">{view.stage === "done" ? resultOf(view.result) : said}</p>
-    </section>
+    </Frame>
   );
 }
 
