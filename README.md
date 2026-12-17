@@ -140,6 +140,7 @@ export function Composer({ who, send }: { who: { org: string; user: string }; se
 - `composer.ui` says where the decision stands: `input`, a `ghost` that Tab promotes to the card, `choose` between two close actions, or `committed`.
 - Enter on a committed card opens it to confirm, and Enter again runs it; Esc dismisses it, and Mod+Enter sends the message to the agent with the card attached.
 - `review`, `confirm`, `dismiss`, `sendToAgent`, `pick` and `force` are the same steps for buttons and chips.
+- `corrections` is where the person's corrections live, `localStorage` by default; `useCorrections(store)` lists them so the person can remove one, and a store of the app's own implements `subscribe` so a removal holds at once in every composer on the page.
 - `shadow: true` runs the decision unseen and reports it through the route's `observe` binding, so the model's thresholds can be set from the app's own traffic before any card is shown.
 
 ## Previews and look-alikes

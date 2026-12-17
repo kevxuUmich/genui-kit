@@ -18,6 +18,12 @@ const isCorrection = (value: unknown): value is Correction =>
   "savedAt" in value &&
   typeof value.savedAt === "number";
 
+const listeners = new Map<string, Set<() => void>>();
+
+function changed(name: string): void {
+  for (const listener of [...(listeners.get(name) ?? [])]) listener();
+}
+
 export function localCorrections(who: { org: string; user: string }, storage?: Storage): CorrectionStore {
   const name = `genui:corrections:${who.org}:${who.user}`;
   const place = () => storage ?? browserStorage();
@@ -41,12 +47,22 @@ export function localCorrections(who: { org: string; user: string }, storage?: S
     list: () => Promise.resolve(read()),
     save: (text, action) => {
       write(keepCorrection(read(), text, action, Date.now()));
+      changed(name);
       return Promise.resolve();
     },
     remove: (text) => {
       const key = normalise(text);
       write(read().filter((correction) => correction.text !== key));
+      changed(name);
       return Promise.resolve();
+    },
+    subscribe: (listener) => {
+      const named = listeners.get(name) ?? new Set();
+      listeners.set(name, named.add(listener));
+      return () => {
+        named.delete(listener);
+        if (named.size === 0) listeners.delete(name);
+      };
     },
   };
 }

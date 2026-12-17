@@ -104,6 +104,7 @@ export function useDecide(o: DecideOptions): Decider {
       live = false;
     };
   }, [store, latest]);
+  useEffect(() => store.subscribe?.(() => { load(engine(), store, latest.current.onError); }), [store, latest]);
   useEffect(
     () => () => {
       stop(engine().pending);

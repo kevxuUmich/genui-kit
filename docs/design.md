@@ -426,6 +426,7 @@ interface CorrectionStore {
   list(): Promise<{ text: string; action: string; savedAt: number }[]>;
   save(text: string, action: string): Promise<void>;
   remove(text: string): Promise<void>;
+  subscribe?(listener: () => void): () => void;
 }
 ```
 
@@ -434,6 +435,8 @@ An app that wants corrections on every device passes a store whose methods call 
 - A correction is saved when the person confirms or sends after picking an action, not at the pick, under the exact normalised text sent, and only for text of three words or more.
 - It matches that exact text only.
 At most 200 are kept per person, the oldest dropped first, and `useCorrections` lists them so an app can let the person remove one.
+- A store's `subscribe` tells every composer and `useCorrections` on the page when its list changes, so a correction saved or removed in one place holds in all of them at once.
+The default store has it; a store without it is read when a composer mounts and after that composer's own saves.
 - A pick clears the browser's cached decision for that text.
 
 ### Previews for tool calls

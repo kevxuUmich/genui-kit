@@ -7,6 +7,7 @@ export type CorrectionStore = {
   list(): Promise<Correction[]>;
   save(text: string, action: string): Promise<void>;
   remove(text: string): Promise<void>;
+  subscribe?(listener: () => void): () => void;
 };
 
 const KEPT = 200;
