@@ -1,0 +1,29 @@
+import type { Op, RouteError } from "genui-kit";
+import type { Ctx } from "genui-kit/server";
+import type { Env } from "./index";
+
+type Limit = [RateLimit, "visitor" | "address"];
+
+function limitsFor(env: Env, op: Op): Limit[] {
+  if (op === "decide") return [[env.VISITOR_DECIDE, "visitor"], [env.IP_DECIDE, "address"]];
+  if (op === "fill") return [[env.VISITOR_FILL, "visitor"], [env.IP_FILL, "address"]];
+  return [[env.VISITOR_OTHER, "visitor"]];
+}
+
+const capOf = (value: string) => (/^\d+$/u.test(value) ? Number(value) : 0);
+
+const refuse = (error: RouteError["error"]) => Response.json({ error } satisfies RouteError, { status: 429 });
+
+export function demoRateLimit(env: Env): (op: Op, ctx: Ctx) => Promise<Response | null> {
+  return async (op, ctx) => {
+    const keys = { visitor: ctx.user, address: ctx.request.headers.get("CF-Connecting-IP") ?? "unknown" };
+    const outcomes = await Promise.all(limitsFor(env, op).map(([limiter, by]) => limiter.limit({ key: keys[by] })));
+    const day = env.DAILY_CAP.getByName("daily");
+    if (outcomes.some(({ success }) => !success)) {
+      await day.limited();
+      return refuse("limit");
+    }
+    if (op !== "decide" && op !== "fill") return null;
+    return (await day.take(op, capOf(op === "decide" ? env.CAP_DECIDE : env.CAP_FILL))) ? null : refuse("cap");
+  };
+}

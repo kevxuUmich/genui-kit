@@ -72,7 +72,7 @@ const timers = (message) => ({
 
 export default defineConfig(
   {
-    ignores: ["dist/", "coverage/", "node_modules/", "demo/dist/", "demo/.wrangler/", "demo/test-results/", "demo/playwright-report/"],
+    ignores: ["dist/", "coverage/", "node_modules/", "demo/dist/", "demo/.wrangler/", "demo/test-results/", "demo/playwright-report/", "demo/worker-configuration.d.ts"],
   },
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   eslint.configs.recommended,

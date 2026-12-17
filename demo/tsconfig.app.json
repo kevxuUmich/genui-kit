@@ -11,6 +11,6 @@
       "genui-kit/react": ["../src/react/index.ts"]
     }
   },
-  "include": ["src", "cards", "worker", "test"],
+  "include": ["src", "cards", "test"],
   "exclude": ["test/aliases.test.ts", "test/guide.test.ts"]
 }

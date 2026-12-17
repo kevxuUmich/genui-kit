@@ -1,11 +1,14 @@
-import { createHandler } from "genui-kit/server";
+import { createHandler, WriterAuthError, type Classifier, type Writer } from "genui-kit/server";
 import { claudeWriter } from "genui-kit/server/claude";
 import { typesafeClassifier } from "genui-kit/server/typesafe";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
+import { demoRateLimit } from "./limits";
 import { readVisitor, visitorOf } from "./visitor";
 
-export type Env = { TYPESAFE_API_KEY?: string; ANTHROPIC_API_KEY?: string };
+export { DailyCap } from "./daily-cap";
+
+export type Env = Cloudflare.Env & { TYPESAFE_API_KEY?: string; ANTHROPIC_API_KEY?: string };
 type Handler = (request: Request) => Promise<Response>;
 
 const ROUTE = "/api/genui";
@@ -16,19 +19,42 @@ function identify(request: Request) {
   return id === null ? null : { org: "demo", user: id };
 }
 
+function textless(error: unknown): Error {
+  if (error instanceof WriterAuthError) return new WriterAuthError();
+  const status = typeof error === "object" && error !== null && "status" in error && typeof error.status === "number" ? error.status : null;
+  const quiet = new Error(status === null ? "its message is withheld" : `HTTP ${String(status)}`);
+  quiet.name = error instanceof Error ? error.name : "Error";
+  return quiet;
+}
+
+const quietly =
+  <A extends unknown[], R>(call: (...args: A) => Promise<R>) =>
+  (...args: A): Promise<R> =>
+    call(...args).catch((error: unknown) => {
+      throw textless(error);
+    });
+
+function classifier(apiKey: string, model: string): Classifier {
+  const typesafe = typesafeClassifier({ apiKey, ...(model ? { model } : {}) });
+  return { maxOptions: typesafe.maxOptions, classify: quietly((input, ctx) => typesafe.classify(input, ctx)) };
+}
+
+function writer(apiKey: string): Writer {
+  const claude = claudeWriter({ apiKey });
+  return { entities: quietly((input, ctx) => claude.entities(input, ctx)), texts: quietly((input, ctx) => claude.texts(input, ctx)) };
+}
+
 function handlerFor(origin: string, env: Env): Handler {
   const known = handlers.get(origin);
   if (known) return known;
   const { TYPESAFE_API_KEY: typesafe, ANTHROPIC_API_KEY: anthropic } = env;
-  const handler = createHandler(
-    config,
-    demoBindings({
-      identify,
-      origins: [origin],
-      ...(typesafe ? { classify: typesafeClassifier({ apiKey: typesafe }) } : {}),
-      ...(anthropic ? { write: claudeWriter({ apiKey: anthropic }) } : {}),
-    }),
-  );
+  const bindings = demoBindings({
+    identify,
+    origins: [origin],
+    ...(typesafe ? { classify: classifier(typesafe, env.TYPESAFE_DEFAULT_MODEL.trim()) } : {}),
+    ...(anthropic ? { write: writer(anthropic) } : {}),
+  });
+  const handler = createHandler(config, { ...bindings, rateLimit: demoRateLimit(env) });
   handlers.set(origin, handler);
   return handler;
 }
@@ -52,4 +78,4 @@ export default {
     if (!env.TYPESAFE_API_KEY && !env.ANTHROPIC_API_KEY) return Promise.resolve(Response.json({ error: "cap" }, { status: 429 }));
     return answer(request, env, url.origin);
   },
-};
+} satisfies ExportedHandler<Env>;

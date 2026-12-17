@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import seeded from "../scenes/pace.json";
+import file from "../scenes/pace.json?raw";
 import { characters } from "../scenes/player";
 import { SCENE_MESSAGES } from "../scenes/script";
 import { EMPTY, next, paceFile, recorded, sameOrigin } from "./take";
@@ -46,7 +46,6 @@ test("a take missing a message, short of a gap, or with a gap that is not a time
 });
 
 test("the pace file keeps each message's gaps on one line, as the seeded file does", () => {
-  const file = readFileSync(new URL("../scenes/pace.json", import.meta.url), "utf8");
   expect(paceFile(seeded as Parameters<typeof paceFile>[0])).toBe(file);
 });
 
