@@ -118,9 +118,9 @@ test("the agent home's composer fills its card under it and runs it", async ({ p
 
 test("wireframes are hidden from screen readers and take no pointer", async ({ page }) => {
   await page.goto("/");
-  const wires = await page.locator(".wf").all();
-  expect(wires.length).toBeGreaterThan(8);
-  for (const wire of wires) {
+  const wires = page.locator(".wf");
+  await expect.poll(() => wires.count()).toBeGreaterThan(8);
+  for (const wire of await wires.all()) {
     await expect(wire).toHaveAttribute("aria-hidden", "true");
     await expect(wire).toHaveText("");
     expect(await wire.evaluate((element) => getComputedStyle(element).pointerEvents)).toBe("none");

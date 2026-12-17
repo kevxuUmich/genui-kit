@@ -10,6 +10,8 @@ const chatOf = (page: Page) => page.getByRole("region", { name: "A chat assistan
 const homeOf = (page: Page) => page.getByRole("region", { name: "An agent home" });
 const chatBox = (page: Page) => chatOf(page).getByRole("textbox", { name: "Message the assistant" });
 const homeBox = (page: Page) => homeOf(page).getByRole("textbox", { name: "Ask the agent" });
+const LAPTOP = { width: 1440, height: 900 };
+const toCentre = (opening: Locator) => opening.evaluate((element) => { element.scrollIntoView({ block: "center" }); });
 
 async function typing(box: Locator, text: string): Promise<string> {
   const value = await box.inputValue();
@@ -24,8 +26,20 @@ async function holds(box: Locator, text: string): Promise<string> {
   return value;
 }
 
-async function fadesOut(page: Page, app: string): Promise<void> {
-  await page.waitForFunction((selector) => document.querySelector(selector)?.hasAttribute("data-ending") === true, app, { polling: "raf", timeout: 8000 });
+type Watched = { sceneEnded?: boolean };
+
+async function watchEnding(page: Page, app: string): Promise<void> {
+  await page.evaluate((selector) => {
+    const watched = window as unknown as Watched;
+    watched.sceneEnded = false;
+    new MutationObserver((records) => {
+      if (records.some(({ target }) => target instanceof Element && target.matches(selector) && target.hasAttribute("data-ending"))) watched.sceneEnded = true;
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-ending"] });
+  }, app);
+}
+
+async function fadesOut(page: Page): Promise<void> {
+  await page.waitForFunction(() => (window as unknown as Watched).sceneEnded === true, undefined, { timeout: 8000 });
 }
 
 test("a scene starts once the part it opens on is wholly on screen, and holds while it is scrolled away or the tab is hidden", async ({ page }) => {
@@ -60,9 +74,11 @@ test("a scene starts once the part it opens on is wholly on screen, and holds wh
 
 test("the chat scene plays as the design tells it, and loops", async ({ page }) => {
   test.slow();
-  await page.setViewportSize({ width: 1440, height: 2700 });
+  await page.setViewportSize(LAPTOP);
   await page.goto("/");
   const chat = chatOf(page);
+  await toCentre(chat.locator(".dock"));
+  await watchEnding(page, ".app.chat");
   await expect(chat.locator(".pill[data-ghost]")).toContainText("Send an email", { timeout: 6000 });
   const mail = chat.getByRole("region", { name: "Send an email" });
   await expect(mail).toBeVisible({ timeout: 6000 });
@@ -70,7 +86,7 @@ test("the chat scene plays as the design tells it, and loops", async ({ page }) 
   await expect(mail.getByRole("button", { name: /Dana Ortiz/u })).toBeVisible();
   await expect(mail.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
   await expect(chat.getByRole("list", { name: "Thread" })).toContainText("Dana Lee", { timeout: 12_000 });
-  await fadesOut(page, ".app.chat");
+  await fadesOut(page);
   await expect(chat.locator(".app[data-again]")).toHaveCount(1);
   await expect(chat.getByRole("list", { name: "Thread" })).toHaveCount(0);
   await expect(chatBox(page)).toHaveValue(/^email/u, { timeout: 8000 });
@@ -78,32 +94,39 @@ test("the chat scene plays as the design tells it, and loops", async ({ page }) 
 
 test("the home scene plays as the design tells it, and loops", async ({ page }) => {
   test.slow();
-  await page.setViewportSize({ width: 1440, height: 2700 });
+  await page.setViewportSize(LAPTOP);
   await page.goto("/");
   const home = homeOf(page);
+  await toCentre(home.locator('[data-item="move"]'));
+  await watchEnding(page, ".app.home");
   const done = home.getByRole("list", { name: "Done today" });
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
   await expect(done).toContainText("Move Standup to 10:30");
   await expect(home.getByRole("region", { name: "Post a message" })).toBeVisible({ timeout: 12_000 });
   await expect(done).toContainText("Heads up: standup has moved to 10:30.", { timeout: 12_000 });
-  await fadesOut(page, ".app.home");
+  await fadesOut(page);
   await expect(home.locator(".app[data-again]")).toHaveCount(1);
   await expect(done).toHaveCount(0);
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toBeVisible();
 });
 
 test("the pause control holds both scenes and plays them again, and a reload keeps the choice", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 2700 });
+  await page.setViewportSize({ width: 1440, height: 1400 });
   await page.goto("/");
+  const toBoth = () => chatOf(page).locator(".dock").evaluate((dock) => { dock.scrollIntoView({ block: "start" }); });
+  await toBoth();
+  await expect(homeOf(page).locator('[data-item="move"]')).toBeInViewport({ ratio: 1 });
   await expect(homeOf(page).getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
   await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 8000 });
   await page.getByRole("button", { name: "Pause the scenes" }).click();
+  await toBoth();
   await page.waitForTimeout(300);
   const chat = await holds(chatBox(page), CHAT);
   const home = await holds(homeBox(page), HOME);
   expect(chat.length).toBeLessThan(CHAT.length);
   expect(home.length).toBeLessThan(HOME.length);
   await page.getByRole("button", { name: "Play the scenes" }).click();
+  await toBoth();
   await expect(chatBox(page)).not.toHaveValue(chat, { timeout: 4000 });
   await expect(homeBox(page)).not.toHaveValue(home, { timeout: 4000 });
   await page.getByRole("button", { name: "Pause the scenes" }).click();
@@ -130,9 +153,10 @@ test("a click into a composer stops its scene, and what the visitor types drives
 });
 
 test("a suggestion stops its scene and drives the card", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 2700 });
+  await page.setViewportSize(LAPTOP);
   await page.goto("/");
   const home = homeOf(page);
+  await toCentre(home.locator('[data-item="move"]'));
   await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 8000 });
   await home.getByRole("button", { name: "out dec 21 through jan 1" }).click();
   await expect(homeBox(page)).toHaveValue("out dec 21 through jan 1");
