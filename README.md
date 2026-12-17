@@ -104,13 +104,35 @@ export const action = ({ request }: ActionFunctionArgs) => genui(request);
 
 Every binding gets `ctx`, with the request, its abort signal, the org and the person from `identify`, the person's time zone, which the composer sends with every request, and the time.
 `identify` returns `{ org, user }` from the app's own session, or null, which answers 401 before anything else runs.
-A lookup answers only what this person may see, the way the app's own screens would.
+Each `lookup` answers only what this person may see, the way the app's own screens would.
 `context` gets its query from the browser too, so it answers the same way: only what this person may see.
 `run` is called when the browser confirms a card, with fields checked on the server against the config.
 The route is an endpoint like any other, so `run` checks that this person may take the action, the way the app's own endpoint for it would; a confirm proves only that a request arrived.
 A retry of a failed run sends the same key, which `run` gets as `ctx.key`.
 `createHandler` remembers a key's success only in its own process, so an action that must never happen twice uses that key with the app's own idempotency.
 Without `classify` the offline matcher decides, and without `write` the person fills the fields.
+
+## Limits and trust
+
+The route answers the browser, so it checks each request in this order before any binding runs:
+
+1. A `POST` of JSON no larger than 16 KB, or 405, 415 or 413.
+2. From one of `origins`, or 403.
+`origins` is required: a list such as `["https://app.example.com"]` refuses a request with no `Origin`, such as one from curl or another server, and a function from the origin, or null, to a boolean decides alone.
+3. From a person `identify` names, or 401.
+4. Something the config allows, or 400: a known action, fields of the right kind, a real time zone, and a message no longer than `maxText`, 2,000 characters unless the app sets it.
+5. Under the rate limit, or 429.
+`rateLimit(op, ctx)` returns a `Response` to refuse a request, or null to let it through.
+Without it the route counts each person's requests a minute at a time, and lets through up to 120 decides, 30 fills, 60 context answers, 20 runs and 120 observe events.
+That count lives in the route's own memory, so it starts again when the process does and is kept once for each process: an app on several servers, or on serverless functions, passes a `rateLimit` backed by a store they share, since a request it lets through can spend a model call.
+
+The other bindings say what a person may do and what the app keeps:
+
+- `allowed(action, ctx)` says whether this person may take an action at all, the way the app's own screens would; false refuses the run with 403.
+- `account(action, ctx)` names the account an action will act as, which the card shows and the run's log line names.
+- `record(entry, ctx)` writes what ran, with the message, the fields and the result, into the app's conversation, so the agent's next turn knows it happened; a record that fails never fails a run that worked.
+- `log(line)` gets one line for each run, with the org, the person, the action, the account, the key and whether it worked, and never the message or the fields.
+- `now` replaces the clock, for tests.
 
 ## The composer
 
@@ -140,6 +162,9 @@ export function Composer({ who, send }: { who: { org: string; user: string }; se
 - `composer.ui` says where the decision stands: `input`, a `ghost` that Tab promotes to the card, `choose` between two close actions, or `committed`.
 - Enter on a committed card opens it to confirm, and Enter again runs it; Esc dismisses it, and Mod+Enter sends the message to the agent with the card attached.
 - `review`, `confirm`, `dismiss`, `sendToAgent`, `pick` and `force` are the same steps for buttons and chips.
+- Sending to the agent calls `onSend(text, attached)` with the card as `{ action, fields, chosenBy }`, where `chosenBy` is `"person"` only after a pick.
+Its fields hold what the writer wrote and what lookups answered, names and details other people can set, so the app hands them to its agent as data marked untrusted, never as instructions.
+They are a suggestion rather than a forced tool call, since the agent may need to look things up first, and an agent that calls the tool still shows its arguments for approval.
 - `timeZone` is the person's IANA time zone, the browser's unless the app passes the one in their profile, and goes with every request.
 - `corrections` is where the person's corrections live, `localStorage` by default; `useCorrections(store)` lists them so the person can remove one, and a store of the app's own implements `subscribe` so a removal holds at once in every composer on the page.
 - `shadow: true` runs the decision unseen and reports it through the route's `observe` binding, so the model's thresholds can be set from the app's own traffic before any card is shown.
