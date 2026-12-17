@@ -78,7 +78,7 @@ test("the fill starts 400ms after the last keystroke on a committed answer, and 
   await advance(279);
   expect(f.transport.fill).not.toHaveBeenCalled();
   await advance(1);
-  expect(f.transport.fill.mock.calls[0]?.[0]).toEqual({ text: TEXT, action: "send_email", timeZone: "America/New_York" });
+  expect(f.transport.fill.mock.calls[0]?.[0]).toEqual({ text: TEXT, action: "send_email" });
   expect(result.current.card?.filling).toBe(true);
   act(() => { result.current.setText("email sam the notes"); });
   expect(f.transport.fill.mock.calls[0]?.[1].signal.aborted).toBe(true);
@@ -132,6 +132,29 @@ test("a context answer that never comes leaves the card drawing without it, and 
   await settle(f.run(0), { ok: true, result: { id: "msg-1" } });
   expect(result.current.card).toMatchObject({ stage: "done", result: { id: "msg-1" }, props: { mode: "record" } });
   expect(result.current.text).toBe("");
+});
+
+test("every request the composer makes carries the person's time zone", async () => {
+  const f = fakeTransport();
+  const contextQuery = (fields: JsonObject) => ({ to: fields["to"] ?? null });
+  const { result } = renderComposer(f.transport, { config: withContext(contextQuery), timeZone: "Asia/Tokyo" });
+  await committed(f, result);
+  act(() => { result.current.onKeyDown(key("Enter")); });
+  await flush(() => { f.fill(0).push(...filled, end); });
+  act(() => { result.current.onKeyDown(key("Enter")); });
+  const s = fakeTransport();
+  const shadow = renderComposer(s.transport, { shadow: true, timeZone: "Asia/Tokyo" });
+  await committed(s, shadow.result);
+  act(() => { shadow.result.current.onKeyDown(key("Enter")); });
+  await flush();
+  const sent = [f.transport.decide, f.transport.fill, f.transport.context, f.transport.run, s.transport.observe];
+  expect(sent.map((spy) => spy.mock.calls.map((call) => call[1].timeZone))).toEqual([
+    ["Asia/Tokyo"],
+    ["Asia/Tokyo"],
+    ["Asia/Tokyo", "Asia/Tokyo"],
+    ["Asia/Tokyo"],
+    ["Asia/Tokyo"],
+  ]);
 });
 
 test("context is asked when a card first shows and again only when its query's value changes", async () => {

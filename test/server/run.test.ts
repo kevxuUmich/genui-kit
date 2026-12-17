@@ -9,7 +9,7 @@ const text = "email dana the q3 deck";
 const dana = { id: "c-lee", label: "Dana Lee", detail: "dana.lee@company.example", value: "dana.lee@company.example" };
 const email = { to: [dana], subject: "Q3", body: "Hi Dana" };
 const key = "key-abcdefgh";
-const run = (fields: JsonValue, runKey: string, action = "send_email") => post({ op: "run", action, fields, key: runKey, text });
+const run = (fields: JsonValue, runKey: string, action = "send_email") => post({ op: "run", action, fields, key: runKey, text, timeZone: "America/New_York" });
 const json = async (response: Response) => (await response.json()) as unknown;
 
 const runs = {
@@ -88,6 +88,6 @@ test("a record that fails is logged and the run still succeeds", async () => {
 
 test("the same key from another person is another run", async () => {
   await handler(run(email, key));
-  await handler(post({ op: "run", action: "send_email", fields: email, key, text }, { headers: { "X-User": "u2" } }));
+  await handler(post({ op: "run", action: "send_email", fields: email, key, text, timeZone: "America/New_York" }, { headers: { "X-User": "u2" } }));
   expect(runs.send_email).toHaveBeenCalledTimes(2);
 });

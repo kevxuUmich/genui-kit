@@ -16,7 +16,7 @@ const shown = (value: unknown): string => {
 
 test("a new visitor is answered under the cookie the route gives them", async () => {
   const event = { messageId: "m1", action: "none", probabilities: { none: 1 }, source: "offline", model: null, outcome: "left" };
-  const response = await worker.fetch(post(origin(), { op: "observe", event }), envWith({ TYPESAFE_API_KEY: "test-key" }));
+  const response = await worker.fetch(post(origin(), { op: "observe", event, timeZone: "UTC" }), envWith({ TYPESAFE_API_KEY: "test-key" }));
   expect(response.status).toBeLessThan(300);
   expect(response.headers.get("Set-Cookie")).toMatch(/^gk_visitor=[0-9a-f-]{36};/u);
 });
@@ -24,9 +24,9 @@ test("a new visitor is answered under the cookie the route gives them", async ()
 test("a cap of 0, or no keys at all, turns the live path off", async () => {
   const provider = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("A test never asks a provider."));
   const answers = [
-    await worker.fetch(post(origin(), { op: "decide", text: TEXT }), envWith({ ...KEYS, CAP_DECIDE: "0" })),
+    await worker.fetch(post(origin(), { op: "decide", text: TEXT, timeZone: "UTC" }), envWith({ ...KEYS, CAP_DECIDE: "0" })),
     await worker.fetch(post(origin(), { op: "fill", text: TEXT, action: "send_email", timeZone: "UTC" }), envWith({ ...KEYS, CAP_FILL: "0" })),
-    await worker.fetch(post(origin(), { op: "decide", text: TEXT }), envWith()),
+    await worker.fetch(post(origin(), { op: "decide", text: TEXT, timeZone: "UTC" }), envWith()),
   ];
   for (const answer of answers) {
     expect(answer.status).toBe(429);
@@ -50,7 +50,7 @@ test("the route logs no text", async () => {
   });
   const at = origin();
   const env = envWith(KEYS);
-  await (await worker.fetch(post(at, { op: "decide", text: TEXT }), env)).text();
+  await (await worker.fetch(post(at, { op: "decide", text: TEXT, timeZone: "UTC" }), env)).text();
   await (await worker.fetch(post(at, { op: "fill", text: TEXT, action: "send_email", timeZone: "UTC" }), env)).text();
   expect(asked.filter((body) => body.includes(MARK)).length).toBeGreaterThanOrEqual(2);
   expect(lines.filter((line) => line.includes("failed")).length).toBeGreaterThanOrEqual(2);

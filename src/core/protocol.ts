@@ -2,10 +2,10 @@ import type { JsonObject, JsonValue } from "./json";
 import type { Candidate, Source } from "./types";
 
 export type Op = "decide" | "fill" | "context" | "run" | "observe";
-export type DecideRequest = { op: "decide"; text: string };
+export type DecideRequest = { op: "decide"; text: string; timeZone: string };
 export type FillRequest = { op: "fill"; text: string; action: string; timeZone: string };
-export type ContextRequest = { op: "context"; action: string; query: JsonValue | null };
-export type RunRequest = { op: "run"; action: string; fields: JsonObject; key: string; text: string };
+export type ContextRequest = { op: "context"; action: string; query: JsonValue | null; timeZone: string };
+export type RunRequest = { op: "run"; action: string; fields: JsonObject; key: string; text: string; timeZone: string };
 export type ObserveEvent = {
   messageId: string;
   action: string;
@@ -14,7 +14,7 @@ export type ObserveEvent = {
   model: string | null;
   outcome: "sent" | "left";
 };
-export type ObserveRequest = { op: "observe"; event: ObserveEvent };
+export type ObserveRequest = { op: "observe"; event: ObserveEvent; timeZone: string };
 export type RouteRequest = DecideRequest | FillRequest | ContextRequest | RunRequest | ObserveRequest;
 export type Account = { id: string; label: string };
 export type ContextAnswer = { context: JsonValue | null; account: Account | null };

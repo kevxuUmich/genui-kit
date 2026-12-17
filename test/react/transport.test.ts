@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import type { FillLine } from "../../src/core";
 import { fetchTransport, TransportError } from "../../src/react";
 
-const options = { signal: new AbortController().signal, messageId: "m-1" };
+const options = { signal: new AbortController().signal, messageId: "m-1", timeZone: "Asia/Tokyo" };
 const decision = { action: "send_email", probabilities: { send_email: 0.9, none: 0.1 }, source: "model", model: "jev-1" };
 const lines: FillLine[] = [
   { step: "parse", fields: {}, ms: 1 },
@@ -26,10 +26,10 @@ test("it posts JSON with the op, and reads NDJSON lines as they arrive", async (
   const transport = fetchTransport("/api/genui", { fetch, headers: { "X-Org": "o1" } });
   await expect(transport.decide("email dana", options)).resolves.toEqual(decision);
   const [url, request] = fetch.mock.calls[0] ?? [];
-  expect([url, request?.method, request?.signal, body(request)]).toEqual(["/api/genui", "POST", options.signal, { op: "decide", text: "email dana" }]);
+  expect([url, request?.method, request?.signal, body(request)]).toEqual(["/api/genui", "POST", options.signal, { op: "decide", text: "email dana", timeZone: "Asia/Tokyo" }]);
   expect(new Headers(request?.headers).get("Content-Type")).toBe("application/json");
   expect(new Headers(request?.headers).get("X-Org")).toBe("o1");
-  const fill = transport.fill({ text: "email dana", action: "send_email", timeZone: "UTC" }, options)[Symbol.asyncIterator]();
+  const fill = transport.fill({ text: "email dana", action: "send_email" }, options)[Symbol.asyncIterator]();
   const first = fill.next();
   await vi.waitFor(() => { expect(stream.controller).not.toBeNull(); });
   stream.controller?.enqueue(encoder.encode(`${JSON.stringify(lines[0])}\n${JSON.stringify(lines[1]).slice(0, 9)}`));
@@ -41,7 +41,7 @@ test("it posts JSON with the op, and reads NDJSON lines as they arrive", async (
     { done: false, value: lines[2] },
     { done: true, value: undefined },
   ]);
-  expect(body(fetch.mock.calls[1]?.[1])).toEqual({ op: "fill", text: "email dana", action: "send_email", timeZone: "UTC" });
+  expect(body(fetch.mock.calls[1]?.[1])).toEqual({ op: "fill", text: "email dana", action: "send_email", timeZone: "Asia/Tokyo" });
 });
 
 test("a route error is a TransportError with its status and code", async () => {
@@ -60,7 +60,7 @@ test("an answer that is not the protocol's shape is a TransportError rather than
   const garbled = fetchTransport("/api/genui", { fetch: () => Promise.resolve(new Response(`${JSON.stringify(lines[1])}\n{"step":"texts"}\n`)) });
   const read: FillLine[] = [];
   const reading = (async () => {
-    for await (const line of garbled.fill({ text: "hi", action: "send_email", timeZone: "UTC" }, options)) read.push(line);
+    for await (const line of garbled.fill({ text: "hi", action: "send_email" }, options)) read.push(line);
   })();
   await expect(reading).rejects.toMatchObject({ code: "bad_response" });
   expect(read).toEqual([lines[1]]);
@@ -89,11 +89,11 @@ test("context, run and observe post their ops, a failed run is an answer, and an
   const event = { messageId: "m-1", action: "send_email", probabilities: { send_email: 1 }, source: "pin" as const, model: null, outcome: "sent" as const };
   await expect(transport.observe(event, options)).resolves.toBeUndefined();
   expect(fetch.mock.calls.map(([, request]) => body(request))).toEqual([
-    { op: "context", action: "send_email", query: { day: "2026-12-18" } },
-    { op: "run", action: "send_email", fields: { subject: "Hi" }, key: "k-1", text: "hi" },
-    { op: "observe", event },
+    { op: "context", action: "send_email", query: { day: "2026-12-18" }, timeZone: "Asia/Tokyo" },
+    { op: "run", action: "send_email", fields: { subject: "Hi" }, key: "k-1", text: "hi", timeZone: "Asia/Tokyo" },
+    { op: "observe", event, timeZone: "Asia/Tokyo" },
   ]);
   const stopped = new AbortController();
   stopped.abort();
-  await expect(transport.decide("hi", { signal: stopped.signal, messageId: "m-2" })).rejects.toMatchObject({ name: "AbortError" });
+  await expect(transport.decide("hi", { signal: stopped.signal, messageId: "m-2", timeZone: "Asia/Tokyo" })).rejects.toMatchObject({ name: "AbortError" });
 });

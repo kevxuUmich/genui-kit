@@ -19,7 +19,7 @@ test("a failing classifier, parse, lookup or writer is logged once for each kind
     }),
   );
   for (const round of [1, 2]) {
-    await handler(post({ op: "decide", text: `email dana ${String(round)}` }));
+    await handler(post({ op: "decide", text: `email dana ${String(round)}`, timeZone: "America/New_York" }));
     await lines(await handler(fill(`email dana ${String(round)}`, "send_email")));
     await lines(await handler(fill(`lunch friday ${String(round)}`, "create_event")));
   }

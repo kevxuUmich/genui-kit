@@ -9,9 +9,10 @@ export function useCardContext(
   transport: Transport,
   dispatch: (event: ComposerEvent) => void,
   messageId: string,
+  timeZone: string,
   onError?: OnError,
 ): void {
-  const latest = useLatest({ transport, dispatch, messageId, onError });
+  const latest = useLatest({ transport, dispatch, messageId, timeZone, onError });
   const active = card !== null && card.stage !== "running" && card.stage !== "done";
   const name = active ? card.action : null;
   const queryKey = active ? canonicalJson(contextQueryOf(action, card.fields)) : null;
@@ -24,7 +25,7 @@ export function useCardContext(
       if (!controller.signal.aborted) latest.current.dispatch(event);
     };
     live.dispatch({ type: "contextAsked", query });
-    live.transport.context({ action: name, query }, { signal: controller.signal, messageId: live.messageId }).then(
+    live.transport.context({ action: name, query }, { signal: controller.signal, messageId: live.messageId, timeZone: live.timeZone }).then(
       (answer) => { land({ type: "contextAnswered", query, answer }); },
       (error: unknown) => {
         if (!controller.signal.aborted) latest.current.onError?.("context", error);

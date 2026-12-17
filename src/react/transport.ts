@@ -1,12 +1,12 @@
 import * as z from "zod/mini";
 import { readNdjson, type ContextAnswer, type Decision, type FillLine, type JsonObject, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer } from "../core";
 
-export type TransportOptions = { signal: AbortSignal; messageId: string };
+export type TransportOptions = { signal: AbortSignal; messageId: string; timeZone: string };
 export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections";
 export type OnError = (op: ErrorOp, error: unknown) => void;
 export type Transport = {
   decide(text: string, o: TransportOptions): Promise<Decision>;
-  fill(request: { text: string; action: string; timeZone: string }, o: TransportOptions): AsyncIterable<FillLine>;
+  fill(request: { text: string; action: string }, o: TransportOptions): AsyncIterable<FillLine>;
   context(request: { action: string; query: JsonValue | null }, o: TransportOptions): Promise<ContextAnswer>;
   run(request: { action: string; fields: JsonObject; key: string; text: string }, o: TransportOptions): Promise<RunAnswer>;
   observe(event: ObserveEvent, o: TransportOptions): Promise<void>;
@@ -88,14 +88,14 @@ export function fetchTransport(url: string, options: { fetch?: typeof fetch; hea
     return response;
   }
   return {
-    decide: async (text, o) => (await answerOf(await post({ op: "decide", text }, o.signal), decided)).decision as Decision,
+    decide: async (text, o) => (await answerOf(await post({ op: "decide", text, timeZone: o.timeZone }, o.signal), decided)).decision as Decision,
     async *fill(request, o) {
-      yield* linesOf(await post({ op: "fill", ...request }, o.signal));
+      yield* linesOf(await post({ op: "fill", ...request, timeZone: o.timeZone }, o.signal));
     },
-    context: async (request, o) => answerOf(await post({ op: "context", ...request }, o.signal), contextAnswer),
-    run: async (request, o) => answerOf(await post({ op: "run", ...request }, o.signal), runAnswer),
+    context: async (request, o) => answerOf(await post({ op: "context", ...request, timeZone: o.timeZone }, o.signal), contextAnswer),
+    run: async (request, o) => answerOf(await post({ op: "run", ...request, timeZone: o.timeZone }, o.signal), runAnswer),
     observe: async (event, o) => {
-      await post({ op: "observe", event }, o.signal);
+      await post({ op: "observe", event, timeZone: o.timeZone }, o.signal);
     },
   };
 }

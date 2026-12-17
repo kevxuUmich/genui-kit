@@ -21,7 +21,7 @@ function clocked() {
 test("context and lookup answers are kept for 30 seconds, then asked again", async () => {
   const { clock, context, contact, handler } = clocked();
   const both = async () => {
-    await handler(post({ op: "context", action: "create_event", query: { week: "2026-12-14" } }));
+    await handler(post({ op: "context", action: "create_event", query: { week: "2026-12-14" }, timeZone: "America/New_York" }));
     await lines(await handler(fill("email dana", "send_email")));
   };
   await both();

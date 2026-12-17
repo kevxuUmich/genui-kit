@@ -40,7 +40,7 @@ function gates() {
   return { waits, wait, lapse: (index: number) => opened[index]?.abort() };
 }
 
-const decide = async (t: Transport, text: string, messageId: string) => (await t.decide(text, { signal, messageId })).source;
+const decide = async (t: Transport, text: string, messageId: string) => (await t.decide(text, { signal, messageId, timeZone: "UTC" })).source;
 
 test("a cap keeps the visit local, and a limit sends only that message local", async () => {
   const live = fake("model", LIVE);
@@ -64,11 +64,11 @@ test("a request with no answer in 4 seconds goes local", async () => {
   const heard = vi.fn();
   t.subscribe(heard);
   live.decide.mockReturnValueOnce(never());
-  const pending = t.decide("hi there you", { signal, messageId: "m1" });
+  const pending = t.decide("hi there you", { signal, messageId: "m1", timeZone: "UTC" });
   clock.lapse(0);
   expect((await pending).source).toBe("offline");
   live.fill.mockReturnValueOnce(stalled());
-  const first = t.fill({ text: "hi", action: "send_email", timeZone: "UTC" }, { signal, messageId: "m2" })[Symbol.asyncIterator]().next();
+  const first = t.fill({ text: "hi", action: "send_email" }, { signal, messageId: "m2", timeZone: "UTC" })[Symbol.asyncIterator]().next();
   clock.lapse(1);
   expect(await first).toEqual({ done: false, value: LOCAL });
   expect([t.pathOf("m1"), t.pathOf("m2"), clock.waits]).toEqual(["local", "local", [LIVE_WAIT_MS, LIVE_WAIT_MS]]);
@@ -87,7 +87,7 @@ test("a fill that has begun live stays live, and a request the composer cancels 
   );
   const seen: FillLine[] = [];
   const reading = (async () => {
-    for await (const item of t.fill({ text: "hi", action: "send_email", timeZone: "UTC" }, { signal, messageId: "m1" })) seen.push(item);
+    for await (const item of t.fill({ text: "hi", action: "send_email" }, { signal, messageId: "m1", timeZone: "UTC" })) seen.push(item);
   })();
   await expect(reading).rejects.toThrow(TransportError);
   expect(seen).toEqual([LIVE]);
@@ -96,6 +96,6 @@ test("a fill that has begun live stays live, and a request the composer cancels 
     cancel.abort();
     return Promise.reject(new DOMException("The request was cancelled.", "AbortError"));
   });
-  await expect(t.decide("hi", { signal: cancel.signal, messageId: "m2" })).rejects.toThrow("cancelled");
+  await expect(t.decide("hi", { signal: cancel.signal, messageId: "m2", timeZone: "UTC" })).rejects.toThrow("cancelled");
   expect([t.pathOf("m1"), t.pathOf("m2")]).toEqual(["live", "live"]);
 });

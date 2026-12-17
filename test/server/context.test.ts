@@ -7,7 +7,7 @@ import { bindings, post } from "./request";
 const you: Account = { id: "acct-1", label: "you@company.example" };
 const week = { week: "2026-12-14", guests: ["c-sam"] };
 const contexts = { create_event: vi.fn<(query: JsonValue, ctx: Ctx) => Promise<JsonValue>>(async () => ({ busy: [] })) };
-const context = (action: string, query: JsonValue) => post({ op: "context", action, query });
+const context = (action: string, query: JsonValue) => post({ op: "context", action, query, timeZone: "America/New_York" });
 const json = async (response: Response) => (await response.json()) as unknown;
 
 let handler: (request: Request) => Promise<Response>;
@@ -22,7 +22,7 @@ test("context is asked only for a query, memoised per person, with the account b
   expect(await json(await handler(context("create_event", week)))).toEqual({ context: { busy: [] }, account: you });
   await handler(context("create_event", week));
   expect(contexts.create_event).toHaveBeenCalledTimes(1);
-  await handler(post({ op: "context", action: "create_event", query: week }, { headers: { "X-User": "u2" } }));
+  await handler(post({ op: "context", action: "create_event", query: week, timeZone: "America/New_York" }, { headers: { "X-User": "u2" } }));
   expect(contexts.create_event).toHaveBeenCalledTimes(2);
 });
 

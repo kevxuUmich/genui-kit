@@ -166,10 +166,12 @@ genui-kit requires Node 22 or newer: Node 20 reached its end of life in April 20
 The app mounts one route, and the request's body names the step:
 
 - `{ "op": "decide", "text" }` at each pause in typing, answered with one JSON result.
-- `{ "op": "fill", "text", "action", "timeZone" }` once a card commits, and again on Enter.
+- `{ "op": "fill", "text", "action" }` once a card commits, and again on Enter.
 It is answered as newline-delimited JSON: one line per step with the fields it set, then a last line with `complete` and, if false, the reason.
 - `{ "op": "context", "action", "query" }` when an action's context query changes, answered with one JSON result.
 - `{ "op": "run", "action", "fields", "key" }` on confirm, where `key` is the card's idempotency key, answered with the action's result.
+
+Every request also carries `"timeZone"`, the person's IANA time zone, which the composer sends and the route checks, so every binding reads dates as the person means them.
 
 `createHandler` returns a function from a Web `Request` to a `Response`.
 Next route handlers and Workers take it as it is, React Router actions and Hono take it in one line, and an Express or Vite middleware adapts it in a few.
@@ -210,6 +212,7 @@ Every binding receives `ctx = { request, signal, org, user, timeZone, now, key, 
 
 - `identify(request)` returns `{ org, user }`, or null, which answers 401 before anything else runs.
 - `signal` is the request's `AbortSignal`, so an aborted fill stops its lookups too.
+- `timeZone` is the zone the request carried, the person's own, never the server's.
 - A binding may throw a `Response`, such as a redirect to log in, and `createHandler` returns it unchanged.
 - `setHeader` adds a header to the route's response, such as a refreshed session cookie.
 - Without `classify` the offline matcher decides, and without `write` the person fills the fields.

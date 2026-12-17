@@ -23,7 +23,7 @@ async function stream(o: Live, text: string, action: string, signal: AbortSignal
     if (!signal.aborted) o.dispatch({ type: "fillCut", text, action });
   };
   try {
-    for await (const line of o.transport.fill({ text, action, timeZone: o.timeZone }, { signal, messageId: o.messageId })) {
+    for await (const line of o.transport.fill({ text, action }, { signal, messageId: o.messageId, timeZone: o.timeZone })) {
       if (signal.aborted) return;
       o.dispatch({ type: "fillLine", text, action, line });
     }

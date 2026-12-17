@@ -23,9 +23,9 @@ test("the path is the one that answered the latest decision, and a listener hear
   const screen = watched(demoTransport(live, fake()), () => undefined);
   const heard = vi.fn();
   screen.subscribe(heard);
-  await screen.decide("hi", { signal, messageId: "m1" });
+  await screen.decide("hi", { signal, messageId: "m1", timeZone: "UTC" });
   expect(screen.path()).toBe("local");
-  await screen.decide("hi again", { signal, messageId: "m2" });
+  await screen.decide("hi again", { signal, messageId: "m2", timeZone: "UTC" });
   expect(screen.path()).toBe("live");
   expect(heard.mock.calls.length).toBeGreaterThanOrEqual(2);
 });
@@ -36,8 +36,8 @@ test("a run is told once it went through, and not when it failed", async () => {
   const ran = vi.fn();
   const screen = watched(demoTransport(live, fake()), ran);
   const request = { action: "send_email", fields: { subject: "Hi" }, key: "k", text: "t" };
-  await screen.run(request, { signal, messageId: "m1" });
+  await screen.run(request, { signal, messageId: "m1", timeZone: "UTC" });
   expect(ran).not.toHaveBeenCalled();
-  await screen.run(request, { signal, messageId: "m1" });
+  await screen.run(request, { signal, messageId: "m1", timeZone: "UTC" });
   expect(ran).toHaveBeenCalledExactlyOnceWith({ action: "send_email", fields: { subject: "Hi" } });
 });

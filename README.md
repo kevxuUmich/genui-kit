@@ -102,7 +102,7 @@ import { genui } from "../genui.server";
 export const action = ({ request }: ActionFunctionArgs) => genui(request);
 ```
 
-Every binding gets `ctx`, with the request, its abort signal, the org and the person from `identify`, the time zone and the time.
+Every binding gets `ctx`, with the request, its abort signal, the org and the person from `identify`, the person's time zone, which the composer sends with every request, and the time.
 `identify` returns `{ org, user }` from the app's own session, or null, which answers 401 before anything else runs.
 A lookup answers only what this person may see, the way the app's own screens would.
 `context` gets its query from the browser too, so it answers the same way: only what this person may see.
@@ -140,6 +140,7 @@ export function Composer({ who, send }: { who: { org: string; user: string }; se
 - `composer.ui` says where the decision stands: `input`, a `ghost` that Tab promotes to the card, `choose` between two close actions, or `committed`.
 - Enter on a committed card opens it to confirm, and Enter again runs it; Esc dismisses it, and Mod+Enter sends the message to the agent with the card attached.
 - `review`, `confirm`, `dismiss`, `sendToAgent`, `pick` and `force` are the same steps for buttons and chips.
+- `timeZone` is the person's IANA time zone, the browser's unless the app passes the one in their profile, and goes with every request.
 - `corrections` is where the person's corrections live, `localStorage` by default; `useCorrections(store)` lists them so the person can remove one, and a store of the app's own implements `subscribe` so a removal holds at once in every composer on the page.
 - `shadow: true` runs the decision unseen and reports it through the route's `observe` binding, so the model's thresholds can be set from the app's own traffic before any card is shown.
 

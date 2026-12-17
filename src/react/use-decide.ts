@@ -14,6 +14,7 @@ type DecideOptions = {
   store: CorrectionStore;
   dispatch: (event: ComposerEvent) => void;
   messageId: string;
+  timeZone: string;
   who: { org: string; user: string };
   onError?: OnError | undefined;
 };
@@ -38,7 +39,7 @@ function stop(pending: Pending): void {
 
 async function ask(engine: Engine, o: DecideOptions, text: string, signal: AbortSignal): Promise<Decision | null> {
   try {
-    const decision = await o.transport.decide(text, { signal, messageId: o.messageId });
+    const decision = await o.transport.decide(text, { signal, messageId: o.messageId, timeZone: o.timeZone });
     if (decision.source === "model") engine.cache.set(keyOf(o, text), decision);
     return signal.aborted ? null : decision;
   } catch (error) {

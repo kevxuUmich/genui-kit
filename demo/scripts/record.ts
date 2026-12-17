@@ -50,7 +50,7 @@ export async function record(messages: string[], deps: Deps, passing: string[] =
   const filled = new Set(messages.map(normalise));
   const texts = [...new Map([...messages, ...passing].map((text) => [normalise(text), text])).values()];
   for (const text of texts) {
-    const { decision } = (await (await post({ op: "decide", text })).json()) as { decision: { action: string } };
+    const { decision } = (await (await post({ op: "decide", text, timeZone: "UTC" })).json()) as { decision: { action: string } };
     if (filled.has(normalise(text)) && decision.action !== "none") await (await post({ op: "fill", text, action: decision.action, timeZone: "UTC" })).text();
   }
 

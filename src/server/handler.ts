@@ -27,7 +27,7 @@ function contextFor(request: Request, who: Identity, route: RouteRequest, header
     signal: request.signal,
     org: who.org,
     user: who.user,
-    timeZone: route.op === "fill" ? route.timeZone : "UTC",
+    timeZone: route.timeZone,
     now,
     key: route.op === "run" ? route.key : "",
     setHeader: (name, value) => { headers.set(name, value); },

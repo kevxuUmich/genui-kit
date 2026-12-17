@@ -6,7 +6,7 @@ import type { LookAlikeProps } from "./look-alike";
 import type { OnError, Transport } from "./transport";
 import { useCardContext } from "./use-card-context";
 
-export type PreviewOptions = { config: GenuiConfig; transport: Transport; action?: string; ran?: boolean; onError?: OnError };
+export type PreviewOptions = { config: GenuiConfig; transport: Transport; action?: string; ran?: boolean; timeZone?: string; onError?: OnError };
 export type Preview<F extends JsonObject> = { action: string | null; props: Omit<LookAlikeProps<F>, "size">; changes: Change[]; account: Account | null };
 
 function actionOf(config: GenuiConfig, toolName: string, named: string | undefined): string | null {
@@ -39,6 +39,7 @@ export function usePreview<F extends JsonObject>(toolName: string, args: F, opti
   const key = canonicalJson([action, args]);
   const [stored, setStored] = useState<{ key: string; state: ComposerState } | null>(null);
   const [messageId] = useState(newId);
+  const timeZone = options.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const current = (previous: typeof stored): ComposerState => {
     if (previous?.key === key) return previous.state;
     if (action === null) return initialComposer;
@@ -50,7 +51,7 @@ export function usePreview<F extends JsonObject>(toolName: string, args: F, opti
   const dispatch = (event: ComposerEvent) => {
     setStored((previous) => ({ key, state: reduce(current(previous), event, config) }));
   };
-  useCardContext(ran ? null : card, action === null ? undefined : config.actions[action], transport, dispatch, messageId, options.onError);
+  useCardContext(ran ? null : card, action === null ? undefined : config.actions[action], transport, dispatch, messageId, timeZone, options.onError);
   return {
     action,
     props: {

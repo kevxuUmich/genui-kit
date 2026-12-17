@@ -71,6 +71,7 @@ type Ctx = {
   decider: Decider;
   store: CorrectionStore;
   messageId: string;
+  timeZone: string;
   lastKey: RefObject<number>;
   newMessage(): void;
 };
@@ -100,7 +101,7 @@ function remember(c: Ctx, text: string, action: string): void {
 function observe(c: Ctx, decision: Decision, outcome: "sent" | "left"): void {
   const { action, probabilities, source, model } = decision;
   const event = { messageId: c.messageId, action, probabilities, source, model, outcome };
-  c.options.transport.observe(event, { signal: new AbortController().signal, messageId: c.messageId }).catch((error: unknown) => {
+  c.options.transport.observe(event, { signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone }).catch((error: unknown) => {
     c.options.onError?.("observe", error);
   });
 }
@@ -132,7 +133,7 @@ async function confirm(c: Ctx): Promise<void> {
   if (card.chosenBy === "person") remember(c, text, card.action);
   c.dispatch({ type: "confirmed" });
   const request = { action: card.action, fields: card.fields, key: card.key, text };
-  const ran = await c.options.transport.run(request, { signal: new AbortController().signal, messageId: c.messageId }).then(
+  const ran = await c.options.transport.run(request, { signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone }).then(
     (answer) => ({ answer }),
     (error: unknown) => {
       c.options.onError?.("run", error);
@@ -225,16 +226,16 @@ export function useComposer(options: ComposerOptions): Composer {
   const [messageId, setMessageId] = useState(newId);
   const lastKey = useRef(0);
   const store = useStore(options);
-  const decider = useDecide({ config, transport, store, dispatch, messageId, who: options.who, onError: options.onError });
-  const view = shadow ? { ...state, card: null, dismissed: true } : state;
   const timeZone = options.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const decider = useDecide({ config, transport, store, dispatch, messageId, timeZone, who: options.who, onError: options.onError });
+  const view = shadow ? { ...state, card: null, dismissed: true } : state;
   useFill({ state, config, transport, dispatch, messageId, timeZone, lastKey, enabled: !shadow, onError: options.onError });
   const card = view.dismissed ? null : view.card;
-  useCardContext(card, card ? config.actions[card.action] : undefined, transport, dispatch, messageId, options.onError);
+  useCardContext(card, card ? config.actions[card.action] : undefined, transport, dispatch, messageId, timeZone, options.onError);
   const newMessage = () => {
     setMessageId(newId());
   };
-  const ctx = (): Ctx => ({ state, view, options, dispatch, decider, store, messageId, lastKey, newMessage });
+  const ctx = (): Ctx => ({ state, view, options, dispatch, decider, store, messageId, timeZone, lastKey, newMessage });
   return {
     text: state.text,
     ui: view.dismissed ? INPUT : view.memory.ui,

@@ -11,7 +11,7 @@ const post = (route: Route, body: unknown) =>
   route(new Request("https://local.invalid/api/genui", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
 
 async function decisionOf(route: Route, text: string): Promise<{ action: string; source: string }> {
-  const body = (await (await post(route, { op: "decide", text })).json()) as { decision: { action: string; source: string } };
+  const body = (await (await post(route, { op: "decide", text, timeZone: ZONE })).json()) as { decision: { action: string; source: string } };
   return body.decision;
 }
 
@@ -43,7 +43,7 @@ test("a text a scene pauses on before its message is whole is decided from its r
 
 test("the route answers a channel's context for the message card, by the route's clock", async () => {
   const route = localRoute(() => new Date("2026-12-15T18:00:00Z"));
-  const body = (await (await post(route, { op: "context", action: "post_message", query: { channel: "team" } })).json()) as { context: { channel: string; members: number; recent: { at: string }[] } };
+  const body = (await (await post(route, { op: "context", action: "post_message", query: { channel: "team" }, timeZone: ZONE })).json()) as { context: { channel: string; members: number; recent: { at: string }[] } };
   expect(body.context.channel).toBe("team");
   expect(body.context.members).toBe(12);
   expect(body.context.recent.every((post) => post.at < "2026-12-15T18:00:00.000Z")).toBe(true);
@@ -51,14 +51,14 @@ test("the route answers a channel's context for the message card, by the route's
 
 test("the route answers the ENG board for the issue card", async () => {
   const route = localRoute(() => new Date("2026-12-16T18:00:00Z"));
-  const body = (await (await post(route, { op: "context", action: "create_issue", query: { board: "ENG" } })).json()) as { context: { nextId: string; columns: { id: string }[] } };
+  const body = (await (await post(route, { op: "context", action: "create_issue", query: { board: "ENG" }, timeZone: ZONE })).json()) as { context: { nextId: string; columns: { id: string }[] } };
   expect(body.context.nextId).toBe("ENG-142");
   expect(body.context.columns.map((column) => column.id)).toEqual(["todo", "prog", "rev", "done"]);
 });
 
 test("the route answers the days left, the holidays and the team's time off for the time-off card, by the route's clock", async () => {
   const route = localRoute(() => new Date("2026-12-16T18:00:00Z"));
-  const body = (await (await post(route, { op: "context", action: "request_time_off", query: { year: 2026 } })).json()) as { context: { today: string; daysLeft: number; holidays: { date: string }[] } };
+  const body = (await (await post(route, { op: "context", action: "request_time_off", query: { year: 2026 }, timeZone: ZONE })).json()) as { context: { today: string; daysLeft: number; holidays: { date: string }[] } };
   expect(body.context.today).toBe("2026-12-16");
   expect(body.context.daysLeft).toBe(12);
   expect(body.context.holidays.map((holiday) => holiday.date)).toContain("2026-12-25");
@@ -67,7 +67,7 @@ test("the route answers the days left, the holidays and the team's time off for 
 test("the route answers the week's calendars for the event card, the person's first", async () => {
   const route = localRoute(() => new Date("2026-12-15T18:00:00Z"));
   const query = { week: "2026-12-14", timeZone: "America/New_York", guests: ["sam-rivera"] };
-  const body = (await (await post(route, { op: "context", action: "create_event", query })).json()) as { context: { week: string; people: { id: string }[] } };
+  const body = (await (await post(route, { op: "context", action: "create_event", query, timeZone: ZONE })).json()) as { context: { week: string; people: { id: string }[] } };
   expect(body.context.week).toBe("2026-12-14");
   expect(body.context.people.map((person) => person.id)).toEqual(["you", "sam-rivera"]);
 });

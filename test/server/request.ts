@@ -44,6 +44,6 @@ export function classifier(answer: Classifier["classify"]): Classifier {
 }
 
 export function testCtx(): Ctx {
-  const request = post({ op: "decide", text: "x" });
+  const request = post({ op: "decide", text: "x", timeZone: "America/New_York" });
   return { request, signal: request.signal, org: "o1", user: "u1", timeZone: "UTC", now: new Date(), key: "", setHeader: () => undefined };
 }

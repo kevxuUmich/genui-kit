@@ -30,7 +30,7 @@ export function demoBindings({ identify, origins, classify, write }: DemoOptions
     context: {
       post_message: (query, ctx) => Promise.resolve(channelContext(query, ctx.now)),
       create_event: (query) => Promise.resolve(calendarContext(query)),
-      request_time_off: (query, ctx) => Promise.resolve(timeOffContext(query, ctx.now)),
+      request_time_off: (query, ctx) => Promise.resolve(timeOffContext(query, ctx.now, ctx.timeZone)),
       create_issue: (query) => Promise.resolve(boardContext(query)),
     },
     run,

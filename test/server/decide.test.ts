@@ -3,7 +3,7 @@ import { createHandler, type ClassifyInput } from "../../src/server";
 import { config } from "../fixtures/config";
 import { bindings, classifier, post } from "./request";
 
-const decide = (text: string) => post({ op: "decide", text });
+const decide = (text: string) => post({ op: "decide", text, timeZone: "America/New_York" });
 const answer = { probabilities: { send_email: 0.9, create_event: 0.04, post_message: 0.03, none: 0.03 }, model: "m-1" };
 
 test("the model decides when there is one", async () => {

@@ -69,7 +69,7 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
     setBusy(true);
     setError(null);
     const request = { action: item.action, fields, key: crypto.randomUUID(), text: item.heading };
-    const answer = await transport.run(request, { signal: new AbortController().signal, messageId: crypto.randomUUID() }).catch(() => null);
+    const answer = await transport.run(request, { signal: new AbortController().signal, messageId: crypto.randomUUID(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).catch(() => null);
     if (answer?.ok === true) {
       const meta = `${item.tool}${preview.account ? ` as ${preview.account.label}` : ""} · nothing was sent`;
       onDone({ kind: "ran", title: titleOf(item, fields), detail: changed, meta }, how);
