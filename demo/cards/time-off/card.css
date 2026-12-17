@@ -107,6 +107,21 @@
   white-space: nowrap;
 }
 
+.to-edge b:not([data-empty]) {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: flex-end;
+  height: 22px;
+}
+
+.to-edge b span {
+  white-space: pre;
+}
+
+.to-edge b span:last-child {
+  order: -1;
+}
+
 .to-edge b[data-empty] {
   font-weight: 500;
   color: var(--to-ink-3);
@@ -139,13 +154,17 @@ button.to-edge[aria-pressed="true"]:focus-visible {
 }
 
 .to-sum {
-  min-height: 42px;
+  min-width: 0;
+  min-height: 2lh;
   margin: 0 2px;
   color: var(--to-ink-2);
 }
 
 .to-sum p {
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .to-sum p:first-child {

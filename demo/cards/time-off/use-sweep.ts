@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 
 export type Sweep = { anchor: string; over: string };
 type Press = Sweep & { pointer: number; moved: boolean };
@@ -13,30 +13,37 @@ function dayAt(event: PointerEvent<HTMLElement>): string | null {
 }
 
 export function useSweep(onSweep: (sweep: Sweep) => void, onTap: (day: string) => void): SweepState {
+  const live = useRef<Press | null>(null);
   const [press, setPress] = useState<Press | null>(null);
+  const hold = (next: Press | null) => {
+    live.current = next;
+    setPress(next);
+  };
   const onPointerDown: Handler = (event) => {
-    if (press !== null || event.button !== 0 || !event.isPrimary) return;
+    if (live.current !== null || event.button !== 0 || !event.isPrimary) return;
     const day = dayAt(event);
     if (day === null) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    setPress({ anchor: day, over: day, pointer: event.pointerId, moved: false });
+    hold({ anchor: day, over: day, pointer: event.pointerId, moved: false });
   };
   const onPointerMove: Handler = (event) => {
-    if (press?.pointer !== event.pointerId) return;
+    const now = live.current;
+    if (now?.pointer !== event.pointerId) return;
     const day = dayAt(event);
-    if (day !== null && day !== press.over) setPress({ ...press, over: day, moved: true });
+    if (day !== null && day !== now.over) hold({ ...now, over: day, moved: true });
   };
   const onPointerUp: Handler = (event) => {
-    if (press?.pointer !== event.pointerId) return;
-    setPress(null);
-    if (press.moved) onSweep({ anchor: press.anchor, over: press.over });
-    else onTap(press.anchor);
+    const now = live.current;
+    if (now?.pointer !== event.pointerId) return;
+    hold(null);
+    if (now.moved) onSweep({ anchor: now.anchor, over: now.over });
+    else onTap(now.anchor);
   };
   const onPointerCancel: Handler = (event) => {
-    if (press?.pointer === event.pointerId) setPress(null);
+    if (live.current?.pointer === event.pointerId) hold(null);
   };
   const cancel = () => {
-    setPress(null);
+    hold(null);
   };
   return { sweep: press?.moved ? { anchor: press.anchor, over: press.over } : null, cancel, handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel } };
 }

@@ -110,16 +110,46 @@ test("Escape lets go of a sweep and leaves the dates as they were", async ({ pag
   await expect(page.getByTestId("fields")).toContainText('"to": "2027-01-01"');
 });
 
-test("the days stay where they are under a sweep while the summary under the dates changes", async ({ page }) => {
+for (const [font, spacing] of [["the page's font", "normal"], ["a wide font", "0.1em"]] as const) {
+  test(`the days stay where they are under a sweep while the summary under the dates changes, in ${font}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto("/harness.html?card=time-off");
+    await page.addStyleTag({ content: `.to { letter-spacing: ${spacing}; }` });
+    const target = day(page, "Wednesday, December 30");
+    const before = await target.boundingBox();
+    await press(page, day(page, "Monday, December 28"), target);
+    await expect(page.getByText("Uses 3 of your 12 days")).toBeVisible();
+    await expect(page.getByText("Skips Christmas Day and New Year's Day")).toHaveCount(0);
+    expect(await target.boundingBox()).toEqual(before);
+    await page.mouse.up();
+  });
+}
+
+test("in a wide font on a phone, a date keeps its day and lets its weekday go", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/harness.html?card=time-off");
-  const target = day(page, "Wednesday, December 30");
-  const before = await target.boundingBox();
-  await press(page, day(page, "Monday, December 28"), target);
-  await expect(page.getByText("Uses 3 of your 12 days")).toBeVisible();
-  await expect(page.getByText("Skips Christmas Day and New Year's Day")).toHaveCount(0);
-  expect(await target.boundingBox()).toEqual(before);
+  await page.addStyleTag({ content: ".to { letter-spacing: 0.2em; }" });
+  const value = page.getByRole("button", { name: "From Mon, Dec 21" }).locator("b");
+  await expect(value.getByText("Dec 21", { exact: true })).toBeVisible();
+  expect(await value.evaluate((b) => b.scrollWidth <= b.clientWidth)).toBe(true);
+});
+
+test("a sweep lands where the pointer lets go, even when the release comes before the page has drawn the last move", async ({ page }) => {
+  await page.goto("/harness.html?card=time-off");
+  const pointer = page.evaluate(() => new Promise<number>((resolve) => {
+    document.addEventListener("pointerdown", (event) => { resolve(event.pointerId); }, { once: true });
+  }));
+  await press(page, day(page, "Tuesday, December 22"), day(page, "Monday, December 28"));
+  await expect(day(page, "Monday, December 28")).toHaveAccessibleName(/last day off/u);
+  const end = await centre(day(page, "Tuesday, December 29"));
+  await page.getByRole("grid", { name: DATES }).evaluate((grid, { x, y, pointerId }) => {
+    const init = { bubbles: true, isPrimary: true, pointerId, pointerType: "mouse", clientX: x, clientY: y, button: 0, buttons: 1 };
+    grid.dispatchEvent(new PointerEvent("pointermove", init));
+    grid.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0 }));
+  }, { ...end, pointerId: await pointer });
   await page.mouse.up();
+  await expect(page.getByTestId("fields")).toContainText('"from": "2026-12-22"');
+  await expect(page.getByTestId("fields")).toContainText('"to": "2026-12-29"');
 });
 
 test("the panel names who else is out, and the card leaves them to it", async ({ page }) => {

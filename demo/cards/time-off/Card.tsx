@@ -1,5 +1,5 @@
 import { useId, useState, type ReactElement } from "react";
-import { isDate, shortText, skipsText, spanText, usesText, workDays, type Edge, type Out } from "./logic";
+import { isDate, monthDayText, skipsText, spanText, usesText, weekdayText, workDays, type Edge, type Out } from "./logic";
 import { Months, edgeName, useRange, type RangeEdit, type TimeOffProps } from "./Months";
 import "./card.css";
 
@@ -20,7 +20,7 @@ export function Card(props: TimeOffProps): ReactElement {
 function EdgeBox({ name, day, pressed, editable, onChoose }: { name: Edge; day: string | null; pressed: boolean; editable: boolean; onChoose: (origin: HTMLElement) => void }): ReactElement {
   const body = (
     <>
-      <small>{edgeName(name)}</small> <b data-empty={day === null ? "" : undefined}>{day === null ? "Add a date" : shortText(day)}</b>
+      <small>{edgeName(name)}</small> <b data-empty={day === null ? "" : undefined}>{day === null ? "Add a date" : <><span>{`${weekdayText(day)}, `}</span><span>{monthDayText(day)}</span></>}</b>
     </>
   );
   if (!editable) return <div className="to-edge">{body}</div>;

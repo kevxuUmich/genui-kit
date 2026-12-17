@@ -15,7 +15,7 @@ const dayOf = (date: Date) => date.toISOString().slice(0, 10);
 const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
 const LONG = format({ weekday: "long", month: "long", day: "numeric" });
 const FULL = format({ weekday: "long", month: "long", day: "numeric", year: "numeric" });
-const SHORT = format({ weekday: "short", month: "short", day: "numeric" });
+const WEEKDAY = format({ weekday: "short" });
 const MONTH_DAY = format({ month: "short", day: "numeric" });
 const MONTH_YEAR = format({ month: "long", year: "numeric" });
 
@@ -114,7 +114,8 @@ export const contextFor = (value: JsonValue | undefined): TimeOffContext | null 
 
 export const longText = (day: string) => LONG.format(at(day));
 export const fullText = (day: string) => FULL.format(at(day));
-export const shortText = (day: string) => SHORT.format(at(day));
+export const weekdayText = (day: string) => WEEKDAY.format(at(day));
+export const monthDayText = (day: string) => MONTH_DAY.format(at(day));
 export const monthText = (month: string) => MONTH_YEAR.format(at(`${month}-01`));
 export const dateNumber = (day: string) => String(at(day).getUTCDate());
 
