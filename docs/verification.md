@@ -18,8 +18,8 @@ All three jobs must pass before the existing deployment job can run.
 
 ## Package and concurrency checks
 
-`npm run test:package` installs one tarball in four temporary projects.
-One has no optional peers, and the others exercise the React, Claude and TypeSafe integrations separately.
+`npm run test:package` installs one tarball in five temporary projects.
+Two have no optional peers, one of them for the Gemini classifier, which needs none, and the others exercise the React, Claude and TypeSafe integrations separately.
 The check compiles and runs ESM and CommonJS consumers with strict declaration checking and exercises the installed CLI.
 
 `npm test` replays synthetic writer responses against the demo's fill cases without credentials.
