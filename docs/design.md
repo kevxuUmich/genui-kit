@@ -155,6 +155,7 @@ One npm package with subpath exports, so an app installs one thing:
 | `genui-kit` | `defineConfig`, types, the offline matcher, pin matching, the state machine, `fieldsFromSchema` | anywhere |
 | `genui-kit/server` | `createHandler(config, bindings)`: one Web `Request` in, a `Response` out, for every step; config validation | the app's server |
 | `genui-kit/server/typesafe` | `typesafeClassifier()`, the default `classify` binding | the app's server |
+| `genui-kit/server/gemini` | `geminiClassifier()`, a `classify` binding over Google's Gemini Decisions API, with no SDK | the app's server |
 | `genui-kit/server/claude` | `claudeWriter()`, the default `write` binding | the app's server |
 | `genui-kit/react` | `useComposer`, `usePreview(toolName, args)`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
 | `genui` (bin) | `genui eval` | the developer's terminal and CI |
@@ -328,6 +329,7 @@ Normalising is lowercase, trimmed, whitespace collapsed, and trailing punctuatio
 
 The default `classify` reads `TYPESAFE_API_KEY`, `TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` through `@typesafe-ai/sdk` 0.7, so another provider that serves System One is a change of base URL and model id.
 The demo pins a model id the provider lists for its account, and `genui eval` prints the id it ran against.
+`geminiClassifier()` asks Google's Gemini Decisions API over `fetch` instead, with `GEMINI_API_KEY`, and its answers carry the model id it asked for, `gemini-decision-2` unless told otherwise, because the API's response names none.
 
 ### The state machine
 
@@ -531,13 +533,14 @@ What would break this seam: tool code, or an app's credentials, inside the packa
 
 ### Credentials
 
-Only the default bindings read credentials; an app that passes its own needs none of these.
+Only the bindings genui-kit ships read credentials; an app that passes its own needs none of these.
 
 | Variable | Read by | Without it |
 |---|---|---|
 | `TYPESAFE_API_KEY` | the default `classify` | the offline matcher decides |
 | `TYPESAFE_BASE_URL` | the default `classify`, for another System One provider | TypeSafe's own endpoint |
 | `TYPESAFE_DEFAULT_MODEL` | the default `classify` | the SDK's default model |
+| `GEMINI_API_KEY` | `geminiClassifier()` | the offline matcher decides |
 | an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write` | `entity` and `text` fields are filled by hand |
 
 The demo's hosted route holds its two keys as Worker secrets (see Models on the page).
@@ -762,6 +765,8 @@ Checked on 2026-12-14 by reading the code, the package or the page:
 Shapeshift pins `^0.6.0`.
 - github.com/kevxuUmich/typesafe-computer-use: the 255-option `Choice` ceiling as `MAX_OPTIONS` in `config.py`, which is the repo's own statement and was not checked against the API.
 Its README gives Jev's 0.13 to 0.38s of model latency for one decision on about 4,900 input tokens, and says confidence measures concentration.
+- Google's Gemini Decisions API, from its AI Studio and Cloud documentation on 2026-12-17: `POST https://generativelanguage.googleapis.com/v1beta/decisions` with the key in `x-goog-api-key`; a `choice` question takes 2 to 255 criteria and answers probabilities over them that sum to 1, with `confidence` the winning probability again, so the classifier leaves it out; the response names no model; and no option is built in for none of them, so `none` is sent as a criterion of its own.
+Its documentation says thresholds set on Gemini Decision 1 do not carry over to 2, and that adding questions to a request can shift the answers slightly.
 - Claude models and API behaviour, from Anthropic's Claude API skill: `claude-haiku-5-5` at $0.10 / $0.50 per million tokens; thinking on by default, with `disabled` accepted at effort `high` or below; structured outputs through `output_config.format`; and forced `tool_choice` returning a 400 on Claude Opus 5.5 and Sonnet 5.5.
 - A2UI 1.0, read at a2ui.org/specification/v1.0-a2ui/, though the page was cut off before its last part.
 The server sends `createSurface`, `updateComponents`, `updateDataModel` and `deleteSurface`; the renderer sends `action`, among others; catalogs are JSON Schema with `protocolVersion: "1.0"`; and components bind to a separate data model by JSON Pointer, which suits the A2UI seam as written.

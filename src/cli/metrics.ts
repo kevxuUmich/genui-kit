@@ -1,7 +1,7 @@
 import { rawState, thresholdsFor, type Decision, type GenuiConfig, type UiState } from "../core";
 import type { Row } from "./print";
 
-export type Answered = Row & { decision: Decision };
+export type Answered = Row & { decision: Decision; ms: number };
 
 function fraction(part: number, total: number): string {
   return `${String(part)}/${String(total)}`;
@@ -14,6 +14,13 @@ function rate(label: string, part: number, total: number): string {
 function shown(ui: UiState): string[] {
   if (ui.kind === "input") return [];
   return ui.kind === "choose" ? ui.options : [ui.action];
+}
+
+export function latencyLine(ms: number[]): string {
+  const sorted = [...ms].sort((a, b) => a - b);
+  const at = (share: number) => String(Math.round(sorted[Math.max(0, Math.ceil(share * sorted.length) - 1)] ?? 0));
+  const count = `${String(sorted.length)} ${sorted.length === 1 ? "decision" : "decisions"}`;
+  return `latency p50 ${at(0.5)} ms, p90 ${at(0.9)} ms, max ${at(1)} ms over ${count} asked one at a time`;
 }
 
 export function heldSummary(config: GenuiConfig, rows: Answered[]): string {

@@ -8,13 +8,14 @@ import pkg from "../package.json" with { type: "json" };
 import { assess } from "./limits.mjs";
 
 const root = join(import.meta.dirname, "..");
-const env = { ...process.env, NODE_PATH: "", TYPESAFE_API_KEY: "", ANTHROPIC_API_KEY: "" };
+const env = { ...process.env, NODE_PATH: "", TYPESAFE_API_KEY: "", GEMINI_API_KEY: "", ANTHROPIC_API_KEY: "" };
 const files = join(import.meta.dirname, "consumer");
 const consumers = {
   base: [],
   react: ["react", "react-dom", "@types/react", "@types/react-dom"],
   claude: ["@anthropic-ai/sdk"],
   typesafe: ["@typesafe-ai/sdk"],
+  gemini: [],
 };
 const peers = Object.keys(pkg.peerDependencies);
 const archiveLimit = 128_000;
@@ -71,6 +72,7 @@ function cli(dir) {
   assert.match(evaluate("save", 0), /1 case passes offline/u);
   assert.match(evaluate("none", 1), /expected none/u);
   assert.match(evaluate("save", 2, "--online"), /TYPESAFE_API_KEY/u);
+  assert.match(evaluate("save", 2, "--online", "--provider", "gemini"), /GEMINI_API_KEY/u);
   writeFileSync(join(dir, "genui.fill.json"), "[]");
   assert.match(evaluate("save", 2, "--fill", "genui.fill.json"), /not in the expected shape/u);
   process.stdout.write("Installed genui CLI returned 0, 1 and 2 as expected\n");

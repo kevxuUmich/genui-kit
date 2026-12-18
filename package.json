@@ -58,6 +58,16 @@
         "default": "./dist/server/typesafe.cjs"
       }
     },
+    "./server/gemini": {
+      "import": {
+        "types": "./dist/server/gemini.d.ts",
+        "default": "./dist/server/gemini.js"
+      },
+      "require": {
+        "types": "./dist/server/gemini.d.cts",
+        "default": "./dist/server/gemini.cjs"
+      }
+    },
     "./server/claude": {
       "import": {
         "types": "./dist/server/claude.d.ts",

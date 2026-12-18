@@ -113,6 +113,10 @@ Changing the prompt clears generated values and keeps hand edits while a new fil
 
 Without `classify` the offline matcher decides, and without `write` the person fills the fields.
 
+`geminiClassifier()` from `genui-kit/server/gemini` can take the place of `typesafeClassifier()`.
+It asks Google's Gemini Decisions API over `fetch`, so it needs no SDK, and it asks `gemini-decision-2` unless `model` names another.
+A model's numbers are its own, so it decides on `thresholds.model` until its online eval earns it an entry in `thresholds.models`.
+
 ## Limits and trust
 
 1. The route requires a JSON `POST` no larger than 16 KB and rejects violations with 405, 415 or 413.
@@ -242,6 +246,7 @@ A fill file holds messages and the fields expected after the fill.
 ```sh
 npx genui eval
 npx genui eval --online
+npx genui eval --online --provider gemini
 npx genui eval --online --fill genui.fill.json
 ```
 
@@ -259,7 +264,8 @@ Include examples of those forms if your app supports them.
 A negative inside the message body still lets the command match.
 
 `--online` asks the decision model once per phrasing and also checks the margin against `--min-margin` (default 0.15).
-The report gives a conservative floor for a shared `commitAt` and names uncalibrated models.
+It asks TypeSafe, and `--provider gemini` asks Gemini Decisions instead, so two models can be compared on the same cases.
+The report gives a conservative floor for a shared `commitAt` and the model's latency over phrasings asked one at a time, and it names uncalibrated models.
 A wrong answer with probability 1 needs a change to the model or wording before a threshold can prevent it.
 
 `--fill` uses the writer even when decision scoring is offline.
@@ -282,13 +288,14 @@ See the [verification guide](docs/verification.md) for details, browser tests, a
 
 ## Credentials
 
-Only the default bindings read credentials; an app that passes its own needs none of these.
+Only the bindings genui-kit ships read credentials; an app that passes its own needs none of these.
 
 | Variable | Read by | Without it |
 |---|---|---|
 | `TYPESAFE_API_KEY` | the default `classify` | the offline matcher decides |
 | `TYPESAFE_BASE_URL` | the default `classify`, for another System One provider | TypeSafe's own endpoint |
 | `TYPESAFE_DEFAULT_MODEL` | the default `classify` | the SDK's default model |
+| `GEMINI_API_KEY` | `geminiClassifier()` | the offline matcher decides |
 | an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write` | `entity` and `text` fields are filled by hand |
 
 ## License
