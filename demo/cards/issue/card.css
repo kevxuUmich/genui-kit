@@ -19,12 +19,6 @@
   --is-sans: var(--sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
   --is-prog: light-dark(#b45309, #f6c453);
   --is-rev: light-dark(#0f766e, #5eead4);
-  --is-tone-0: light-dark(#0f766e, #5eead4);
-  --is-tone-1: light-dark(#c2410c, #fdba74);
-  --is-tone-2: light-dark(#a16207, #f6c453);
-  --is-tone-3: light-dark(#15803d, #6ee7a0);
-  --is-tone-4: light-dark(#1d2bd8, #8f99ff);
-  --is-tone-5: light-dark(#be185d, #f9a8d4);
   --is-col: 132px;
 
   display: grid;
@@ -52,12 +46,12 @@
   box-shadow: 0 1px 2px var(--is-shade), 0 16px 40px -20px var(--is-shade);
 }
 
-.is [data-tone="0"] { --tone: var(--is-tone-0); }
-.is [data-tone="1"] { --tone: var(--is-tone-1); }
-.is [data-tone="2"] { --tone: var(--is-tone-2); }
-.is [data-tone="3"] { --tone: var(--is-tone-3); }
-.is [data-tone="4"] { --tone: var(--is-tone-4); }
-.is [data-tone="5"] { --tone: var(--is-tone-5); }
+.is [data-tone="0"] { --tone: light-dark(#0f766e, #5eead4); }
+.is [data-tone="1"] { --tone: light-dark(#c2410c, #fdba74); }
+.is [data-tone="2"] { --tone: light-dark(#a16207, #f6c453); }
+.is [data-tone="3"] { --tone: light-dark(#15803d, #6ee7a0); }
+.is [data-tone="4"] { --tone: light-dark(#1d2bd8, #8f99ff); }
+.is [data-tone="5"] { --tone: light-dark(#be185d, #f9a8d4); }
 
 .is-sr {
   position: absolute;

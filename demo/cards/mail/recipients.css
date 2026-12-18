@@ -41,15 +41,15 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--mail-on-tone);
-  background: var(--mail-tone-0);
+  background: light-dark(#0f766e, #5eead4);
   border-radius: 50%;
 }
 
-.mail-avatar[data-tone="1"] { background: var(--mail-tone-1); }
-.mail-avatar[data-tone="2"] { background: var(--mail-tone-2); }
-.mail-avatar[data-tone="3"] { background: var(--mail-tone-3); }
-.mail-avatar[data-tone="4"] { background: var(--mail-tone-4); }
-.mail-avatar[data-tone="5"] { background: var(--mail-tone-5); }
+.mail-avatar[data-tone="1"] { background: light-dark(#c2410c, #fdba74); }
+.mail-avatar[data-tone="2"] { background: light-dark(#a16207, #f6c453); }
+.mail-avatar[data-tone="3"] { background: light-dark(#15803d, #6ee7a0); }
+.mail-avatar[data-tone="4"] { background: light-dark(#1d2bd8, #8f99ff); }
+.mail-avatar[data-tone="5"] { background: light-dark(#be185d, #f9a8d4); }
 
 .mail-identity {
   display: flex;
