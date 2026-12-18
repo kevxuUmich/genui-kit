@@ -1,0 +1,53 @@
+---
+title: Protocol
+description: Requests and replies on the shared JSON POST endpoint.
+---
+
+Send the operation and time zone in the request body.
+A rejected request can return a route error.
+
+<Generated name="api" entry="genui-kit" export="RouteError" />
+
+## `decide`
+
+Read the decision under the response’s `decision` key.
+
+<Generated name="api" entry="genui-kit" export="DecideRequest" />
+
+<Generated name="api" entry="genui-kit" export="Decision" />
+
+
+## `fill`
+
+Read newline-delimited JSON through the final end record.
+
+<Generated name="api" entry="genui-kit" export="FillRequest" />
+
+<Generated name="api" entry="genui-kit" export="FillLine" />
+
+
+## `context`
+
+Use the returned context and account when drawing the card.
+
+<Generated name="api" entry="genui-kit" export="ContextRequest" />
+
+<Generated name="api" entry="genui-kit" export="ContextAnswer" />
+
+
+## `run`
+
+Reuse the same key when checking an uncertain run.
+
+<Generated name="api" entry="genui-kit" export="RunRequest" />
+
+<Generated name="api" entry="genui-kit" export="RunAnswer" />
+
+
+## `observe`
+
+A successful observation returns HTTP 204 with no body.
+
+<Generated name="api" entry="genui-kit" export="ObserveRequest" />
+
+<Generated name="api" entry="genui-kit" export="ObserveEvent" />

@@ -1,0 +1,18 @@
+---
+title: CLI
+description: Compare decisions with expected actions using genui eval.
+---
+
+## genui eval
+
+<Generated name="cli-usage" />
+
+- `--config` points to the action config and defaults to `genui.config.ts`.
+- `--cases` selects held-out examples and defaults to `genui.eval.json` beside the config.
+- `--online` requests a live classifier and can incur charges.
+  The default is offline.
+- `--provider` selects `typesafe` (the online default) or `gemini` and requires online mode.
+- `--min-margin` sets the online score gap to check and defaults to 0.15.
+- `--fill` adds a file of fill cases and can call a writer.
+  The default skips fill checks.
+- `--help` or `-h` prints usage and exits.
