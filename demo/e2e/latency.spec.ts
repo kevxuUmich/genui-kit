@@ -4,7 +4,6 @@ import { expect, test } from "./fixtures";
 const message = "tell the team standup moved to 10:30";
 
 async function measure(page: Page) {
-  await page.goto("/");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const box = chat.getByRole("textbox", { name: "Message the assistant" });
   await box.evaluate((input, text) => {
@@ -45,9 +44,13 @@ async function measure(page: Page) {
 
 test("the local decision and fill stay responsive while typing", async ({ page }, info) => {
   test.setTimeout(60_000);
+  await page.goto("/#chat");
   await measure(page);
   const samples = [];
-  for (let i = 0; i < 7; i++) samples.push(await measure(page));
+  for (let i = 0; i < 7; i++) {
+    await page.reload();
+    samples.push(await measure(page));
+  }
   const median = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
   await info.attach("local-latency.json", { contentType: "application/json", body: JSON.stringify(samples) });
   expect(median(samples.map((sample) => sample.review)), "Median ms from last key to Review").toBeLessThanOrEqual(500);

@@ -1,30 +1,63 @@
 import { fetchTransport } from "genui-kit/react";
-import type { ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 import { localTransport } from "./local-route";
 import { PauseControl } from "./scenes/PauseControl";
 import { AgentHome } from "./screens/AgentHome";
 import { ChatAssistant } from "./screens/ChatAssistant";
+import { Settings } from "./screens/Settings";
+import { Sidebar } from "./screens/Sidebar";
+import { SymbolIcon } from "./screens/Symbol";
+import type { Example } from "./screens/phrases";
+import type { PickExample } from "./screens/use-screen";
+import { usePreference, useProfile, useWorkspace } from "./screens/use-workspace";
 import { demoTransport } from "./transport";
 
 const PAGE = demoTransport(fetchTransport("/api/genui"), localTransport);
 
 export function App(): ReactElement {
+  const { current, chat } = useWorkspace();
+  const [rail, setRail] = usePreference("genui-kit.sidebar", (value) => value === "collapsed" ? value : "expanded");
+  const preferences = useProfile();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const settings = useRef<HTMLDialogElement>(null);
+  const homePick = useRef<PickExample>(null);
+  const chatPick = useRef<PickExample>(null);
+  const navigation = {
+    current,
+    profile: preferences.profile,
+    onPick: (example: Example) => {
+      if (!chat && current !== "#home") window.location.hash = "home";
+      (chat ? chatPick : homePick).current?.(example);
+    },
+    onSettings: () => { settings.current?.showModal(); },
+    onCollapse: () => { setRail("collapsed"); },
+  };
   return (
-    <>
-      <header className="top">
-        <h1>genui-kit</h1>
-        <p className="lede">
-          As someone types, genui-kit decides what they want done and puts the card for it in front of them, filled in and ready to confirm. Below, inside the two shapes most AI products take, everything but genui-kit is a faint wireframe.
-        </p>
+    <div className="workspace" data-rail={rail}>
+      <aside className="desktop-nav" aria-label="Workspace navigation"><Sidebar {...navigation} /></aside>
+      <dialog className="drawer" ref={drawer} aria-label="Workspace navigation" onClick={(event) => {
+        if (event.target === event.currentTarget) drawer.current?.close();
+      }}>
+        <Sidebar {...navigation} drawer={drawer} />
+      </dialog>
+      <Settings {...preferences} dialog={settings} />
+      <header className="toolbar">
+        <button className="open-drawer" type="button" aria-label="Open navigation" onClick={() => { drawer.current?.showModal(); }}><SymbolIcon name="sidebar" /></button>
+        <button className="expand" type="button" aria-label="Expand sidebar" onClick={() => { setRail("expanded"); }}><SymbolIcon name="sidebar" /></button>
+        <h1 className="sr">genui-kit</h1>
+        {chat ? <span className="subtitle">Q3 review files</span> : null}
+        <nav aria-label="Workspace">
+          <a href="#home" aria-current={chat ? undefined : "page"}>Agent Home</a>
+          <a href="#chat" aria-current={chat ? "page" : undefined}>Chat Assistant</a>
+        </nav>
         <PauseControl />
+        <button type="button" aria-label="About this demo" popoverTarget="about"><SymbolIcon name="info" /></button>
+        <p className="sheet" id="about" popover="auto">When live, what you type goes to TypeSafe and Anthropic. People and files are samples. Confirming runs a simulation.<br /><br />Enter reviews or confirms. Esc dismisses a card. Use Ctrl or ⌘ with Enter to send to the agent.</p>
       </header>
       <main>
-        <ChatAssistant transport={PAGE} />
-        <AgentHome transport={PAGE} />
+        <div className="view" hidden={chat}><AgentHome transport={PAGE} pick={homePick} name={preferences.profile} /></div>
+        <div className="view" hidden={!chat}><ChatAssistant transport={PAGE} pick={chatPick} /></div>
       </main>
-      <footer className="foot">
-        <p>When the route is live, what you type is sent to TypeSafe and Anthropic to decide and fill the card. People, files, channels and calendars are samples, and nothing you confirm is sent anywhere.</p>
-      </footer>
-    </>
+    </div>
   );
 }

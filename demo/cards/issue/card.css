@@ -9,10 +9,8 @@
   --is-line: var(--line, light-dark(rgb(20 17 15 / 0.1), rgb(236 234 242 / 0.1)));
   --is-line-2: var(--line-2, light-dark(rgb(20 17 15 / 0.18), rgb(236 234 242 / 0.18)));
   --is-wf: var(--wf, light-dark(rgb(20 17 15 / 0.055), rgb(236 234 242 / 0.055)));
-  --is-wf-2: light-dark(rgb(20 17 15 / 0.1), rgb(236 234 242 / 0.1));
-  --is-accent: var(--accent, light-dark(#1d2bd8, #8f99ff));
-  --is-accent-soft: color-mix(in srgb, var(--is-accent) 18%, transparent);
-  --is-on-accent: var(--on-accent, light-dark(#ffffff, #0d0e18));
+  --is-accent: var(--tracker, var(--accent, light-dark(oklch(0.51 0.13 150), oklch(0.84 0.15 155))));
+  --is-accent-soft: color-mix(in srgb, var(--is-accent) 12%, transparent);
   --is-warn: var(--warn, light-dark(#b42318, #ff8a80));
   --is-on-tone: var(--on-av, light-dark(#ffffff, #0d0e18));
   --is-shade: var(--shade, light-dark(rgb(20 17 15 / 0.06), rgb(0 0 0 / 0.4)));
@@ -34,7 +32,7 @@
   gap: 14px;
   padding: 14px 16px 12px;
   container: is / inline-size;
-  font: 14px/1.5 var(--is-sans);
+  font: 13px/1.5 var(--is-sans);
   color: var(--is-ink);
   background: var(--is-surface);
   border: 1px solid var(--is-line-2);
@@ -105,11 +103,11 @@
 }
 
 .is-title {
-  font: 600 20px/1.35 var(--is-sans);
+  font: 600 17px/1.35 var(--is-sans);
 }
 
 .is-desc {
-  font: 15px/1.5 var(--is-sans);
+  font: inherit;
   color: var(--is-ink-2);
   resize: none;
   field-sizing: content;

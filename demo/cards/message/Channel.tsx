@@ -27,7 +27,6 @@ export function Channel({ fields, context, set, mode }: MessageProps): ReactElem
           <NewPost as="li" rows={3} fields={fields} set={set} mode={mode} />
         </ol>
       </div>
-      <div className="msg-bar" aria-hidden="true"><i /><i /><i /></div>
     </div>
   );
 }

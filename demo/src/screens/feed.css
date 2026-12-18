@@ -1,0 +1,87 @@
+.hm {
+  padding: 26px clamp(24px, 3.25vw, 48px) 48px clamp(24px, 2.2vw, 32px);
+}
+
+.hm > * {
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.feed, .done {
+  margin-top: 24px;
+}
+
+.feed-h {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.brief {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border-radius: var(--radius-lg);
+}
+
+.feed-h span, .feed-none, .agenda small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.agenda div {
+  padding-left: 10px;
+  font-weight: 500;
+  border-left: 2px solid oklch(0.64 0.18 255);
+}
+
+.agenda div + div {
+  margin-top: 8px;
+}
+
+.brief .task {
+  min-height: 36px;
+  padding-inline: 0;
+}
+
+.task:hover {
+  text-decoration: underline;
+}
+
+.dc {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 280ms var(--ease), opacity 200ms ease;
+}
+
+.dc[data-state="gone"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.dc-c {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dc-c > .frame {
+  margin: 16px 0 2px;
+}
+
+.dc .frame-foot {
+  justify-content: flex-end;
+}
+
+.frame-foot p {
+  flex: 1 0 min(100%, 286px);
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}

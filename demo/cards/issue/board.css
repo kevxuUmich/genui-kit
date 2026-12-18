@@ -79,7 +79,7 @@
   gap: 4px;
   width: 100%;
   margin: 0;
-  padding: 8px 10px 9px;
+  padding: 8px;
   font: inherit;
   font-size: 13px;
   color: inherit;
@@ -122,11 +122,12 @@
 }
 
 .is[data-size="card"] .is-issue-title {
-  -webkit-line-clamp: 2;
+  font-size: 12px;
 }
 
 .is-issue[data-new] {
   border-color: var(--is-accent);
+  background: color-mix(in srgb, var(--is-accent) 5%, var(--is-surface));
   box-shadow: 0 0 0 3px var(--is-accent-soft), 0 1px 2px var(--is-shade);
 }
 
@@ -142,25 +143,9 @@ button.is-issue[data-new]:focus-visible {
   box-shadow: 0 0 0 2px var(--is-surface), 0 0 0 4px var(--is-accent), 0 1px 2px var(--is-shade);
 }
 
-.is-faint {
-  display: grid;
-  gap: 8px;
-  padding: 11px 10px;
-  background: var(--is-surface);
-  border: 1px solid var(--is-line);
-  border-radius: 9px;
-}
-
-.is-faint i {
-  display: block;
-  height: 7px;
-  background: var(--is-wf-2);
-  border-radius: 4px;
-}
-
-.is-faint i + i {
-  width: 62%;
-  background: var(--is-wf);
+.is-issue:not([data-new], [data-new-lift]) {
+  color: var(--is-ink-2);
+  box-shadow: none;
 }
 
 .is-slot {
@@ -186,6 +171,7 @@ button.is-issue[data-new]:focus-visible {
   scale: 1.03;
   transform-origin: 50% 30%;
   border-color: var(--is-accent);
+  background: color-mix(in srgb, var(--is-accent) 5%, var(--is-surface));
   box-shadow: 0 0 0 3px var(--is-accent-soft), 0 24px 44px -14px var(--is-shade-2);
   transition: scale 160ms var(--is-ease), rotate 120ms linear;
 

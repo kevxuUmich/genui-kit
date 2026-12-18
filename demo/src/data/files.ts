@@ -9,3 +9,5 @@ export const files: Candidate[] = [
   file("friday-notes", "Notes from Friday.docx", "Team / Meetings"),
   file("offsite", "Offsite agenda.docx", "Team / Events"),
 ];
+
+export const reviewFiles = files.filter((item) => item.id.startsWith("q3-"));

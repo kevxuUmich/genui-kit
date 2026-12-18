@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 test("removing an attachment in the panel and confirming runs through the local handler", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const composer = chat.getByRole("textbox", { name: "Message the assistant" });
   await composer.fill("email dana the q3 deck");
@@ -37,7 +37,7 @@ test("a lost response keeps the same submission on retry and never records a loc
     if (requests.length === 1) return route.fulfill({ status: 503, json: { error: "server" } });
     return route.fulfill({ json: { ok: true, result: null } });
   });
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const composer = chat.getByRole("textbox", { name: "Message the assistant" });
   await composer.fill("send an email to dana");
@@ -70,7 +70,7 @@ test("choosing an action and changing the recipient invalidates the old confirma
     if (request.op === "run") runs.push(request);
     return route.fulfill({ json: { context: null, account: null } });
   });
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const composer = chat.getByRole("textbox", { name: "Message the assistant" });
   await composer.fill("tell dana");
@@ -103,7 +103,7 @@ test("choosing a shared candidate answers only the recipient question that was c
     if (op === "decide") return route.fulfill({ json: { decision: { action: "send_email", probabilities: { send_email: 1 }, source: "model", model: "test" } } });
     return route.fulfill({ json: { context: null, account: null } });
   });
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   await chat.getByRole("textbox", { name: "Message the assistant" }).fill("send an email to Dana and Lee");
   const card = chat.getByRole("region", { name: "Send an email" });

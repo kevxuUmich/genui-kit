@@ -69,6 +69,26 @@ test("the clash line changes as the event crosses a busy time, and each move is 
   await expect(page.getByText("Overlaps Demo and Sam's busy time", { exact: true })).toBeVisible();
 });
 
+test("a short event keeps its start time in the timeline at either end of the day", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/harness.html?card=event");
+  const block = event(page);
+  await expect(block).toBeVisible();
+  for (const [start, end, label] of [["09:00", "09:15", "9 AM"], ["16:45", "17:00", "4:45 PM"]] as const) {
+    await page.evaluate(([from, to]) => {
+      const time = (value: string) => ({ dateTime: `2026-12-18T${value}`, timeZone: "America/New_York" });
+      window.harness.fill({ start: time(from), end: time(to) });
+    }, [start, end] as const);
+    const time = block.getByText(label, { exact: true });
+    await expect(time).toBeVisible();
+    const track = await boxOf(page.locator(".ev-track"));
+    const text = await boxOf(time);
+    expect(text.x).toBeGreaterThanOrEqual(track.x);
+    expect(text.x + text.width).toBeLessThanOrEqual(track.x + track.width);
+  }
+});
+
 test("a drag changes the fields only where it lands", async ({ page }) => {
   await page.goto("/harness.html?card=event");
   const block = await boxOf(event(page));

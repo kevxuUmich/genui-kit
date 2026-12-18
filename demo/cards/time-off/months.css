@@ -21,7 +21,7 @@
   display: grid;
   place-items: center;
   height: 36px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -92,7 +92,7 @@
   place-items: center;
   width: var(--to-cell);
   height: var(--to-cell);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   border-radius: 50%;
 }
@@ -103,7 +103,7 @@
 
 .to-day[data-edge] .to-num {
   color: var(--to-surface);
-  background: var(--to-ink);
+  background: var(--to-accent);
 }
 
 .to-day[data-holiday] .to-num::after {

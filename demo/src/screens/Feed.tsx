@@ -3,16 +3,18 @@ import { runFailure, usePreview, type Transport } from "genui-kit/react";
 import { useId, useRef, useState, type MouseEvent, type ReactElement, type TransitionEvent } from "react";
 import config from "../genui.config";
 import { lookAlikes } from "../look-alikes";
+import { Agenda, today, zone } from "./Agenda";
 import { ActionIcon } from "./ActionIcon";
+import { FrameHeading } from "./CardFrame";
 import { approvals, changedText, titleOf, type Approval } from "./feed-items";
 import { defined, toolOf } from "./fields";
 import type { Entry } from "./Record";
 
 type How = "keyboard" | "pointer" | null;
 type Props = { transport: Transport; onDone: (entry: Entry) => void };
-type CardProps = { item: Approval; transport: Transport; going: boolean; onDone: (entry: Entry, how: How) => void; onGone: () => void };
+type CardProps = { item: Approval; transport: Transport; going: boolean; onDone: (entry: Entry, how: How, fields?: JsonObject) => void; onGone: () => void };
 
-const ITEMS = approvals(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
+const ITEMS = approvals(today, zone);
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const howOf = (event: MouseEvent<HTMLButtonElement>): How => (!event.isTrusted ? null : event.detail === 0 ? "keyboard" : "pointer");
@@ -23,7 +25,8 @@ export function Feed({ transport, onDone }: Props): ReactElement {
   const [going, setGoing] = useState<string[]>([]);
   const [gone, setGone] = useState<string[]>([]);
   const waiting = ITEMS.filter((item) => !gone.includes(item.id));
-  const count = waiting.filter((item) => !going.includes(item.id)).length;
+  const [moved, setMoved] = useState<JsonObject | null>(null);
+  const pending = waiting.filter((item) => !going.includes(item.id));
   const leave = (item: Approval, entry: Entry, how: How) => {
     onDone(entry);
     if (how) heading.current?.focus({ preventScroll: true, focusVisible: how === "keyboard" });
@@ -31,21 +34,32 @@ export function Feed({ transport, onDone }: Props): ReactElement {
     else setGoing((list) => [...list, item.id]);
   };
   return (
-    <section className="feed" aria-labelledby={id}>
-      <h3 id={id} ref={heading} className="feed-h" tabIndex={-1}>
-        Needs a decision <span className="cnt">{count}</span>
-      </h3>
+    <section id="decisions" className="feed" aria-labelledby={id}>
+      <div className="brief">
+        <div>
+          <h3 id={id} ref={heading} className="feed-h" tabIndex={-1}>Needs a decision <span>{pending.length}</span></h3>
+          {pending.length === 0 ? <p className="feed-none">Nothing needs a decision.</p> : null}
+          {pending.map((item) => (
+            <button type="button" key={item.id} className="task" onClick={() => { document.getElementById(item.id)?.focus(); }}>
+              <span data-tool={item.action}><ActionIcon action={item.action} /></span>{item.heading}
+            </button>
+          ))}
+        </div>
+        <Agenda moved={moved} />
+      </div>
       {waiting.map((item) => (
         <ApprovalCard
           key={item.id}
           item={item}
           transport={transport}
           going={going.includes(item.id)}
-          onDone={(entry, how) => { leave(item, entry, how); }}
+          onDone={(entry, how, fields) => {
+            if (fields && item.id === "move") setMoved(fields);
+            leave(item, entry, how);
+          }}
           onGone={() => { setGone((list) => [...list, item.id]); }}
         />
       ))}
-      {count === 0 ? <p className="feed-none">Nothing needs a decision.</p> : null}
     </section>
   );
 }
@@ -75,7 +89,7 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
     const answer = await transport.run(request, { signal: new AbortController().signal, messageId: key, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).catch(runFailure);
     if (answer.ok) {
       const meta = `${item.tool}${preview.account ? ` as ${preview.account.label}` : ""} · nothing was sent`;
-      onDone({ kind: "ran", title: titleOf(item, fields), detail: changed, meta }, how);
+      onDone({ kind: "ran", title: titleOf(item, fields), detail: changed, meta }, how, fields);
       return;
     }
     setBusy(false);
@@ -88,26 +102,19 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
     if (event.target === event.currentTarget && event.propertyName === "grid-template-rows") onGone();
   };
   return (
-    <article className="dc" data-item={item.id} data-state={going ? "gone" : undefined} aria-labelledby={titleId} inert={going} onTransitionEnd={ended}>
+    <article className="dc" id={item.id} tabIndex={-1} data-item={item.id} data-state={going ? "gone" : undefined} aria-labelledby={titleId} inert={going} onTransitionEnd={ended}>
       <div className="dc-c">
-        <div className="dc-in">
-          <header className="dc-h">
-            <span className="dc-ic" aria-hidden="true"><ActionIcon action={item.action} /></span>
-            <span>
-              <h4 id={titleId}>{item.heading}</h4>
-              <span className="dc-who">
-                The agent wants to call <code>{item.tool}</code>
-                {preview.account ? ` as ${preview.account.label}` : null}
-              </span>
-            </span>
-          </header>
-          {lookAlike ? <lookAlike.Card {...preview.props} mode={frozen ? "record" : preview.props.mode} set={set} size="card" /> : null}
-          {item.was || item.note ? <p className="dc-n">{item.was ? <>Was {item.was}. </> : null}{item.note}</p> : null}
-          {changed ? <p className="dc-n dc-changed">{changed}</p> : null}
-          {failure ? <p className="dc-n dc-error" role="alert">{failure.error}</p> : null}
-          <div className="dc-f">
+        <div className="frame">
+          <FrameHeading id={titleId} action={item.action} title={titleOf(item, fields)} tool={item.tool} account={preview.account?.label} />
+          <div className="frame-body">
+            {lookAlike ? <lookAlike.Card {...preview.props} mode={frozen ? "record" : preview.props.mode} set={set} size="card" /> : null}
+          </div>
+          {changed ? <p className="frame-note">{changed}</p> : null}
+          {failure ? <p className="frame-note frame-error" role="alert">{failure.error}</p> : null}
+          <div className="frame-foot">
+            {item.was || item.note ? <p>{item.was ? <>Was {item.was}. </> : null}{item.note}</p> : null}
             <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(howOf(event)); }}>{uncertain ? "Check status" : "Confirm"}</button>
-            <button type="button" className="btn" data-kind="ghost" disabled={frozen} onClick={(event) => { ask(howOf(event)); }}>Ask agent</button>
+            <button type="button" className="btn" data-kind="outline" disabled={frozen} onClick={(event) => { ask(howOf(event)); }}>Ask agent</button>
           </div>
           <p className="sr" aria-live="polite">{said}</p>
         </div>

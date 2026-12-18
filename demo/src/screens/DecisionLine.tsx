@@ -23,10 +23,10 @@ function noteOf(line: Line, path: Path, from: Recordings): string {
 
 const msText = (ms: number) => `${String(Math.max(0, Math.round(ms)))} ms`;
 
-export function DecisionLine({ line, ui, path }: Props): ReactElement {
+export function DecisionLine({ line, ui, path }: Props): ReactElement | null {
   const [open, setOpen] = useState(false);
   const id = useId();
-  if (!line) return <div className="gk-line" />;
+  if (!line) return null;
   const tail = `p ${line.p1.toFixed(2)} · margin ${line.margin.toFixed(2)} · ${sourceText(line, path, recordings)}`;
   const cut = tail.lastIndexOf(" ") + 1;
   return (

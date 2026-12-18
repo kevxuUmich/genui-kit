@@ -50,7 +50,7 @@
 }
 
 .to-edge b {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 22px;
   overflow: hidden;
@@ -100,8 +100,8 @@ button.to-edge {
 }
 
 button.to-edge[aria-pressed="true"] {
-  background: var(--to-surface);
-  box-shadow: inset 0 0 0 2px var(--to-ink);
+  background: var(--to-band);
+  box-shadow: inset 0 0 0 1.5px var(--to-accent);
 }
 
 button.to-edge:focus-visible {
@@ -111,7 +111,7 @@ button.to-edge:focus-visible {
 }
 
 button.to-edge[aria-pressed="true"]:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--to-ink), 0 0 0 2px var(--to-surface), 0 0 0 4px var(--to-accent);
+  box-shadow: inset 0 0 0 1.5px var(--to-accent), 0 0 0 2px var(--to-surface), 0 0 0 4px var(--to-accent);
 }
 
 .to-sum {
