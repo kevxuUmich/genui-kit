@@ -92,9 +92,9 @@ function scrollBoard(event: KeyboardEvent<HTMLDivElement>): void {
   event.currentTarget.scrollBy({ left: event.key === "ArrowRight" ? step : -step });
 }
 
-type LaneProps = { column: Column; entries: Entry[]; size: IssueProps["size"]; fresh: ReactElement; height: number | undefined };
+type LaneProps = { column: Column; entries: Entry[]; fresh: ReactElement; height: number | undefined };
 
-function Lane({ column, entries, size, fresh, height }: LaneProps): ReactElement {
+function Lane({ column, entries, fresh, height }: LaneProps): ReactElement {
   return (
     <div className="is-col" data-column={column.id} role="group" aria-label={`${column.label}, ${String(entries.length)} issues`}>
       <div className="is-col-head" aria-hidden="true">
@@ -110,11 +110,7 @@ function Lane({ column, entries, size, fresh, height }: LaneProps): ReactElement
           if (entry === "new") return <li key="new" className="is-item" data-flip="new">{fresh}</li>;
           return (
             <li key={entry.id} className="is-item" data-flip={entry.id}>
-              {size === "panel" ? (
-                <div className="is-issue"><IssueBody issue={entry} /></div>
-              ) : (
-                <div className="is-faint" aria-hidden="true"><i /><i /></div>
-              )}
+              <div className="is-issue"><IssueBody issue={entry} /></div>
             </li>
           );
         })}
@@ -123,7 +119,7 @@ function Lane({ column, entries, size, fresh, height }: LaneProps): ReactElement
   );
 }
 
-export function Board({ fields, set, mode, size, board, place, shown }: Pick<IssueProps, "fields" | "set" | "mode" | "size"> & { board: BoardContext | null; place: Place; shown: Shown }): ReactElement {
+export function Board({ fields, set, mode, board, place, shown }: Pick<IssueProps, "fields" | "set" | "mode"> & { board: BoardContext | null; place: Place; shown: Shown }): ReactElement {
   const frame = useRef<HTMLDivElement>(null);
   const lanes = useRef<HTMLDivElement>(null);
   const hint = useId();
@@ -159,7 +155,6 @@ export function Board({ fields, set, mode, size, board, place, shown }: Pick<Iss
             key={column.id}
             column={column}
             entries={withNew(othersIn(column.id, board), at.status === column.id ? at.position : -1)}
-            size={size}
             fresh={fresh}
             height={lift?.height}
           />

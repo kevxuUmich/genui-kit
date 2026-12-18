@@ -34,7 +34,7 @@ export function Card({ fields, context, set, mode, size }: IssueProps): ReactEle
           </span>
         </div>
       </div>
-      <Board fields={fields} set={set} mode={mode} size={size} board={board} place={place} shown={{ id: board?.nextId ?? "New", title: title === "" ? "Untitled issue" : title, priority, assignee }} />
+      <Board fields={fields} set={set} mode={mode} board={board} place={place} shown={{ id: board?.nextId ?? "New", title: title === "" ? "Untitled issue" : title, priority, assignee }} />
     </div>
   );
 }

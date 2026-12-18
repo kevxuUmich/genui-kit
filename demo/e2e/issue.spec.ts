@@ -51,6 +51,9 @@ test("the card shows the title, the description and the properties", async ({ pa
   await expect(properties).toContainText("Todo");
   await expect(properties).toContainText("High");
   await expect(properties).toContainText("Dana Lee");
+  const neighbour = inColumn(page, "prog").first();
+  await expect(neighbour).toContainText("ENG-140");
+  await expect(neighbour).toContainText("Session expires during checkout");
 });
 
 test("Right moves the issue to the top of the next column, and the move is read out", async ({ page }) => {

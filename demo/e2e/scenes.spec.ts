@@ -21,8 +21,8 @@ test.beforeEach("Linux WebKit paints shadows in software, at about a frame a sec
 
 const chatOf = (page: Page) => page.getByRole("region", { name: "A chat assistant" });
 const homeOf = (page: Page) => page.getByRole("region", { name: "An agent home" });
-const chatBox = (page: Page) => chatOf(page).getByRole("textbox", { name: "Message the assistant" });
-const homeBox = (page: Page) => homeOf(page).getByRole("textbox", { name: "Ask the agent" });
+const chatBox = (page: Page) => page.locator("#chat textarea[aria-label='Message the assistant']");
+const homeBox = (page: Page) => page.locator("#home textarea[aria-label='Ask the agent']");
 const LAPTOP = { width: 1440, height: 900 };
 const toCentre = (opening: Locator) => opening.evaluate((element) => { element.scrollIntoView({ block: "center" }); });
 
@@ -55,21 +55,21 @@ async function fadesOut(page: Page): Promise<void> {
   await page.waitForFunction(() => (window as unknown as Watched).sceneEnded === true, undefined, { timeout: 8000 });
 }
 
-test("a scene starts once the part it opens on is wholly on screen, and holds while it is scrolled away or the tab is hidden", async ({ page }) => {
+test("a scene plays only while its view and the browser tab are visible", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
   const box = chatBox(page);
-  await expect(chatOf(page).locator(".dock")).not.toBeInViewport({ ratio: 1 });
+  await expect(box).toBeHidden();
   await page.waitForTimeout(2500);
   await expect(box).toHaveValue("");
-  await chatOf(page).locator(".dock").evaluate((dock) => { dock.scrollIntoView({ block: "center" }); });
+  await page.getByRole("link", { name: "Chat Assistant" }).click();
   await expect(box).toHaveValue(/^email d/u, { timeout: 8000 });
-  await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); });
-  await expect(chatOf(page).locator(".app")).not.toBeInViewport();
+  await page.getByRole("link", { name: "Agent Home" }).click();
+  await expect(box).toBeHidden();
   await page.waitForTimeout(300);
   const held = await holds(box, CHAT);
   expect(held.length).toBeLessThan(CHAT.length);
-  await chatOf(page).locator(".dock").evaluate((dock) => { dock.scrollIntoView({ block: "center" }); });
+  await page.getByRole("link", { name: "Chat Assistant" }).click();
   await expect(box).not.toHaveValue(held, { timeout: 4000 });
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
@@ -88,7 +88,7 @@ test("a scene starts once the part it opens on is wholly on screen, and holds wh
 test("the chat scene plays as the design tells it, and loops", async ({ page }) => {
   test.slow();
   await page.setViewportSize(LAPTOP);
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = chatOf(page);
   await toCentre(chat.locator(".dock"));
   await watchEnding(page, ".app.chat");
@@ -126,21 +126,20 @@ test("the home scene plays as the design tells it, and loops", async ({ page }) 
 test("the pause control holds both scenes and plays them again, and a reload keeps the choice", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1400 });
   await page.goto("/");
-  const toBoth = () => chatOf(page).locator(".dock").evaluate((dock) => { dock.scrollIntoView({ block: "start" }); });
-  await toBoth();
-  await expect(homeOf(page).locator('[data-item="move"]')).toBeInViewport({ ratio: 1 });
-  await expect(homeOf(page).getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
-  await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 8000 });
+  const toChat = () => page.getByRole("link", { name: "Chat Assistant" }).click();
+  await toCentre(homeOf(page).locator('[data-item="move"]'));
+  await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 12_000 });
+  await toChat();
+  await expect(chatBox(page)).toHaveValue(/^e/u, { timeout: 8000 });
   await page.getByRole("button", { name: "Pause the scenes" }).click();
-  await toBoth();
   await page.waitForTimeout(300);
   const chat = await holds(chatBox(page), CHAT);
   const home = await holds(homeBox(page), HOME);
   expect(chat.length).toBeLessThan(CHAT.length);
   expect(home.length).toBeLessThan(HOME.length);
   await page.getByRole("button", { name: "Play the scenes" }).click();
-  await toBoth();
   await expect(chatBox(page)).not.toHaveValue(chat, { timeout: 4000 });
+  await page.getByRole("link", { name: "Agent Home" }).click();
   await expect(homeBox(page)).not.toHaveValue(home, { timeout: 4000 });
   await page.getByRole("button", { name: "Pause the scenes" }).click();
   await page.reload();
@@ -154,7 +153,7 @@ test("a click into a composer stops its scene, and what the visitor types drives
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
   const box = chatBox(page);
-  await chatOf(page).locator(".dock").evaluate((dock) => { dock.scrollIntoView({ block: "center" }); });
+  await page.getByRole("link", { name: "Chat Assistant" }).click();
   await expect(box).toHaveValue(/^email d/u, { timeout: 8000 });
   await box.click();
   await expect(box).toHaveValue("");
@@ -171,6 +170,7 @@ test("a suggestion stops its scene and drives the card", async ({ page }) => {
   const home = homeOf(page);
   await toCentre(home.locator('[data-item="move"]'));
   await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 8000 });
+  await home.getByRole("button", { name: "Examples" }).click();
   await home.getByRole("button", { name: "out dec 21 through jan 1" }).click();
   await expect(homeBox(page)).toHaveValue("out dec 21 through jan 1");
   await page.waitForTimeout(1500);
@@ -182,7 +182,7 @@ test.describe("under reduced motion", () => {
   test.use({ reducedMotion: "reduce", viewport: { width: 1440, height: 1000 } });
 
   test("each scene is one still frame, its card filled and ready to confirm, and typing still works", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#chat");
     const chat = chatOf(page);
     const home = homeOf(page);
     await expect(chatBox(page)).toHaveValue(CHAT);
@@ -190,11 +190,13 @@ test.describe("under reduced motion", () => {
     await expect(mail.getByRole("button", { name: "Send an email", exact: true })).toBeEnabled();
     await expect(mail).toContainText("Dana Lee");
     await expect(mail.getByRole("button", { name: /Dana Ortiz/u })).toHaveCount(0);
+    await page.getByRole("link", { name: "Agent Home" }).click();
     await expect(homeBox(page)).toHaveValue(HOME);
     await expect(home.getByRole("region", { name: "Post a message" }).getByRole("button", { name: "Post a message", exact: true })).toBeEnabled();
     await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0);
     await expect(home.getByRole("list", { name: "Done today" })).toContainText("Move Standup to 10:30");
     await expect(page.getByRole("button", { name: /the scenes/u })).toHaveCount(0);
+    await page.getByRole("link", { name: "Chat Assistant" }).click();
     await chatBox(page).click();
     await expect(chatBox(page)).toHaveValue("");
     await chatBox(page).pressSequentially("lunch with sam friday at noon");

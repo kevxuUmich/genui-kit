@@ -10,24 +10,18 @@
   --to-line: var(--line, light-dark(rgb(20 17 15 / 0.1), rgb(236 234 242 / 0.1)));
   --to-line-2: var(--line-2, light-dark(rgb(20 17 15 / 0.18), rgb(236 234 242 / 0.18)));
   --to-wf: var(--wf, light-dark(rgb(20 17 15 / 0.055), rgb(236 234 242 / 0.055)));
-  --to-accent: var(--accent, light-dark(#1d2bd8, #8f99ff));
+  --to-accent: var(--calendar, var(--accent, light-dark(oklch(0.53 0.19 258), oklch(0.77 0.13 253))));
   --to-warn: var(--warn, light-dark(#b42318, #ff8a80));
   --to-shade: var(--shade, light-dark(rgb(20 17 15 / 0.06), rgb(0 0 0 / 0.4)));
   --to-sans: var(--sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
-  --to-band: color-mix(in srgb, var(--to-ink) 8%, transparent);
-  --to-tone-0: light-dark(#0f766e, #5eead4);
-  --to-tone-1: light-dark(#c2410c, #fdba74);
-  --to-tone-2: light-dark(#a16207, #f6c453);
-  --to-tone-3: light-dark(#15803d, #6ee7a0);
-  --to-tone-4: light-dark(#1d2bd8, #8f99ff);
-  --to-tone-5: light-dark(#be185d, #f9a8d4);
+  --to-band: color-mix(in srgb, var(--to-accent) 12%, transparent);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 14px 16px 0;
   container: to / inline-size;
-  font: 14px/1.5 var(--to-sans);
+  font: 13px/1.5 var(--to-sans);
   color: var(--to-ink);
   background: var(--to-surface);
   border: 1px solid var(--to-line-2);
@@ -45,12 +39,12 @@
   box-shadow: 0 1px 2px var(--to-shade), 0 16px 40px -20px var(--to-shade);
 }
 
-.to [data-tone="0"] { --tone: var(--to-tone-0); }
-.to [data-tone="1"] { --tone: var(--to-tone-1); }
-.to [data-tone="2"] { --tone: var(--to-tone-2); }
-.to [data-tone="3"] { --tone: var(--to-tone-3); }
-.to [data-tone="4"] { --tone: var(--to-tone-4); }
-.to [data-tone="5"] { --tone: var(--to-tone-5); }
+.to [data-tone="0"] { --tone: light-dark(#0f766e, #5eead4); }
+.to [data-tone="1"] { --tone: light-dark(#c2410c, #fdba74); }
+.to [data-tone="2"] { --tone: light-dark(#a16207, #f6c453); }
+.to [data-tone="3"] { --tone: light-dark(#15803d, #6ee7a0); }
+.to [data-tone="4"] { --tone: light-dark(#1d2bd8, #8f99ff); }
+.to [data-tone="5"] { --tone: light-dark(#be185d, #f9a8d4); }
 
 .to-cal {
   position: relative;

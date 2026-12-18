@@ -9,7 +9,7 @@
   width: calc(100% + 12px);
   margin: 0 -6px 4px;
   padding: 2px 6px;
-  font: 600 20px/1.35 var(--ev-sans);
+  font: 600 17px/1.35 var(--ev-sans);
   color: inherit;
   background: transparent;
   border: 0;
@@ -42,7 +42,7 @@
   flex-wrap: wrap;
   gap: 4px 10px;
   align-items: center;
-  min-height: 30px;
+  min-height: 26px;
   margin: 0;
   color: var(--ev-ink-2);
 }
@@ -110,16 +110,20 @@
   border-radius: 50%;
 }
 
-.ev [data-tone="0"] { --tone: var(--ev-tone-0); }
-.ev [data-tone="1"] { --tone: var(--ev-tone-1); }
-.ev [data-tone="2"] { --tone: var(--ev-tone-2); }
-.ev [data-tone="3"] { --tone: var(--ev-tone-3); }
-.ev [data-tone="4"] { --tone: var(--ev-tone-4); }
-.ev [data-tone="5"] { --tone: var(--ev-tone-5); }
+.ev [data-tone="0"] { --tone: light-dark(#0f766e, #5eead4); }
+.ev [data-tone="1"] { --tone: light-dark(#c2410c, #fdba74); }
+.ev [data-tone="2"] { --tone: light-dark(#a16207, #f6c453); }
+.ev [data-tone="3"] { --tone: light-dark(#15803d, #6ee7a0); }
+.ev [data-tone="4"] { --tone: light-dark(#1d2bd8, #8f99ff); }
+.ev [data-tone="5"] { --tone: light-dark(#be185d, #f9a8d4); }
 .ev [data-tone="you"] { --tone: var(--ev-ink-2); }
 
 .ev-clash {
+  padding: 1px 7px;
+  font-size: 12px;
   font-weight: 500;
+  background: color-mix(in oklch, currentColor 8%, transparent);
+  border-radius: 999px;
   color: var(--ev-ok);
 }
 

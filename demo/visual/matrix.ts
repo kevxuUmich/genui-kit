@@ -9,7 +9,7 @@ export async function suggestions(page: Page) {
     const probabilities = text === "email dana" ? { send_email: 0.55, none: 0.45 } : { send_email: 0.48, post_message: 0.46, none: 0.06 };
     return route.fulfill({ json: { decision: { action: "send_email", probabilities, source: "model", model: "test" } } });
   });
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const box = chat.getByRole("textbox", { name: "Message the assistant" });
   await expect(box).toHaveValue("");

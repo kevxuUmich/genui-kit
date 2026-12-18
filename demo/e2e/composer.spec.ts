@@ -11,7 +11,7 @@ test("a suggestion typed shows its ghost, then its card, and Enter fills it from
     if (body.op !== "decide") return capped(route);
     return route.fulfill({ json: sure(body.text === SUGGESTION ? 0.94 : 0.55) });
   });
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const message = chat.getByRole("textbox", { name: "Message the assistant" });
   await message.pressSequentially("email dana");
@@ -27,7 +27,7 @@ test("a suggestion typed shows its ghost, then its card, and Enter fills it from
 });
 
 test("offline negation clears a pending card while negated message content stays actionable", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const message = chat.getByRole("textbox", { name: "Message the assistant" });
   const card = chat.getByRole("region", { name: "Send an email" });

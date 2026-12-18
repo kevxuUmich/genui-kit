@@ -26,7 +26,7 @@ test.describe("where the panel fits", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
   test("the panel takes the card on Enter and gives it back on confirm, send and dismiss", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#chat");
     await expect(panel(page)).toBeVisible();
     await expect(panelCard(page)).toHaveCount(0);
 
@@ -50,7 +50,7 @@ test.describe("where the panel fits", () => {
   });
 
   test("the panel does not change while the person types", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#chat");
     const before = await panel(page).innerHTML();
     await composer(page).pressSequentially(SUGGESTION, { delay: 60 });
     await expect(card(page)).toBeVisible();
@@ -58,7 +58,7 @@ test.describe("where the panel fits", () => {
   });
 
   test("an edit in the panel shows in the card, and one in the card shows in the panel", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#chat");
     await opened(page);
     await panelCard(page).getByLabel("Subject", { exact: true }).fill("Q3 deck, final");
     await expect(card(page).getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck, final");
@@ -68,7 +68,7 @@ test.describe("where the panel fits", () => {
 });
 
 test("Esc dismisses, Mod+Enter sends with the action attached, and IME composition never opens a card", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#chat");
   await shown(page);
   await composer(page).press("Escape");
   await expect(card(page)).toHaveCount(0);
@@ -116,20 +116,9 @@ test("the agent home's composer fills its card under it and runs it", async ({ p
   await expect(home(page).getByRole("list", { name: "Done today" })).toContainText("Post a message");
 });
 
-test("wireframes are hidden from screen readers and take no pointer", async ({ page }) => {
-  await page.goto("/");
-  const wires = page.locator(".wf");
-  await expect.poll(() => wires.count()).toBeGreaterThan(8);
-  for (const wire of await wires.all()) {
-    await expect(wire).toHaveAttribute("aria-hidden", "true");
-    await expect(wire).toHaveText("");
-    expect(await wire.evaluate((element) => getComputedStyle(element).pointerEvents)).toBe("none");
-  }
-});
-
 test("below 1024px the card is alone and carries the editor", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
-  await page.goto("/");
+  await page.goto("/#chat");
   await expect(panel(page)).toBeHidden();
   await shown(page);
   await composer(page).press("Enter");
@@ -141,7 +130,7 @@ test("below 1024px the card is alone and carries the editor", async ({ page }) =
 });
 
 test("the decision line names what decided, and opens into the fill's steps", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#chat");
   await shown(page);
   const line = chat(page).getByRole("button", { name: /^send_email · p 0\.93 · margin 0\.92 · sample, not yet recorded/u });
   await expect(line).toHaveAttribute("aria-expanded", "false");
@@ -153,3 +142,28 @@ test("the decision line names what decided, and opens into the fill's steps", as
   await expect(steps.getByRole("rowheader")).toHaveCount(5);
   expect((await steps.getByRole("rowheader").allTextContents()).sort()).toEqual(["entities", "lookup", "lookup", "parse", "texts"]);
 });
+
+for (const width of [390, 1440]) {
+  test(`workspace navigation keeps both drafts at ${String(width)}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/");
+    const ask = home(page).getByRole("textbox", { name: "Ask the agent" });
+    await ask.fill("first draft");
+    const assistant = page.getByRole("link", { name: "Chat Assistant" });
+    await assistant.click();
+    await expect(home(page)).toBeHidden();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(chat(page).locator(".dock")).toBeInViewport({ ratio: 1 });
+    await expect(assistant).toHaveAttribute("aria-current", "page");
+    await expect(composer(page)).toBeInViewport({ ratio: 1 });
+    await composer(page).fill("second draft");
+    const agent = page.getByRole("link", { name: "Agent Home" });
+    await agent.click();
+    await expect(agent).toHaveAttribute("aria-current", "page");
+    await expect(ask).toBeInViewport({ ratio: 1 });
+    await expect(ask).toHaveValue("first draft");
+    await expect(chat(page)).toBeHidden();
+    await assistant.click();
+    await expect(composer(page)).toHaveValue("second draft");
+  });
+}

@@ -14,7 +14,7 @@ If a step below means untangling a card from the rest of the demo, the card is w
 | `logic.ts` | The card's fields and context types, and its logic as pure functions, `describe` among them |
 | `logic.test.ts` | The tests for that logic |
 | `Card.tsx` | The look-alike, `Card`, which draws the card, or the panel view at `size: "panel"` |
-| The panel view | `ComposeWindow.tsx` in the mail card, `Channel.tsx` in the message card |
+| The panel view | `Card.tsx` in the mail card, `Channel.tsx` in the message card |
 | `parts.tsx` | The editors the card and its panel view share |
 | `fixture.ts` | `fixture`, sample fields and context as plain JSON, for the harness and the tests |
 | `card.css` | The card's styles, which read only the variables mapped in its first rule |

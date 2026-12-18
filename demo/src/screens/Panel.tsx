@@ -1,9 +1,9 @@
 import type { CardView } from "genui-kit/react";
 import type { ReactElement } from "react";
 import { CardFrame, type FrameComposer } from "./CardFrame";
-import { PanelIdle } from "./Wireframe";
+import { Session } from "./Details";
 
-export function Panel({ view, composer, quiet }: { view: CardView | null; composer: FrameComposer; quiet: boolean }): ReactElement {
+export function Panel({ view, composer, quiet, actions }: { actions: string[]; view: CardView | null; composer: FrameComposer; quiet: boolean }): ReactElement {
   return (
     <aside className="panel" aria-label="Preview">
       {view ? (
@@ -12,7 +12,7 @@ export function Panel({ view, composer, quiet }: { view: CardView | null; compos
           <p className="pv-note">Nothing runs from here. Confirm the card to run it.</p>
         </div>
       ) : (
-        <PanelIdle />
+        <Session actions={actions} />
       )}
     </aside>
   );

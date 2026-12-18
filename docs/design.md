@@ -24,7 +24,7 @@ In both places, the card for a core action looks like the product it acts in, an
 It shows what is around the action too, such as both people's busy times or the rest of the board, because that is what the person judges it by.
 Where the screen has room, a panel beside the thread shows the whole picture, the week or the board, and a change in either place shows in the other.
 
-A demo page shows both inside the two shapes most AI products take today, the chat assistant and the agent home, with everything but genui-kit's parts drawn as a faint wireframe.
+The demo lets a visitor switch between Agent Home and Chat Assistant in one workspace.
 
 The UI is chosen by a System One decision model (TypeSafe's Jev, or any endpoint that serves the System One protocol), not written by an LLM.
 This is the pattern Shapeshift (github.com/anishfn/shapeshift, MIT) proved: one fast classifier call decides, deterministic code computes, and a small state machine keeps the UI calm while the person types.
@@ -568,11 +568,17 @@ What this design states as a rule is a check, so it holds without anyone remembe
 
 ## The demo page
 
-A page that shows what genui-kit does inside the two shapes most AI products take today, so a visitor knows where they are in a second and sees only what genui-kit adds.
+Agent Home opens first.
+The header switches between Agent Home and Chat Assistant in place, preserving each composer, card and history while the page is open.
+The sidebar links to pending decisions, completed work and the conversation.
+It collapses on desktop and opens as a drawer on narrow screens.
+Settings at the bottom of the sidebar let a visitor choose an appearance and enter a display name for a local demo profile.
+That name stays in the browser and has no effect on the sample account used by tools.
 
 ### Two screens
 
-**The chat assistant**: a left rail of conversations, a thread, a composer at its foot, and a right panel, the shape most chat assistants share.
+**Chat Assistant** opens on a sample conversation about the Q3 review files.
+The reply box sits at the foot of the thread, and the side panel lists files and tools used in the session.
 Its scene: the person types "email dana the q3 deck and say I'll walk through it friday", a ghost appears, and the card commits.
 Enter opens it, and the right panel takes the same card at full size, the email as it will look in a mail app.
 To shows two chips, Dana Lee and Dana Ortiz, each with an address, and the attachment, the subject and the message fill in, in the card and the panel at once.
@@ -594,7 +600,8 @@ The person picks Dana Lee and confirms, and the thread records that it was sent.
 +--------+-----------------------------------+-------------------+
 ```
 
-**The agent home**: a left nav, a greeting with a composer, a feed of what came in today, and a right panel for the agent itself (its tools, routines and triggers), the shape agent products use for a home.
+**Agent Home** shows a greeting, a composer, pending decisions, the workday agenda and completed tasks.
+On wider screens the right panel shows activity, the current completion count, sample connections and available tools.
 Its scene: two items in the feed need a decision, and each is already a card.
 One is a meeting moved to 10:30, shown in the event look-alike as before and after, where it could be dragged elsewhere; the other is a reply to Priya Shah, drafted in the mail look-alike.
 The person confirms the move, and it leaves the feed.
@@ -622,7 +629,8 @@ Then they type "tell the team standup moved to 10:30" in the composer, and the c
 
 ### Five actions to try
 
-Under each composer, a row of suggestions types a phrase for each action the demo carries, and a visitor can type their own instead:
+The sidebar’s quick actions and the Examples button in each composer insert these sample prompts.
+Visitors can edit the prompt or type their own.
 
 | Action | Suggestion | The card | The panel |
 |---|---|---|---|
@@ -652,12 +660,14 @@ The event, in the chat assistant, with the card and the panel showing the same e
 
 ### What is drawn, and how
 
-- Only genui-kit's parts are drawn in full: the composer, the card and the panel's drawing of it, the chips, the previews, the feed's decision cards, the suggestions, and a quiet line under the composer naming what decided.
+- A quiet line under the composer explains each decision.
 That line gives the action, its probability, the margin and the source, live or offline, and opens into the fill's steps and their timings.
-- Everything else is a faint wireframe: hairlines and grey bars at low contrast, with no real words, hidden from screen readers and taking no pointer, so the eye goes to what genui-kit adds.
+- The workspace uses 13px base text.
+The transparent header progressively blurs content as it scrolls behind the controls.
+Increased contrast and reduced transparency preferences replace the blur with a solid surface.
 - No product's name, logo or colours appear.
-Each screen is captioned by its shape, and the look-alikes resemble each kind of tool (a mail compose window, a channel message, a calendar, a date-range picker, an issue board) without copying any one of them.
-- Each scene starts once the part it opens on is wholly on screen, is typed at a recorded human pace, holds while it is scrolled away or the tab is hidden, and loops.
+The previews use familiar layouts for mail, team chat, calendars, date ranges and issue boards.
+- Each scene starts once the part it opens on is wholly on screen, is typed at a recorded human pace, pauses when its view or browser tab is hidden, and loops.
 A visitor can click into either composer and type their own message, or pick a suggestion, which stops the scene and drives the card.
 - Below the width where the panel fits, the card is alone and carries the editor: one month instead of two, and the board scrolls sideways a column at a time.
 - A visible control pauses the scenes, and under reduced motion each scene is one still frame, its card filled and ready to confirm, while typing still works.
