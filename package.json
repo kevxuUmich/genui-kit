@@ -12,7 +12,8 @@
     "docs/verification.md"
   ],
   "workspaces": [
-    "demo"
+    "demo",
+    "site"
   ],
   "bin": {
     "genui": "./dist/cli.js"
@@ -91,11 +92,11 @@
   },
   "scripts": {
     "build": "tsup",
-    "typecheck": "wrangler types --cwd demo --strict-vars=false --check && tsc --noEmit && tsc -b demo",
-    "lint": "eslint .",
+    "typecheck": "wrangler types --cwd demo --strict-vars=false --check && tsc --noEmit && tsc -b demo && npm run typecheck -w site",
+    "lint": "npm run typegen -w site && eslint .",
     "test": "vitest run",
     "test:package": "npm run build && node scripts/check-package.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test:package && npm test && npm run eval && npm run demo:build && node scripts/budgets.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test:package && npm test && npm run eval && npm run demo:build && node scripts/budgets.mjs && npm run site:check",
     "eval": "node dist/cli.js eval --config demo/src/genui.config.ts --cases demo/genui.eval.json",
     "demo": "vite dev demo --port 5181 --strictPort",
     "demo:build": "vite build demo",
@@ -104,6 +105,10 @@
     "predeploy": "node demo/scripts/predeploy.ts",
     "deploy": "vite build demo && wrangler deploy --cwd demo",
     "e2e": "playwright test -c demo/playwright.config.ts",
+    "site": "npm run dev -w site",
+    "site:build": "npm run build -w site",
+    "site:check": "npm run site:build && wrangler deploy --dry-run --cwd site",
+    "site:e2e": "playwright test -c site/playwright.config.ts",
     "test:visual": "GENUI_HARNESS=1 npm run demo:build && node scripts/visual.mjs",
     "visual:update": "npm run test:visual -- --update-snapshots=all",
     "test:mutation": "stryker run",

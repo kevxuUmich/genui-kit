@@ -5,6 +5,11 @@ demo/dist/
 demo/.wrangler/
 demo/test-results/
 demo/playwright-report/
+site/build/
+site/.react-router/
+site/.wrangler/
+site/test-results/
+site/playwright-report/
 .env*
 !.env.example
 .dev.vars*
