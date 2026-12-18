@@ -34,8 +34,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Build
-        run: npm run build
+      - name: Build and verify the installed npm tarball
+        run: npm run test:package
 
       - name: Tests
         run: npm test
@@ -46,10 +46,13 @@ jobs:
       - name: The Worker bundles for a deploy
         run: npm run demo:build && npx wrangler deploy --dry-run --cwd demo
 
+      - name: Bundle size and local performance budgets
+        run: node scripts/budgets.mjs
+
       - name: Browsers for the demo
         run: npx playwright install --with-deps chromium webkit
 
-      - name: Demo, built and driven in Chromium and WebKit
+      - name: Interactions, accessibility and responsiveness in Chromium and WebKit
         run: npm run e2e
 
       - name: Traces of the browser tests that failed
@@ -59,9 +62,50 @@ jobs:
           name: browser-test-traces
           path: demo/test-results
           retention-days: 14
+          if-no-files-found: ignore
+
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Compare screenshots in pinned Linux Chromium
+        run: npm run test:visual
+      - name: Expected, actual and difference images
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-failures
+          path: demo/test-results/visual/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Mutation tests for decisions, editing and execution
+        run: npm run test:mutation
+      - name: Mutation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-reports
+          path: coverage/mutation/
+          retention-days: 7
+          if-no-files-found: ignore
 
   deploy:
-    needs: check
+    needs: [check, visual, mutation]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY == 'on'
     runs-on: ubuntu-latest
     concurrency:

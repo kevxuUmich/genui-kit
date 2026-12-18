@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createJiti } from "jiti";
 import * as z from "zod";
-import { normalise, type GenuiConfig } from "../core";
+import { normalise, words, type GenuiConfig } from "../core";
 import { ConfigError, validateConfig } from "../server";
 
 export class CannotRun extends Error {
@@ -53,16 +53,35 @@ export async function readJson<S extends z.ZodType>(path: string, schema: S, hin
   return parsed.data;
 }
 
-const cases = z.array(z.strictObject({ text: z.string().trim().min(1), expect: z.string() }));
+export function pinCases(config: GenuiConfig): Case[] {
+  return Object.entries(config.actions).flatMap(([action, spec]) =>
+    (spec.pins ?? []).flatMap((pin) => {
+      const pinned = new Set(words(pin));
+      const followed = spec.examples
+        .map((example) => words(example).filter((word) => !pinned.has(word)))
+        .filter((rest) => rest.length > 0)
+        .map((rest) => `${pin} ${rest.join(" ")}`);
+      return [pin, ...new Set(followed)].map((text) => ({ text, expect: action }));
+    }),
+  );
+}
+
+const cases = z.array(z.strictObject({ text: z.string().trim().min(1), expect: z.string() })).min(1);
 
 export async function readCases(path: string, config: GenuiConfig): Promise<Case[]> {
   const list = await readJson(path, cases, 'Write phrasings the config has never seen there, as [{ "text": "...", "expect": "<action or none>" }], or pass --cases.');
   const examples = new Map(Object.entries(config.actions).flatMap(([action, spec]) => spec.examples.map((example) => [normalise(example), action] as const)));
+  const pins = new Set(pinCases(config).map(({ text }) => normalise(text)));
+  const seen = new Set<string>();
   for (const { text, expect } of list) {
     if (expect !== "none" && !Object.hasOwn(config.actions, expect)) {
       throw new CannotRun(`"${text}" in ${path} expects "${expect}", which is neither an action in the config nor "none".`);
     }
-    const owner = examples.get(normalise(text));
+    const key = normalise(text);
+    if (pins.has(key)) throw new CannotRun(`"${text}" in ${path} is already tested as a pin. Use a held-out phrasing.`);
+    if (seen.has(key)) throw new CannotRun(`"${text}" appears twice in ${path}. Keep one case per held-out phrasing.`);
+    seen.add(key);
+    const owner = examples.get(key);
     if (owner !== undefined) throw new CannotRun(`"${text}" in ${path} is one of ${owner}'s examples, so it is not held out: write a phrasing the config has never seen.`);
   }
   return list;

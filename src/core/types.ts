@@ -39,12 +39,14 @@ export type Decision = {
   model: string | null;
   confidence?: number;
 };
+type FieldValue<F extends FieldSpec> = F["kind"] extends "text"
+  ? string
+  : F["kind"] extends "entity"
+    ? F["many"] extends true
+      ? Candidate[]
+      : Candidate
+    : JsonValue;
+
 export type FieldsOf<A extends ActionSpec> = {
-  -readonly [K in keyof A["fields"]]?: A["fields"][K]["kind"] extends "text"
-    ? string
-    : A["fields"][K]["kind"] extends "entity"
-      ? A["fields"][K]["many"] extends true
-        ? Candidate[]
-        : Candidate
-      : JsonValue;
+  -readonly [K in keyof A["fields"]]?: FieldValue<A["fields"][K]> | (A["fields"][K]["required"] extends true ? never : null);
 };

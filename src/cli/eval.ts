@@ -1,8 +1,9 @@
 import { dirname, join, resolve } from "node:path";
-import { createOfflineMatcher, thresholdsFor, words, type Decision, type GenuiConfig } from "../core";
+import { createOfflineMatcher, thresholdsFor, type Decision, type GenuiConfig } from "../core";
 import { classifyInput, type ClassifyAnswer, type Classifier, type Ctx, type Writer } from "../server";
-import { runFill } from "./fill-eval";
-import { CannotRun, importOr, loadConfig, messageOf, readCases, type Case } from "./load";
+import { readFillCases, runFill } from "./fill-eval";
+import { CannotRun, importOr, loadConfig, messageOf, pinCases, readCases, type Case } from "./load";
+import { heldSummary, type Answered } from "./metrics";
 import { caseTable, type Row } from "./print";
 
 export type EvalOptions = { config: string; cases?: string; online: boolean; minMargin: number; fill?: string };
@@ -10,7 +11,6 @@ export type EvalDeps = { classify?: Classifier; write?: Writer; out?: (line: str
 
 type Out = (line: string) => void;
 type Decider = (text: string) => Promise<Decision>;
-type Answered = Row & { decision: Decision };
 
 const ONLINE_TIMEOUT_MS = 15_000;
 
@@ -39,8 +39,11 @@ function modelDecider(config: GenuiConfig, classifier: Classifier): Decider {
       throw new CannotRun(`The decision model failed on "${text}": ${messageOf(error)}`);
     }
     if (!answer) throw new CannotRun(`The decision model gave no answer for "${text}".`);
-    const [top] = Object.entries(answer.probabilities).sort((a, b) => b[1] - a[1]);
-    return { action: top?.[0] ?? "none", probabilities: answer.probabilities, source: "model", model: answer.model };
+    const scores = Object.entries(answer.probabilities);
+    const [top] = scores.sort((a, b) => b[1] - a[1]);
+    const valid = scores.every(([name, p]) => (name === "none" || Object.hasOwn(config.actions, name)) && Number.isFinite(p) && p >= 0 && p <= 1);
+    if (!valid || !top || top[1] === 0) throw new CannotRun(`The decision model returned invalid probabilities for "${text}".`);
+    return { action: top[0], probabilities: answer.probabilities, source: "model", model: answer.model };
   };
 }
 
@@ -50,19 +53,6 @@ async function defaultClassifier(): Promise<Classifier> {
   }
   const { typesafeClassifier } = await importOr(() => import("../server/typesafe"), "--online needs @typesafe-ai/sdk: npm install @typesafe-ai/sdk@~0.7.0");
   return typesafeClassifier({ timeoutMs: ONLINE_TIMEOUT_MS });
-}
-
-function pinCases(config: GenuiConfig): Case[] {
-  return Object.entries(config.actions).flatMap(([action, spec]) =>
-    (spec.pins ?? []).flatMap((pin) => {
-      const pinned = new Set(words(pin));
-      const followed = spec.examples
-        .map((example) => words(example).filter((word) => !pinned.has(word)))
-        .filter((rest) => rest.length > 0)
-        .map((rest) => `${pin} ${rest.join(" ")}`);
-      return [pin, ...new Set(followed)].map((text) => ({ text, expect: action }));
-    }),
-  );
 }
 
 const exampleCases = (config: GenuiConfig): Case[] =>
@@ -92,10 +82,11 @@ const uncalibrated = (config: GenuiConfig, rows: Answered[]) => [
 ];
 
 function reportOnline(config: GenuiConfig, held: Answered[], all: Answered[], out: Out): void {
-  const floor = floorOf(held).toFixed(2);
-  out(`floor ${floor}: the lowest commitAt at which no held-out case commits to a wrong action`);
+  const floor = floorOf(held);
+  if (floor > 1) out("no safe floor for commitAt because a wrong action scored 1.00");
+  else out(`floor ${floor.toFixed(2)} for a shared commitAt above every wrong held-out action score`);
   for (const model of uncalibrated(config, all)) {
-    out(`${model} is uncalibrated: the config has no thresholds.models["${model}"], so it decides on thresholds.model. Set its commitAt from the floor above and a shadow run in the app.`);
+    out(`${model} is uncalibrated: the config has no thresholds.models["${model}"], so it decides on thresholds.model. Check its scores in a shadow run before setting commitAt.`);
   }
 }
 
@@ -110,11 +101,14 @@ async function decideEval(config: GenuiConfig, held: Case[], decide: Decider, op
     { title: "examples, reported apart and never counted", rows: exampleRows, minMargin: null },
   ]);
   out(table.join("\n"));
+  out(heldSummary(config, heldRows));
   const counted = [...heldRows, ...pinRows];
   const failing = counted.filter((row) => row.action !== row.expect || (minMargin !== null && row.margin < minMargin));
   if (options.online) reportOnline(config, heldRows, [...counted, ...exampleRows], out);
-  const total = String(counted.length);
-  out(failing.length > 0 ? `${String(failing.length)} of ${total} cases fail` : `${total} cases pass${options.online ? "" : " offline, which checks answers only"}`);
+  const total = `${String(counted.length)} ${counted.length === 1 ? "case" : "cases"}`;
+  const pass = counted.length === 1 ? "passes" : "pass";
+  const fail = failing.length === 1 ? "fails" : "fail";
+  out(failing.length > 0 ? `${String(failing.length)} of ${total} ${fail}` : `${total} ${pass}${options.online ? "" : " offline, which checks answers only"}`);
   return failing.length > 0;
 }
 
@@ -128,10 +122,11 @@ export async function runEval(options: EvalOptions, deps: EvalDeps = {}): Promis
     const path = resolve(options.config);
     const config = await loadConfig(path);
     const held = await readCases(resolve(options.cases ?? join(dirname(path), "genui.eval.json")), config);
+    const fill = options.fill === undefined ? undefined : await readFillCases(resolve(options.fill), config);
     const decide = options.online ? modelDecider(config, deps.classify ?? (await defaultClassifier())) : offlineDecider(config);
     const failed = await decideEval(config, held, decide, options, out);
-    if (options.fill !== undefined) await runFill(config, resolve(options.fill), deps.write, out);
-    return failed ? 1 : 0;
+    const fillFailed = fill !== undefined && await runFill(config, fill, deps.write, out);
+    return failed || fillFailed ? 1 : 0;
   } catch (error) {
     if (!(error instanceof CannotRun)) throw error;
     out(error.message);

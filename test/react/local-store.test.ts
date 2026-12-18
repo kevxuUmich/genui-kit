@@ -18,6 +18,21 @@ function memoryStorage(): Storage & { data: Map<string, string> } {
 
 const who = { org: "o1", user: "u1" };
 
+test("a delimiter in a user or organization id cannot expose another person's corrections", async () => {
+  const storage = memoryStorage();
+  const ambiguous = "genui:corrections:o1:team:u1";
+  const old = JSON.stringify([{ text: "a private message", action: "post_message", savedAt: 1 }]);
+  storage.setItem(ambiguous, old);
+  const first = localCorrections({ org: "o1:team", user: "u1" }, storage);
+  const other = localCorrections({ org: "o1", user: "team:u1" }, storage);
+  expect(await first.list()).toEqual([]);
+  await first.save("email dana the deck", "send_email");
+  expect(await other.list()).toEqual([]);
+  await other.save("tell the team", "post_message");
+  expect((await first.list()).map(({ action }) => action)).toEqual(["send_email"]);
+  expect(storage.getItem(ambiguous)).toBe(old);
+});
+
 test("corrections are kept per org and person, normalised, and only for three words or more", async () => {
   const storage = memoryStorage();
   const store = localCorrections(who, storage);
@@ -42,8 +57,12 @@ test("a broken, foreign or missing store reads as no corrections and never throw
   const storage = memoryStorage();
   storage.setItem("genui:corrections:o1:u1", "{not json");
   expect(await localCorrections(who, storage).list()).toEqual([]);
-  storage.setItem("genui:corrections:o1:u1", JSON.stringify([{ text: "email dana the deck", action: 3 }, null, { text: "ping the team now", action: "post_message", savedAt: 2 }]));
-  expect(await localCorrections(who, storage).list()).toEqual([{ text: "ping the team now", action: "post_message", savedAt: 2 }]);
+  const item = { text: "ping the team now", action: "post_message", savedAt: 2 };
+  storage.setItem("genui:corrections:o1:u1", JSON.stringify(item));
+  expect(await localCorrections(who, storage).list()).toEqual([]);
+  const mixed = [null, "bad", { ...item, text: 3 }, { ...item, action: 3 }, { ...item, savedAt: "today" }, item];
+  storage.setItem("genui:corrections:o1:u1", JSON.stringify(mixed));
+  expect(await localCorrections(who, storage).list()).toEqual([item]);
   const full = memoryStorage();
   full.setItem = () => {
     throw new DOMException("full", "QuotaExceededError");

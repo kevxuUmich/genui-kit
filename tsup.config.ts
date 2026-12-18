@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: "src/core/index.ts",
     server: "src/server/index.ts",
+    "server/testing": "src/server/testing.ts",
     "server/typesafe": "src/server/typesafe.ts",
     "server/claude": "src/server/claude.ts",
     react: "src/react/index.ts",

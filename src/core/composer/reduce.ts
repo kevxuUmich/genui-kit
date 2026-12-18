@@ -1,12 +1,13 @@
 import { decide, force, initialMemory, pinChallenge, promote, rawState, type UiState } from "../decide";
 import { canonicalJson, type JsonValue } from "../json";
+import { uncertainRun } from "../protocol";
 import { thresholdsFor } from "../thresholds";
 import type { Decision, GenuiConfig, Thresholds } from "../types";
-import { applyLine, newCard, pick, setFields, shelved } from "./card";
+import { applyLine, invalidateFill, newCard, pick, setFields, shelved } from "./card";
 import { initialComposer, type Card, type ComposerEvent, type ComposerState } from "./state";
 import { canConfirm } from "./view";
 
-const editable = (card: Card | null): card is Card => card !== null && card.stage !== "running" && card.stage !== "done";
+const editable = (card: Card | null): card is Card => card !== null && card.stage !== "running" && card.stage !== "done" && card.errorCode !== "may_have_run";
 const sameQuery = (a: JsonValue | null, b: JsonValue | null) => canonicalJson(a) === canonicalJson(b);
 const withCard = (state: ComposerState, card: Card): ComposerState => ({ ...state, card });
 
@@ -28,14 +29,17 @@ export function messageEndsOnClear(state: ComposerState): boolean {
   return stage !== "open" && stage !== "failed" && stage !== "running";
 }
 
+function revised(card: Card | null): Card | null {
+  if (!editable(card)) return card;
+  const next = invalidateFill(card);
+  return next.stage === "failed" ? { ...next, stage: "open", text: null, error: null, errorCode: null } : next;
+}
+
 function typed(state: ComposerState, text: string): ComposerState {
   if (state.card?.stage === "done") return { ...initialComposer, text };
   if (text === state.text) return state;
   if (!text.trim() && messageEndsOnClear(state)) return { ...initialComposer, text };
-  const card = state.card;
-  const fill = card?.fill;
-  const stale = card && fill?.status === "filling" ? { ...card, fill: { ...fill, status: "stale" as const } } : card;
-  const next: ComposerState = { ...state, text, decision: null, local: null, card: stale };
+  const next: ComposerState = { ...state, text, decision: null, local: null, card: revised(state.card) };
   return text.trim() ? next : reconcile({ ...next, memory: initialMemory });
 }
 
@@ -68,7 +72,7 @@ function decided(state: ComposerState, text: string, decision: Decision, config:
 
 function forced(state: ComposerState, event: Extract<ComposerEvent, { type: "forced" }>, config: GenuiConfig): ComposerState {
   const { action, key } = event;
-  if (!Object.hasOwn(config.actions, action) || state.card?.stage === "running") return state;
+  if (!Object.hasOwn(config.actions, action) || state.card?.stage === "running" || state.card?.errorCode === "may_have_run") return state;
   const memory = force(action, state.text);
   const card = state.card;
   if (card?.action === action) return { ...state, memory, dismissed: false, card: { ...card, chosenBy: "person", offer: null } };
@@ -92,8 +96,8 @@ function opened(state: ComposerState, key: string): ComposerState {
 
 function fillStarted(state: ComposerState, text: string, action: string): ComposerState {
   const card = state.card;
-  if (!editable(card) || card.action !== action || text !== state.text) return state;
-  return withCard(state, { ...card, fill: { text, status: "filling", set: [], steps: [] } });
+  if (!card || (card.stage !== "shown" && card.stage !== "open") || card.action !== action || text !== state.text) return state;
+  return withCard(state, { ...invalidateFill(card), fill: { text, status: "filling", set: [], steps: [] } });
 }
 
 function filling(state: ComposerState, text: string, action: string) {
@@ -127,14 +131,14 @@ function edit(state: ComposerState, event: Extract<ComposerEvent, { type: "set" 
   const card = state.card;
   const spec = card ? config.actions[card.action] : undefined;
   if (!editable(card) || !spec) return state;
-  return withCard(state, event.type === "set" ? setFields(card, event.patch, spec) : pick(card, event.field, event.candidate, spec));
+  return withCard(state, event.type === "set" ? setFields(card, event.patch, spec) : pick(card, event, spec));
 }
 
 function confirmed(state: ComposerState, config: GenuiConfig): ComposerState {
   const card = state.card;
   if (!card || !canConfirm(card, config)) return state;
   const fill = card.fill?.status === "filling" ? { ...card.fill, status: "cut" as const } : card.fill;
-  return withCard(state, { ...card, stage: "running", error: null, errorCode: null, fill, text: card.text ?? state.text });
+  return withCard(state, { ...card, stage: "running", error: null, errorCode: card.errorCode === "may_have_run" ? card.errorCode : null, fill, text: card.text ?? state.text });
 }
 
 function ran(state: ComposerState, event: Extract<ComposerEvent, { type: "ran" }>): ComposerState {
@@ -142,9 +146,11 @@ function ran(state: ComposerState, event: Extract<ComposerEvent, { type: "ran" }
   if (card?.stage !== "running") return state;
   if (event.answer.ok) {
     const text = state.text === card.text ? "" : state.text;
-    return { ...state, text, card: { ...card, stage: "done", result: event.answer.result, error: null } };
+    return { ...state, text, card: { ...card, stage: "done", result: event.answer.result, error: null, errorCode: null } };
   }
-  return withCard(state, { ...card, stage: "failed", error: event.answer.error, errorCode: event.mayHaveRun === true ? "may_have_run" : "did_not_run" });
+  const unknown = event.mayHaveRun === true || (event.answer.mayHaveRun ?? (card.errorCode === "may_have_run"));
+  const error = unknown ? uncertainRun.error : event.answer.error;
+  return withCard(state, { ...card, stage: "failed", error, errorCode: unknown ? "may_have_run" : "did_not_run" });
 }
 
 function dismissed(state: ComposerState): ComposerState {

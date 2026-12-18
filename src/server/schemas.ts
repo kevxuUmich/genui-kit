@@ -1,18 +1,8 @@
 import * as z from "zod";
-import type { ActionSpec, FieldSpec, GenuiConfig, JsonObject, JsonValue, RouteRequest } from "../core";
+import { validField, type ActionSpec, type GenuiConfig, type JsonObject, type JsonValue, type RouteRequest } from "../core";
 
 export const jsonValue: z.ZodType<JsonValue> = z.json();
-
 export const candidate = z.strictObject({ id: z.string(), label: z.string(), detail: z.string(), value: jsonValue });
-
-const filled = (value: JsonValue | undefined) =>
-  value !== undefined && value !== null && !(typeof value === "string" && value.trim() === "") && !(Array.isArray(value) && value.length === 0);
-
-function fieldSchema(spec: FieldSpec): z.ZodType<JsonValue> {
-  if (spec.kind === "text") return z.string();
-  if (spec.kind === "entity") return spec.many ? z.array(candidate).min(1) : candidate;
-  return jsonValue;
-}
 
 export function fieldsSchema(action: ActionSpec): z.ZodType<JsonObject> {
   const specs = Object.entries(action.fields);
@@ -26,7 +16,7 @@ export function fieldsSchema(action: ActionSpec): z.ZodType<JsonObject> {
         if (spec.required) ctx.issues.push({ code: "custom", message: `Field "${name}" is required.`, input: ctx.value, path: [name] });
         continue;
       }
-      if (!fieldSchema(spec).safeParse(value).success || (spec.required && !filled(value))) {
+      if (!validField(spec, value)) {
         ctx.issues.push({ code: "custom", message: `Field "${name}" is not a ${spec.kind} value.`, input: value, path: [name] });
       }
     }
@@ -60,7 +50,7 @@ export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<R
     z.strictObject({ op: z.literal("decide"), text, timeZone }),
     z.strictObject({ op: z.literal("fill"), text, action, timeZone }),
     z.strictObject({ op: z.literal("context"), action, query: jsonValue, timeZone }),
-    z.strictObject({ op: z.literal("run"), action, fields: z.record(z.string(), jsonValue), key: z.string().min(8).max(64), text, timeZone }),
+    z.strictObject({ op: z.literal("run"), action, fields: z.record(z.string(), jsonValue), key: z.string().min(8).max(64), text, timeZone, checkOnly: z.literal(true).optional() }),
     z.strictObject({ op: z.literal("observe"), event, timeZone }),
   ]);
 }

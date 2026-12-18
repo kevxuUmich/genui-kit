@@ -1,11 +1,9 @@
 /* Copyright (c) 2026 Shapeshift contributors. MIT License. */
-import { useMemo, useReducer, useRef, useState, type RefObject } from "react";
+import { useMemo, useRef, type RefObject } from "react";
 import {
   attachment,
-  canConfirm,
   correctable,
   fillWanted,
-  initialComposer,
   keyIntent,
   messageEndsOnClear,
   normalise,
@@ -17,13 +15,15 @@ import {
   type Decision,
   type GenuiConfig,
   type JsonObject,
+  type RunAnswer,
   type UiState,
 } from "../core";
 import { cardView, lineOf, type CardView, type DecisionLine } from "./card-view";
 import { newId } from "./id";
 import { localCorrections } from "./local-store";
-import { TransportError, type OnError, type Transport } from "./transport";
+import { runFailure, type OnError, type Transport } from "./transport";
 import { useCardContext } from "./use-card-context";
+import { useComposerSession } from "./use-composer-session";
 import { useDecide, type Decider } from "./use-decide";
 import { useFill } from "./use-fill";
 
@@ -60,40 +60,29 @@ export type Composer = {
   sendToAgent: () => void;
   dismiss: () => void;
   force: (action: string) => void;
-  pick: (field: string, candidate: Candidate) => void;
+  pick: (field: string, candidate: Candidate, query?: string) => void;
 };
 
-type Ctx = {
-  state: ComposerState;
+type Ctx = ReturnType<typeof useComposerSession> & {
   view: ComposerState;
   options: ComposerOptions;
-  dispatch: (event: ComposerEvent) => void;
   decider: Decider;
   store: CorrectionStore;
-  messageId: string;
   timeZone: string;
   lastKey: RefObject<number>;
-  newMessage(): void;
 };
 
 const INPUT: UiState = { kind: "input" };
-const RUN_FAILED = "The action did not run.";
-const MAY_HAVE_RUN = "The action may have run. Check before you try again.";
 const live = (view: ComposerState) => (view.dismissed || !view.card || view.card.stage === "running" || view.card.stage === "done" ? null : view.card);
-
-function lost(error: unknown): boolean {
-  if (!(error instanceof TransportError)) return true;
-  return error.status >= 500 || error.status === 408 || error.code === "bad_response";
-}
 
 function remember(c: Ctx, text: string, action: string): void {
   if (!correctable(text)) return;
   c.store.save(normalise(text), action).then(
     () => {
-      c.decider.reload();
+      if (c.active()) c.decider.reload();
     },
     (error: unknown) => {
-      c.options.onError?.("corrections", error);
+      if (c.active()) c.options.onError?.("corrections", error);
     },
   );
 }
@@ -102,7 +91,7 @@ function observe(c: Ctx, decision: Decision, outcome: "sent" | "left"): void {
   const { action, probabilities, source, model } = decision;
   const event = { messageId: c.messageId, action, probabilities, source, model, outcome };
   c.options.transport.observe(event, { signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone }).catch((error: unknown) => {
-    c.options.onError?.("observe", error);
+    if (c.active()) c.options.onError?.("observe", error);
   });
 }
 
@@ -127,24 +116,26 @@ function open(c: Ctx): void {
 
 async function confirm(c: Ctx): Promise<void> {
   const card = live(c.view);
-  if (!card?.key || !canConfirm(card, c.options.config)) return;
+  if (!card?.key || !c.dispatch({ type: "confirmed" })) return;
   const text = card.text ?? c.state.text;
   c.decider.cancel();
   if (card.chosenBy === "person") remember(c, text, card.action);
-  c.dispatch({ type: "confirmed" });
-  const request = { action: card.action, fields: card.fields, key: card.key, text };
-  const ran = await c.options.transport.run(request, { signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone }).then(
-    (answer) => ({ answer }),
-    (error: unknown) => {
-      c.options.onError?.("run", error);
-      return lost(error) ? { answer: { ok: false as const, error: MAY_HAVE_RUN }, mayHaveRun: true } : { answer: { ok: false as const, error: RUN_FAILED } };
-    },
-  );
-  c.dispatch({ type: "ran", ...ran });
-  if (ran.answer.ok) c.newMessage();
+  const check = card.errorCode === "may_have_run" ? { checkOnly: true as const } : {};
+  const request = { action: card.action, fields: card.fields, key: card.key, text, ...check };
+  const options = { signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone };
+  let answer: RunAnswer;
+  try {
+    answer = await c.options.transport.run(request, options);
+  } catch (error) {
+    answer = runFailure(error);
+    if (c.active()) c.options.onError?.("run", error);
+  }
+  c.dispatch({ type: "ran", answer });
+  if (answer.ok) c.newMessage();
 }
 
 function submit(c: Ctx, attach: boolean): void {
+  if (!c.dispatch({ type: "sent" })) return;
   const { state, options } = c;
   const attached = attach ? attachment(c.view) : null;
   if (attached?.chosenBy === "person") remember(c, state.text, attached.action);
@@ -152,15 +143,14 @@ function submit(c: Ctx, attach: boolean): void {
   if (options.shadow) {
     const decided = state.decision ? Promise.resolve(state.decision) : c.decider.now(state.text);
     void decided.then((decision) => {
-      if (decision) observe(c, decision, "sent");
+      if (decision && c.active()) observe(c, decision, "sent");
     });
   }
   options.onSend(state.text, attached);
-  c.dispatch({ type: "sent" });
   c.newMessage();
 }
 
-function keyDown(c: Ctx, event: ComposerKey, popover: boolean): void {
+function keyDown(c: Ctx, event: ComposerKey, popover = false): void {
   const composing = event.isComposing === true || event.nativeEvent?.isComposing === true || event.keyCode === 229;
   const info = { key: event.key, mod: event.metaKey || event.ctrlKey, shift: event.shiftKey, composing, popover };
   const intent = keyIntent(info, c.view, c.options.config);
@@ -173,7 +163,8 @@ function keyDown(c: Ctx, event: ComposerKey, popover: boolean): void {
 }
 
 function sendToAgent(c: Ctx): void {
-  if (live(c.view)) submit(c, true);
+  const card = live(c.view);
+  if (card && card.errorCode !== "may_have_run") submit(c, true);
 }
 
 function force(c: Ctx, action: string): void {
@@ -185,32 +176,20 @@ function force(c: Ctx, action: string): void {
   if (wanted?.now) c.dispatch({ type: "fillStarted", text: wanted.text, action: wanted.action });
 }
 
-function handlers(ctx: () => Ctx): Omit<Composer, "text" | "ui" | "card" | "line"> {
+function handlers(current: () => Ctx): Omit<Composer, "text" | "ui" | "card" | "line"> {
+  const handle = <Args extends unknown[]>(act: (ctx: Ctx, ...args: Args) => void) => (...args: Args) => {
+    const ctx = current();
+    if (ctx.active()) act(ctx, ...args);
+  };
   return {
-    setText(text) {
-      typeText(ctx(), text);
-    },
-    onKeyDown(event, popover) {
-      keyDown(ctx(), event, popover ?? false);
-    },
-    review() {
-      open(ctx());
-    },
-    confirm() {
-      void confirm(ctx());
-    },
-    sendToAgent() {
-      sendToAgent(ctx());
-    },
-    dismiss() {
-      ctx().dispatch({ type: "dismissed" });
-    },
-    force(action) {
-      force(ctx(), action);
-    },
-    pick(field, candidate) {
-      ctx().dispatch({ type: "picked", field, candidate });
-    },
+    setText: handle(typeText),
+    onKeyDown: handle(keyDown),
+    review: handle(open),
+    confirm: handle((ctx) => { void confirm(ctx); }),
+    sendToAgent: handle(sendToAgent),
+    dismiss: handle((ctx) => { ctx.dispatch({ type: "dismissed" }); }),
+    force: handle(force),
+    pick: handle((ctx, field, candidate, query) => { ctx.dispatch({ type: "picked", field, candidate, query }); }),
   };
 }
 
@@ -222,8 +201,8 @@ function useStore(options: ComposerOptions): CorrectionStore {
 
 export function useComposer(options: ComposerOptions): Composer {
   const { config, transport, shadow = false } = options;
-  const [state, dispatch] = useReducer((current: ComposerState, event: ComposerEvent) => reduce(current, event, config), initialComposer);
-  const [messageId, setMessageId] = useState(newId);
+  const session = useComposerSession(config, options.who);
+  const { state, dispatch, messageId } = session;
   const lastKey = useRef(0);
   const store = useStore(options);
   const timeZone = options.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -232,15 +211,11 @@ export function useComposer(options: ComposerOptions): Composer {
   useFill({ state, config, transport, dispatch, messageId, timeZone, lastKey, enabled: !shadow, onError: options.onError });
   const card = view.dismissed ? null : view.card;
   useCardContext(card, card ? config.actions[card.action] : undefined, transport, dispatch, messageId, timeZone, options.onError);
-  const newMessage = () => {
-    setMessageId(newId());
-  };
-  const ctx = (): Ctx => ({ state, view, options, dispatch, decider, store, messageId, timeZone, lastKey, newMessage });
   return {
     text: state.text,
     ui: view.dismissed ? INPUT : view.memory.ui,
     card: card ? cardView(card, config, dispatch) : null,
     line: shadow ? null : lineOf(state),
-    ...handlers(ctx),
+    ...handlers(() => ({ ...session, view, options, decider, store, timeZone, lastKey })),
   };
 }

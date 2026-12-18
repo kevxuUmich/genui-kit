@@ -1,15 +1,13 @@
-import { normalise, rankCandidates, type ActionSpec, type Candidate, type FieldSpec, type FillLine, type FillRequest, type GenuiConfig, type JsonObject, type JsonValue } from "../../core";
+import { hasValue, normalise, rankCandidates, type ActionSpec, type Candidate, type FieldSpec, type FillLine, type FillRequest, type GenuiConfig, type JsonObject, type JsonValue } from "../../core";
 import type { Bindings, Ctx, Writer, WriterInput } from "../bindings";
 import { failureLog, WriterAuthError, type FailureLog } from "../errors";
-import { ANSWER_MS, clockOf, createMemo, WRITER_MS } from "../memo";
+import { ANSWER_MS, clockOf, createMemo, WRITER_MS, type Memo } from "../memo";
 import { channel, ndjsonResponse } from "../ndjson";
 
 const QUERIES_PER_FIELD = 10;
 type Run = { request: FillRequest; spec: ActionSpec; ctx: Ctx; push: (line: FillLine) => void; filled: Set<string>; picks: Set<string> };
 
 const since = (start: number) => Math.round(performance.now() - start);
-const hasValue = (value: JsonValue | undefined) =>
-  value !== undefined && value !== null && value !== "" && !(Array.isArray(value) && value.length === 0);
 const fieldsOf = (spec: ActionSpec, kind: FieldSpec["kind"]) => Object.entries(spec.fields).filter(([, field]) => field.kind === kind);
 
 export function localeOf(request: Request): string {
@@ -50,7 +48,6 @@ function queriesFrom(names: Record<string, string[]>, spec: ActionSpec): Record<
   return out;
 }
 
-type Memo<V> = (key: JsonValue[], make: () => Promise<V>) => Promise<V>;
 type Steps = {
   bindings: Bindings;
   lookups: Memo<Candidate[]>;
@@ -62,12 +59,13 @@ type Steps = {
 
 async function write<V>(steps: Steps, run: Run, memo: Memo<V | null>, key: JsonValue[], call: () => Promise<V | null>): Promise<V | null> {
   try {
-    return await memo(key, call);
+    return await memo(key, run.ctx.signal, call);
   } catch (error) {
+    if (run.ctx.signal.aborted) return null;
     if (error instanceof WriterAuthError && steps.writer.current) {
       steps.writer.current = undefined;
       console.error("genui-kit: the writer's credential was refused, so fills go on without it");
-    } else if (!run.ctx.signal.aborted) steps.log("the writer", error);
+    } else steps.log("the writer", error);
     return null;
   }
 }
@@ -98,7 +96,7 @@ async function lookupStep(steps: Steps, run: Run, field: string, query: string):
   const start = performance.now();
   let found: Candidate[];
   try {
-    found = await steps.lookups([run.ctx.org, run.ctx.user, "lookup", name, query], () => lookup(query, run.ctx));
+    found = await steps.lookups([run.ctx.org, run.ctx.user, "lookup", name, query], run.ctx.signal, () => lookup(query, run.ctx));
   } catch (error) {
     if (!run.ctx.signal.aborted) steps.log(`the lookup binding for ${name}`, error);
     return;
@@ -152,14 +150,18 @@ export function createFill(config: GenuiConfig, bindings: Bindings) {
     const cancel = new AbortController();
     const ctx: Ctx = { ...outer, signal: AbortSignal.any([outer.signal, cancel.signal]) };
     const spec = config.actions[request.action];
-    if (spec) {
+    if (spec && !ctx.signal.aborted) {
+      ctx.signal.addEventListener("abort", lines.close, { once: true });
       const run: Run = { request, spec, ctx, push: (line) => { lines.push(line); }, filled: new Set(), picks: new Set() };
       parseStep(steps, run);
       void Promise.all([textsStep(steps, run), entitiesStep(steps, run)])
         .then(() => {
           if (!ctx.signal.aborted) run.push(endLine(run));
         })
-        .finally(() => { lines.close(); });
+        .finally(() => {
+          ctx.signal.removeEventListener("abort", lines.close);
+          lines.close();
+        });
     } else lines.close();
     return ndjsonResponse(lines.drain(), () => { cancel.abort(); });
   };

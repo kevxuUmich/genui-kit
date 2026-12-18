@@ -1,20 +1,13 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fieldsAfter, tabTo } from "./harness-page";
+import { expect, test, type Page } from "@playwright/test";
+import { coalesceMoves, fieldsAfter, pointAt, tabTo } from "./harness-page";
 
 const NEW = /^ENG-142/u;
 const issue = (page: Page) => page.getByRole("button", { name: NEW });
 const lanes = (page: Page) => page.locator(".is-lanes");
 const inColumn = (page: Page, column: string) => page.locator(`[data-column="${column}"] [data-flip]:not([data-flip="new"])`);
 
-async function centre(locator: Locator): Promise<{ x: number; y: number }> {
-  const box = await locator.boundingBox();
-  if (box === null) throw new Error("The issue is not drawn.");
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
 async function lift(page: Page, to: { x: number; y: number }): Promise<void> {
-  const from = await centre(issue(page));
-  await page.mouse.move(from.x, from.y);
+  await pointAt(issue(page));
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps: 12 });
 }
@@ -131,4 +124,10 @@ test("record mode draws the issue in its column, and nothing moves it", async ({
   await expect(issue(page)).toHaveCount(0);
   await expect(page.getByLabel("Title", { exact: true })).toHaveAttribute("readonly", "");
   await expect(page.getByLabel("Description", { exact: true })).toHaveAttribute("readonly", "");
+});
+
+test("a fast drop uses the release position even when move events were coalesced", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await coalesceMoves(page);
+  expect(await fieldsAfter(page, "issue", byPointer, "panel")).toMatchObject({ status: "rev", position: 1 });
 });

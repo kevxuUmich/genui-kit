@@ -180,9 +180,19 @@ describe("genui-kit's changes", () => {
 
   test("thresholds belong to whatever answered", () => {
     const cfg = { ...config, thresholds: { offline: { commitAt: 0.6 }, models: { "m-1": { commitAt: 0.74 } } } };
-    expect(thresholdsFor(cfg, offline(0.62)).commitAt).toBe(0.6);
+    expect(thresholdsFor(config, offline(0.62))).toMatchObject({ commitAt: 0.7, calibrated: false });
+    expect(thresholdsFor(cfg, offline(0.62))).toMatchObject({ commitAt: 0.6, calibrated: true });
     expect(thresholdsFor(cfg, model("m-1", 0.7))).toMatchObject({ commitAt: 0.74, calibrated: true });
     expect(thresholdsFor(cfg, model("m-2", 0.7))).toMatchObject({ commitAt: 0.7, calibrated: false });
+  });
+
+  test("only explicitly configured model names can override the fallback threshold", () => {
+    const fallback = { model: { commitAt: 0.9 } };
+    const cfg = { ...config, thresholds: { ...fallback, models: { null: { commitAt: 0.5 } } } };
+    const expected = { calibrated: false, commitAt: 0.9 };
+    expect(thresholdsFor({ ...config, thresholds: fallback }, model("default", 0.7))).toMatchObject(expected);
+    expect(thresholdsFor(cfg, { ...model("unknown", 0.7), model: null })).toMatchObject(expected);
+    for (const id of ["constructor", "toString", "__proto__"]) expect(thresholdsFor(cfg, model(id, 0.7))).toMatchObject(expected);
   });
 
   test("an action's own commitAt overrides the model's", () => {

@@ -25,7 +25,9 @@ function changed(name: string): void {
 }
 
 export function localCorrections(who: { org: string; user: string }, storage?: Storage): CorrectionStore {
-  const name = `genui:corrections:${who.org}:${who.user}`;
+  const name = who.org.includes(":") || who.user.includes(":")
+    ? `genui:corrections/${JSON.stringify([who.org, who.user])}`
+    : `genui:corrections:${who.org}:${who.user}`;
   const place = () => storage ?? browserStorage();
   const read = (): Correction[] => {
     try {

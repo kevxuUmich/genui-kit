@@ -14,7 +14,8 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
 function setFor(config: GenuiConfig, decision: Decision): { set: Partial<Thresholds> | undefined; calibrated: boolean } {
   const sets = config.thresholds;
   if (decision.source === "offline") return { set: sets?.offline, calibrated: sets?.offline !== undefined };
-  const own = decision.model === null ? undefined : sets?.models?.[decision.model];
+  const models = sets?.models;
+  const own = models && decision.model !== null && Object.hasOwn(models, decision.model) ? models[decision.model] : undefined;
   return own ? { set: own, calibrated: true } : { set: sets?.model, calibrated: false };
 }
 

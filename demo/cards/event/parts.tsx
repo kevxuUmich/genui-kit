@@ -163,7 +163,8 @@ export function Head({ edit, fields, set, mode }: { edit: Edit } & Pick<EventPro
         <Clock />
         {target ? (
           <>
-            <span>{dayText(dayOf(target.start))} · {rangeText(target)}</span>
+            <span className="ev-date">{dayText(dayOf(target.start))}</span>
+            <span>{rangeText(target)}</span>
             <span className="ev-mut">{lengthText(lengthOf(target))}</span>
           </>
         ) : (
@@ -208,7 +209,6 @@ export function Block({ edit, style, grip }: { edit: Edit; style: CSSProperties;
         data-drag={nudge ? "" : undefined}
         data-clash={clash}
         style={style}
-        aria-label={`${title}, ${whenText(span)}`}
         aria-describedby={hint}
         onPointerDown={(event) => { press(event, grip(event)); }}
         onKeyDown={onKeyDown}
@@ -217,7 +217,7 @@ export function Block({ edit, style, grip }: { edit: Edit; style: CSSProperties;
         {body}
         <span className="ev-handle" data-handle="" aria-hidden="true" />
       </button>
-      <span id={hint} className="ev-hint">Up and down move it by 15 minutes, left and right by a day. Hold Shift with up or down to change how long it is.</span>
+      <span id={hint} className="ev-hint">{whenText(span)}. Up and down move it by 15 minutes, left and right by a day. Hold Shift with up or down to change how long it is.</span>
     </>
   );
 }

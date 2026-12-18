@@ -12,10 +12,10 @@ export function createContext(bindings: Bindings) {
     const bound = bindings.context && Object.hasOwn(bindings.context, action) ? bindings.context[action] : undefined;
     if (query === null || !bound) return null;
     try {
-      return await memo([ctx.org, ctx.user, action, query], () => bound(query, ctx));
+      return await memo([ctx.org, ctx.user, action, query], ctx.signal, () => bound(query, ctx));
     } catch (error) {
       if (error instanceof Response) throw error;
-      logFailure(`the context binding for ${action}`, error);
+      if (!ctx.signal.aborted) logFailure(`the context binding for ${action}`, error);
       return null;
     }
   }

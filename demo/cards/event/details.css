@@ -1,0 +1,128 @@
+.ev-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px 16px 0;
+}
+
+.ev-title {
+  display: block;
+  width: calc(100% + 12px);
+  margin: 0 -6px 4px;
+  padding: 2px 6px;
+  font: 600 20px/1.35 var(--ev-sans);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  outline: none;
+  transition: background-color 150ms ease;
+}
+
+.ev-title:not(:focus) {
+  text-overflow: ellipsis;
+}
+
+.ev-title::placeholder {
+  font-weight: 500;
+  color: var(--ev-ink-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ev-title:not(:read-only):hover {
+    background: var(--ev-wf);
+  }
+}
+
+.ev-title:focus-visible {
+  box-shadow: 0 0 0 2px var(--ev-surface), 0 0 0 4px var(--ev-accent);
+}
+
+.ev-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  min-height: 30px;
+  margin: 0;
+  color: var(--ev-ink-2);
+}
+
+.ev-date::after {
+  content: " ·";
+}
+
+@container ev (max-width: 320px) {
+  .ev-date {
+    flex-basis: 100%;
+  }
+
+  .ev-date::after {
+    content: none;
+  }
+
+  .ev-meta {
+    position: relative;
+    padding-left: 28px;
+    text-wrap: balance;
+  }
+
+  .ev-icon {
+    position: absolute;
+    top: 2px;
+    left: 0;
+  }
+}
+
+.ev-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ev-ink-3);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ev-mut {
+  color: var(--ev-ink-3);
+}
+
+.ev-person {
+  display: inline-flex;
+  overflow-wrap: anywhere;
+  gap: 6px;
+  align-items: center;
+}
+
+.ev-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ev-on-tone);
+  background: var(--tone);
+  border-radius: 50%;
+}
+
+.ev [data-tone="0"] { --tone: var(--ev-tone-0); }
+.ev [data-tone="1"] { --tone: var(--ev-tone-1); }
+.ev [data-tone="2"] { --tone: var(--ev-tone-2); }
+.ev [data-tone="3"] { --tone: var(--ev-tone-3); }
+.ev [data-tone="4"] { --tone: var(--ev-tone-4); }
+.ev [data-tone="5"] { --tone: var(--ev-tone-5); }
+.ev [data-tone="you"] { --tone: var(--ev-ink-2); }
+
+.ev-clash {
+  font-weight: 500;
+  color: var(--ev-ok);
+}
+
+.ev-clash[data-clash] {
+  color: var(--ev-warn);
+}

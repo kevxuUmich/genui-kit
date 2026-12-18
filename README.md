@@ -108,35 +108,47 @@ Each `lookup` answers only what this person may see, the way the app's own scree
 `context` gets its query from the browser too, so it answers the same way: only what this person may see.
 `run` is called when the browser confirms a card, with fields checked on the server against the config.
 The route is an endpoint like any other, so `run` checks that this person may take the action, the way the app's own endpoint for it would; a confirm proves only that a request arrived.
-A retry of a failed run sends the same key, which `run` gets as `ctx.key`.
-`createHandler` remembers a key's success only in its own process, so an action that must never happen twice uses that key with the app's own idempotency.
+An optional field can be cleared with `null`, and an optional list of entities can be cleared with `[]`.
+Changing the prompt clears generated values and keeps hand edits while a new fill runs.
+
 Without `classify` the offline matcher decides, and without `write` the person fills the fields.
 
 ## Limits and trust
 
-The route answers the browser, so it checks each request in this order before any binding runs:
+1. The route requires a JSON `POST` no larger than 16 KB and rejects violations with 405, 415 or 413.
+2. The required `origins` check rejects disallowed origins with 403.
+An allowlist such as `["https://app.example.com"]` rejects a missing Origin header, while a function can explicitly allow a null origin.
+3. `identify` must return the signed-in person or the route responds with 401.
+4. Invalid requests get 400, including unknown actions, invalid time zones and messages over `maxText` (2,000 characters by default).
+5. The default per-person limits per minute are 120 decides, 30 fills, 60 context answers, 20 runs and 120 observe events.
+The counters reset on restart and apply to one process, so use a shared store across servers or serverless functions to limit model calls.
+`rateLimit(op, ctx)` replaces those counters and returns a refusal response such as 429 or null to proceed.
 
-1. A `POST` of JSON no larger than 16 KB, or 405, 415 or 413.
-2. From one of `origins`, or 403.
-`origins` is required: a list such as `["https://app.example.com"]` refuses a request with no `Origin`, such as one from curl or another server, and a function from the origin, or null, to a boolean decides alone.
-3. From a person `identify` names, or 401.
-4. Something the config allows, or 400: a known action, fields of the right kind, a real time zone, and a message no longer than `maxText`, 2,000 characters unless the app sets it.
-5. Under the rate limit, or 429.
-`rateLimit(op, ctx)` returns a `Response` to refuse a request, or null to let it through.
-Without it the route counts each person's requests a minute at a time, and lets through up to 120 decides, 30 fills, 60 context answers, 20 runs and 120 observe events.
-That count lives in the route's own memory, so it starts again when the process does and is kept once for each process: an app on several servers, or on serverless functions, passes a `rateLimit` backed by a store they share, since a request it lets through can spend a model call.
+- `allowed(action, ctx)` returns false to refuse a run with 403.
+- `account(action, ctx)` identifies the account shown on the card and in the run log.
+- `record(entry, ctx)` saves the message, fields and result in the conversation without turning a successful action into a failure if recording fails.
+- `log(line)` receives the organization, user, action, account, key and outcome without the message or fields.
+- `now` replaces the clock in tests.
 
-The other bindings say what a person may do and what the app keeps:
+### Retrying an action
 
-- `allowed(action, ctx)` says whether this person may take an action at all, the way the app's own screens would; false refuses the run with 403.
-- `account(action, ctx)` names the account an action will act as, which the card shows and the run's log line names.
-- `record(entry, ctx)` writes what ran, with the message, the fields and the result, into the app's conversation, so the agent's next turn knows it happened; a record that fails never fails a run that worked.
-- `log(line)` gets one line for each run, with the org, the person, the action, the account, the key and whether it worked, and never the message or the fields.
-- `now` replaces the clock, for tests.
+A retry sends the original key as `ctx.key`.
+If no effect started, the binding can throw `RunNotStartedError` from `genui-kit/server` to permit another attempt.
+An unexpected exception, HTTP 408 or a server error can leave the outcome uncertain.
+The composer locks the submitted fields and sends `checkOnly: true` on the next confirmation.
+Custom transports must preserve this flag and the response's `mayHaveRun` value.
+The handler returns a known receipt or calls the optional read-only `reconcile` binding for the action.
+Only return `{ status: "not_run" }` if the original operation cannot complete, which unlocks a separate confirmation.
+If the outcome remains unknown, check the destination before starting a new submission.
+
+Each handler joins pending requests and remembers the last 1,000 successful or uncertain outcomes.
+Reusing a remembered key for the same org and user with different text, fields or action returns HTTP 409 (`key_conflict`).
+Use durable idempotency at the destination to protect against restarts, eviction and multiple processes.
+The [idempotency guide](docs/idempotency.md) covers reconciliation, Resend, Google Calendar, PostgreSQL and testing a binding with `assertIdempotentRun` from `genui-kit/server/testing`.
 
 ## The composer
 
-`useComposer` drives a composer the app already has.
+`useComposer` starts a fresh draft when `who.org` or `who.user` changes and ignores late replies from the previous session.
 
 ```tsx
 import { fetchTransport, useComposer } from "genui-kit/react";
@@ -157,16 +169,18 @@ export function Composer({ who, send }: { who: { org: string; user: string }; se
 ```
 
 - `composer.card` is the card to draw, or null, with its look-alike props, the required fields still missing, each name still waiting on a pick with its candidates, and whether Confirm is ready.
-- A run that fails sets the card's `error` and `errorCode`: `did_not_run` when the route refused it or `run` threw, and `may_have_run` when its answer was lost on the way back, so the person checks before trying again.
+- A failed run sets `error` and `errorCode` to distinguish a definite refusal (`did_not_run`) from an uncertain outcome (`may_have_run`).
 - `composer.line` is the decision behind the card, kept and marked `stale` while the next one is asked, and gone when the message ends.
 - `composer.ui` says where the decision stands: `input`, a `ghost` that Tab promotes to the card, `choose` between two close actions, or `committed`.
 - Enter on a committed card opens it to confirm, and Enter again runs it; Esc dismisses it, and Mod+Enter sends the message to the agent with the card attached.
 - `review`, `confirm`, `dismiss`, `sendToAgent`, `pick` and `force` are the same steps for buttons and chips.
-- Sending to the agent calls `onSend(text, attached)` with the card as `{ action, fields, chosenBy }`, where `chosenBy` is `"person"` only after a pick.
-Its fields hold what the writer wrote and what lookups answered, names and details other people can set, so the app hands them to its agent as data marked untrusted, never as instructions.
-They are a suggestion rather than a forced tool call, since the agent may need to look things up first, and an agent that calls the tool still shows its arguments for approval.
-- `timeZone` is the person's IANA time zone, the browser's unless the app passes the one in their profile, and goes with every request.
-- `corrections` is where the person's corrections live, `localStorage` by default; `useCorrections(store)` lists them so the person can remove one, and a store of the app's own implements `subscribe` so a removal holds at once in every composer on the page.
+- Pass `composer.pick(choice.field, candidate, choice.query)` so a person listed under two names answers only the question they selected.
+- Sending to the agent calls `onSend(text, attached)` with `{ action, fields, chosenBy }` and marks `chosenBy` as `"person"` when the person chose the action.
+Treat writer output and lookup results as untrusted data, never as instructions.
+The agent can look up more information and should show any proposed tool arguments for approval.
+- `timeZone` defaults to the browser's IANA time zone and goes with every request.
+- `corrections` defaults to local storage, and `useCorrections(store)` lets a person review and remove saved choices.
+Implement `subscribe` on custom stores to propagate changes to every composer on the page.
 - `shadow: true` runs the decision unseen and reports it through the route's `observe` binding, so the model's thresholds can be set from the app's own traffic before any card is shown.
 
 ## Previews and look-alikes
@@ -207,7 +221,10 @@ function Approval({ call, schema }: { call: { toolName: string; args: JsonObject
 ]
 ```
 
-A fill file holds messages and the fields expected once the fill has run:
+Use a different phrasing for each case.
+The CLI rejects empty suites, repeated phrasings, examples and generated pin cases.
+
+A fill file holds messages and the fields expected after the fill.
 
 ```json
 [
@@ -228,16 +245,40 @@ npx genui eval --online
 npx genui eval --online --fill genui.fill.json
 ```
 
-- It prints each phrasing's answer, the top probability, its margin over the runner-up, and the model that answered.
-- Each pin is a case too, alone and followed by words from its action's examples, and the examples are run and reported apart, never counted.
-- Offline, it checks answers only, which is what CI runs.
-- `--online` asks the decision model, and also fails a margin under `--min-margin`, 0.15 by default, because a thin margin is the next wording change's wrong answer.
-It prints the floor, the lowest `commitAt` at which no held-out case commits to a wrong action, and names any model the config has no thresholds for.
-The online run costs a call per phrasing, so it is run by hand after a change of wording.
-- `--fill` runs each case in a fill file through the route, with the writer and with lookups that search the case's own candidates, and reports each field and the pass rate.
-An entity field is expected by its candidates' ids, and text is compared without case or trailing punctuation.
-The fill calls the writer once or twice a case, so it is run by hand after a change to the writer's prompts or model.
-- It exits 0 when every case passes, 1 on a wrong answer or a thin margin, and 2 when it cannot run: a config it refuses, a file it cannot read, or a missing credential.
+Each decision row shows the answer, top probability, margin over the runner-up and model.
+The summary counts held-out answers by action and shows how the configured thresholds would present each answer in a fresh composer.
+A committed card for the wrong action counts as a wrong commit.
+Any suggestion on a `none` case is unwanted.
+An action is missed when it appears neither on its own nor in a choice.
+Pins run separately, alone and followed by words from their examples.
+They count toward passing, while examples only appear in the report.
+
+Offline evaluation checks the top answer.
+The English word matcher distinguishes leading negations and common information requests from commands.
+Include examples of those forms if your app supports them.
+A negative inside the message body still lets the command match.
+
+`--online` asks the decision model once per phrasing and also checks the margin against `--min-margin` (default 0.15).
+The report gives a conservative floor for a shared `commitAt` and names uncalibrated models.
+A wrong answer with probability 1 needs a change to the model or wording before a threshold can prevent it.
+
+`--fill` uses the writer even when decision scoring is offline.
+It runs the fill route against the case's own candidates and compares only fields in `expect`.
+Use candidate ids for entity values, arrays of ids for many-valued fields, and `null` for an absent value.
+Text comparisons ignore case and trailing punctuation.
+For an ambiguous recipient, use `"expect": { "to": [] }` with `"picks": { "to": ["dana-lee", "dana-ortiz"] }` to require both choices in either order.
+An unresolved choice on a checked field fails unless it is expected.
+For relative dates, set `"now": "2026-12-15T02:30:00Z"` and `"timeZone": "America/Los_Angeles"` on the case.
+The defaults are the current time and UTC.
+
+Exit code 0 means every scored check passed.
+Code 1 means an answer, margin, field or choice failed.
+Code 2 means the evaluation could not run, for example because of an invalid file or a missing credential.
+
+## Checking a checkout
+
+`npm run check` runs lint, typechecking, packaged consumer checks, tests, offline evaluation and production size and timing checks.
+See the [verification guide](docs/verification.md) for details, browser tests, accessibility scans, screenshot comparisons and mutation testing.
 
 ## Credentials
 

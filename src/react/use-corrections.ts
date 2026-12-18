@@ -1,32 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Correction, CorrectionStore } from "../core";
 
 export function useCorrections(store: CorrectionStore): { list: Correction[]; remove: (text: string) => Promise<void> } {
-  const [list, setList] = useState<Correction[]>([]);
+  const [snapshot, publish] = useState<{ store: CorrectionStore; list: Correction[] } | null>(null);
+  const active = useRef<{ store: CorrectionStore; load: () => Promise<void> } | null>(null);
   useEffect(() => {
-    let live = true;
-    let asked = 0;
-    const read = () => {
-      const turn = (asked += 1);
-      store.list().then(
-        (next) => {
-          if (live && turn === asked) setList(next);
-        },
-        () => undefined,
-      );
+    let current: Promise<Correction[]> | null = null;
+    const load = async () => {
+      const read = store.list();
+      current = read;
+      const list = await read;
+      if (current === read) publish({ store, list });
     };
-    read();
-    const unsubscribe = store.subscribe?.(read);
+    active.current = { store, load };
+    const refresh = () => { void load().catch(() => undefined); };
+    refresh();
+    const unsubscribe = store.subscribe?.(refresh);
     return () => {
-      live = false;
+      current = null;
+      active.current = null;
       unsubscribe?.();
     };
   }, [store]);
   return {
-    list,
+    list: snapshot?.store === store ? snapshot.list : [],
     remove: async (text) => {
+      const session = active.current;
+      if (session?.store !== store) return;
       await store.remove(text);
-      setList(await store.list());
+      if (active.current === session) await session.load();
     },
   };
 }

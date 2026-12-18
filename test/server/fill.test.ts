@@ -1,7 +1,8 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import type { Candidate, GenuiConfig, JsonObject, ParseContext } from "../../src/core";
+import { readNdjson, type Candidate, type GenuiConfig, type JsonObject, type ParseContext } from "../../src/core";
 import { createHandler, WriterAuthError, type Ctx, type WriterInput } from "../../src/server";
 import { config } from "../fixtures/config";
+import { gate } from "../schedule";
 import { bindings, fill, lines, stubLookups } from "./request";
 
 const fixedNow = new Date("2026-12-15T10:00:00Z");
@@ -31,7 +32,6 @@ const lookups = {
 };
 const writer = {
   entities: vi.fn<(input: WriterInput, ctx: Ctx) => Promise<Record<string, string[]> | null>>(async (input) => {
-    await new Promise((resolve) => setTimeout(resolve, 10));
     return NAMES[input.text] ?? {};
   }),
   texts: vi.fn<(input: WriterInput, ctx: Ctx) => Promise<Record<string, string> | null>>(async () => ({
@@ -49,9 +49,19 @@ beforeEach(() => {
 });
 
 test("parse comes first, end last, and the rest as each step finishes", async () => {
+  const delayed = gate<Record<string, string[]>>();
+  writer.entities.mockImplementationOnce(delayed.wait);
   const res = await handler(fill(text, "send_email"));
   expect(res.headers.get("content-type")).toBe("application/x-ndjson");
-  expect((await lines(res)).map((l) => l.step)).toEqual(["parse", "texts", "entities", "lookup", "lookup", "end"]);
+  if (!res.body) throw new Error("Expected a streaming response");
+  const stream = readNdjson(res.body);
+  await delayed.started;
+  expect(await stream.next()).toMatchObject({ value: { step: "parse" } });
+  expect(await stream.next()).toMatchObject({ value: { step: "texts" } });
+  delayed.resolve({ to: ["dana"], attachment: ["q3 deck"] });
+  const rest = [];
+  for await (const line of stream) rest.push(line.step);
+  expect(rest).toEqual(["entities", "lookup", "lookup", "end"]);
 });
 
 test("one candidate fills, several are ranked chips, none is a miss", async () => {

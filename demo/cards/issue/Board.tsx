@@ -1,6 +1,6 @@
 import type { LookAlikeProps } from "genui-kit/react";
-import { useId, useRef, type ReactElement } from "react";
-import { columnsOf, initials, labelOf, moveColumn, moveWithin, othersIn, toneOf, type BoardContext, type BoardIssue, type IssueFields, type Place } from "./logic";
+import { useId, useRef, type KeyboardEvent, type ReactElement } from "react";
+import { columnsOf, initials, labelOf, moveColumn, moveWithin, othersIn, toneOf, type BoardContext, type BoardIssue, type Column, type IssueFields, type Place } from "./logic";
 import { useBoardDrag } from "./use-board-drag";
 
 export type IssueProps = LookAlikeProps<IssueFields, BoardContext>;
@@ -82,6 +82,47 @@ function withNew(others: BoardIssue[], at: number): Entry[] {
   return [...others.slice(0, at), "new", ...others.slice(at)];
 }
 
+function scrollBoard(event: KeyboardEvent<HTMLDivElement>): void {
+  if (event.currentTarget !== event.target || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+  const [first, second] = event.currentTarget.children;
+  if (!first || !second) return;
+  const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+  event.preventDefault();
+  event.currentTarget.scrollBy({ left: event.key === "ArrowRight" ? step : -step });
+}
+
+type LaneProps = { column: Column; entries: Entry[]; size: IssueProps["size"]; fresh: ReactElement; height: number | undefined };
+
+function Lane({ column, entries, size, fresh, height }: LaneProps): ReactElement {
+  return (
+    <div className="is-col" data-column={column.id} role="group" aria-label={`${column.label}, ${String(entries.length)} issues`}>
+      <div className="is-col-head" aria-hidden="true">
+        <StatusIcon status={column.id} />
+        <span>{column.label}</span>
+        <span className="is-count">{entries.length}</span>
+      </div>
+      <ol className="is-list">
+        {entries.map((entry, index) => {
+          if (entry === "new" && height !== undefined) {
+            return <li key={`slot-${String(index)}`} className="is-slot" style={{ height }} aria-hidden="true" />;
+          }
+          if (entry === "new") return <li key="new" className="is-item" data-flip="new">{fresh}</li>;
+          return (
+            <li key={entry.id} className="is-item" data-flip={entry.id}>
+              {size === "panel" ? (
+                <div className="is-issue"><IssueBody issue={entry} /></div>
+              ) : (
+                <div className="is-faint" aria-hidden="true"><i /><i /></div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 export function Board({ fields, set, mode, size, board, place, shown }: Pick<IssueProps, "fields" | "set" | "mode" | "size"> & { board: BoardContext | null; place: Place; shown: Shown }): ReactElement {
   const frame = useRef<HTMLDivElement>(null);
   const lanes = useRef<HTMLDivElement>(null);
@@ -100,9 +141,9 @@ export function Board({ fields, set, mode, size, board, place, shown }: Pick<Iss
   const { lift, handlers, onKeyDown } = useBoardDrag({ frame, lanes, home: place, commit, keyMove });
   const at = lift?.target ?? place;
   const count = (status: string) => othersIn(status, board).length + (at.status === status ? 1 : 0);
-  const name = `${shown.id}, ${shown.title}, ${labelOf(place.status, board)}, ${String(place.position + 1)} of ${String(count(place.status))}`;
+  const position = `${labelOf(place.status, board)}, ${String(place.position + 1)} of ${String(count(place.status))}`;
   const fresh = editable ? (
-    <button type="button" className="is-issue" data-new="" aria-label={name} aria-describedby={hint} onKeyDown={onKeyDown}>
+    <button type="button" className="is-issue" data-new="" aria-describedby={hint} onKeyDown={onKeyDown}>
       <IssueBody issue={shown} />
     </button>
   ) : (
@@ -112,42 +153,16 @@ export function Board({ fields, set, mode, size, board, place, shown }: Pick<Iss
   );
   return (
     <div ref={frame} className="is-board" data-dragging={lift ? "" : undefined} {...(editable ? handlers : {})}>
-      <div ref={lanes} className="is-lanes">
+      <div ref={lanes} className="is-lanes" role="group" aria-label="Issue board" tabIndex={0} onKeyDown={scrollBoard}>
         {columns.map((column) => (
-          <div key={column.id} className="is-col" data-column={column.id} role="group" aria-label={`${column.label}, ${String(count(column.id))} issues`}>
-            <div className="is-col-head" aria-hidden="true">
-              <StatusIcon status={column.id} />
-              <span>{column.label}</span>
-              <span className="is-count">{count(column.id)}</span>
-            </div>
-            <ol className="is-list">
-              {withNew(othersIn(column.id, board), at.status === column.id ? at.position : -1).map((entry) => {
-                if (entry !== "new") {
-                  return (
-                    <li key={entry.id} className="is-item" data-flip={entry.id}>
-                      {size === "panel" ? (
-                        <div className="is-issue">
-                          <IssueBody issue={entry} />
-                        </div>
-                      ) : (
-                        <div className="is-faint" aria-hidden="true">
-                          <i />
-                          <i />
-                        </div>
-                      )}
-                    </li>
-                  );
-                }
-                return lift ? (
-                  <li key={`slot-${String(at.position)}`} className="is-slot" style={{ height: lift.height }} aria-hidden="true" />
-                ) : (
-                  <li key="new" className="is-item" data-flip="new">
-                    {fresh}
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+          <Lane
+            key={column.id}
+            column={column}
+            entries={withNew(othersIn(column.id, board), at.status === column.id ? at.position : -1)}
+            size={size}
+            fresh={fresh}
+            height={lift?.height}
+          />
         ))}
       </div>
       {lift ? (
@@ -157,7 +172,7 @@ export function Board({ fields, set, mode, size, board, place, shown }: Pick<Iss
       ) : null}
       {editable ? (
         <span id={hint} className="is-sr">
-          Up and down move it within its column, left and right to the next column.
+          {position}. Up and down move it within its column, left and right to the next column.
         </span>
       ) : null}
     </div>

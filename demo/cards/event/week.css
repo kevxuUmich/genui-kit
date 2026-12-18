@@ -1,0 +1,172 @@
+.ev-week {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  margin-top: 12px;
+  padding: 0 12px 14px 0;
+  border-top: 1px solid var(--ev-line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ev-week-days {
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.ev-week-day {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 8px 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  color: var(--ev-ink-3);
+  text-transform: uppercase;
+}
+
+.ev-week-day b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ev-ink);
+  border-radius: 50%;
+}
+
+.ev-week-day[data-on] {
+  color: var(--ev-ink);
+}
+
+.ev-week-day[data-on] b {
+  color: var(--ev-surface);
+  background: var(--ev-ink);
+}
+
+.ev-week-hours {
+  position: relative;
+  grid-row: 2;
+  grid-column: 1;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ev-ink-3);
+}
+
+.ev-week-hours span {
+  position: absolute;
+  right: 8px;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.ev-week-hours span:first-child {
+  transform: none;
+}
+
+.ev-week-hours span:last-child {
+  transform: translateY(-100%);
+}
+
+.ev-grid {
+  position: relative;
+  display: grid;
+  grid-row: 2;
+  grid-column: 2;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  box-sizing: content-box;
+  height: calc(var(--hours) * var(--ev-hour));
+  background-image: linear-gradient(var(--ev-line) 1px, transparent 1px), linear-gradient(90deg, var(--ev-line) 1px, transparent 1px);
+  background-size: 100% calc(100% / var(--hours)), calc(100% / 7) 100%;
+  border-bottom: 1px solid var(--ev-line);
+}
+
+.ev-col {
+  position: relative;
+}
+
+.ev-grid .ev-busy {
+  position: absolute;
+  left: calc(var(--lane) * 100% / var(--lanes) + 2px);
+  width: calc(100% / var(--lanes) - 3px);
+  background: color-mix(in srgb, var(--tone) 18%, var(--ev-surface));
+  border-left: 2px solid var(--tone);
+  border-radius: 3px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ev-grid .ev-busy[data-hit] {
+  background: color-mix(in srgb, var(--ev-warn) 16%, var(--ev-surface));
+  border-color: var(--ev-warn);
+}
+
+.ev-grid .ev-event {
+  width: calc(100% / 7 - 4px);
+  margin-left: 2px;
+  padding: 3px 6px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  border-radius: 6px;
+}
+
+.ev-grid .ev-event-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+@container event (max-width: 90px) {
+  .ev-grid .ev-event-time {
+    display: none;
+  }
+
+  .ev-grid .ev-event-start {
+    display: block;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+}
+
+@container event (max-width: 40px) {
+  .ev-grid .ev-event-name {
+    clip-path: inset(50%);
+  }
+
+  .ev-grid .ev-event-start {
+    visibility: hidden;
+  }
+}
+
+.ev-grid .ev-handle {
+  top: auto;
+  bottom: 0;
+  width: 100%;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.ev-grid .ev-handle::after {
+  content: none;
+}
+
+.ev-ghost {
+  position: absolute;
+  z-index: 1;
+  width: calc(100% / 7 - 4px);
+  margin-left: 2px;
+  pointer-events: none;
+  border: 1.5px dashed var(--ev-accent);
+  border-radius: 6px;
+  transition: left 120ms var(--ev-ease), top 120ms var(--ev-ease), height 120ms var(--ev-ease), border-color 150ms ease;
+}
+
+.ev-ghost[data-clash] {
+  border-color: var(--ev-warn);
+}

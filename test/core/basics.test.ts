@@ -32,7 +32,7 @@ test("the person's correction wins over a pin, and both answer at once", () => {
 
 test("FieldsOf types each kind of field", () => {
   expectTypeOf<FieldsOf<typeof config.actions.send_email>>()
-    .toEqualTypeOf<{ to?: Candidate[]; attachment?: Candidate; subject?: string; body?: string }>();
+    .toEqualTypeOf<{ to?: Candidate[]; attachment?: Candidate | null; subject?: string; body?: string }>();
 });
 
 test("a stored correction to an action the config does not have is ignored, even one named like a built-in", () => {
