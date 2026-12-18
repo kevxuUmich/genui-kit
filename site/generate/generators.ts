@@ -1,6 +1,6 @@
 import { reference } from "./api.ts";
-import { code } from "./mdast.ts";
-import { readUsage } from "./values.ts";
+import { code, inline, table, text } from "./mdast.ts";
+import { readThresholds, readUsage } from "./values.ts";
 import type { RootContent } from "mdast";
 import { readChecks, renderChecks } from "./checks.ts";
 import { layers, readLint, renderLayers, renderLint } from "./lint.ts";
@@ -14,6 +14,10 @@ const workflow = repoFile(".github/workflows/checks.yml");
 const manifest = repoFile("package.json");
 
 export const GENERATORS: Record<string, Generator> = {
+  thresholds: async () => ({
+    nodes: [table([[text("Threshold"), text("Default")], ...Object.entries(await readThresholds()).map(([name, value]) => [inline(name), text(String(value))])])],
+    inputs: [repoFile("src/core/thresholds.ts")],
+  }),
   api: ({ entry = "", export: name = "" }) => {
     const { entries, inputs } = reference(entry);
     const item = entries.find((api) => api.name === name);

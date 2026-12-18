@@ -1,0 +1,34 @@
+---
+title: How it works
+description: Follow a draft from the first pause to a confirmed action.
+---
+
+## Type
+
+Try typing “email dana the q3 deck”.
+At a pause, the composer asks which of the configured actions fits the draft.
+The text stays editable throughout.
+
+## Decide
+
+The decision can come from a [classifier or the offline matcher](/docs/concepts/the-decision).
+A clear match commits the composer to a card.
+That commitment chooses what to show.
+It sends no email.
+
+## Fill
+
+For an email, a contact lookup can resolve Dana and a file lookup can find the deck.
+The writer can draft the subject and message.
+If you change the prompt, a fresh fill keeps your hand edits.
+
+## Confirm
+
+Press Enter to open the card.
+Check the address and attachment before pressing Enter again to confirm.
+The [server route](/docs/reference/server#createhandler) validates the fields and hands them to the app's run binding.
+The app checks permission to send from the selected account.
+
+An [agent tool call](/docs/concepts/agent-system) can also bring up this same card for review.
+
+The [composer hook](/docs/reference/react#usecomposer) connects the input to this flow.

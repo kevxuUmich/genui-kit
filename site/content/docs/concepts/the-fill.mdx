@@ -1,0 +1,22 @@
+---
+title: The fill
+description: Follow field values from the draft into the card.
+---
+
+## Choose how each field gets its value
+
+<Generated name="api" entry="genui-kit" export="FieldKind" />
+
+- A parsed field comes from the action's own function, such as a start time interpreted in the person's time zone.
+- An entity starts as a search phrase from the writer.
+  A lookup returns matching records and the person can resolve an ambiguous match.
+- A text field holds a draft such as a subject line.
+  Without a writer, the person can enter it directly.
+
+## Apply results as they arrive
+
+The [fill stream](/docs/reference/protocol#fill) carries a sequence of updates.
+The card can show an early match while the writer finishes the message.
+Changing the prompt replaces generated content while keeping hand edits.
+
+Keep access checks in the [bindings](/docs/reference/server#bindings) that resolve names and fetch context.

@@ -10,3 +10,47 @@ Install the package from npm.
 ```sh
 npm install genui-kit
 ```
+
+Start in a React app with a server route.
+This example uses a local Next.js app at `http://localhost:3000`.
+It needs no model keys and saves nothing.
+
+## Define one action
+
+Put this in `genui.config.ts` at the project root.
+The pin gives you an exact phrase to try.
+
+<include meta='title="genui.config.ts"'>../../examples/genui.config.ts</include>
+
+## Connect the server
+
+Save `route-next.ts` beside the config.
+The local identity is for this exercise only.
+Before sharing the app, authenticate the request and check permissions in the run binding.
+
+<include meta='title="route-next.ts"'>../../examples/route-next.ts</include>
+
+In `app/api/genui/route.ts`, expose the handler.
+
+```ts
+export { POST } from "../../../route-next";
+```
+
+## Show the card
+
+Save `composer.tsx` beside the config.
+The note field belongs to the card, and the message below it drives the decision.
+
+<include meta='title="composer.tsx"'>../../examples/composer.tsx</include>
+
+In `app/page.tsx`, render the composer.
+
+```tsx
+export { default } from "../composer";
+```
+
+Start your app, type **take a note** in Message and pause.
+Choose **Review**, enter a note in the new field and choose **Confirm**.
+The server echoes the note so you can test the interaction without writing to a database.
+
+Next, [follow the decision](/docs/concepts/how-it-works) or [learn how fields are filled](/docs/concepts/the-fill).
