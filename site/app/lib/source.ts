@@ -1,3 +1,5 @@
+import { pageSchema } from "fumadocs-core/source/schema";
+import { z } from "zod";
 import { llms, loader } from "fumadocs-core/source";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { PACKAGE } from "./site";
@@ -6,6 +8,7 @@ export const docs = defineDocs({
   dir: "content",
   docs: {
     async: true,
+    schema: pageSchema.extend({ file: z.string().optional() }),
     postprocess: {
       includeProcessedMarkdown: true,
     },

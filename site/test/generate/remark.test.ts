@@ -1,3 +1,4 @@
+import { remarkDropTitle } from "../../generate/remark-drop-title";
 import type { Root, RootContent } from "mdast";
 import { expect, test } from "vitest";
 import { paragraph } from "../../generate/mdast";
@@ -24,4 +25,14 @@ test("an unknown generator fails the build and names it and the page", async () 
 
 test("a Generated element inside a line of text fails the build: it stands on a line of its own", async () => {
   await expect(remarkGenerated({ generators: {} })(root(paragraph("See ", generatedInline({ name: "echo" }))), { path: "page.mdx", data: {} })).rejects.toThrow(/line of its own/u);
+});
+
+test("only a leading document title is removed after metadata", () => {
+  const title = { type: "heading", depth: 1, children: [] } as const;
+  const tree = root({ type: "yaml", value: "" }, { type: "mdxjsEsm", value: "" }, { ...title, children: [] }, paragraph("Body"));
+  remarkDropTitle()(tree);
+  expect(tree.children.map(({ type }) => type)).toEqual(["yaml", "mdxjsEsm", "paragraph"]);
+  const later = root(paragraph("Before"), { ...title, children: [] });
+  remarkDropTitle()(later);
+  expect(later.children).toHaveLength(2);
 });

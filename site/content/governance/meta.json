@@ -1,1 +1,13 @@
-{"title":"Governance","root":true,"pages":["index","---Rules---","...rules","---Checks---","...checks"]}
+{
+  "title": "Governance",
+  "root": true,
+  "pages": [
+    "index",
+    "---How the UI is made---",
+    "...ui",
+    "---Rules---",
+    "...rules",
+    "---Checks---",
+    "...checks"
+  ]
+}

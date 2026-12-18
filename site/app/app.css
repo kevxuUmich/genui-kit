@@ -22,3 +22,7 @@ body {
 html:not(.dark) .prose pre code span[style*="--shiki-light"] {
   color: color-mix(in srgb, var(--shiki-light) 75%, black);
 }
+
+html.dark .prose pre code span[style*="--shiki-dark"] {
+  color: color-mix(in srgb, var(--shiki-dark) 75%, white);
+}

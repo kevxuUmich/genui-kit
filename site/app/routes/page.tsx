@@ -33,7 +33,7 @@ function Content({ path, markdownUrl }: { path: string; markdownUrl: string }) {
       <DocsDescription>{page.description}</DocsDescription>
       <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
-        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={`${REPO}/blob/main/site/content/${encodeURI(path)}`} />
+        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={`${REPO}/blob/main/${encodeURI(page.file ?? `site/content/${path}`)}`} />
       </div>
       <DocsBody>
         <Mdx components={useMDXComponents()} />
