@@ -1,34 +1,34 @@
 @font-face {
   font-family: "ABC Diatype";
-  src: url("./fonts/ABCDiatypeTrial-Regular.otf") format("opentype");
+  src: url("./fonts/ABCDiatypeTrial-Regular.otf");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "ABC Diatype";
-  src: url("./fonts/ABCDiatypeTrial-Medium.otf") format("opentype");
+  src: url("./fonts/ABCDiatypeTrial-Medium.otf");
   font-weight: 500;
   font-display: swap;
 }
 
 @font-face {
   font-family: "ABC Diatype";
-  src: url("./fonts/ABCDiatypeTrial-Bold.otf") format("opentype");
+  src: url("./fonts/ABCDiatypeTrial-Bold.otf");
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: "ABC Diatype Mono";
-  src: url("./fonts/ABCDiatypeMonoTrial-Regular.otf") format("opentype");
+  src: url("./fonts/ABCDiatypeMonoTrial-Regular.otf");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "ABC Diatype Mono";
-  src: url("./fonts/ABCDiatypeMonoTrial-Medium.otf") format("opentype");
+  src: url("./fonts/ABCDiatypeMonoTrial-Medium.otf");
   font-weight: 500;
   font-display: swap;
 }
@@ -66,8 +66,8 @@
   --shade: light-dark(oklch(0.19 0 0 / 0.06), oklch(0 0 0 / 0.4));
   --shade-2: light-dark(oklch(0.19 0 0 / 0.2), oklch(0 0 0 / 0.65));
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --sans: "ABC Diatype", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "ABC Diatype Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: "ABC Diatype", system-ui, sans-serif;
+  --mono: "ABC Diatype Mono", ui-monospace, monospace;
 }
 
 [data-tool="send_email"] { color: var(--mail); }
