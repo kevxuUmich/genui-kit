@@ -34,7 +34,7 @@ export function approvals(now: Date, timeZone: string): Approval[] {
       action: "create_event",
       args: { title: "Standup", start: { dateTime: `${day}T10:30`, timeZone }, end: { dateTime: `${day}T10:45`, timeZone } },
       was: "10:00 – 10:15",
-      note: "The 6 people invited get the new time.",
+      note: "6 guests will be notified.",
     },
     {
       id: "reply",

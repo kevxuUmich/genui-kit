@@ -89,7 +89,13 @@ test.describe("WCAG A and AA", () => {
     await accessible(page);
     await box.fill("tell dana");
     await expect(chat.getByRole("status")).toContainText("Send an email, or Post a message?");
-    await expect(chat.getByRole("group", { name: "Which did you mean?" }).getByRole("button")).toHaveCount(2);
+    const choices = chat.getByRole("group", { name: "Which did you mean?" });
+    await expect(choices.getByRole("button")).toHaveCount(2);
+    const gap = await choices.evaluate((node) => {
+      const composer = node.closest(".chat")?.querySelector(".composer");
+      return (composer?.getBoundingClientRect().top ?? Infinity) - node.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeLessThan(32);
     await accessible(page);
   });
 
@@ -101,6 +107,7 @@ test.describe("WCAG A and AA", () => {
     const box = chat.getByRole("textbox", { name: "Message the assistant" });
     await expect(page.getByRole("article", { name: "Reply to Priya Shah" })).toBeVisible();
     await accessible(page);
+    await page.getByRole("link", { name: "Chat Assistant" }).click();
     await box.fill("email dana the q3 deck");
     await expect(chat.getByRole("button", { name: "Review" })).toBeVisible();
     await accessible(page);

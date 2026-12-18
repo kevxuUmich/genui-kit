@@ -9,7 +9,6 @@
   --mail-band: var(--band, light-dark(#eceef2, #13152a));
   --mail-line: var(--line, light-dark(rgb(20 17 15 / 0.1), rgb(236 234 242 / 0.1)));
   --mail-line-2: var(--line-2, light-dark(rgb(20 17 15 / 0.18), rgb(236 234 242 / 0.18)));
-  --mail-wf: var(--wf, light-dark(rgb(20 17 15 / 0.055), rgb(236 234 242 / 0.055)));
   --mail-wf-2: var(--wf-2, light-dark(rgb(20 17 15 / 0.1), rgb(236 234 242 / 0.1)));
   --mail-accent: var(--accent, light-dark(#1d2bd8, #8f99ff));
   --mail-accent-soft: var(--accent-soft, light-dark(rgb(29 43 216 / 0.08), rgb(143 153 255 / 0.14)));
@@ -19,16 +18,10 @@
   --mail-shade: var(--shade, light-dark(rgb(20 17 15 / 0.06), rgb(0 0 0 / 0.4)));
   --mail-ease: var(--ease, cubic-bezier(0.23, 1, 0.32, 1));
   --mail-sans: var(--sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
-  --mail-tone-0: light-dark(#0f766e, #5eead4);
-  --mail-tone-1: light-dark(#c2410c, #fdba74);
-  --mail-tone-2: light-dark(#a16207, #f6c453);
-  --mail-tone-3: light-dark(#15803d, #6ee7a0);
-  --mail-tone-4: light-dark(#1d2bd8, #8f99ff);
-  --mail-tone-5: light-dark(#be185d, #f9a8d4);
 
   display: grid;
   container: mail / inline-size;
-  font: 14px/1.5 var(--mail-sans);
+  font: 13px/1.5 var(--mail-sans);
   color: var(--mail-ink);
   background: var(--mail-surface);
   border: 1px solid var(--mail-line-2);
@@ -51,7 +44,7 @@
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   column-gap: 8px;
-  align-items: baseline;
+  align-items: center;
   min-height: 44px;
   padding: 7px 12px 7px 14px;
   border-bottom: 1px solid var(--mail-line);
@@ -62,7 +55,6 @@
 }
 
 .mail-key {
-  font-size: 13px;
   color: var(--mail-ink-3);
 }
 
@@ -94,7 +86,7 @@
 
 .mail-body {
   display: block;
-  min-block-size: calc(5lh + 24px);
+  min-block-size: calc(3lh + 24px);
   max-block-size: calc(14lh + 24px);
   padding: 12px 14px;
   line-height: 1.55;
@@ -103,7 +95,7 @@
 }
 
 .mail[data-size="panel"] .mail-body {
-  min-block-size: calc(12lh + 28px);
+  min-block-size: calc(7lh + 28px);
   max-block-size: calc(28lh + 28px);
   padding: 14px;
 }
@@ -117,30 +109,31 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
-  width: min(100% - 28px, 320px);
+  width: min(100% - 28px, 280px);
   margin: 0 14px 14px;
-  padding: 8px 10px 8px 8px;
-  background: var(--mail-surface);
-  border: 1px solid var(--mail-line-2);
+  padding: 8px;
+  background: var(--mail-surface-2);
+  border: 1px solid var(--mail-line);
   border-radius: 10px;
 }
 
 .mail-kind {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 38px;
+  width: 30px;
+  height: 36px;
+  clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--mail-ink-2);
   background: var(--mail-surface-2);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .mail-kind[data-kind="PDF"] {
-  color: var(--mail-warn);
-  background: color-mix(in srgb, var(--mail-warn) 10%, var(--mail-surface));
+  color: var(--mail-surface);
+  background: var(--mail-warn);
 }
 
 .mail-kind[data-kind="DOC"] {
@@ -166,7 +159,6 @@
 }
 
 .mail-file-name {
-  font-size: 13px;
   font-weight: 500;
 }
 
@@ -177,57 +169,12 @@
 
 .mail-bar {
   display: flex;
-  gap: 12px;
   align-items: center;
   height: 40px;
+  font-weight: 600;
   padding: 0 14px;
   background: var(--mail-band);
   border-bottom: 1px solid var(--mail-line);
-}
-
-.mail-dots {
-  display: flex;
-  gap: 6px;
-}
-
-.mail-dots i,
-.mail-tools i {
-  display: block;
-  background: var(--mail-wf-2);
-}
-
-.mail-dots i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.mail-title {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.mail-tools {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 10px 14px;
-  border-top: 1px solid var(--mail-line);
-}
-
-.mail-tools i {
-  width: 22px;
-  height: 22px;
-  background: var(--mail-wf);
-  border-radius: 6px;
-}
-
-.mail-tools i:first-child {
-  width: 76px;
-  height: 30px;
-  margin-right: 6px;
-  background: var(--mail-wf-2);
-  border-radius: 999px;
 }
 
 @media (prefers-reduced-motion: reduce) {

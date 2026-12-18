@@ -41,12 +41,12 @@
 }
 
 .ev-week-day[data-on] {
-  color: var(--ev-ink);
+  color: var(--ev-accent);
 }
 
 .ev-week-day[data-on] b {
-  color: var(--ev-surface);
-  background: var(--ev-ink);
+  color: var(--ev-on-accent);
+  background: var(--ev-accent);
 }
 
 .ev-week-hours {
@@ -130,7 +130,6 @@
   .ev-grid .ev-event-start {
     display: block;
     font-weight: 400;
-    opacity: 0.85;
   }
 }
 

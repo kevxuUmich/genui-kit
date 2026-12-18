@@ -8,11 +8,10 @@
   --ev-ink-3: var(--ink-3, light-dark(#5f6470, #9a9db0));
   --ev-surface: var(--surface, light-dark(#ffffff, #191b2c));
   --ev-surface-2: var(--surface-2, light-dark(#f5f6f8, #202338));
-  --ev-band: var(--band, light-dark(#eceef2, #13152a));
   --ev-line: var(--line, light-dark(rgb(20 17 15 / 0.1), rgb(236 234 242 / 0.1)));
   --ev-line-2: var(--line-2, light-dark(rgb(20 17 15 / 0.18), rgb(236 234 242 / 0.18)));
   --ev-wf: var(--wf, light-dark(rgb(20 17 15 / 0.055), rgb(236 234 242 / 0.055)));
-  --ev-accent: var(--accent, light-dark(#1d2bd8, #8f99ff));
+  --ev-accent: var(--calendar, var(--accent, light-dark(oklch(0.53 0.19 258), oklch(0.77 0.13 253))));
   --ev-on-accent: var(--on-accent, light-dark(#ffffff, #0d0e18));
   --ev-ok: var(--ok, light-dark(#167a46, #63d39c));
   --ev-warn: var(--warn, light-dark(#b42318, #ff8a80));
@@ -21,20 +20,14 @@
   --ev-shade-2: var(--shade-2, light-dark(rgb(20 17 15 / 0.2), rgb(0 0 0 / 0.65)));
   --ev-ease: var(--ease, cubic-bezier(0.23, 1, 0.32, 1));
   --ev-sans: var(--sans, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
-  --ev-tone-0: light-dark(#0f766e, #5eead4);
-  --ev-tone-1: light-dark(#c2410c, #fdba74);
-  --ev-tone-2: light-dark(#a16207, #f6c453);
-  --ev-tone-3: light-dark(#15803d, #6ee7a0);
-  --ev-tone-4: light-dark(#1d2bd8, #8f99ff);
-  --ev-tone-5: light-dark(#be185d, #f9a8d4);
   --ev-row: 44px;
-  --ev-lane: 36px;
+  --ev-lane: 32px;
   --ev-gap: 6px;
   --ev-hour: 48px;
 
   display: grid;
   container: ev / inline-size;
-  font: 14px/1.5 var(--ev-sans);
+  font: 13px/1.5 var(--ev-sans);
   color: var(--ev-ink);
   background: var(--ev-surface);
   border: 1px solid var(--ev-line-2);
@@ -59,7 +52,7 @@
   z-index: 2;
   height: var(--ev-row);
   margin: 0;
-  padding: 5px 14px 5px 8px;
+  padding: 5px 0;
   font: inherit;
   font-size: 12px;
   line-height: 17px;
@@ -79,6 +72,10 @@
     transform 160ms var(--ev-ease),
     box-shadow 160ms ease,
     background-color 150ms ease;
+}
+
+.ev-line .ev-event-in {
+  margin-inline: 8px 14px;
 }
 
 div.ev-event {
@@ -104,10 +101,6 @@ div.ev-event {
   font-weight: 600;
 }
 
-.ev-event-time {
-  opacity: 0.85;
-}
-
 .ev-event-start {
   display: none;
 }
@@ -128,13 +121,30 @@ div.ev-event {
     display: flex;
     align-items: center;
     min-height: 34px;
+    line-height: 15px;
     white-space: normal;
   }
 }
 
-@container event (max-width: 32px) {
+@container event (max-width: 44px) {
   .ev-line .ev-event-start {
-    visibility: hidden;
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 8px);
+    translate: 0 -50%;
+    width: max-content;
+    white-space: nowrap;
+    color: var(--ev-accent);
+    text-shadow: 0 0 2px var(--ev-surface-2);
+  }
+
+  .ev-line [data-late] .ev-event-start {
+    right: calc(100% + 8px);
+    left: auto;
+  }
+
+  .ev-line [data-clash] .ev-event-start {
+    color: var(--ev-warn);
   }
 }
 
@@ -192,10 +202,6 @@ div.ev-event {
 }
 
 @container ev (max-width: 520px) {
-  .ev-days {
-    gap: 4px;
-  }
-
   .ev-hours span:nth-child(even) {
     display: none;
   }

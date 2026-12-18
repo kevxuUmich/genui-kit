@@ -49,6 +49,7 @@ test("the tool preview and the committed and open mail card", async ({ page }) =
   const approval = page.getByRole("article", { name: "Reply to Priya Shah" });
   await expect(approval).toContainText("as you@company.example");
   await expect(approval).toHaveScreenshot("tool-preview.png");
+  await page.getByRole("link", { name: "Chat Assistant" }).click();
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const box = chat.getByRole("textbox", { name: "Message the assistant" });
   await box.fill("email dana the q3 deck");
@@ -60,4 +61,18 @@ test("the tool preview and the committed and open mail card", async ({ page }) =
   await box.press("Enter");
   await expect(card.getByRole("button", { name: "Send an email" })).toBeDisabled();
   await expect(chat.locator(".app")).toHaveScreenshot("chat-open.png");
+});
+
+test("workspace navigation, account and settings", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.getByRole("article", { name: "Move Standup to 10:30" })).toBeVisible();
+  await expect(page).toHaveScreenshot("workspace-home.png");
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  if (await menu.isVisible()) {
+    await menu.click();
+    await expect(page).toHaveScreenshot("workspace-drawer.png");
+  }
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page).toHaveScreenshot("workspace-settings.png");
 });

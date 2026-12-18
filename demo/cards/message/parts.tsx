@@ -25,6 +25,7 @@ function Draft({ fields, set, mode, rows }: Pick<MessageProps, "fields" | "set" 
     <textarea
       className="msg-text"
       aria-label={postLabel(fields)}
+      placeholder={mode === "record" ? undefined : "Write a message"}
       rows={rows}
       readOnly={mode === "record"}
       value={draft ?? value}

@@ -15,7 +15,7 @@ type DemoOptions = {
 };
 
 const MAX_TEXT = 300;
-const ACCOUNT: Account = { id: "you", label: "you@company.example" };
+export const ACCOUNT: Account = { id: "you", label: "you@company.example" };
 
 const wouldRun = (action: string, tool: string) => (fields: JsonObject) => Promise.resolve({ sent: false, action, tool, arguments: fields });
 

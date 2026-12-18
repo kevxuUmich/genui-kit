@@ -62,7 +62,7 @@ function Timeline({ edit, span }: { edit: Edit; span: Span }): ReactElement {
       {lanes.map((person, index) => (
         <span key={person.id} className="ev-who" style={{ gridRow: index + 3 }} aria-hidden="true">{person.id === YOU ? "You" : firstName(person.label)}</span>
       ))}
-      <div className="ev-track" onClick={editable ? place : undefined}>
+      <div className="ev-track" data-late={at(minutesOf(shown.start) + lengthOf(shown) / 2) > 50 ? "" : undefined} onClick={editable ? place : undefined}>
         {lanes.map((person, index) => (
           <div key={person.id} className="ev-lane" style={{ "--lane": index } as CSSProperties} aria-hidden="true">
             {person.busy

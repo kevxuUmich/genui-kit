@@ -1,15 +1,18 @@
 import type { Composer as Kit } from "genui-kit/react";
-import type { ReactElement, RefObject } from "react";
+import { useState, type ReactElement, type RefObject } from "react";
 import { ActionIcon } from "./ActionIcon";
 import { CardFrame } from "./CardFrame";
 import { labelOf } from "./fields";
-import { Tools } from "./Wireframe";
+import { Suggestions } from "./Suggestions";
+import type { PickExample } from "./use-screen";
+import { ToolStack } from "./Details";
+import { SymbolIcon } from "./Symbol";
 
 type BoxProps = {
   composer: Kit;
   label: string;
   placeholder: string;
-  tools: number;
+  hand: PickExample;
   field: RefObject<HTMLTextAreaElement | null>;
   onTake?: ((text: string) => void) | undefined;
 };
@@ -34,7 +37,7 @@ export function Slot({ composer, quiet }: { composer: Kit; quiet: boolean }): Re
     return (
       <div className="gk-sugg">
         <button type="button" className="pill" data-ghost="" onClick={() => { composer.force(ui.action); }}>
-          <ActionIcon action={ui.action} />
+          <span data-tool={ui.action}><ActionIcon action={ui.action} /></span>
           {labelOf(ui.action)}
           <kbd aria-hidden="true">Tab</kbd>
         </button>
@@ -47,7 +50,7 @@ export function Slot({ composer, quiet }: { composer: Kit; quiet: boolean }): Re
       <span className="pill-q" aria-hidden="true">Did you mean</span>
       {ui.options.map((action) => (
         <button key={action} type="button" className="pill" onClick={() => { composer.force(action); }}>
-          <ActionIcon action={action} />
+          <span data-tool={action}><ActionIcon action={action} /></span>
           {labelOf(action)}
         </button>
       ))}
@@ -55,7 +58,19 @@ export function Slot({ composer, quiet }: { composer: Kit; quiet: boolean }): Re
   );
 }
 
-export function ComposerBox({ composer, label, placeholder, tools, field, onTake }: BoxProps): ReactElement {
+export function ToolHint({ active }: { active: boolean }): ReactElement | null {
+  const [hidden, hide] = useState(false);
+  if (hidden || !active) return null;
+  return (
+    <div className="hint">
+      <ToolStack />
+      <span>Try an example or type a task for Pip</span>
+      <button type="button" className="icon-btn" aria-label="Dismiss tip" onClick={() => { hide(true); }}><SymbolIcon name="close" /></button>
+    </div>
+  );
+}
+
+export function ComposerBox({ composer, label, placeholder, hand, field, onTake }: BoxProps): ReactElement {
   const running = composer.card?.stage === "running" || composer.card?.errorCode === "may_have_run";
   return (
     <div className="composer">
@@ -71,12 +86,10 @@ export function ComposerBox({ composer, label, placeholder, tools, field, onTake
         onChange={(event) => { (onTake ?? composer.setText)(event.target.value); }}
         onKeyDown={composer.onKeyDown}
       />
-      <div className="crow">
-        <Tools count={tools} />
-        <button type="button" className="send" aria-label="Send" disabled={running || !composer.text.trim()} onClick={() => { composer.onKeyDown(SEND); }}>
-          <svg className="i" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" /></svg>
-        </button>
-      </div>
+      <Suggestions onPick={(example) => { hand(example); field.current?.focus(); }} />
+      <button type="button" className="send" aria-label="Send" disabled={running || !composer.text.trim()} onClick={() => { composer.onKeyDown(SEND); }}>
+        <svg className="i" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" /></svg>
+      </button>
     </div>
   );
 }
