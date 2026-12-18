@@ -88,11 +88,9 @@ export default defineConfig(
   },
   {
     files: ["**/*.ts", "**/*.tsx"],
-    extends: [tseslint.configs.strictTypeChecked],
+    extends: [tseslint.configs.strictTypeChecked, { name: "react-hooks/recommended-latest", plugins: { "react-hooks": reactHooks }, rules: reactHooks.configs["recommended-latest"].rules }],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
-    plugins: { "react-hooks": reactHooks },
     rules: {
-      ...reactHooks.configs["recommended-latest"].rules,
       "@typescript-eslint/only-throw-error": ["error", { allow: [{ from: "lib", name: "Response" }] }],
     },
   },

@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES_TO_CHECK = ["/", "/docs", "/design-system", "/governance"];
+const PAGES_TO_CHECK = ["/", "/docs", "/design-system", "/governance", "/governance/rules/lint-rules"];
 
 for (const colorScheme of ["light", "dark"] as const) {
   test(`axe finds nothing on each kind of page, ${colorScheme}`, async ({ page }) => {

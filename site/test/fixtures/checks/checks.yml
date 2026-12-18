@@ -1,0 +1,16 @@
+jobs:
+  check:
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Shell
+        run: |
+          if [ -e x ]; then
+            exit 1
+          fi
+  visual:
+    steps:
+      - run: npm run test:visual
