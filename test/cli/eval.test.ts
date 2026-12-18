@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readArgs } from "../../src/cli/args";
 import { runEval } from "../../src/cli/eval";
+import { latencyLine } from "../../src/cli/metrics";
 import { createOfflineMatcher } from "../../src/core";
 import { classifyInput, WriterAuthError, type ClassifyAnswer, type ClassifyInput, type Writer } from "../../src/server";
 import { config } from "../fixtures/config";
@@ -28,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 function file(name: string, body: unknown): string {
@@ -59,7 +61,7 @@ test("offline prints each case's answer, probability, margin and model, and a wr
   lines = [];
   expect(await runEval({ config: CONFIG, online: false, minMargin: MIN }, { out })).toBe(0);
   expect(printed()).toMatch(/what time is it\s+none\s+0\.\d\d\s+0\.\d\d\s+offline/);
-  expect(printed()).not.toMatch(/expected|margin under/);
+  expect(printed()).not.toMatch(/expected|margin under|latency/);
 });
 
 test("each pin is a case alone and followed by example words, and examples are reported apart", async () => {
@@ -81,6 +83,25 @@ test("online fails a margin under --min-margin and prints the floor", async () =
   expect(await runEval({ config: CONFIG, online: true, minMargin: MIN }, { classify: thin, out })).toBe(1);
   expect(printed()).toMatch(/email the deck to dana\s+send_email\s+0\.50\s+0\.05\s+jev-1\s+margin under 0\.15/);
   expect(printed()).toContain("floor 0.71");
+  expect(printed()).toMatch(/latency p50 \d+ ms, p90 \d+ ms, max \d+ ms over \d+ decisions asked one at a time/);
+});
+
+test("latency is read at the nearest rank of every decision's time", () => {
+  expect(latencyLine([130.4, 100, 499.6, 120])).toBe("latency p50 120 ms, p90 500 ms, max 500 ms over 4 decisions asked one at a time");
+  expect(latencyLine([180])).toBe("latency p50 180 ms, p90 180 ms, max 180 ms over 1 decision asked one at a time");
+});
+
+test("--provider gemini asks Gemini Decisions for every case and names its model", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "g-test");
+  const fetch = vi.fn((_: string, init: RequestInit) => {
+    const { input } = JSON.parse(init.body as string) as { input: string };
+    return Promise.resolve(Response.json({ answers: { action: { type: "choice", probabilities: sure(input) } } }));
+  });
+  vi.stubGlobal("fetch", fetch);
+  expect(await runEval({ config: CONFIG, online: true, provider: "gemini", minMargin: MIN }, { out })).toBe(0);
+  expect(fetch).toHaveBeenCalledWith("https://generativelanguage.googleapis.com/v1beta/decisions", expect.anything());
+  expect(printed()).toMatch(/email the deck to dana\s+send_email\s+0\.88\s+0\.82\s+gemini-decision-2/);
+  expect(printed()).toContain("gemini-decision-2 is uncalibrated");
 });
 
 test("an answer from a model with no thresholds of its own is called uncalibrated", async () => {
@@ -114,6 +135,9 @@ test("--online without a key exits 2 and names the variable to set", async () =>
   vi.stubEnv("TYPESAFE_API_KEY", "");
   expect(await runEval({ config: CONFIG, online: true, minMargin: MIN }, { out })).toBe(2);
   expect(printed()).toContain("TYPESAFE_API_KEY");
+  vi.stubEnv("GEMINI_API_KEY", "");
+  expect(await runEval({ config: CONFIG, online: true, provider: "gemini", minMargin: MIN }, { out })).toBe(2);
+  expect(printed()).toContain("GEMINI_API_KEY");
 });
 
 test("a config or cases the eval cannot trust exit 2 and say why", async () => {
@@ -138,7 +162,9 @@ test("the command line reads into options, and a mistake prints the usage", () =
   expect(readArgs(["eval"])).toEqual({ run: { config: "genui.config.ts", online: false, minMargin: 0.15 } });
   const all = ["eval", "--config", "app/genui.config.ts", "--cases", "c.json", "--online", "--min-margin", "0.2", "--fill", "f.json"];
   expect(readArgs(all)).toEqual({ run: { config: "app/genui.config.ts", cases: "c.json", online: true, minMargin: 0.2, fill: "f.json" } });
-  for (const argv of [[], ["run"], ["eval", "extra"], ["eval", "--min-margin", "x"], ["eval", "--min-margin", "1.5"], ["eval", "--nope"]]) {
+  expect(readArgs(["eval", "--online", "--provider", "gemini"])).toEqual({ run: { config: "genui.config.ts", online: true, provider: "gemini", minMargin: 0.15 } });
+  const wrongProvider = [["eval", "--provider", "gemini"], ["eval", "--online", "--provider", "openai"]];
+  for (const argv of [[], ["run"], ["eval", "extra"], ["eval", "--min-margin", "x"], ["eval", "--min-margin", "1.5"], ["eval", "--nope"], ...wrongProvider]) {
     expect(readArgs(argv)).toMatchObject({ code: 2, print: expect.stringContaining("Usage: genui eval") as unknown });
   }
   expect(readArgs(["--help"])).toMatchObject({ code: 0, print: expect.stringContaining("Usage: genui eval") as unknown });

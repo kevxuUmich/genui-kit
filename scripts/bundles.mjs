@@ -12,6 +12,7 @@ const limits = {
   "./server/testing": 41_000,
   "./server/claude": 103_000,
   "./server/typesafe": 700,
+  "./server/gemini": 1_050,
 };
 
 async function bundled(entry) {
