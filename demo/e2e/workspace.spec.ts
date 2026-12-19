@@ -3,8 +3,13 @@ import { expect, test } from "./fixtures";
 test("the switch stays centered in the viewport and clear of the toolbar controls", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 850 });
   await page.goto("/");
+  const details = page.getByRole("complementary", { name: "Agent details" });
+  await expect(details).toHaveCSS("padding", "0px");
+  await expect(details).toHaveCSS("margin", "0px");
   const toggle = page.getByRole("navigation", { name: "Workspace", exact: true });
   const check = async () => {
+    await expect(page.locator(".toolbar")).toHaveCSS("padding-inline-start", "5px");
+    await expect(page.locator(".toolbar")).toHaveCSS("padding-inline-end", "5px");
     const bounds = await toggle.evaluate((node) => {
       const rect = node.getBoundingClientRect();
       const next = node.nextElementSibling?.getBoundingClientRect();
@@ -17,7 +22,10 @@ test("the switch stays centered in the viewport and clear of the toolbar control
   await check();
   await toggle.getByRole("link", { name: "Chat Assistant" }).click();
   await check();
+  const title = page.locator(".toolbar .subtitle");
+  await expect(title).toHaveCSS("margin-inline-start", "16px");
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(title).toHaveCSS("margin-inline-start", "0px");
   await check();
   await page.setViewportSize({ width: 320, height: 740 });
   await check();
@@ -107,10 +115,11 @@ test("the workspace uses 13px text and scrolls under a clear progressive blur", 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
-    const layers = await toolbar.evaluate((node) => [null, "::before", "::after"].map((layer) => {
-      const style = getComputedStyle(node, layer);
-      return [style.backgroundColor, style.backgroundImage, style.backdropFilter, style.maskImage];
-    }));
+    const layers = await toolbar.evaluate((node) => {
+      const styles = [getComputedStyle(node), getComputedStyle(node, "::before"), getComputedStyle(node.querySelector(".blur") ?? node), getComputedStyle(node, "::after")];
+      return styles.map((style) => [style.backgroundColor, style.backgroundImage, style.backdropFilter, style.maskImage]);
+    });
+    expect(new Set(layers.slice(1).map((layer) => layer[3])).size).toBe(3);
     for (const [color, image] of layers) {
       expect(color).toBe("rgba(0, 0, 0, 0)");
       expect(image).toBe("none");

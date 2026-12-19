@@ -7,6 +7,7 @@ html {
 body {
   margin: 0;
   font: 1rem/1.5 var(--sans);
+  letter-spacing: -0.015px;
   color: var(--ink);
   background: var(--bg);
   overflow-x: clip;
@@ -224,6 +225,11 @@ code {
 }
 
 @media (min-width: 1024px) {
+  .home {
+    box-sizing: border-box;
+    padding-inline-end: 20px;
+  }
+
   .chat:has(.pv) {
     grid-template-columns: minmax(0, 1fr) min(36vw, 416px);
   }
