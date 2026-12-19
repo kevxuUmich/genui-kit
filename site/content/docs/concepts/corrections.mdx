@@ -1,0 +1,19 @@
+---
+title: Corrections
+description: Remember the action a person picked for a phrase.
+---
+
+## Match a phrase again
+
+A correction needs at least 3 words.
+If someone chooses an action for “send the roadmap”, the same normalized phrase can select it next time.
+Changing the case or adding a final period still matches.
+Adding a recipient changes the phrase.
+
+[resolveLocal](/docs/reference/genui-kit#resolvelocal) looks for a saved choice before trying pins.
+A choice for an action that no longer exists is ignored.
+
+## Keep the list small
+
+[keepCorrection](/docs/reference/genui-kit#keepcorrection) replaces an earlier entry for the phrase and keeps the latest 200 corrections.
+Use [useCorrections](/docs/reference/react#usecorrections) to let people inspect or remove saved choices.

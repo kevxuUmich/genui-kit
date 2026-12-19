@@ -1,0 +1,17 @@
+{
+  "title": "Docs",
+  "root": true,
+  "pages": [
+    "---Get started---",
+    "index",
+    "when-to-use",
+    "---Concepts---",
+    "...concepts",
+    "---Guides---",
+    "...guides",
+    "route",
+    "models",
+    "---Reference---",
+    "...reference"
+  ]
+}

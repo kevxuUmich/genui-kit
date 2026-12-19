@@ -1,0 +1,26 @@
+---
+title: The composer's states
+description: The suggestion and the card each have their own state.
+---
+
+## While typing
+
+The [decision state](/docs/reference/genui-kit#uistate) begins at input.
+A ghost is a suggestion you can accept with Tab.
+A choice offers two actions when their scores are close.
+A committed action shows a card for review.
+
+## After a card appears
+
+<Generated name="api" entry="genui-kit" export="Stage" />
+
+- `shown` puts the card above the input.
+  Press Enter to review it.
+- `open` lets you edit fields and resolve picks.
+  Press Enter in the composer to confirm when the fields are ready.
+- `running` waits for the result and blocks a second confirmation.
+- `done` displays the result.
+- `failed` shows the error.
+  If the action may have run, the next confirmation checks its status.
+
+See [keyIntent](/docs/reference/genui-kit#keyintent) for keyboard handling and [retry an action safely](/docs/guides/retry-an-action) for uncertain results.

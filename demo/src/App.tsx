@@ -1,6 +1,4 @@
-import { fetchTransport } from "genui-kit/react";
 import { useRef, type ReactElement } from "react";
-import { localTransport } from "./local-route";
 import { PauseControl } from "./scenes/PauseControl";
 import { AgentHome } from "./screens/AgentHome";
 import { ChatAssistant } from "./screens/ChatAssistant";
@@ -10,12 +8,10 @@ import { SymbolIcon } from "./screens/Symbol";
 import type { Example } from "./screens/phrases";
 import type { PickExample } from "./screens/use-screen";
 import { usePreference, useProfile, useWorkspace } from "./screens/use-workspace";
-import { demoTransport } from "./transport";
+import type { DemoTransport } from "./transport";
 
-const PAGE = demoTransport(fetchTransport("/api/genui"), localTransport);
-
-export function App(): ReactElement {
-  const { current, chat } = useWorkspace();
+export function App({ transport, start }: { transport: DemoTransport; start?: "#home" | "#chat" }): ReactElement {
+  const { current, chat } = useWorkspace(start);
   const [rail, setRail] = usePreference("genui-kit.sidebar", (value) => value === "collapsed" ? value : "expanded");
   const preferences = useProfile();
   const drawer = useRef<HTMLDialogElement>(null);
@@ -56,8 +52,8 @@ export function App(): ReactElement {
         <p className="sheet" id="about" popover="auto">When live, what you type goes to TypeSafe and Anthropic. People and files are samples. Confirming runs a simulation.<br /><br />Enter reviews or confirms. Esc dismisses a card. Use Ctrl or ⌘ with Enter to send to the agent.</p>
       </header>
       <main>
-        <div className="view" hidden={chat}><AgentHome transport={PAGE} pick={homePick} name={preferences.profile} /></div>
-        <div className="view" hidden={!chat}><ChatAssistant transport={PAGE} pick={chatPick} /></div>
+        <div className="view" hidden={chat}><AgentHome transport={transport} pick={homePick} name={preferences.profile} /></div>
+        <div className="view" hidden={!chat}><ChatAssistant transport={transport} pick={chatPick} /></div>
       </main>
     </div>
   );

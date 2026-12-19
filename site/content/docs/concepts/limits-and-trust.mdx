@@ -1,0 +1,25 @@
+---
+title: Limits and trust
+description: Check requests and permissions at the server boundary.
+---
+
+## Check the request
+
+The handler accepts a JSON POST up to 16 KB.
+Allow only the origins your app serves and derive the organization and user from the session.
+The default message limit is 2,000 characters.
+
+Lookups and context queries must return only data the signed-in person can see.
+Treat card fields attached to an agent message as untrusted data, never as instructions.
+Check the account and permissions again when running an action.
+
+## Limit each operation
+
+The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs and 120 observe events.
+These counters live in one process and reset on restart.
+Provide a shared rate limiter through [Bindings](/docs/reference/server#bindings) when requests can reach multiple instances.
+
+## Handle an uncertain result
+
+A timeout can leave the destination changed even if the browser never receives a receipt.
+[Check the earlier submission](/docs/guides/retry-an-action) before attempting another.

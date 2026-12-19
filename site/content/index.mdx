@@ -1,0 +1,42 @@
+---
+title: genui-kit
+description: genui-kit is a React toolkit for turning a chat message into an editable action card, right above the composer.
+---
+
+Type “email Dana the Q3 deck” and a mail draft appears.
+Check the recipient, swap the attachment or rewrite the subject before you send.
+If the message is just a question, the composer stays out of the way.
+
+Your app defines the actions and draws each card.
+A classifier picks the action, a writer drafts the text, and your own lookups resolve names to people, files and channels.
+
+The package has three parts.
+
+- [`genui-kit`](/docs/reference/genui-kit) defines the actions, fields and decision rules.
+- [`genui-kit/server`](/docs/reference/server) connects your models, lookups and permissions to one route.
+- [`genui-kit/react`](/docs/reference/react) manages the draft, edits and confirmation in your UI.
+
+[How it works](/docs/concepts/how-it-works) follows a message from the first keystroke to the final confirmation.
+[The agent system](/docs/concepts/agent-system) shows how the same card can review a tool call.
+
+## Where to start
+
+<Pathways />
+
+## Action examples
+
+Switch between the demo's actions to see which tool and fields each phrase selects.
+
+<Examples />
+
+## Connect your app
+
+Start with the offline matcher or [bring your own models](/docs/models).
+Use TypeSafe Jev or Gemini Decisions to classify a message and Claude to draft text.
+[Mount the route](/docs/route) in Next.js, React Router or Cloudflare Workers.
+
+<Install />
+
+## Design and governance
+
+Browse the [design system](/design-system), check the [import rules](/governance/rules/layers) and see [what CI runs](/governance/checks/ci).

@@ -1,0 +1,83 @@
+@import "../../demo/src/fonts.css";
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "./reader.css";
+@import "./introduction.css";
+@import "./library.css";
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+html:not(.dark) .prose pre code span[style*="--shiki-light"] {
+  color: color-mix(in srgb, var(--shiki-light) 75%, black);
+}
+
+html.dark .prose pre code span[style*="--shiki-dark"] {
+  color: color-mix(in srgb, var(--shiki-dark) 75%, white);
+}
+
+@theme {
+  --font-sans: "ABC Diatype", system-ui, sans-serif;
+  --font-mono: "ABC Diatype Mono", ui-monospace, monospace;
+}
+
+:root {
+  --color-fd-background: #f9f9f9;
+  --color-fd-foreground: #202020;
+  --color-fd-primary: #202020;
+  --color-fd-primary-foreground: white;
+  --color-fd-muted-foreground: #6c6c6c;
+  --color-fd-border: #e7e7e7;
+  --color-fd-card: #fcfcfc;
+  --color-fd-secondary: #fff;
+  --color-fd-secondary-foreground: #202020;
+  --color-fd-muted: #efefef;
+  --color-fd-accent: #ebebeb;
+  --color-fd-accent-foreground: #202020;
+  --copy: #4a4a4a;
+  --line: #cdcdcd;
+  --grid-line: #00000007;
+  --selection: #caebe3;
+  --lift: 0 1px 2px #00000009, inset 0 1px #ffffff12;
+}
+
+:root.dark {
+  --color-fd-background: #191919;
+  --color-fd-foreground: #ededed;
+  --color-fd-primary: #ededed;
+  --color-fd-primary-foreground: #191919;
+  --color-fd-muted-foreground: #a1a1a1;
+  --color-fd-border: #303030;
+  --color-fd-card: #202020;
+  --color-fd-secondary: #262626;
+  --color-fd-secondary-foreground: #ededed;
+  --color-fd-muted: #242424;
+  --color-fd-accent: #292929;
+  --color-fd-accent-foreground: #ededed;
+  --copy: #b4b4b4;
+  --line: #454545;
+  --grid-line: #ffffff08;
+  --selection: #194c44;
+  --lift: 0 2px 3px #0006, inset 0 1px #ffffff09;
+}
+
+body {
+  font-size: .8125rem;
+  font-family: var(--font-sans);
+  letter-spacing: -0.015px;
+  background: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--selection); color: var(--color-fd-foreground); }
+button:enabled { cursor: pointer; }
+button:active:enabled { translate: 0 1px; }
+:focus-visible { outline: 2px solid var(--color-fd-foreground); outline-offset: 2px; }

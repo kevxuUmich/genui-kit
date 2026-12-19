@@ -1,3 +1,4 @@
+export const choice = { text: "tell dana", probabilities: { send_email: 0.48, post_message: 0.46, none: 0.06 } };
 export const cards = ["mail", "message", "event", "time-off", "issue"] as const;
 export const profiles = [
   { name: "desktop", use: { viewport: { width: 1440, height: 1100 }, colorScheme: "light" } },

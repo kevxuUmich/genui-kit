@@ -5,7 +5,17 @@ demo/dist/
 demo/.wrangler/
 demo/test-results/
 demo/playwright-report/
+site/build/
+site/.react-router/
+site/.wrangler/
+site/test-results/
+site/playwright-report/
 .env*
 !.env.example
 .dev.vars*
 !.dev.vars.example
+site/content/design-system/foundations/
+site/content/design-system/primitives/
+site/content/design-system/components/
+site/content/design-system/look-alikes/
+site/content/design-system/screens/

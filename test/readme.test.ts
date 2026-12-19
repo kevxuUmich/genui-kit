@@ -1,20 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import type { Op } from "../src/core";
-import { defaultRateLimit } from "../src/server/rate-limit";
-import { testCtx } from "./server/request";
+import { NAMED, limitOf } from "./server/limits";
 
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 const bindings = readFileSync(new URL("../src/server/bindings.ts", import.meta.url), "utf8");
-const NAMED: Record<Op, string> = { decide: "decides", fill: "fills", context: "context answers", run: "runs", observe: "observe events" };
-
-async function limitOf(op: Op): Promise<number> {
-  const limit = defaultRateLimit();
-  const ctx = testCtx();
-  let allowed = 0;
-  while (!(await limit(op, ctx))) allowed += 1;
-  return allowed;
-}
 
 test("the README states the route's default limits as the route keeps them", async () => {
   for (const op of Object.keys(NAMED) as Op[]) expect(readme, op).toContain(`${String(await limitOf(op))} ${NAMED[op]}`);

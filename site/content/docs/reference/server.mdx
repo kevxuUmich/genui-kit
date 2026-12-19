@@ -1,0 +1,116 @@
+---
+title: genui-kit/server
+description: Mount a request handler where the app can check access and run actions.
+---
+
+
+## Route
+
+### `createHandler`
+Build one handler and reuse it across requests to retain pending runs.
+<Generated name="api" entry="genui-kit/server" export="createHandler" />
+### `Bindings`
+Connect the handler to sessions, models, lookups and actions.
+<Generated name="api" entry="genui-kit/server" export="Bindings" />
+### `Identity`
+Identify the organization and signed-in person.
+<Generated name="api" entry="genui-kit/server" export="Identity" />
+### `Ctx`
+Use the request identity, clock and cancellation signal in a binding.
+<Generated name="api" entry="genui-kit/server" export="Ctx" />
+### `validateConfig`
+Check action definitions before accepting requests.
+<Generated name="api" entry="genui-kit/server" export="validateConfig" />
+### `ConfigError`
+Report a config that cannot be used.
+<Generated name="api" entry="genui-kit/server" export="ConfigError" />
+### `requestSchema`
+Validate incoming route messages.
+<Generated name="api" entry="genui-kit/server" export="requestSchema" />
+### `fieldsSchema`
+Check the shape of submitted fields.
+<Generated name="api" entry="genui-kit/server" export="fieldsSchema" />
+### `jsonValue`
+Validate a JSON value at a boundary.
+<Generated name="api" entry="genui-kit/server" export="jsonValue" />
+### `JsonValue`
+Describe serializable binding results.
+<Generated name="api" entry="genui-kit/server" export="JsonValue" />
+### `JsonObject`
+Pass named arguments to a run binding.
+<Generated name="api" entry="genui-kit/server" export="JsonObject" />
+
+## Decide and fill
+
+### `Classifier`
+Connect a decision provider and declare its option limit.
+<Generated name="api" entry="genui-kit/server" export="Classifier" />
+### `classifyInput`
+Build the question and choices from a draft and config.
+<Generated name="api" entry="genui-kit/server" export="classifyInput" />
+### `ClassifyInput`
+Inspect the wording a classifier receives.
+<Generated name="api" entry="genui-kit/server" export="ClassifyInput" />
+### `ClassifyAnswer`
+Return scores with the model that produced them.
+<Generated name="api" entry="genui-kit/server" export="ClassifyAnswer" />
+### `Writer`
+Supply separate operations for entity queries and text.
+<Generated name="api" entry="genui-kit/server" export="Writer" />
+### `WriterInput`
+Read the requested fields alongside the draft and action.
+<Generated name="api" entry="genui-kit/server" export="WriterInput" />
+### `WriterAuthError`
+Signal that the writer could not authenticate.
+<Generated name="api" entry="genui-kit/server" export="WriterAuthError" />
+
+## Execution
+
+### `RunNotStartedError`
+Throw only when the operation has definitely not started.
+<Generated name="api" entry="genui-kit/server" export="RunNotStartedError" />
+### `Reconciliation`
+Report what the destination knows about an uncertain submission.
+<Generated name="api" entry="genui-kit/server" export="Reconciliation" />
+### `RecordEntry`
+Save the message and result to the conversation.
+<Generated name="api" entry="genui-kit/server" export="RecordEntry" />
+### `RunLogLine`
+Track the account, key and outcome without logging the draft.
+<Generated name="api" entry="genui-kit/server" export="RunLogLine" />
+
+## genui-kit/server/typesafe
+
+### `typesafeClassifier`
+Use TypeSafe to choose from the configured options.
+<Generated name="api" entry="genui-kit/server/typesafe" export="typesafeClassifier" />
+### `TypesafeOptions`
+Customize the endpoint, credentials, model or timeout.
+<Generated name="api" entry="genui-kit/server/typesafe" export="TypesafeOptions" />
+
+## genui-kit/server/gemini
+
+### `geminiClassifier`
+Ask Gemini Decisions to classify the message.
+<Generated name="api" entry="genui-kit/server/gemini" export="geminiClassifier" />
+### `GeminiOptions`
+Select the model, credentials and timeout for Gemini.
+<Generated name="api" entry="genui-kit/server/gemini" export="GeminiOptions" />
+
+## genui-kit/server/claude
+
+### `claudeWriter`
+Use Claude to extract search queries and draft text.
+<Generated name="api" entry="genui-kit/server/claude" export="claudeWriter" />
+### `ClaudeOptions`
+Configure the writer and set separate timeouts for its two jobs.
+<Generated name="api" entry="genui-kit/server/claude" export="ClaudeOptions" />
+
+## genui-kit/server/testing
+
+### `assertIdempotentRun`
+Exercise a run binding with repeated submissions.
+<Generated name="api" entry="genui-kit/server/testing" export="assertIdempotentRun" />
+### `IdempotencyProbe`
+Provide the binding and evidence of its effects for the retry check.
+<Generated name="api" entry="genui-kit/server/testing" export="IdempotencyProbe" />

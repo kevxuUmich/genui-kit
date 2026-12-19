@@ -1,0 +1,46 @@
+---
+title: Mount the route
+description: Connect a Web Request to a single genui handler.
+---
+
+Create the handler once with `createHandler(config, bindings)` and export it as `genui` from `genui.server.ts`.
+Configure allowed origins and derive the signed-in person from the request in `identify`.
+Check permissions again inside each run binding.
+
+## Next.js
+
+In `app/api/genui/route.ts`, export the handler directly.
+
+```ts
+export { genui as POST } from "../../../genui.server";
+```
+
+## React Router
+
+Register a route at `/api/genui`.
+In `app/routes/api.genui.ts`, pass the action's request through.
+
+```ts
+import type { ActionFunctionArgs } from "react-router";
+import { genui } from "../genui.server";
+
+export const action = ({ request }: ActionFunctionArgs) => genui(request);
+```
+
+## Cloudflare Workers
+
+For a dedicated Worker, send only the composer path to the handler.
+
+```ts
+import { genui } from "./genui.server";
+
+export default {
+  fetch(request: Request) {
+    if (new URL(request.url).pathname === "/api/genui") return genui(request);
+    return new Response("Not found", { status: 404 });
+  },
+};
+```
+
+Use a shared store for rate limits and durable keys for side effects across instances.
+Point the composer's `fetchTransport` at the same route.

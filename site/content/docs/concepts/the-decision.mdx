@@ -1,0 +1,29 @@
+---
+title: The decision
+description: How the composer chooses an action and when it changes its mind.
+---
+
+## Match the draft
+
+A saved correction takes priority over a pin at the start of the message.
+Otherwise the route asks a System One classifier to score the configured actions and the option to pick none.
+The [offline matcher](/docs/reference/genui-kit#createofflinematcher) compares the draft with example phrases when no classifier answers.
+
+## Read the scores
+
+<Generated name="thresholds" />
+
+- `inputBelow` keeps a weak match in the input unless two actions qualify for a choice.
+- `chooseFloor` is the score both actions must exceed.
+- `chooseGap` is the gap below which those actions are close enough to offer together.
+- `commitAt` turns a single clear suggestion into a card.
+- `challengerOverride` lets a strong challenger replace the current action immediately.
+- `challengerWins` counts the consecutive wins a weaker challenger needs before reconsideration.
+- `dropBelow` lets the composer release a fading action when no strong replacement is available.
+- `forcedChangeRatio` compares edit distance with the longer draft to decide when a person's explicit choice can expire.
+
+## Tune for the model
+
+Run the [offline eval](/docs/reference/cli) on examples and held-out phrases first.
+Scores differ between classifiers.
+Use [thresholdsFor](/docs/reference/genui-kit#thresholdsfor) to inspect which settings apply to a decision.

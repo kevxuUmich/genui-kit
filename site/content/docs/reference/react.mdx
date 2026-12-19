@@ -1,0 +1,95 @@
+---
+title: genui-kit/react
+description: React hooks and unstyled parts for the browser.
+---
+
+
+## Compose
+
+### `useComposer`
+Connect a text input and review card to the route.
+<Generated name="api" entry="genui-kit/react" export="useComposer" />
+### `ComposerOptions`
+Provide the config, session, transport and message handler.
+<Generated name="api" entry="genui-kit/react" export="ComposerOptions" />
+### `Composer`
+Read the draft and call the handlers returned by the hook.
+<Generated name="api" entry="genui-kit/react" export="Composer" />
+### `ComposerKey`
+Forward the keyboard event from the text input.
+<Generated name="api" entry="genui-kit/react" export="ComposerKey" />
+### `Attached`
+Pass the selected action and fields to the conversation.
+<Generated name="api" entry="genui-kit/react" export="Attached" />
+### `CardView`
+Render the current card and its review controls.
+<Generated name="api" entry="genui-kit/react" export="CardView" />
+### `DecisionLine`
+Explain the current choice with scores and timings.
+<Generated name="api" entry="genui-kit/react" export="DecisionLine" />
+### `OpenPick`
+Show an unresolved lookup to the person.
+<Generated name="api" entry="genui-kit/react" export="OpenPick" />
+### `LookAlikeProps`
+Reuse one component across composition, approval and history.
+<Generated name="api" entry="genui-kit/react" export="LookAlikeProps" />
+### `useCardContext`
+Fetch supporting data for a card.
+<Generated name="api" entry="genui-kit/react" export="useCardContext" />
+
+## Tool previews
+
+### `usePreview`
+Match a tool call to an action and track edits to its arguments.
+<Generated name="api" entry="genui-kit/react" export="usePreview" />
+### `PreviewOptions`
+Provide the transport and indicate whether the tool has run.
+<Generated name="api" entry="genui-kit/react" export="PreviewOptions" />
+### `Preview`
+Read the matched action, editable props and changes.
+<Generated name="api" entry="genui-kit/react" export="Preview" />
+### `FieldPreview`
+Display a tool call as rows when it has no custom card.
+<Generated name="api" entry="genui-kit/react" export="FieldPreview" />
+### `FieldPreviewProps`
+Supply the arguments and rendering options for the fallback.
+<Generated name="api" entry="genui-kit/react" export="FieldPreviewProps" />
+### `FieldPreviewPart`
+Identify a part of the field preview for styling.
+<Generated name="api" entry="genui-kit/react" export="FieldPreviewPart" />
+
+## Transport and storage
+
+### `fetchTransport`
+Connect the hooks to an HTTP endpoint.
+<Generated name="api" entry="genui-kit/react" export="fetchTransport" />
+### `Transport`
+Implement these operations to supply a custom transport.
+<Generated name="api" entry="genui-kit/react" export="Transport" />
+### `TransportOptions`
+Carry cancellation, message identity and time zone with requests.
+<Generated name="api" entry="genui-kit/react" export="TransportOptions" />
+### `TransportError`
+Inspect the HTTP status and error code of a rejected request.
+<Generated name="api" entry="genui-kit/react" export="TransportError" />
+### `runFailure`
+Translate a failed submission into a safe retry state.
+<Generated name="api" entry="genui-kit/react" export="runFailure" />
+### `OnError`
+Handle errors from the hooks.
+<Generated name="api" entry="genui-kit/react" export="OnError" />
+### `ErrorOp`
+Identify the operation that failed.
+<Generated name="api" entry="genui-kit/react" export="ErrorOp" />
+### `localCorrections`
+Store corrections in the browser for one identity.
+<Generated name="api" entry="genui-kit/react" export="localCorrections" />
+### `useCorrections`
+Read and manage saved choices.
+<Generated name="api" entry="genui-kit/react" export="useCorrections" />
+### `JsonObject`
+Type the named fields passed to a card.
+<Generated name="api" entry="genui-kit/react" export="JsonObject" />
+### `JsonValue`
+Describe serializable field values and context.
+<Generated name="api" entry="genui-kit/react" export="JsonValue" />

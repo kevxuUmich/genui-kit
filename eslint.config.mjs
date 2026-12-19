@@ -17,6 +17,7 @@ const SDKS = {
 };
 const HOOKS = ["src/react/use-*.ts", "src/react/use-*.tsx"];
 const DEMO_HOOKS = ["demo/**/use-*.ts", "demo/**/use-*.tsx"];
+const SITE_HOOKS = ["site/**/use-*.ts", "site/**/use-*.tsx"];
 const TESTS = ["test/**", "**/*.test.*", "**/*.spec.*"];
 
 const LAYERS = {
@@ -72,7 +73,7 @@ const timers = (message) => ({
 
 export default defineConfig(
   {
-    ignores: ["dist/", "coverage/", "node_modules/", "demo/dist/", "demo/.wrangler/", "demo/test-results/", "demo/playwright-report/", "demo/worker-configuration.d.ts"],
+    ignores: ["dist/", "coverage/", "node_modules/", "demo/dist/", "demo/.wrangler/", "demo/test-results/", "demo/playwright-report/", "demo/worker-configuration.d.ts", "site/build/", "site/.react-router/", "site/.wrangler/", "site/test-results/", "site/playwright-report/"],
   },
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   eslint.configs.recommended,
@@ -87,11 +88,9 @@ export default defineConfig(
   },
   {
     files: ["**/*.ts", "**/*.tsx"],
-    extends: [tseslint.configs.strictTypeChecked],
+    extends: [tseslint.configs.strictTypeChecked, { name: "react-hooks/recommended-latest", plugins: { "react-hooks": reactHooks }, rules: reactHooks.configs["recommended-latest"].rules }],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
-    plugins: { "react-hooks": reactHooks },
     rules: {
-      ...reactHooks.configs["recommended-latest"].rules,
       "@typescript-eslint/only-throw-error": ["error", { allow: [{ from: "lib", name: "Response" }] }],
     },
   },
@@ -126,10 +125,10 @@ export default defineConfig(
     },
   },
   { files: HOOKS, ignores: TESTS, rules: { "no-restricted-imports": restrictImports("react") } },
-  { files: ["demo/**/*.ts", "demo/**/*.tsx"], rules: { "@typescript-eslint/no-restricted-imports": restrictSdks("typesafe", "claude") } },
+  { files: ["demo/**/*.ts", "demo/**/*.tsx", "site/**/*.ts", "site/**/*.tsx"], rules: { "@typescript-eslint/no-restricted-imports": restrictSdks("typesafe", "claude") } },
   {
-    files: ["demo/**"],
-    ignores: [...TESTS, ...DEMO_HOOKS],
+    files: ["demo/**", "site/**"],
+    ignores: [...TESTS, ...DEMO_HOOKS, ...SITE_HOOKS],
     rules: {
       "no-restricted-imports": ["error", { paths: [effects("use-*.ts")] }],
       ...timers("Timers don't sequence renders. Act in the event handler, or move the timer into a use-*.ts hook."),

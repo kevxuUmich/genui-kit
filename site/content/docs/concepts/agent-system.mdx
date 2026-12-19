@@ -1,0 +1,39 @@
+---
+title: The agent system
+description: Two paths bring the same action to the screen.
+---
+
+## Start with a draft
+
+The classifier answers a narrow question.
+Which action, if any, matches what the person is typing?
+The writer supplies text for that action's fields.
+The app supplies the React component, resolves names and decides what the person may do.
+
+## Start with a tool call
+
+Suppose the agent calls `mail_send`.
+The email action names that tool in its config, so the app can show the arguments in the same email card used for a draft.
+Check the recipients, subject and body there before approving.
+
+Keep the tool name identical on both sides.
+A different name breaks the connection between the call and the card.
+
+## Keep permission checks on the server
+
+A preview helps someone catch a wrong recipient.
+Only the app can check whether the signed-in person may send from that account.
+Apply that check when executing the tool as well as when running a [confirmed draft](/docs/concepts/how-it-works).
+
+## Who does what
+
+| Participant | Responsibility |
+| --- | --- |
+| Person | Write the request, correct the details and approve the action. |
+| Decision model | Choose a configured action or leave the message alone. |
+| Writer | Extract search phrases and draft text. |
+| App lookups | Resolve a phrase to records this person can see. |
+| App | Draw the card, check permission and execute a confirmed action. |
+| Agent | Propose a tool call when the conversation calls for one. |
+
+Use [usePreview](/docs/reference/react#usepreview) to connect the agent's arguments to the review UI.
