@@ -42,6 +42,7 @@ export function App(): ReactElement {
       </dialog>
       <Settings {...preferences} dialog={settings} />
       <header className="toolbar">
+        <span className="blur" aria-hidden="true" />
         <button className="open-drawer" type="button" aria-label="Open navigation" onClick={() => { drawer.current?.showModal(); }}><SymbolIcon name="sidebar" /></button>
         <button className="expand" type="button" aria-label="Expand sidebar" onClick={() => { setRail("expanded"); }}><SymbolIcon name="sidebar" /></button>
         <h1 className="sr">genui-kit</h1>
