@@ -1,6 +1,27 @@
 ---
 title: Overview
-description: How the interface is made, and the rules and checks that hold it there.
+description: How a design decision becomes a rule the repository can check.
 ---
 
-This page will show the chain from the design doc to a rule to a check.
+Consider a mail card.
+You should be able to copy its folder into an app without bringing the demo's sidebar, theme or other cards along with it.
+
+## Start with the design
+
+[The design doc](/governance/ui/design-doc) explains why each look-alike owns its rendering.
+The app supplies the fields and callbacks.
+The card decides where to show the address, subject and message.
+
+## Find the rule
+
+The [layer restrictions](/governance/rules/layers) show which imports a card may use.
+If a button comes from a shared demo folder, moving the card would break that import.
+Keep the button with the card.
+
+Read the [agent rules](/governance/rules/agent-rules) for the repository conventions and [lint rules](/governance/rules/lint-rules) for the messages that explain how to fix violations.
+
+## Check a change
+
+Run `npm run lint` before opening a pull request.
+[What CI runs](/governance/checks/ci) lists the jobs and commands in the workflow.
+[Verify a checkout](/governance/checks/verify-a-checkout) covers the browser, screenshot and package checks.

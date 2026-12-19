@@ -20,10 +20,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding-inline: 8px 14px;
+  padding-inline: 5px;
   background: light-dark(var(--bg), oklch(0.235 0 0));
   border-right: 1px solid var(--line);
-  font-weight: 500;
 }
 
 .brand {
@@ -151,7 +150,6 @@
   max-width: none;
   padding: 20px;
   font: 400 1rem/1.5 var(--sans);
-  letter-spacing: normal;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);

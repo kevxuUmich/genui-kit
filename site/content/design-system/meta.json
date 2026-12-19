@@ -1,1 +1,17 @@
-{ "title": "Design system", "root": true, "pages": ["index"] }
+{
+  "title": "Design system",
+  "root": true,
+  "pages": [
+    "index",
+    "---Foundations---",
+    "...foundations",
+    "---Primitives---",
+    "...primitives",
+    "---Components---",
+    "...components",
+    "---Look-alikes---",
+    "...look-alikes",
+    "---Screens---",
+    "...screens"
+  ]
+}

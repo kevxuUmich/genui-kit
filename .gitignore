@@ -14,3 +14,8 @@ site/playwright-report/
 !.env.example
 .dev.vars*
 !.dev.vars.example
+site/content/design-system/foundations/
+site/content/design-system/primitives/
+site/content/design-system/components/
+site/content/design-system/look-alikes/
+site/content/design-system/screens/

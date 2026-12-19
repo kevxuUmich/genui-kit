@@ -8,6 +8,7 @@ export default [
     route("governance/*", "routes/page.tsx", { id: "governance" }),
     route("*", "routes/not-found.tsx"),
   ]),
+  route("preview/:name", "routes/preview.tsx"),
   route("api/search", "routes/search.ts"),
   route("llms.txt", "routes/llms.txt.ts"),
   route("llms-full.txt", "routes/llms-full.txt.ts"),

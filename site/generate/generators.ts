@@ -1,3 +1,4 @@
+import { design } from "./design.ts";
 import { reference } from "./api.ts";
 import { code, inline, table, text } from "./mdast.ts";
 import { readThresholds, readUsage } from "./values.ts";
@@ -14,6 +15,7 @@ const workflow = repoFile(".github/workflows/checks.yml");
 const manifest = repoFile("package.json");
 
 export const GENERATORS: Record<string, Generator> = {
+  design,
   thresholds: async () => ({
     nodes: [table([[text("Threshold"), text("Default")], ...Object.entries(await readThresholds()).map(([name, value]) => [inline(name), text(String(value))])])],
     inputs: [repoFile("src/core/thresholds.ts")],

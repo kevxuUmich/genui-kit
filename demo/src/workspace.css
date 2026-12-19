@@ -1,5 +1,5 @@
 .workspace {
-  --rail-width: clamp(220px, 17.45vw, 256px);
+  --rail-width: 236px;
   padding-top: var(--header-height);
   padding-left: var(--rail-width);
 }
@@ -39,23 +39,35 @@
   gap: 16px;
   align-items: center;
   height: var(--header-height);
-  padding-inline: 18px;
+  padding-inline: 5px;
 }
 
 .toolbar::before,
-.toolbar::after {
+.toolbar::after,
+.blur {
   position: absolute;
   z-index: -1;
   inset: 0 0 -24px;
   pointer-events: none;
   content: "";
-  backdrop-filter: blur(4px);
-  mask-image: linear-gradient(black var(--header-height), transparent);
+  backdrop-filter: blur(1.5px);
+  mask-image: linear-gradient(black 65%, transparent);
+}
+
+.blur {
+  bottom: -14px;
+  backdrop-filter: blur(5px);
+  mask-image: linear-gradient(black 50%, transparent);
 }
 
 .toolbar::after {
-  bottom: -12px;
+  bottom: -2px;
   backdrop-filter: blur(16px);
+  mask-image: linear-gradient(black 25%, transparent);
+}
+
+.workspace[data-rail="expanded"] .subtitle {
+  margin-inline-start: 16px;
 }
 
 .toolbar nav {
@@ -77,7 +89,6 @@
 .toolbar a {
   padding: 0 12px;
   font-size: 12px;
-  font-weight: 500;
   line-height: 28px;
   color: var(--ink-3);
   text-decoration: none;
@@ -137,7 +148,6 @@
 @media (max-width: 800px) {
   .toolbar {
     gap: 4px;
-    padding-inline: 6px;
   }
 
   .toolbar .pause {
@@ -152,7 +162,8 @@
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
   .toolbar::before,
-  .toolbar::after {
+  .toolbar::after,
+  .blur {
     display: none;
   }
 

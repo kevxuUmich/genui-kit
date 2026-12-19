@@ -1,0 +1,56 @@
+import { expect, test } from "@playwright/test";
+import { library, pageUrl } from "../../demo/library";
+import { builtFiles } from "./built";
+
+test("the gallery links every part to a built page with its own preview", async ({ page }) => {
+  const files = new Set(builtFiles());
+  await page.goto("/design-system");
+  const gallery = page.frameLocator('iframe[title="Design system preview"]');
+  await expect(gallery.locator(".tile > a")).toHaveCount(library.length);
+  const urls = await gallery.locator(".tile > a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(urls).toEqual(library.map(pageUrl));
+  for (const item of library) {
+    expect(files.has(`${pageUrl(item).slice(1)}/index.html`)).toBe(true);
+    expect(files.has(`preview/${item.id}/index.html`)).toBe(true);
+  }
+  await expect.poll(async () => page.locator("iframe").evaluate((frame) => frame.getBoundingClientRect().height)).toBeGreaterThan(1000);
+});
+
+test("a mail preview uses the screenshot states, accepts edits and switches to the panel", async ({ page }) => {
+  await page.goto("/design-system/look-alikes/mail");
+  const frame = page.frameLocator("iframe");
+  const subject = frame.getByLabel("Subject", { exact: true });
+  await subject.fill("New subject");
+  await expect(subject).toHaveValue("New subject");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(subject).toHaveValue("Q3 deck");
+  await page.getByLabel("Preview state").selectOption("ambiguous");
+  await expect(frame.locator(".frame-chip").first()).toBeVisible();
+  await page.getByRole("button", { name: "Panel", exact: true }).click();
+  await expect(frame.locator('.frame[data-size="panel"]')).toBeVisible();
+  await page.getByRole("button", { name: "Switch preview theme" }).click();
+  await expect(frame.locator("html")).toHaveAttribute("data-preview", "dark");
+});
+
+test("the composer can open each example without contacting the model route", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => { if (request.url().includes("/api/genui")) requests.push(request.url()); });
+  await page.goto("/design-system/components/composer");
+  const frame = page.frameLocator("iframe");
+  await expect(frame.locator(".composer")).toBeVisible();
+  for (const [state, selector] of [["ghost", ".pill[data-ghost]"], ["choose", ".pill-q"], ["committed", ".frame-foot .btn"], ["open", ".frame-chip"]] as const) {
+    await page.getByLabel("Preview state").selectOption(state);
+    await expect(frame.locator(selector).first()).toBeVisible();
+  }
+  expect(requests).toEqual([]);
+});
+
+test("the chat preview opens at the chat screen with its own stylesheet", async ({ page }) => {
+  await page.goto("/design-system/screens/chat-assistant");
+  const frame = page.frameLocator("iframe");
+  await expect(frame.locator("#chat")).toBeVisible();
+  await expect(frame.locator("html")).toHaveCSS("font-size", "13px");
+  await expect(page.locator("html")).toHaveCSS("font-size", "16px");
+  await expect(page.locator("body")).toHaveCSS("font-family", /ABC Diatype/u);
+  await expect(page.locator(".prose code").first()).toHaveCSS("font-family", /ABC Diatype Mono/u);
+});

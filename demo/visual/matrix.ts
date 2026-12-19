@@ -1,12 +1,12 @@
 import { expect, type Page } from "@playwright/test";
-import type { Example } from "./cases";
+import { choice, type Example } from "./cases";
 
 export async function suggestions(page: Page) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.route("**/api/genui", (route) => {
     const { op, text } = route.request().postDataJSON() as { op: string; text?: string };
     if (op !== "decide") return route.fallback();
-    const probabilities = text === "email dana" ? { send_email: 0.55, none: 0.45 } : { send_email: 0.48, post_message: 0.46, none: 0.06 };
+    const probabilities = text === "email dana" ? { send_email: 0.55, none: 0.45 } : choice.probabilities;
     return route.fulfill({ json: { decision: { action: "send_email", probabilities, source: "model", model: "test" } } });
   });
   await page.goto("/#chat");

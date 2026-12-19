@@ -1,0 +1,27 @@
+---
+title: Bring your own models
+description: Choose the classifier and writer independently.
+---
+
+## Start offline
+
+Omit both `classify` and `write` from the handler.
+The offline matcher uses the examples in the shared config, and the person fills in the card.
+Use this to check the interaction without calling a model.
+
+## Choose a classifier
+
+Pass `typesafeClassifier()` from `genui-kit/server/typesafe` for TypeSafe Jev or `geminiClassifier()` from `genui-kit/server/gemini` for Gemini Decisions.
+The Gemini binding uses fetch directly.
+Keep credentials on the server.
+
+Compare decisions on the same set of phrases when changing models.
+A score that reliably picks the right card for one model can be too low for another.
+
+## Add a writer
+
+Pass `claudeWriter()` from `genui-kit/server/claude` as `write` to draft text.
+Keep directory searches in the app's lookup bindings so that the results respect the person's permissions.
+
+For an existing model gateway, supply your own bindings to [the handler](/docs/route).
+The classifier and writer each receive the request context, including an abort signal to pass along to the gateway.
