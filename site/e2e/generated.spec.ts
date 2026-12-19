@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readChecks } from "../generate/checks";
 import { layers, readLint } from "../generate/lint";
 import { repoFile } from "../generate/repo";
+import { expectNoHorizontalOverflow } from "./layout";
 
 const GENERATED = ["/governance/rules/lint-rules", "/governance/rules/layers", "/governance/checks/ci"];
 
@@ -24,7 +25,7 @@ test("on a phone, no generated page scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   for (const path of GENERATED) {
     await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path).toBe(true);
+    await expectNoHorizontalOverflow(page);
   }
 });
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectNoHorizontalOverflow } from "./layout";
 
 test("each example selects its own tool and fits a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -9,7 +10,7 @@ test("each example selects its own tool and fits a phone screen", async ({ page 
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
     tools.add(await page.locator("main div[aria-live] code").innerText());
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+    await expectNoHorizontalOverflow(page);
   }
   expect(tools.size).toBe(5);
 });
