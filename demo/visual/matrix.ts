@@ -21,13 +21,17 @@ export async function render(page: Page, example: Example) {
   await page.goto(`/harness.html?${new URLSearchParams(example).toString()}`);
   const frame = page.locator(`.frame[data-size="${size}"]`);
   await expect(frame).toBeVisible();
-  await expect(frame.locator(`.${{ mail: "mail", message: "msg", issue: "is", event: "ev", "time-off": "to" }[card]}`)).toBeVisible();
+  const selectors = { mail: "mail", message: "msg", issue: "is", event: "ev", "time-off": "to", calculator: "calc", venmo: "venmo", robinhood: "rh" };
+  await expect(frame.locator(`.${selectors[card]}`)).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("data-mode", state === "uncertain" ? "record" : mode);
   if (state === "loading") await expect(frame.getByText("Filling")).toBeVisible();
   if (state === "incomplete") await expect(frame).toContainText("Still to fill: Message");
   if (state === "ambiguous") await expect(frame.getByRole("group", { name: /which/u })).toHaveCount(2);
   if (state === "error" || state === "uncertain") await expect(frame.getByRole("alert")).toBeVisible();
   if (state === "uncertain") await expect(frame.getByRole("button", { name: "Check status" })).toBeEnabled();
-  if (state === "long") await expect(page.getByTestId("fields")).toContainText("QuarterlyPlanning");
+  if (state === "long") {
+    const marker = { calculator: "123456789", venmo: "12345.67", robinhood: "123456.123456" };
+    await expect(page.getByTestId("fields")).toContainText(card === "calculator" || card === "venmo" || card === "robinhood" ? marker[card] : "QuarterlyPlanning");
+  }
   return frame;
 }

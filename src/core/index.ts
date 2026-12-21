@@ -1,5 +1,5 @@
 export { attachment, canConfirm, contextQueryOf, fillWanted } from "./composer/view";
-export { hasValue, validField } from "./fields";
+export { draftFor, hasValue, validField } from "./fields";
 export { missingFields } from "./composer/card";
 export { keyIntent } from "./composer/keys";
 export type { KeyInfo, KeyIntent } from "./composer/keys";
@@ -54,6 +54,7 @@ export type {
   ActionSpec,
   Candidate,
   Decision,
+  Draft,
   FieldKind,
   FieldSpec,
   FieldsOf,

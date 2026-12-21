@@ -14,7 +14,12 @@ export type Ctx = {
 export type ClassifyInput = { question: string; none: string; options: { name: string; definition: string }[]; text: string };
 export type ClassifyAnswer = { probabilities: Record<string, number>; model: string; confidence?: number };
 export type Classifier = { maxOptions: number; classify(input: ClassifyInput, ctx: Ctx): Promise<ClassifyAnswer | null> };
-export type WriterInput = { text: string; action: { id: string; label: string }; fields: { name: string; label: string }[] };
+export type WriterInput = {
+  text: string;
+  action: { id: string; label: string };
+  fields: { name: string; label: string }[];
+  choice?: { field: string; options: string[]; now: string; timeZone: string };
+};
 export type Writer = {
   entities(input: WriterInput, ctx: Ctx): Promise<Record<string, string[]> | null>;
   texts(input: WriterInput, ctx: Ctx): Promise<Record<string, string> | null>;

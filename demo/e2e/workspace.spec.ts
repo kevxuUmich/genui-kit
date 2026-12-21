@@ -31,6 +31,24 @@ test("the switch stays centered in the viewport and clear of the toolbar control
   await check();
 });
 
+test("sidebar dropdowns and scene controls keep their horizontal padding", async ({ page }) => {
+  await page.goto("/");
+  const check = async (count: number) => {
+    const controls = page.locator("summary:visible, .toolbar .pause");
+    await expect(controls).toHaveCount(count);
+    for (const control of await controls.all()) {
+      await expect(control).toHaveCSS("padding-inline-start", "8px");
+      await expect(control).toHaveCSS("padding-inline-end", "8px");
+    }
+  };
+  await check(5);
+  await page.getByRole("button", { name: "Play the scenes" }).click();
+  await expect(page.getByRole("button", { name: "Pause the scenes" })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await check(3);
+});
+
 test("switching views keeps the open editor and a quick action targets only the visible composer", async ({ page }) => {
   await page.goto("/#chat");
   const sidebar = page.getByRole("navigation", { name: "Sidebar" });
@@ -72,7 +90,10 @@ test("quick actions reopen dismissed previews and keep edits when switching tool
 });
 
 test("a demo profile and appearance persist locally and sign out returns to guest", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
+  const surface = page.locator(".dc .frame").first();
+  const lightShadow = await surface.evaluate((node) => getComputedStyle(node).boxShadow);
   await page.getByRole("button", { name: "Guest Sign in" }).click();
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings.getByLabel("Display name").fill("Avery Chen");
@@ -83,6 +104,7 @@ test("a demo profile and appearance persist locally and sign out returns to gues
   await page.reload();
   await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening), Avery$/u })).toBeVisible();
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(surface).not.toHaveCSS("box-shadow", lightShadow);
   await page.getByRole("button", { name: "Settings" }).click();
   await settings.getByRole("button", { name: "Sign out" }).click();
   await settings.getByRole("button", { name: "Close settings" }).click();
@@ -106,33 +128,44 @@ test("narrow navigation closes on selection and respects reduced motion", async 
   await expect(page.getByRole("textbox", { name: "Message the assistant" })).toBeVisible();
 });
 
-test("the workspace uses 13px text and scrolls under a clear progressive blur", async ({ page }) => {
+test("the composer, messages and drafts use 14px while labels and controls stay compact", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveCSS("font-size", "13px");
+  await expect(page.getByRole("textbox", { name: "Ask the agent" })).toHaveCSS("font-size", "14px");
+  const mail = page.getByRole("article", { name: "Reply to Priya Shah" });
+  await expect(mail.getByLabel("Subject", { exact: true })).toHaveCSS("font-size", "14px");
+  await expect(mail.getByLabel("Message body")).toHaveCSS("font-size", "14px");
+  await expect(mail.getByText("Subject", { exact: true })).toHaveCSS("font-size", "13px");
+  await expect(mail.getByRole("button", { name: "Confirm" })).toHaveCSS("font-size", "13px");
+  await page.getByRole("link", { name: "Chat Assistant" }).click();
+  await expect(page.getByRole("textbox", { name: "Message the assistant" })).toHaveCSS("font-size", "14px");
+  await expect(page.locator(".chat .ub p")).toHaveCSS("font-size", "14px");
+  await expect(page.locator(".chat .reply")).toHaveCSS("font-size", "14px");
+  expect((await page.locator(".chat .composer").boundingBox())?.height).toBeLessThanOrEqual(48);
+});
+
+test("the workspace scrolls under a clear progressive blur", async ({ page }) => {
   await page.goto("/");
   const toolbar = page.getByRole("banner");
-  await expect(page.locator("body")).toHaveCSS("font-size", "13px");
-  await expect(page.getByRole("textbox", { name: "Ask the agent" })).toHaveCSS("font-size", "13px");
   await page.getByRole("link", { name: "Needs a decision" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     const layers = await toolbar.evaluate((node) => {
       const styles = [getComputedStyle(node), getComputedStyle(node, "::before"), getComputedStyle(node.querySelector(".blur") ?? node), getComputedStyle(node, "::after")];
-      return styles.map((style) => [style.backgroundColor, style.backgroundImage, style.backdropFilter, style.maskImage]);
+      return styles.map((style) => [style.backgroundColor, style.backgroundImage, style.backdropFilter, style.maskImage, style.bottom] as const);
     });
     expect(new Set(layers.slice(1).map((layer) => layer[3])).size).toBe(3);
     for (const [color, image] of layers) {
       expect(color).toBe("rgba(0, 0, 0, 0)");
       expect(image).toBe("none");
     }
-    for (const [, , blur, mask] of layers.slice(1)) {
+    for (const [, , blur, mask, bottom] of layers.slice(1)) {
+      expect(Number.parseFloat(bottom), "Keep each blur layer inside the toolbar").toBeGreaterThanOrEqual(0);
       expect(blur).toContain("blur(");
       expect(mask).toContain("linear-gradient");
     }
   }
-  await page.getByRole("link", { name: "Chat Assistant" }).click();
-  const reply = page.getByRole("textbox", { name: "Message the assistant" });
-  await expect(reply).toHaveCSS("font-size", "13px");
-  expect((await page.locator(".chat .composer").boundingBox())?.height).toBeLessThanOrEqual(48);
 });
 
 test("a long chat preview keeps the actions above the reply box", async ({ page }) => {
@@ -147,14 +180,44 @@ test("a long chat preview keeps the actions above the reply box", async ({ page 
   await expect(card.getByRole("button", { name: "Dismiss" })).toBeInViewport({ ratio: 1 });
 });
 
+test("activity shows local calendar days and counts on hover and with the keyboard", async ({ page }) => {
+  await page.clock.setFixedTime(await page.evaluate(() => new Date(2026, 11, 20, 12).getTime()));
+  await page.goto("/");
+  const grid = page.locator(".activity");
+  const days = grid.locator("i");
+  const tooltip = page.getByRole("tooltip");
+  await expect(days).toHaveCount(25 * 7 + 1);
+  await days.first().hover();
+  await expect(tooltip).toHaveText("Sun, Jun 28, 2026 · 0 tasks completed");
+  await days.nth(2).hover();
+  await expect(tooltip).toHaveText("Tue, Jun 30, 2026 · 1 task completed");
+  await days.nth(6).hover();
+  await expect(tooltip).toHaveText("Sat, Jul 4, 2026 · 0 tasks completed");
+  await days.last().hover();
+  await expect(tooltip).toHaveText("Sun, Dec 20, 2026 · 0 tasks completed");
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toBeHidden();
+  await grid.focus();
+  await grid.press("ArrowLeft");
+  await expect(tooltip).toHaveText("Sun, Dec 13, 2026 · 0 tasks completed");
+  await grid.press("Escape");
+  await expect(tooltip).toBeHidden();
+});
+
 test("the agenda follows the approved time and task search opens the selected prompt", async ({ page }) => {
   await page.goto("/");
+  const days = page.locator(".activity i");
+  await expect(days).toHaveCount(25 * 7 + 1 + await page.evaluate(() => new Date().getDay()));
+  await expect(days.last()).toHaveAttribute("data-level", "0");
   await page.getByRole("button", { name: "Move Standup to 10:30" }).click();
   const move = page.getByRole("article", { name: "Move Standup to 10:30" });
   await expect(move).toBeFocused();
   await move.getByRole("button", { name: "Confirm" }).click();
   await expect(page.locator(".agenda")).toContainText("10:30");
   await expect(page.getByRole("complementary", { name: "Agent details" })).toContainText("1 task done");
+  await expect(days.last()).toHaveAttribute("data-level", "1");
+  await days.last().hover();
+  await expect(page.getByRole("tooltip")).toContainText("1 task completed");
   await page.getByRole("button", { name: "Search actions" }).click();
   const search = page.getByRole("searchbox", { name: "Search actions" });
   await search.fill("calendar");

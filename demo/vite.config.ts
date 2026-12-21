@@ -45,5 +45,13 @@ function paceRecorder(): Plugin {
 export default defineConfig({
   resolve: { alias: viteAliases },
   plugins: [paceRecorder(), react(), cloudflare()],
-  environments: { client: { build: { rolldownOptions: { input: pages } } } },
+  environments: {
+    client: {
+      build: {
+        assetsInlineLimit: 0,
+        cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
+        rolldownOptions: { input: pages },
+      },
+    },
+  },
 });

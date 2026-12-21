@@ -1,5 +1,10 @@
 import { canConfirm, initialComposer, missingFields, reduce, uncertainRun, type ComposerEvent, type ComposerState, type FillLine, type JsonObject, type JsonValue } from "genui-kit";
 import { fixture as event } from "../../cards/event/fixture";
+import { fixture as calculator } from "../../cards/calculator/fixture";
+import { calculation } from "../../cards/calculator/logic";
+import { fixture as venmo } from "../../cards/venmo/fixture";
+import { fixture as robinhood } from "../../cards/robinhood/fixture";
+import { accountFor } from "../bindings";
 import { fixture as issue } from "../../cards/issue/fixture";
 import { fixture as mail } from "../../cards/mail/fixture";
 import { fixture as message } from "../../cards/message/fixture";
@@ -9,6 +14,9 @@ import config from "../genui.config";
 
 type Fixture = { fields: JsonObject; context: JsonValue | undefined };
 const cards: Record<string, { action: string; fixture: Fixture }> = {
+  calculator: { action: "calculate", fixture: calculator },
+  venmo: { action: "send_money", fixture: venmo },
+  robinhood: { action: "trade_stocks", fixture: robinhood },
   mail: { action: "send_email", fixture: mail },
   message: { action: "post_message", fixture: message },
   event: { action: "create_event", fixture: event },
@@ -21,6 +29,9 @@ const person = { id: "alex", label: name, detail: "alexandra.villanueva@example.
 const title = "QuarterlyPlanning".repeat(4);
 const body = `Please review the changes before Friday.\n\nhttps://company.example/reviews/${title}/overview`;
 const long: Record<string, JsonObject> = {
+  calculator: calculation("123456789 × (87654 + 210)"),
+  venmo: { recipient: name, amount: "12345.67", note: body },
+  robinhood: { side: "Sell", symbol: "MSFT", unit: "shares", quantity: "123456.123456" },
   mail: { to: [person], subject: title, body },
   issue: { assignee: person, title, description: body },
   event: { guests: [person], title },
@@ -29,7 +40,6 @@ const long: Record<string, JsonObject> = {
 };
 
 const sam = { id: "sam-chen", label: "Sam Chen", detail: "sam.chen@company.example", value: "sam.chen@company.example" };
-const account = { id: "you", label: "you@company.example" };
 
 export function fill(state: ComposerState, fields: JsonObject, ambiguous = false, loading = false): ComposerState {
   if (!state.card) throw new Error("Open the harness card before filling it.");
@@ -63,7 +73,7 @@ export function scenario(params: URLSearchParams): ComposerState {
     { type: "forced", action },
     { type: "opened", key: "harness" },
     { type: "contextAsked", query: null },
-    { type: "contextAnswered", query: null, answer: { account, context: fixture.context ?? null } },
+    { type: "contextAnswered", query: null, answer: { account: accountFor(action), context: fixture.context ?? null } },
   ];
   const open = events.reduce((state, event) => reduce(state, event, config), initialComposer);
   const fields = { ...fixture.fields, ...(variant === "long" ? long[key] : {}) };

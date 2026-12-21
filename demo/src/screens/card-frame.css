@@ -5,7 +5,6 @@
   display: grid;
   container: frame / inline-size;
   grid-template-columns: minmax(0, 1fr);
-  font: 13px/1.5 var(--sans);
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line-2);
@@ -35,29 +34,34 @@
   border: 0;
 }
 
-.frame-icon {
+.frame-icon, .frame-avatar {
   display: grid;
   flex: none;
   place-items: center;
   width: 28px;
   height: 28px;
+}
+
+.frame-icon {
   background: color-mix(in oklch, currentColor 10%, transparent);
   border-radius: var(--radius-sm);
 }
 
 .frame-title {
   margin: 0;
-  font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.frame-filling, .frame-account, .frame-chip small, .frame-note {
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
 .frame-filling {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  font-size: 12px;
-  color: var(--ink-3);
 }
 
 .frame-filling::before {
@@ -79,8 +83,6 @@
   min-width: 0;
   margin-left: auto;
   overflow-wrap: anywhere;
-  font-size: 12px;
-  color: var(--ink-3);
 }
 
 @container frame (max-width: 420px) {
@@ -111,12 +113,14 @@
 
 .frame-pick {
   overflow-wrap: anywhere;
-  padding: 12px 16px;
+  margin: 0 16px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
 }
 
 .frame[data-size="panel"] .frame-pick {
-  padding: 12px 2px 0;
+  margin: 0 2px;
+  padding-bottom: 0;
   border: 0;
 }
 
@@ -132,21 +136,13 @@
 }
 
 .frame-chip {
-  display: inline-flex;
   gap: 9px;
-  align-items: center;
   text-align: left;
   overflow-wrap: anywhere;
   min-height: 32px;
   padding: 5px 12px;
   font: inherit;
   font-weight: 500;
-  color: var(--ink);
-  cursor: pointer;
-  background: var(--surface);
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-button);
-  transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease);
 }
 
 .frame-option {
@@ -156,11 +152,6 @@
 }
 
 .frame-avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
   font-size: 11px;
   background: var(--accent-soft);
   border-radius: 50%;
@@ -168,20 +159,12 @@
 
 .frame-chip small {
   display: block;
-  font-size: 12px;
   font-weight: 400;
-  color: var(--ink-3);
-}
-
-.frame-chip:active {
-  transform: scale(0.97);
 }
 
 .frame-note {
   margin: 0;
   padding: 0 16px 12px;
-  font-size: 12px;
-  color: var(--ink-3);
 }
 
 .frame-error {
@@ -215,15 +198,6 @@
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.frame-live {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
 }
 
 @media (prefers-reduced-motion: reduce) {

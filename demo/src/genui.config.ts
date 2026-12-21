@@ -1,17 +1,59 @@
 import { defineConfig } from "genui-kit";
+import { readCalculation } from "../cards/calculator/logic";
+import { readPayment } from "../cards/venmo/logic";
+import { readTrade } from "../cards/robinhood/logic";
 import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
 import { boardQuery } from "../cards/issue/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
 import { readIssue } from "./parse/issue";
 import { readRange } from "./parse/range";
-import { readTimes } from "./parse/times";
+import { draftEvent } from "./parse/event";
 
 export default defineConfig({
   question: "What is the person asking the assistant to do?",
   none: "Too short, unclear, or none of these yet",
   thresholds: { model: { commitAt: 0.7 }, offline: { commitAt: 0.6 } },
   actions: {
+    calculate: {
+      label: "Calculator",
+      criterion: "Evaluating arithmetic expressions or calculating a percentage",
+      examples: ["calculate", "compute", "multiply", "divide", "what is 20 percent of 50", "what is 15% of 60"],
+      pins: ["calculator"],
+      tool: "calculator_evaluate",
+      fields: {
+        expression: { label: "Expression", kind: "parsed", required: true },
+        result: { label: "Result", kind: "parsed", required: true },
+      },
+      parse: readCalculation,
+    },
+    send_money: {
+      label: "Send money",
+      criterion: "Sending a payment to a person using Venmo",
+      examples: ["venmo", "pay", "send money to alex", "transfer money", "send a payment"],
+      pins: ["send money"],
+      tool: "venmo_pay",
+      fields: {
+        recipient: { label: "Recipient", kind: "parsed", required: true },
+        amount: { label: "Amount ($)", kind: "parsed", required: true },
+        note: { label: "Note", kind: "parsed" },
+      },
+      parse: readPayment,
+    },
+    trade_stocks: {
+      label: "Trade stocks",
+      criterion: "Buying or selling stock in a brokerage account",
+      examples: ["robinhood", "buy shares of stock", "sell shares of stock", "invest", "buy stock", "sell stock"],
+      pins: ["trade stocks"],
+      tool: "robinhood_order",
+      fields: {
+        side: { label: "Buy or sell", kind: "parsed", required: true },
+        symbol: { label: "Stock", kind: "parsed", required: true },
+        unit: { label: "Unit", kind: "parsed", required: true },
+        quantity: { label: "Quantity", kind: "parsed", required: true },
+      },
+      parse: readTrade,
+    },
     send_email: {
       label: "Send an email",
       criterion: "Sending an email message to one or more people",
@@ -73,7 +115,7 @@ export default defineConfig({
         end: { label: "Ends", kind: "parsed", required: true },
         guests: { label: "Guests", kind: "entity", lookup: "contact", many: true },
       },
-      parse: readTimes,
+      draft: draftEvent,
       contextQuery: eventQuery,
     },
     request_time_off: {

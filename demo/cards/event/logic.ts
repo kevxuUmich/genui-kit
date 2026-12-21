@@ -1,6 +1,6 @@
 import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "genui-kit";
 
-export type EventTime = { dateTime: string; timeZone: string };
+export type EventTime = { dateTime: string; timeZone: string; suggested?: true };
 export type Span = { start: EventTime; end: EventTime };
 export type Busy = { day: string; start: number; end: number; title: string | null };
 export type Person = { id: string; label: string; busy: Busy[] };

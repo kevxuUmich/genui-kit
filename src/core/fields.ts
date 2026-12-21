@@ -1,5 +1,15 @@
 import { isJsonObject, type JsonValue } from "./json";
-import type { FieldSpec } from "./types";
+import type { ActionSpec, Draft, FieldSpec, ParseContext } from "./types";
+
+export function draftFor(spec: ActionSpec, text: string, ctx: ParseContext): Draft | undefined {
+  const draft = spec.draft?.(text, ctx);
+  if (!draft) return undefined;
+  const fields = Object.fromEntries(Object.entries(draft.fields).filter(([name, value]) => {
+    const field = spec.fields[name];
+    return field && field.kind !== "entity" && validField(field, value);
+  }));
+  return { ...draft, fields };
+}
 
 export function hasValue(value: JsonValue | undefined): boolean {
   if (typeof value === "string") return value.trim() !== "";

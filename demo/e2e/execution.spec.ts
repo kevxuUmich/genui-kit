@@ -9,6 +9,13 @@ test("removing an attachment in the panel and confirming runs through the local 
   const card = chat.getByRole("region", { name: "Send an email" });
   await card.getByRole("button", { name: /^Review/u }).click();
   const panel = chat.getByRole("complementary", { name: "Preview" });
+  const preview = panel.getByRole("button", { name: "Preview Q3 deck.pdf" });
+  await preview.press("Enter");
+  const viewer = page.getByRole("dialog", { name: "Q3 deck.pdf" });
+  await expect(viewer.getByRole("img", { name: /Q3 revenue/u })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(preview).toBeFocused();
   await panel.getByRole("button", { name: "Remove Q3 deck.pdf" }).click();
   await expect(card.getByRole("button", { name: "Remove Q3 deck.pdf" })).toHaveCount(0);
   await card.getByRole("button", { name: /^Dana Lee/u }).click();

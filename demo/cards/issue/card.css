@@ -72,7 +72,6 @@
 }
 
 .is-key {
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
   line-height: 18px;
   color: var(--is-ink-3);
@@ -101,7 +100,7 @@
 }
 
 .is-desc {
-  font: inherit;
+  font: 14px/1.5 var(--is-sans);
   color: var(--is-ink-2);
   resize: none;
   field-sizing: content;
@@ -138,7 +137,6 @@
   align-items: center;
   min-height: 30px;
   padding: 4px 10px;
-  font-size: 13px;
   font-weight: 500;
   color: var(--is-ink-2);
   overflow-wrap: anywhere;
@@ -153,7 +151,6 @@
 .is-prop .is-avatar {
   width: 18px;
   height: 18px;
-  font-size: 9px;
 }
 
 .is-nobody {

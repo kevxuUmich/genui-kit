@@ -4,6 +4,10 @@ export type FieldKind = "parsed" | "entity" | "text";
 export type FieldSpec = { label: string; kind: FieldKind; lookup?: string; many?: boolean; required?: boolean };
 export type Candidate = { id: string; label: string; detail: string; value: JsonValue };
 export type ParseContext = { now: Date; timeZone: string; locale: string };
+export type Draft = {
+  fields: JsonObject;
+  choice?: { field: string; options: Record<string, JsonObject> };
+};
 export type ActionSpec = {
   label: string;
   criterion: string;
@@ -12,6 +16,7 @@ export type ActionSpec = {
   tool?: string;
   fields: Record<string, FieldSpec>;
   parse?: (text: string, ctx: ParseContext) => JsonObject;
+  draft?: (text: string, ctx: ParseContext) => Draft;
   contextQuery?: (fields: JsonObject) => JsonValue | null;
   commitAt?: number;
 };

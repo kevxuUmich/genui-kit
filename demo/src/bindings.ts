@@ -16,6 +16,7 @@ type DemoOptions = {
 
 const MAX_TEXT = 300;
 export const ACCOUNT: Account = { id: "you", label: "you@company.example" };
+export const accountFor = (action: string) => ["calculate", "send_money", "trade_stocks"].includes(action) ? null : ACCOUNT;
 
 const wouldRun = (action: string, tool: string) => (fields: JsonObject) => Promise.resolve({ sent: false, action, tool, arguments: fields });
 
@@ -35,7 +36,7 @@ export function demoBindings({ identify, origins, classify, write }: DemoOptions
     },
     run,
     record: () => Promise.resolve(),
-    account: () => Promise.resolve(ACCOUNT),
+    account: (action) => Promise.resolve(accountFor(action)),
     ...(classify ? { classify } : {}),
     ...(write ? { write } : {}),
   };

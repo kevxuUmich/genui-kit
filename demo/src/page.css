@@ -1,4 +1,5 @@
 html {
+  overscroll-behavior: none;
   --header-height: 40px;
   font-size: 13px;
   scroll-padding-top: calc(var(--header-height) + 22px);
@@ -7,7 +8,7 @@ html {
 body {
   margin: 0;
   font: 1rem/1.5 var(--sans);
-  letter-spacing: -0.015px;
+  letter-spacing: -0.014px;
   color: var(--ink);
   background: var(--bg);
   overflow-x: clip;
@@ -16,16 +17,6 @@ body {
 code {
   font-family: var(--mono);
   font-size: 0.92em;
-}
-
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
 }
 
 .i {
@@ -47,13 +38,13 @@ code {
 }
 
 .chat {
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) min(36vw, 416px);
   height: calc(100dvh - var(--header-height));
-  min-height: 550px;
+  min-height: 400px;
 }
 
 .home {
-  grid-template-columns: minmax(0, 1fr) clamp(288px, 23vw, 368px);
+  grid-template-columns: minmax(0, 1fr) min-content;
   min-height: calc(100dvh - var(--header-height));
 }
 
@@ -69,30 +60,69 @@ code {
   opacity: 0;
 }
 
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.slot {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.home .slot {
+  inset: calc(100% + 8px) 0 auto;
+  max-height: max(264px, 100dvh - 100% - 144px);
+}
+
+.hm:has(.feed:focus-within, :target) .gk:not(:focus-within) .slot {
+  display: none;
+}
+
+.stage .slot {
+  inset: auto 32px 12px;
+  max-height: calc(100% - 24px);
+}
+
+.slot .frame, .gk-sugg {
+  min-height: 0;
+  box-shadow: var(--shadow-floating);
+}
+
+.thread, .dock, .panel, .slot .frame-content {
+  overflow-y: auto;
+  overscroll-behavior: none;
+}
+
+.thread, .panel, .slot .frame-content {
+  scrollbar-width: thin;
+}
+
 .thread {
   overflow-anchor: none;
   --thread-top: calc(var(--header-height) + 24px);
-  mask-image: linear-gradient(transparent calc(var(--header-height) - 14px), black calc(var(--header-height) + 18px));
+  mask-image: linear-gradient(transparent calc(var(--header-height) - 32px), black var(--header-height));
   display: flex;
-  flex: 1;
+  width: 100%;
   flex-direction: column-reverse;
   padding: var(--thread-top) 32px 12px;
   margin-top: calc(-1 * var(--header-height));
-  overflow-y: auto;
-  scrollbar-width: thin;
   scroll-padding-top: var(--thread-top);
 }
 
-.thread-in,
-.dock > .gk {
-  width: 100%;
+.thread-in, .dock > .gk, .stage .slot {
   max-width: 736px;
   margin-inline: auto;
 }
 
 .thread-in,
 .recs,
-.said {
+.said,
+.ub {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -100,11 +130,8 @@ code {
 
 .thread-in {
   flex: none;
+  width: 100%;
   min-height: 100%;
-}
-
-.thread-in > .gk-sugg, .thread-in > .frame {
-  margin-top: auto;
 }
 
 .reply td, .reply th {
@@ -130,8 +157,6 @@ code {
 }
 
 .ub {
-  display: flex;
-  flex-direction: column;
   gap: 6px;
   align-items: flex-end;
 }
@@ -201,12 +226,9 @@ code {
   flex: none;
   padding: 4px 32px 18px;
   max-height: 60%;
-  overflow-y: auto;
 }
 
 .panel {
-  overflow-y: auto;
-  scrollbar-width: thin;
   border-left: 1px solid var(--line);
   contain: size;
 }
@@ -229,10 +251,6 @@ code {
     box-sizing: border-box;
     padding-inline-end: 20px;
   }
-
-  .chat:has(.pv) {
-    grid-template-columns: minmax(0, 1fr) min(36vw, 416px);
-  }
 }
 
 @media (max-width: 1023px) {
@@ -247,6 +265,10 @@ code {
 }
 
 @media (max-width: 767px) {
+  .stage .slot {
+    inset-inline: 16px;
+  }
+
   .thread, .dock, .hm {
     padding-inline: 16px;
   }
@@ -255,7 +277,7 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .ub,
   .rec,
-  :is(.gk, .thread-in) > .frame,
+  .slot .frame,
   .pill,
   .dc,
   .gk-why .i {

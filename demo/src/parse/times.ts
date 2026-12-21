@@ -1,8 +1,8 @@
 import * as chrono from "chrono-node";
 import type { ParseContext } from "genui-kit";
+import type { Span } from "../../cards/event/logic";
 
-export type EventTime = { dateTime: string; timeZone: string };
-export type Times = { start?: EventTime; end?: EventTime };
+export type Timing = { times: Span | null; subject: string; now: string; minutes: number; timed: boolean };
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -65,12 +65,14 @@ function endOf(found: chrono.ParsedResult, start: Date, minutes: number | null):
 
 const stamp = (date: Date) => date.toISOString().slice(0, 16);
 
-export function readTimes(text: string, ctx: ParseContext): Times {
+export function readTiming(text: string, ctx: ParseContext): Timing {
   const now = floatingNow(ctx);
   const { rest, minutes } = lengthOf(text);
   const [found] = chrono.parse(rest, { instant: now, timezone: 0 }, { forwardDate: true });
-  if (!found) return {};
+  const base = { now: stamp(now), minutes: minutes ?? DEFAULT_MINUTES, subject: rest.trim() };
+  if (!found) return { ...base, times: null, timed: false };
   const start = startOf(found, text, now);
   const end = endOf(found, start, minutes);
-  return { start: { dateTime: stamp(start), timeZone: ctx.timeZone }, end: { dateTime: stamp(end), timeZone: ctx.timeZone } };
+  const times = { start: { dateTime: stamp(start), timeZone: ctx.timeZone }, end: { dateTime: stamp(end), timeZone: ctx.timeZone } };
+  return { ...base, times, timed: found.start.isCertain("hour"), subject: rest.replace(found.text, " ").trim() };
 }

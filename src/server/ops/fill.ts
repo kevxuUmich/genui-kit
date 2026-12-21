@@ -1,11 +1,11 @@
-import { hasValue, normalise, rankCandidates, type ActionSpec, type Candidate, type FieldSpec, type FillLine, type FillRequest, type GenuiConfig, type JsonObject, type JsonValue } from "../../core";
+import { draftFor, hasValue, normalise, rankCandidates, type ActionSpec, type Candidate, type Draft, type FieldSpec, type FillLine, type FillRequest, type GenuiConfig, type JsonObject, type JsonValue } from "../../core";
 import type { Bindings, Ctx, Writer, WriterInput } from "../bindings";
 import { failureLog, WriterAuthError, type FailureLog } from "../errors";
 import { ANSWER_MS, clockOf, createMemo, WRITER_MS, type Memo } from "../memo";
 import { channel, ndjsonResponse } from "../ndjson";
 
 const QUERIES_PER_FIELD = 10;
-type Run = { request: FillRequest; spec: ActionSpec; ctx: Ctx; push: (line: FillLine) => void; filled: Set<string>; picks: Set<string> };
+type Run = { request: FillRequest; spec: ActionSpec; ctx: Ctx; push: (line: FillLine) => void; filled: Set<string>; picks: Set<string>; choice?: NonNullable<Draft["choice"]> };
 
 const since = (start: number) => Math.round(performance.now() - start);
 const fieldsOf = (spec: ActionSpec, kind: FieldSpec["kind"]) => Object.entries(spec.fields).filter(([, field]) => field.kind === kind);
@@ -22,13 +22,29 @@ export function localeOf(request: Request): string {
 function parseStep(steps: Steps, run: Run): void {
   const start = performance.now();
   const parsedNames = new Set(fieldsOf(run.spec, "parsed").map(([name]) => name));
+  const ctx = { now: run.ctx.now, timeZone: run.request.timeZone, locale: localeOf(run.ctx.request) };
   let fields: JsonObject = {};
   try {
-    const all = run.spec.parse?.(run.request.text, { now: run.ctx.now, timeZone: run.request.timeZone, locale: localeOf(run.ctx.request) }) ?? {};
+    const all = run.spec.parse?.(run.request.text, ctx) ?? {};
     fields = Object.fromEntries(Object.entries(all).filter(([name]) => parsedNames.has(name)));
   } catch (error) {
     steps.log(`the parse function for ${run.request.action}`, error);
     return;
+  }
+  try {
+    const draft = draftFor(run.spec, run.request.text, ctx);
+    if (draft) {
+      const available = (name: string) => parsedNames.has(name) && !hasValue(fields[name]);
+      const choice = draft.choice;
+      if (choice && available(choice.field)) {
+        const options = Object.entries(choice.options).filter(([, patch]) =>
+          hasValue(patch[choice.field]) && Object.keys(patch).every((name) => available(name) && hasValue(patch[name])));
+        if (options.length) run.choice = { field: choice.field, options: Object.fromEntries(options) };
+      }
+      fields = { ...draft.fields, ...fields };
+    }
+  } catch (error) {
+    steps.log(`the draft function for ${run.request.action}`, error);
   }
   for (const [name, value] of Object.entries(fields)) if (hasValue(value)) run.filled.add(name);
   run.push({ step: "parse", fields, ms: since(start) });
@@ -118,13 +134,24 @@ async function entitiesStep(steps: Steps, run: Run): Promise<void> {
 
 async function textsStep(steps: Steps, run: Run): Promise<void> {
   const writer = steps.writer.current;
-  if (!writer || fieldsOf(run.spec, "text").length === 0) return;
+  if (!writer) return;
+  const input = writerInput(run, "text");
+  const names = new Set(input.fields.map(({ name }) => name));
+  const { choice } = run;
+  if (choice) {
+    const { field, options } = choice;
+    const now = run.ctx.now.toISOString().slice(0, 16) + "Z";
+    input.choice = { field, options: Object.keys(options), now, timeZone: run.ctx.timeZone };
+    input.fields.push({ name: field, label: run.spec.fields[field]?.label ?? field });
+  }
+  if (!input.fields.length) return;
   const start = performance.now();
-  const key = [run.ctx.org, run.ctx.user, "texts", run.request.action, run.request.text];
-  const texts = await write(steps, run, steps.texts, key, () => writer.texts(writerInput(run, "text"), run.ctx));
+  const key = [run.ctx.org, run.ctx.user, "texts", run.request.action, run.request.text, input.choice ?? null];
+  const texts = await write(steps, run, steps.texts, key, () => writer.texts(input, run.ctx));
   if (!texts || run.ctx.signal.aborted) return;
-  const names = new Set(fieldsOf(run.spec, "text").map(([name]) => name));
-  const fields = Object.fromEntries(Object.entries(texts).filter(([name, value]) => names.has(name) && typeof value === "string"));
+  const fields: JsonObject = Object.fromEntries(Object.entries(texts).filter(([name, value]) => names.has(name) && typeof value === "string" && hasValue(value)));
+  const selected = choice && texts[choice.field];
+  if (choice && selected && Object.hasOwn(choice.options, selected)) Object.assign(fields, choice.options[selected]);
   for (const [name, value] of Object.entries(fields)) if (hasValue(value)) run.filled.add(name);
   run.push({ step: "texts", fields, ms: since(start) });
 }

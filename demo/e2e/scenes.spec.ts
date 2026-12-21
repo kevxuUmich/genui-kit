@@ -85,8 +85,12 @@ test("a scene plays only while its view and the browser tab are visible", async 
   await expect(box).not.toHaveValue(hidden, { timeout: 4000 });
 });
 
-test("the chat scene plays as the design tells it, and loops", async ({ page }) => {
+test("chat moves from email through the quick actions and updates each preview", async ({ page }) => {
   test.slow();
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/genui")) requests.push(request.url());
+  });
   await page.setViewportSize(LAPTOP);
   await page.goto("/#chat");
   const chat = chatOf(page);
@@ -102,10 +106,24 @@ test("the chat scene plays as the design tells it, and loops", async ({ page }) 
   await fadesOut(page);
   await expect(chat.locator(".app[data-again]")).toHaveCount(1);
   await expect(chat.getByRole("list", { name: "Thread" })).toHaveCount(0);
-  await expect(chatBox(page)).toHaveValue(/^email/u, { timeout: 8000 });
+  const active = page.locator('.desktop-nav button[aria-current="step"]');
+  const preview = chat.getByRole("complementary", { name: "Preview" });
+  const thread = chat.getByRole("list", { name: "Thread" });
+  await expect(active).toContainText("Calculator");
+  await expect(preview.getByLabel("Result")).toHaveText("44.1");
+  await expect(preview.getByLabel("Result")).toHaveText("289.1");
+  await expect(thread).toContainText("Calculation saved");
+  await expect(active).toContainText("Venmo");
+  await expect(preview.getByLabel("Payment note")).toHaveValue("Friday dinner");
+  await expect(thread).toContainText("simulated payment");
+  await expect(active).toContainText("Robinhood");
+  await expect(preview.getByRole("textbox", { name: "Shares" })).toHaveValue("0.5");
+  await expect(thread).toContainText("simulated order");
+  expect(requests).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("genui:corrections")))).toEqual([]);
 });
 
-test("the home scene plays as the design tells it, and loops", async ({ page }) => {
+test("home approves the move, posts the message and rotates to Calculator", async ({ page }) => {
   test.slow();
   await page.setViewportSize(LAPTOP);
   await page.goto("/");
@@ -121,6 +139,9 @@ test("the home scene plays as the design tells it, and loops", async ({ page }) 
   await expect(home.locator(".app[data-again]")).toHaveCount(1);
   await expect(done).toHaveCount(0);
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toBeVisible();
+  await expect(homeBox(page)).toHaveValue("calculate 18% of 245");
+  await expect(home.getByRole("region", { name: "Calculator" }).getByLabel("Result")).toHaveText("289.1");
+  await expect(done).toContainText("Calculation saved");
 });
 
 test("the pause control holds both scenes and plays them again, and a reload keeps the choice", async ({ page }) => {

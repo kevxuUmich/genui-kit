@@ -6,6 +6,11 @@ Once it is sure, a small Claude model fills the card's fields from what they typ
 The card is drawn by the app, as a look-alike of the product the action acts in, so the person checks an email, an event or an issue the way they already know.
 Enter confirms it and runs it, or the message goes to the agent with the card attached, and when the agent calls the same tool, the same look-alike shows its arguments for approval.
 
+## Design system
+
+The [design system](docs/design-system.md) shows the demo’s visual tokens, composer states and editable action cards.
+The React package stays unstyled.
+
 ## Install
 
 ```sh
@@ -111,7 +116,9 @@ The route is an endpoint like any other, so `run` checks that this person may ta
 An optional field can be cleared with `null`, and an optional list of entities can be cleared with `[]`.
 Changing the prompt clears generated values and keeps hand edits while a new fill runs.
 
-Without `classify` the offline matcher decides, and without `write` the person fills the fields.
+Without `classify` the offline matcher decides.
+Without `write`, parsers and optional drafts can still propose editable values.
+The [proactive UI guide](docs/proactive-ui.md) explains how to show a useful draft while someone types and let the writer refine it.
 
 `geminiClassifier()` from `genui-kit/server/gemini` can take the place of `typesafeClassifier()`.
 It asks Google's Gemini Decisions API over `fetch`, so it needs no SDK, and it asks `gemini-decision-2` unless `model` names another.

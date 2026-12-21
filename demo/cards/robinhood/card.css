@@ -1,0 +1,110 @@
+.rh {
+  --rh-green: var(--robinhood, #006b3b);
+  --rh-base: var(--surface, white);
+  --rh-field: var(--surface-2, #f6f6f6);
+  --rh-line: var(--line, #ddd);
+  --rh-ink: var(--ink, #181818);
+  --rh-muted: var(--ink-3, #565656);
+  padding: 16px;
+  border: 1px solid var(--rh-line);
+  border-radius: 14px;
+  color: var(--rh-ink);
+  background: var(--rh-base);
+  font: 14px/1.4 var(--sans, system-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.rh-head,
+.rh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.rh-head {
+  min-height: 24px;
+  color: var(--rh-muted);
+  font-size: 12px;
+}
+
+.rh-head strong {
+  color: var(--rh-ink);
+  font-size: 18px;
+  letter-spacing: -0.035em;
+}
+
+.rh-side {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 8px;
+  padding: 3px;
+  border-radius: 24px;
+  background: var(--rh-field);
+}
+
+.rh :is(button, select, input) {
+  min-height: 34px;
+  border: none;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rh button {
+  flex: 1;
+  border-radius: 22px;
+  font-weight: 500;
+}
+
+.rh [aria-pressed="true"] {
+  color: var(--rh-base);
+  background: var(--rh-green);
+}
+
+.rh :is(select, input) {
+  max-width: 66%;
+  min-width: 0;
+  border-radius: 6px;
+  text-align: right;
+  background: var(--rh-field);
+}
+
+.rh select {
+  padding: 4px;
+  border-inline-end: 6px solid transparent;
+}
+
+.rh input {
+  width: 10ch;
+  padding: 4px 8px;
+  cursor: text;
+}
+
+.rh input[data-long="true"] {
+  width: 15ch;
+}
+
+.rh :disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.rh :focus-visible {
+  outline: 2px solid var(--rh-green);
+  outline-offset: 2px;
+}
+
+.rh-total {
+  margin-top: 8px;
+  border-top: 1px solid var(--rh-line);
+  padding-top: 6px;
+  font-weight: 500;
+}
+
+.rh output {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}

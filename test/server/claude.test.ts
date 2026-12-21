@@ -76,6 +76,18 @@ test("the writer asks Haiku 5.5 for JSON built from the fields, with thinking of
   expect(sdk.configs).toEqual([{ apiKey: "sk-test", maxRetries: 0 }]);
 });
 
+test("the writer anticipates incomplete requests and gets clock and opening labels as quoted data", async () => {
+  const choice = { field: "start", options: ["Tue 9", "Tue 11"], timeZone: "UTC", now: "2026-12-15T08:00Z" };
+  const input = { action: { id: "create_event", label: "Create an event" }, text: "schedule a meeting", fields: [{ name: "start", label: "Starts" }], choice };
+  sdk.parse.mockResolvedValueOnce({ stop_reason: "end_turn", parsed_output: { start: "Tue 9" } });
+  await claudeWriter({ apiKey: "sk-test" }).texts(input, testCtx());
+  const [params] = call(0);
+  expect(params.system).toContain("still typing");
+  expect(params.system).toContain("short title");
+  expect(params.system).not.toContain("Tue 9");
+  expect(JSON.parse(params.messages[0]?.content ?? "")).toEqual({ message: input.text, choice });
+});
+
 test("a refusal leaves the fields empty, and a refused credential is a WriterAuthError", async () => {
   const writer = claudeWriter({ apiKey: "sk-test" });
   sdk.parse.mockResolvedValueOnce({ stop_reason: "refusal", parsed_output: null });

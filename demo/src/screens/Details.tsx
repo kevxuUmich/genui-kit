@@ -1,5 +1,5 @@
 import { AgentMark } from "./AgentMark";
-import { useState, type ReactElement } from "react";
+import { useId, useState, type ReactElement } from "react";
 import { ACCOUNT } from "../bindings";
 import { reviewFiles } from "../data/files";
 import { channels } from "../data/channels";
@@ -37,6 +37,54 @@ function Connection({ name, value }: { name: string; value: string }): ReactElem
   );
 }
 
+const weeks = [
+  "0012100", "0201321", "0032120", "0123020", "1020130", "0313210",
+  "0124321", "0231420", "0011000", "0000020", "0210310", "0134220",
+  "1323410", "0203210", "0130232", "0212040", "0022110", "0102131",
+  "0342310", "0214321", "0320140", "0102010", "0234120", "1331241",
+  "0124330", "0231420",
+];
+const activity = weeks.join("").split("").map(Number);
+
+const activityDate = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const moves = new Map([["ArrowLeft", -7], ["ArrowRight", 7], ["ArrowUp", -1], ["ArrowDown", 1]]);
+
+function Activity({ count }: { count: number }): ReactElement {
+  const [selected, select] = useState<number | null>(null);
+  const tip = useId();
+  const date = new Date();
+  const last = (weeks.length - 1) * 7 + date.getDay();
+  const index = Math.min(selected ?? last, last);
+  const days = [...activity.slice(0, last), count];
+  const tasks = days[index];
+  date.setDate(date.getDate() + index - last);
+  const column = Math.floor(index / 7);
+  const offset = 100 * column / (weeks.length - 1);
+  return (
+    <div className="activity" role="group" tabIndex={0} aria-label="Daily activity. Use arrow keys to explore dates."
+      aria-describedby={selected === null ? undefined : tip}
+      onFocus={() => { select((current) => current ?? last); }} onBlur={() => { select(null); }}
+      onPointerLeave={() => { select(null); }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") select(null);
+        const move = moves.get(event.key);
+        if (!move) return;
+        event.preventDefault();
+        select(Math.max(0, Math.min(last, index + move)));
+      }}>
+      {days.map((total, i) => (
+        <i key={i} data-level={Math.min(4, total)} data-current={selected !== null && index === i ? "" : undefined}
+          onPointerEnter={() => { select(i); }} />
+      ))}
+      {selected !== null ? (
+        <span id={tip} role="tooltip" style={{ top: (index % 7) * 14 - 6, left: `${String(offset)}%`, transform: `translate(-${String(offset)}%, -100%)` }}>
+          {activityDate.format(date)} · {tasks} {tasks === 1 ? "task" : "tasks"} completed
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export function AgentSide({ count }: { count: number }): ReactElement {
   return (
     <aside className="side" aria-label="Agent details">
@@ -45,9 +93,7 @@ export function AgentSide({ count }: { count: number }): ReactElement {
         <div><h3>Pip</h3><ToolStack /></div>
         <div><strong>{count}</strong> {count === 1 ? "task" : "tasks"} done</div>
       </div>
-      <div className="activity" aria-hidden="true">
-        {Array.from({ length: 147 }, (_, i) => <i key={i} data-active={i === 146 && count > 0 ? "" : undefined} />)}
-      </div>
+      <Activity count={count} />
       <details open>
         <summary>Connections</summary>
         <Connection name="Email" value={ACCOUNT.label} />

@@ -57,7 +57,7 @@ The agent is one key away for anything the card cannot do.
 - A card that opens the instant Enter is pressed, fills while it is open, and runs on one confirm.
 - Previews for tool calls in two tiers: a generic field preview for every tool, and look-alikes for the two or three core actions an app chooses, which look like the product, show what is around the action, and are edited by hand.
 - An eval command that runs phrasings the config has never seen, and reports what each lands on, with its probability and margin.
-- A demo page with five actions to try, in the two common shapes of AI product, live through a small hosted route and working with no keys at all.
+- A demo page with eight actions to try in Agent Home and Chat Assistant, available through a hosted route or offline without keys.
 - A measured report: time from clone to the demo running, time from install to the first card in a real app, time to add one look-alike by following the guide, the composer's timings, the hosted route's cost, and what an app changes to adopt it.
 
 ## Non-goals
@@ -139,7 +139,7 @@ Every action confirms.
 - **The agent path** attaches the action as a suggestion, never as an instruction to act.
 An agent's call can be edited in its preview, runs with the edits, and its result tells the agent what changed.
 - **Corrections** live in the browser.
-- **Previews:** `FieldPreview` for every tool, and look-alikes for five actions in the demo, as code to copy.
+- **Previews** include `FieldPreview` for every tool and editable cards for eight demo actions.
 - **Calibration:** thresholds per model id, from the online eval and a shadow run in the app before any card is shown.
 
 Later, each gated on the report's numbers: a model ranking or choosing among candidates, a model check of the finished card, actions that run on Enter without a confirm, corrections stored by the app on every device, and pins a person sets for themselves.
@@ -359,7 +359,11 @@ Enter starts it at once, on the text as sent.
 It runs on the server, in three steps:
 
 1. **Code parses** the action's `parsed` fields with `parse(text, { now, timeZone, locale })`.
+An optional [draft](proactive-ui.md) supplies editable defaults for unfilled fields.
+The composer can show this proposal locally before the server answers.
 2. **The writer** makes two calls in parallel: a short one that returns the words naming each `entity` field (`to: "dana"`, `attachment: "q3 deck"`), and one that writes each `text` field.
+When the draft offers alternatives, the text call also selects one label from the supplied choices.
+Only an exact match can apply the associated parsed values.
 The default runs Claude Haiku 5.5 with thinking off (`thinking: { type: "disabled" }`, which Haiku 5.5 accepts at effort `high` or below), a JSON schema built from the action's fields in `output_config.format`, its own deadline, and no retries.
 3. **Code looks up** each named entity through its `lookup` binding, in parallel, as soon as the short call returns.
 One candidate fills the field.
@@ -370,7 +374,8 @@ No model chooses among candidates in v1, because when a name matches two people 
 Fields arrive as each step finishes, so the card fills in front of the person rather than all at once.
 The rules that keep a fill honest:
 
-- Each step is memoised on its own inputs: a lookup on the org, the person, the lookup and the query; the writer on the action and the text.
+- A lookup is cached by organization, person, lookup and query.
+The writer cache also accounts for the action, text and any supplied choices, clock and time zone.
 A keystroke aborts only the steps whose inputs it changed, and nothing computed for other text reaches the card.
 - A force, a new committed action or a change of text aborts the fill, and its results are never merged into a card for another pair.
 - Confirming, or sending to the agent, ends the composer's turn: every decide and fill in flight for it is aborted, and a late result is dropped.
@@ -487,8 +492,9 @@ The card above the composer and the panel beside the thread are two drawings of 
 `useComposer` returns it, and the app draws it with `size: "card"` above the composer and `size: "panel"` wherever its layout has a panel.
 An edit in either is an edit to the one card, so the other shows it at once.
 The card holds a compact editor that works alone, because the agent home, a phone, and any app without a panel have only the card; the panel shows the whole picture, the week or the board.
-The panel takes the card from the moment it opens, on Enter or Review, until it is confirmed, sent or dismissed.
-While the person is still typing, the panel stays as it was, so nothing beside the thread changes under their typing.
+The panel holds the open card until it is confirmed, sent or dismissed.
+Calendar drafts show the week as soon as the event card appears, so the person can check a suggested time while still typing.
+Other actions keep the previous panel until review.
 
 **At an agent's approval pause**, `usePreview(toolName, args)` returns the same props for the agent's arguments, with their own context, plus `changes`: each field the person changed, before and after, which the app returns with the tool's result.
 
@@ -568,6 +574,8 @@ What this design states as a rule is a check, so it holds without anyone remembe
 
 ## The demo page
 
+See the [design system](design-system.md) for visual tokens, interaction states and examples of each card.
+
 Agent Home opens first.
 The header switches between Agent Home and Chat Assistant in place, preserving each composer, card and history while the page is open.
 The sidebar links to pending decisions, completed work and the conversation.
@@ -593,7 +601,7 @@ The person picks Dana Lee and confirms, and the thread records that it was sent.
 |        |  +- Send an email ------------+   |  the Q3 deck...   |
 |        |  | To  (Dana Lee) (Dana Ortiz)|   |                   |
 |        |  | Subject  Q3 deck           |   |                   |
-|        |  | [Confirm]  Send to agent   |   |                   |
+|        |  |    Send to agent [Confirm] |   |                   |
 |        |  +----------------------------+   |                   |
 |        |  | email dana the q3 deck...  |   |                   |
 |        |  +----------------------------+   |                   |
@@ -614,15 +622,15 @@ Then they type "tell the team standup moved to 10:30" in the composer, and the c
 | ====   |  | tell the team standup...   |   |                   |
 |        |  +- Post a message -----------+   |  =====            |
 |        |  | #team  Standup is at 10:30 |   |  ====  =====      |
-|        |  | [Confirm]  Send to agent   |   |  ====  =====      |
+|        |  |    Send to agent [Confirm] |   |  ====  =====      |
 |        |  +----------------------------+   |                   |
 |        |  Needs a decision  2              |                   |
 |        |  +- Move standup to 10:30 ----+   |                   |
 |        |  | [calendar 10:00 -> 10:30]  |   |                   |
-|        |  | [Confirm]  Ask agent       |   |                   |
+|        |  |       Ask agent  [Confirm] |   |                   |
 |        |  +- Reply to Priya -----------+   |                   |
 |        |  | [mail look-alike, drafted] |   |                   |
-|        |  | [Confirm]  Ask agent       |   |                   |
+|        |  |       Ask agent  [Confirm] |   |                   |
 |        |  +----------------------------+   |                   |
 +--------+-----------------------------------+-------------------+
 ```
@@ -651,7 +659,7 @@ The event, in the chat assistant, with the card and the panel showing the same e
 |      |  | Wed Thu [Fri] Sat        | |   2           [Demo]      |
 |      |  | You  ---[ ]----[Demo]--  | |   3        [  ]           |
 |      |  | Sam  [Busy]---[Busy]---  | |  You and Sam, all week    |
-|      |  | [Add to calendar]        | |                           |
+|      |  |        [Add to calendar] | |                           |
 |      |  +--------------------------+ |                           |
 |      |  | lunch with sam friday... | |                           |
 |      |  +--------------------------+ |                           |
@@ -662,12 +670,16 @@ The event, in the chat assistant, with the card and the panel showing the same e
 
 - A quiet line under the composer explains each decision.
 That line gives the action, its probability, the margin and the source, live or offline, and opens into the fill's steps and their timings.
-- The workspace uses 13px base text.
-The transparent header progressively blurs content as it scrolls behind the controls.
+- The composer, chat messages and main card content use 14px text.
+The workspace base stays at 13px for supporting text and controls.
+The [card footer](design-system.md#right-aligned-card-actions) places Dismiss on the left and the primary action at the far right.
+- The transparent header progressively blurs content as it scrolls behind the controls.
 Increased contrast and reduced transparency preferences replace the blur with a solid surface.
 - No product's name, logo or colours appear.
 The previews use familiar layouts for mail, team chat, calendars, date ranges and issue boards.
-- Each scene starts once the part it opens on is wholly on screen, is typed at a recorded human pace, pauses when its view or browser tab is hidden, and loops.
+- Each view starts with a message typed at a recorded human pace once its composer is on screen.
+It then cycles through the other quick actions, highlighting each in the sidebar as the card opens, updates and confirms.
+Playback pauses while the view or browser tab is hidden and returns to the opening scene after the last action.
 A visitor can click into either composer and type their own message, or pick a suggestion, which stops the scene and drives the card.
 - Below the width where the panel fits, the card is alone and carries the editor: one month instead of two, and the board scrolls sideways a column at a time.
 - A visible control pauses the scenes, and under reduced motion each scene is one still frame, its card filled and ready to confirm, while typing still works.

@@ -6,6 +6,15 @@
     "write": null
   },
   "answers": {
+    "calculate 18% of 245": {
+      "decision": { "probabilities": { "calculate": 0.98, "none": 0.02 }, "model": "sample" }
+    },
+    "venmo alex $35 for dinner": {
+      "decision": { "probabilities": { "send_money": 0.98, "none": 0.02 }, "model": "sample" }
+    },
+    "buy $100 of apple on robinhood": {
+      "decision": { "probabilities": { "trade_stocks": 0.98, "none": 0.02 }, "model": "sample" }
+    },
     "email dana the q3 deck": {
       "decision": {
         "probabilities": {

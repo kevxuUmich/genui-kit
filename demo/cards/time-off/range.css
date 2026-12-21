@@ -129,6 +129,7 @@ button.to-edge[aria-pressed="true"]:focus-visible {
 }
 
 .to-sum p:first-child {
+  font-size: 14px;
   font-weight: 600;
   color: var(--to-ink);
 }

@@ -29,12 +29,35 @@
   --mail: light-dark(oklch(0.553 0.174 38), oklch(0.837 0.117 66));
   --time-off: light-dark(oklch(0.554 0.121 66), oklch(0.844 0.14 85));
   --tracker: light-dark(oklch(0.527 0.137 150), oklch(0.84 0.149 155));
+  --calculator: light-dark(#a94900, #ffb45f);
+  --venmo: light-dark(#0066b2, #74bdff);
+  --robinhood: light-dark(#006b37, #87ea69);
   --on-av: light-dark(oklch(1 0 0), oklch(0.168 0.021 279));
   --shade: light-dark(oklch(0.19 0 0 / 0.06), oklch(0 0 0 / 0.4));
   --shade-2: light-dark(oklch(0.19 0 0 / 0.2), oklch(0 0 0 / 0.65));
+  --shade-floating: color-mix(in srgb, var(--shade-2) 80%, transparent);
+  --shadow-floating:
+    0 1px 2px var(--shade),
+    0 2px 4px -1px var(--shade-floating),
+    0 4px 8px -2px var(--shade-floating),
+    0 8px 16px -4px var(--shade-floating);
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --sans: "ABC Diatype", system-ui, sans-serif;
   --mono: "ABC Diatype Mono", ui-monospace, monospace;
+}
+
+.composer textarea, .reply, .ub p, .rec-t, .frame {
+  font: 14px/1.5 var(--sans);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 [data-tool="send_email"] { color: var(--mail); }
@@ -42,6 +65,9 @@
 [data-tool="create_event"] { color: var(--calendar); }
 [data-tool="request_time_off"] { color: var(--time-off); }
 [data-tool="create_issue"] { color: var(--tracker); }
+[data-tool="calculate"] { color: var(--calculator); }
+[data-tool="send_money"] { color: var(--venmo); }
+[data-tool="trade_stocks"] { color: var(--robinhood); }
 
 @media (pointer: coarse) {
   :root {

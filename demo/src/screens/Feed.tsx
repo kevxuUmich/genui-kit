@@ -113,8 +113,8 @@ function ApprovalCard({ item, transport, going, onDone, onGone }: CardProps): Re
           {failure ? <p className="frame-note frame-error" role="alert">{failure.error}</p> : null}
           <div className="frame-foot">
             {item.was || item.note ? <p>{item.was ? <>Was {item.was}. </> : null}{item.note}</p> : null}
-            <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(howOf(event)); }}>{uncertain ? "Check status" : "Confirm"}</button>
             <button type="button" className="btn" data-kind="outline" disabled={frozen} onClick={(event) => { ask(howOf(event)); }}>Ask agent</button>
+            <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(howOf(event)); }}>{uncertain ? "Check status" : "Confirm"}</button>
           </div>
           <p className="sr" aria-live="polite">{said}</p>
         </div>

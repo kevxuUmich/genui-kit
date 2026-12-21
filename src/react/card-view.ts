@@ -30,12 +30,12 @@ export type DecisionLine = {
 export const present = (patch: Partial<JsonObject>): JsonObject =>
   Object.fromEntries(Object.entries(patch).filter((entry): entry is [string, JsonValue] => entry[1] !== undefined));
 
-export function cardView(card: Card, config: GenuiConfig, dispatch: (event: ComposerEvent) => void): CardView {
+export function cardView(card: Card, config: GenuiConfig, dispatch: (event: ComposerEvent) => void, fields = card.fields): CardView {
   return {
     action: card.action,
     label: config.actions[card.action]?.label ?? card.action,
     props: {
-      fields: card.fields,
+      fields,
       context: card.context,
       set: (patch) => { dispatch({ type: "set", patch: present(patch) }); },
       mode: card.stage === "done" || card.stage === "running" || card.errorCode === "may_have_run" ? "record" : "compose",

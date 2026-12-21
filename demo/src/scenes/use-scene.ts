@@ -4,9 +4,9 @@ import { localTransport } from "../local-route";
 import type { DemoTransport } from "../transport";
 import pace from "./pace.json";
 import { advance, START, still, timeline, type Act } from "./player";
-import type { Pace, SceneId, SceneStep } from "./script";
+import { sceneAt, type Pace, type SceneId, type SceneStep } from "./script";
 
-type Scenes = { paused: boolean; stopped: Record<SceneId, boolean> };
+type Scenes = { paused: boolean; stopped: Record<SceneId, boolean>; active: Record<SceneId, string | null> };
 type Options = {
   id: SceneId;
   steps: SceneStep[];
@@ -30,12 +30,16 @@ function remembered(): boolean {
   }
 }
 
-let scenes: Scenes = { paused: remembered(), stopped: { chat: false, home: false } };
+let scenes: Scenes = { paused: remembered(), stopped: { chat: false, home: false }, active: { chat: null, home: null } };
 const listeners = new Set<() => void>();
 
 function publish(next: Scenes): void {
   scenes = next;
   for (const listener of listeners) listener();
+}
+
+function highlight(id: SceneId, action: string | null): void {
+  if (scenes.active[id] !== action) publish({ ...scenes, active: { ...scenes.active, [id]: action } });
 }
 
 const subscribe = (listener: () => void) => {
@@ -113,6 +117,7 @@ function candidate(o: Options, field: string, label: string) {
 function ready(act: Act, o: Options): boolean {
   const card = o.composer.card;
   if (act.type === "key") return card?.stage === "shown";
+  if (act.type === "edit") return card?.stage === "open" && !card.filling;
   if (act.type === "pick") return card?.stage === "open" && candidate(o, act.field, act.label) !== undefined;
   if (act.type === "confirm") return card?.stage === "open" && card.canConfirm && !card.filling;
   if (act.type === "approve") return approveButton(o, act.item) !== null;
@@ -124,7 +129,16 @@ function perform(act: Act, o: Options, typed: RefObject<string>): void {
     typed.current += act.text;
     o.composer.setText(typed.current);
   }
-  if (act.type === "key") o.composer.onKeyDown(ENTER);
+  if (act.type === "select") {
+    highlight(o.id, act.example.action);
+    o.composer.force(act.example.action);
+    o.composer.setText(act.example.text);
+  }
+  if (act.type === "key") {
+    highlight(o.id, o.composer.card?.action ?? null);
+    o.composer.onKeyDown(ENTER);
+  }
+  if (act.type === "edit") o.composer.card?.props.set(act.fields);
   if (act.type === "pick") {
     const choice = candidate(o, act.field, act.label);
     if (choice) o.composer.pick(act.field, choice);
@@ -133,7 +147,7 @@ function perform(act: Act, o: Options, typed: RefObject<string>): void {
   if (act.type === "approve") approveButton(o, act.item)?.click();
 }
 
-export type Loop = { round: number; ending: boolean; end: () => void };
+export type Loop = { round: number; steps: SceneStep[]; ending: boolean; end: () => void };
 
 export const FADE_OUT_MS = 200;
 
@@ -144,13 +158,15 @@ export function useLoop(id: SceneId): Loop {
     if (!ending) return;
     const timer = setTimeout(() => {
       setEnding(false);
-      if (!scenes.stopped[id]) setRound((n) => n + 1);
+      if (scenes.stopped[id]) return;
+      highlight(id, null);
+      setRound((n) => n + 1);
     }, FADE_OUT_MS);
     return () => {
       clearTimeout(timer);
     };
   }, [ending, id]);
-  return { round, ending, end: () => { setEnding(true); } };
+  return { round, steps: sceneAt(id, round), ending, end: () => { setEnding(true); } };
 }
 
 export function useScene(o: Options): { stopped: boolean; stop: () => void } {
