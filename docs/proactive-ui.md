@@ -6,12 +6,12 @@ Use this instruction when designing an action or prompting an agent that prepare
 > Identify the most likely task and the next decision the person will need to make.
 > Show the control that helps them make that decision as soon as the task is clear.
 > Prepare one editable draft using their edits first, their explicit words second, and the available context third.
-> [Float the draft](design-system.md#composer) over the feed or conversation and keep the actions visible as its contents scroll.
-> Use a [layered shadow](design-system.md#corners-and-depth) that is strongest at the card edge and fades quickly.
-> Group related fields with spacing and use [inset dividers](design-system.md#inset-dividers) aligned with the content margins when a line helps separate them.
-> Use [14px text](design-system.md#typography-and-spacing) for the message and the values people need to read or edit.
+> [Float the draft](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#composer) over the feed or conversation and keep the actions visible as its contents scroll.
+> Use a [layered shadow](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#corners-and-depth) that is strongest at the card edge and fades quickly.
+> Group related fields with spacing and use [inset dividers](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#inset-dividers) aligned with the content margins when a line helps separate them.
+> Use [14px text](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#typography-and-spacing) for the message and the values people need to read or edit.
 > Keep labels, metadata and shortcuts smaller.
-> [Right-align card actions](design-system.md#right-aligned-card-actions) with the primary action last and Dismiss on the left.
+> [Right-align card actions](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#right-aligned-card-actions) with the primary action last and Dismiss on the left.
 > On narrow cards, place the primary action below the other two buttons.
 > Infer a concise title or summary from the topic, activity, and people they named.
 > When several values are plausible, choose the best supported option the app supplied and mark it as suggested.

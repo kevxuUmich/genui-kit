@@ -24,7 +24,6 @@ const homeOf = (page: Page) => page.getByRole("region", { name: "An agent home" 
 const chatBox = (page: Page) => page.locator("#chat textarea[aria-label='Message the assistant']");
 const homeBox = (page: Page) => page.locator("#home textarea[aria-label='Ask the agent']");
 const LAPTOP = { width: 1440, height: 900 };
-const toCentre = (opening: Locator) => opening.evaluate((element) => { element.scrollIntoView({ block: "center" }); });
 
 async function typing(box: Locator, text: string): Promise<string> {
   const value = await box.inputValue();
@@ -94,7 +93,7 @@ test("chat moves from email through the quick actions and updates each preview",
   await page.setViewportSize(LAPTOP);
   await page.goto("/#chat");
   const chat = chatOf(page);
-  await toCentre(chat.locator(".dock"));
+  await expect(chat.locator(".dock")).toBeInViewport({ ratio: 1 });
   await watchEnding(page, ".app.chat");
   await expect(chat.locator(".pill[data-ghost]")).toContainText("Send an email", { timeout: 6000 });
   const mail = chat.getByRole("region", { name: "Send an email" });
@@ -128,7 +127,7 @@ test("home approves the move, posts the message and rotates to Calculator", asyn
   await page.setViewportSize(LAPTOP);
   await page.goto("/");
   const home = homeOf(page);
-  await toCentre(home.locator('[data-item="move"]'));
+  await expect(home.locator(".composer")).toBeInViewport({ ratio: 1 });
   await watchEnding(page, ".app.home");
   const done = home.getByRole("list", { name: "Done today" });
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
@@ -148,7 +147,7 @@ test("the pause control holds both scenes and plays them again, and a reload kee
   await page.setViewportSize({ width: 1440, height: 1400 });
   await page.goto("/");
   const toChat = () => page.getByRole("link", { name: "Chat Assistant" }).click();
-  await toCentre(homeOf(page).locator('[data-item="move"]'));
+  await expect(homeOf(page).locator(".composer")).toBeInViewport({ ratio: 1 });
   await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 12_000 });
   await toChat();
   await expect(chatBox(page)).toHaveValue(/^e/u, { timeout: 8000 });
@@ -189,7 +188,7 @@ test("a suggestion stops its scene and drives the card", async ({ page }) => {
   await page.setViewportSize(LAPTOP);
   await page.goto("/");
   const home = homeOf(page);
-  await toCentre(home.locator('[data-item="move"]'));
+  await expect(home.locator(".composer")).toBeInViewport({ ratio: 1 });
   await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 8000 });
   await home.getByRole("button", { name: "Examples" }).click();
   await home.getByRole("button", { name: "out dec 21 through jan 1" }).click();

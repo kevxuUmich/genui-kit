@@ -359,7 +359,7 @@ Enter starts it at once, on the text as sent.
 It runs on the server, in three steps:
 
 1. **Code parses** the action's `parsed` fields with `parse(text, { now, timeZone, locale })`.
-An optional [draft](proactive-ui.md) supplies editable defaults for unfilled fields.
+An optional [draft](https://github.com/kevxuUmich/genui-kit/blob/main/docs/proactive-ui.md) supplies editable defaults for unfilled fields.
 The composer can show this proposal locally before the server answers.
 2. **The writer** makes two calls in parallel: a short one that returns the words naming each `entity` field (`to: "dana"`, `attachment: "q3 deck"`), and one that writes each `text` field.
 When the draft offers alternatives, the text call also selects one label from the supplied choices.
@@ -569,12 +569,12 @@ What this design states as a rule is a check, so it holds without anyone remembe
 - `fields` and `context` are typed as JSON values, and a test round-trips every demo card's props through JSON.
 - A test holds that a field the person set survives every later step of the fill.
 - A browser test drives each card from the keyboard and checks that the same fields change as with the pointer.
-- A test over the built demo fails if a product's name appears on it.
+- A browser test checks that generic tools keep product names out of the built assets and page text.
 - The import fence around each folder in `demo/cards`.
 
 ## The demo page
 
-See the [design system](design-system.md) for visual tokens, interaction states and examples of each card.
+See the [design system](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md) for visual tokens, interaction states and examples of each card.
 
 Agent Home opens first.
 The header switches between Agent Home and Chat Assistant in place, preserving each composer, card and history while the page is open.
@@ -672,11 +672,11 @@ The event, in the chat assistant, with the card and the panel showing the same e
 That line gives the action, its probability, the margin and the source, live or offline, and opens into the fill's steps and their timings.
 - The composer, chat messages and main card content use 14px text.
 The workspace base stays at 13px for supporting text and controls.
-The [card footer](design-system.md#right-aligned-card-actions) places Dismiss on the left and the primary action at the far right.
+The [card footer](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#right-aligned-card-actions) places Dismiss on the left and the primary action at the far right.
 - The transparent header progressively blurs content as it scrolls behind the controls.
 Increased contrast and reduced transparency preferences replace the blur with a solid surface.
-- No product's name, logo or colours appear.
-The previews use familiar layouts for mail, team chat, calendars, date ranges and issue boards.
+- Mail, team chat, calendar, leave and issue previews use generic labels and familiar tool icons.
+The payment and trading examples name Venmo and Robinhood and simulate every transaction.
 - Each view starts with a message typed at a recorded human pace once its composer is on screen.
 It then cycles through the other quick actions, highlighting each in the sidebar as the card opens, updates and confirms.
 Playback pauses while the view or browser tab is hidden and returns to the opening scene after the last action.
@@ -809,7 +809,7 @@ These calls were made in it, and were agreed on 2026-12-15:
 3. **A smaller v1**: no model choosing among candidates, no model check of the card, and no action that runs without a confirm.
 4. **Model calls are bindings**, with TypeSafe and Claude as defaults, so an app with its own gateway never imports either SDK.
 5. **Corrections live in the browser**, saved on confirm or send rather than on the pick, for that exact text only.
-6. **The demo page**: the chat assistant and the agent home, at `demo/`, replacing the Next example, with no product names or logos on it.
+6. The **demo page** at `demo/` provides Chat Assistant and Agent Home with simulated tools.
 7. **Thresholds per model**, set from the online eval and a shadow run in the app, before any card is shown to its users.
 8. **Look-alikes are edited by hand**: a drag, a pick or a move is the person's own edit, kept from the fill and carried to the tool.
 9. **What is around an action is its context**, from a binding asked by a query the config computes from the fields, and the A2UI seam covers fields and context.
