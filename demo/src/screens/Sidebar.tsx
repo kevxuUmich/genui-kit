@@ -63,11 +63,10 @@ export function Sidebar({ current, profile, onPick, onSettings, onCollapse, draw
         </details>
       </nav>
       <div className="rail-bottom">
-        <button type="button" onClick={settings}><SymbolIcon name="settings" />Settings</button>
         <button type="button" className="account" onClick={settings} aria-haspopup="dialog">
           <Avatar name={profile} /><span>{profile || "Guest"}</span>
           <small>{profile ? "Demo" : "Sign in"}</small>
-          <SymbolIcon name="more" />
+          <span className="sr">Settings</span><SymbolIcon name="settings" />
         </button>
       </div>
     </div>

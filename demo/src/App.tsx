@@ -1,4 +1,5 @@
-import { useRef, type ReactElement } from "react";
+import { portraitFor } from "./portraits";
+import { useRef, type CSSProperties, type ReactElement } from "react";
 import { PauseControl } from "./scenes/PauseControl";
 import { AgentHome } from "./screens/AgentHome";
 import { ChatAssistant } from "./screens/ChatAssistant";
@@ -29,7 +30,7 @@ export function App({ transport, start }: { transport: DemoTransport; start?: "#
     onCollapse: () => { setRail("collapsed"); },
   };
   return (
-    <div className="workspace" data-rail={rail}>
+    <div className="workspace" data-rail={rail} style={{ "--self-portrait": `url("${portraitFor(preferences.profile)}")` } as CSSProperties}>
       <aside className="desktop-nav" aria-label="Workspace navigation"><Sidebar {...navigation} /></aside>
       <dialog className="drawer" ref={drawer} aria-label="Workspace navigation" onClick={(event) => {
         if (event.target === event.currentTarget) drawer.current?.close();

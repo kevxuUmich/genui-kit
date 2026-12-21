@@ -1,3 +1,4 @@
+import type { FillLine } from "genui-kit";
 import { expect, test } from "vitest";
 import { localRoute } from "../local-route";
 import recordings from "./recordings.json" with { type: "json" };
@@ -17,8 +18,11 @@ async function decisionOf(route: Route, text: string): Promise<{ action: string;
 
 async function filled(route: Route, text: string, action: string): Promise<Record<string, unknown>> {
   const response = await post(route, { op: "fill", text, action, timeZone: ZONE });
-  const lines = (await response.text()).trim().split("\n").map((raw) => JSON.parse(raw) as { step: string; fields?: Record<string, unknown> });
-  return Object.assign({}, ...lines.map((item) => item.fields ?? {})) as Record<string, unknown>;
+  const lines = (await response.text()).trim().split("\n").map((raw) => JSON.parse(raw) as FillLine);
+  return Object.assign({}, ...lines.map((item) => {
+    if (item.step === "lookup" && item.value) return { [item.field]: item.value };
+    return "fields" in item ? item.fields : {};
+  })) as Record<string, unknown>;
 }
 
 test("a recording answers its own text only, and a replay on another day reads friday as the coming one", async () => {
@@ -39,6 +43,13 @@ test("a text a scene pauses on before its message is whole is decided from its r
   const steps = (await response.text()).trim().split("\n").map((raw) => (JSON.parse(raw) as { step: string }).step);
   expect(steps).not.toContain("entities");
   expect(steps).not.toContain("texts");
+});
+
+test("a blank post opens #demo and an explicit channel takes precedence", async () => {
+  const route = localRoute();
+  for (const [text, id] of [["post a message", "demo"], ["post a message in #demo", "demo"], ["post a message in #eng", "eng"]] as const) {
+    expect(await filled(route, text, "post_message")).toMatchObject({ channel: { id } });
+  }
 });
 
 test("the route answers a channel's context for the message card, by the route's clock", async () => {

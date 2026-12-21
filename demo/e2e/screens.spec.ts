@@ -22,6 +22,33 @@ async function opened(page: Page): Promise<void> {
   await expect(panelCard(page)).toBeVisible();
 }
 
+test("generated text reveals in place, while focusing or reducing motion shows the full draft", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#chat");
+  await page.evaluate(() => {
+    document.addEventListener("animationstart", (event) => {
+      if (event.target instanceof HTMLTextAreaElement && event.animationName === "reveal-value") {
+        event.target.dataset.revealed = "true";
+      }
+    });
+  });
+  await opened(page);
+  const body = card(page).getByLabel("Message body");
+  const preview = panelCard(page).getByLabel("Message body");
+  await expect(body).toHaveValue(/Hi Dana/u);
+  await expect(body).toHaveAttribute("data-revealed", "true");
+  await expect(preview).toHaveAttribute("data-revealed", "true");
+  await body.focus();
+  await expect(body).toHaveCSS("mask-image", "none");
+  await body.fill("Edited draft");
+  await body.blur();
+  await expect(body).toHaveCSS("animation-name", "none");
+  await expect(preview).toHaveValue("Edited draft");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(preview).toHaveCSS("mask-image", "none");
+  await expect(card(page).locator(".mail-row").first()).toHaveCSS("transition-delay", "0s");
+});
+
 for (const [width, height] of [[1440, 800], [320, 568]] as const) {
   for (const screen of ["home", "chat"]) {
     test(`drafts float over the ${screen} content at ${String(width)}px`, async ({ page }) => {

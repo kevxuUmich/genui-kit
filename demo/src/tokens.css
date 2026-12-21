@@ -1,4 +1,5 @@
 @import "./fonts.css";
+@import "./portraits/index.css";
 
 :root {
   color-scheme: light dark;

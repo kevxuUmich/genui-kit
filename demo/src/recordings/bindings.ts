@@ -37,6 +37,10 @@ export function recordedWriter(from: Recordings): Writer {
   return {
     entities: (input) => {
       const recorded = answerFor(input)?.entities;
+      if (!recorded && input.action.id === "post_message") {
+        const channel = input.text.match(/(?:^|\s)#([\w-]+)/u)?.[1] ?? (normalise(input.text) === "post a message" ? "demo" : null);
+        return Promise.resolve(channel ? { channel: [channel] } : null);
+      }
       if (recorded || input.action.id !== "create_event") return Promise.resolve(recorded ?? null);
       const guests = namedGuests(input.text);
       return Promise.resolve(guests.length ? { guests } : null);

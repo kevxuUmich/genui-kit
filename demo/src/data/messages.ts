@@ -13,6 +13,13 @@ const ROOMS: Record<string, Room> = {
       { author: "Priya Shah", text: "The launch checklist is down to two open items, both mine.", minutesAgo: 38 },
     ],
   },
+  demo: {
+    members: 6,
+    recent: [
+      { author: "Maya Chen", text: "The new onboarding flow is ready to try in the sandbox.", minutesAgo: 45 },
+      { author: "Sam Rivera", text: "I’ll walk through it at 2. Drop questions here before the demo.", minutesAgo: 12 },
+    ],
+  },
   design: {
     members: 7,
     recent: [

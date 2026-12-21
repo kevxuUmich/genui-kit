@@ -58,7 +58,7 @@ export function PriorityIcon({ level }: { level: string | null }): ReactElement 
 
 export function Avatar({ name }: { name: string }): ReactElement {
   return (
-    <span className="is-avatar" data-tone={toneOf(name)} aria-hidden="true">
+    <span className="is-avatar" data-portrait={name} data-tone={toneOf(name)} aria-hidden="true">
       {initials(name)}
     </span>
   );

@@ -1,10 +1,10 @@
 import type { ReactElement, RefObject } from "react";
+import { portraitFor } from "../portraits";
 import { SymbolIcon } from "./Symbol";
 import type { Profile } from "./use-workspace";
 
 export function Avatar({ name }: { name: Profile["profile"] }): ReactElement {
-  const initials = name.split(/\s+/u).slice(0, 2).map((word) => Array.from(word)[0]).join("").toUpperCase();
-  return <span className="avatar" aria-hidden="true">{initials || <SymbolIcon name="profile" />}</span>;
+  return <img className="avatar" src={portraitFor(name)} alt="" aria-hidden="true" title={name || "Guest"} draggable={false} />;
 }
 
 export function Settings({ dialog, profile, setProfile, theme, setTheme }: Profile & { dialog: RefObject<HTMLDialogElement | null> }): ReactElement {
