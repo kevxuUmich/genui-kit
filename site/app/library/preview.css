@@ -12,7 +12,8 @@ html[data-preview] body { display: block; min-height: 0; }
 }
 .sample[data-part="suggestions"], .sample[data-part="composer"] { min-height: 340px; }
 .sample .panel, .mini-content .panel { contain: none; border-left: 0; }
-.sample .side, .mini-content .side { display: block; position: static; width: min(100%, 316px); margin-inline: auto; }
+.sample .side, .mini-content .side { display: block; position: static; width: min(100%, 362px); margin-inline: auto; }
+.sample .activity, .mini-content .activity { grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(7, auto); }
 .sample .feed { margin: 0; }
 .sample .agent-mark:not(.rail *, .agent-id *) { width: 80px; height: 80px; }
 .sample .cluster, .mini-content .cluster {
@@ -79,8 +80,10 @@ html:has(.catalog) body { background: light-dark(#f9f9f9,#191919); }
   zoom: .56;
   text-align: left;
 }
-[data-name=chips] .frame > :not(.frame-pick), [data-name=chips] .frame .frame-pick ~ .frame-pick { display: none; }
-[data-name=chips] .mini .frame > .frame-pick { border: 0; }
+[data-name=chips] .frame > :not(.frame-content),
+[data-name=chips] .frame-content > :not(.frame-pick),
+[data-name=chips] .frame-pick ~ .frame-pick { display: none; }
+[data-name=chips] .mini .frame-pick { border: 0; }
 [data-name=chips] .mini .frame { text-align: left; zoom: .8; }
 [data-name=pills] .gk > :not(.gk-sugg),
 [data-name=decision-line] .gk > :not(.gk-line),
@@ -99,7 +102,7 @@ html:has(.catalog) body { background: light-dark(#f9f9f9,#191919); }
 .corners i { width: 42px; height: 42px; margin: 5px; background: var(--ink); }
 [data-name=elevation] .corners i { background: var(--surface); box-shadow: 0 2px 5px var(--shade-2); }
 [data-name=elevation] .corners i:nth-child(2) { box-shadow: 0 4px 10px var(--shade-2); }
-[data-name=elevation] .corners i:last-child { box-shadow: 0 8px 18px var(--shade-2); }
+[data-name=elevation] .corners i:last-child { box-shadow: var(--shadow-floating); }
 .curve circle { fill: var(--team-chat); }
 [data-inspected] { outline: 2px solid var(--team-chat); outline-offset: 1px; }
 .inspect-label { position: fixed; z-index: 100; padding: 3px 10px; color: var(--bg); background: var(--ink); border-radius: 4px; text-decoration: none; }

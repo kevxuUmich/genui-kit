@@ -2,7 +2,7 @@ import { useState } from "react";
 import tokens from "../../../demo/src/tokens.css?raw";
 
 const keys = [...new Set([...tokens.matchAll(/^\s*(--[\w-]+):/gmu)].map((match) => match[1] ?? ""))];
-export const colors = keys.filter((name) => !/^--(?:radius-|shade|ease|sans|mono)/u.test(name));
+export const colors = keys.filter((name) => !/^--(?:radius-|shade|shadow-|ease|sans|mono)/u.test(name));
 const radius = keys.filter((name) => name.startsWith("--radius-"));
 
 function Motion() {
@@ -21,7 +21,9 @@ export function Foundation({ id }: { id: string }) {
   </div>;
   if (id === "motion") return <div className="specimens"><Motion /></div>;
   if (id === "elevation") return <div className="specimens surfaces">
-    {keys.filter((name) => name.startsWith("--shade")).map((name) => <div key={name}><i style={{ boxShadow: `0 4px 14px var(${name})` }} /><code>{name}</code></div>)}
+    {keys.filter((name) => /^--(?:shade|shadow-)/u.test(name)).map((name) => <div key={name}>
+      <i style={{ boxShadow: name.startsWith("--shadow-") ? `var(${name})` : `0 4px 14px var(${name})` }} /><code>{name}</code>
+    </div>)}
   </div>;
   if (id === "rounding") return <div className="specimens surfaces">
     {radius.map((name) => <div key={name}><i style={{ borderRadius: `var(${name})` }} /><code>{name}</code></div>)}

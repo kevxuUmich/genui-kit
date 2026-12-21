@@ -35,7 +35,7 @@ export type Played = {
   onTake: ((text: string) => void) | undefined;
 };
 
-function useScreen(base: DemoTransport, on: Handlers, corrections?: CorrectionStore): { composer: Composer; path: Path } {
+export function useScreen(base: DemoTransport, on: Handlers, corrections?: CorrectionStore): { composer: Composer; path: Path } {
   const [transport] = useState(() => watched(base, (ran) => { on.ran(ran); }));
   const composer = useComposer({ config, transport, who: WHO, ...(corrections && { corrections }), onSend: (text, attached) => { on.sent(text, attached); } });
   const path = useSyncExternalStore(transport.subscribe, transport.path, (): Path => "local");

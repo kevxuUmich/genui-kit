@@ -72,7 +72,10 @@ const cardInfo = {
   event: ["Event", ".ev", "Compare guest availability, move the meeting and check the selected time."],
   "time-off": ["Time off", ".to", "Adjust both ends of a leave request and check the team calendar for overlapping dates."],
   issue: ["Issue", ".is", "Edit the issue title, description, assignee, priority and status in one place."],
-} as const;
+  calculator: ["Calculator", ".calc", "Edit an arithmetic expression and check the result."],
+  venmo: ["Venmo", ".venmo", "Review the recipient, amount and note for a simulated payment."],
+  robinhood: ["Robinhood", ".rh", "Check the stock, quantity and order direction before confirming a simulated trade."],
+} as const satisfies Record<typeof cards[number], readonly [string, string, string]>;
 
 const lookAlikes = cards.map((id) => {
   const [title, selector, purpose] = cardInfo[id];

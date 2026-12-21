@@ -77,7 +77,7 @@ function Activity({ count }: { count: number }): ReactElement {
           onPointerEnter={() => { select(i); }} />
       ))}
       {selected !== null ? (
-        <span id={tip} role="tooltip" style={{ top: (index % 7) * 14 - 6, left: `${String(offset)}%`, transform: `translate(-${String(offset)}%, -100%)` }}>
+        <span id={tip} role="tooltip" style={{ top: `calc(${String(index % 7)} * (100% + 2px) / 7 - 6px)`, left: `${String(offset)}%`, transform: `translate(-${String(offset)}%, -100%)` }}>
           {activityDate.format(date)} · {tasks} {tasks === 1 ? "task" : "tasks"} completed
         </span>
       ) : null}

@@ -7,6 +7,7 @@ test("the gallery links every part to a built page with its own preview", async 
   await page.goto("/design-system");
   const gallery = page.frameLocator('iframe[title="Design system preview"]');
   await expect(gallery.locator(".tile > a")).toHaveCount(library.length);
+  await expect(gallery.locator("[data-name=chips] .frame-chip").first()).toBeVisible();
   const urls = await gallery.locator(".tile > a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(urls).toEqual(library.map(pageUrl));
   for (const item of library) {
@@ -14,6 +15,16 @@ test("the gallery links every part to a built page with its own preview", async 
     expect(files.has(`preview/${item.id}/index.html`)).toBe(true);
   }
   await expect.poll(async () => page.locator("iframe").evaluate((frame) => frame.getBoundingClientRect().height)).toBeGreaterThan(1000);
+});
+
+test("the details preview fits every activity column on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/preview/details");
+  const days = page.locator(".activity i");
+  await expect(days.first()).toBeInViewport({ ratio: 1 });
+  await expect(days.last()).toBeInViewport({ ratio: 1 });
+  await days.last().hover();
+  await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
 });
 
 test("a mail preview uses the screenshot states, accepts edits and switches to the panel", async ({ page }) => {
