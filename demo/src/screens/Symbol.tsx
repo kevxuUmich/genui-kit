@@ -22,10 +22,11 @@ export function SymbolIcon({ name }: { name: keyof typeof icons }): ReactElement
 
 export function Mark(): ReactElement {
   return (
-    <svg className="brand-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M1 7q0-6 6-6h4v10H1zM13 13h10v4q0 6-6 6h-4Z" />
-      <circle cx="18" cy="6" r="5" />
-      <circle cx="6" cy="18" r="5" />
+    <svg className="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="2" width="9" height="9" rx="1.5" />
+      <circle cx="18" cy="6.5" r="5" />
+      <path d="M6 12 12 22.5H0Z" />
+      <path d="M13 23v-3a7 7 0 0 1 7-7h3v3a7 7 0 0 1-7 7Z" />
     </svg>
   );
 }

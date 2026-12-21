@@ -4,6 +4,7 @@ import { useNotebookLayout } from "fumadocs-ui/layouts/notebook";
 import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
+import { Mark } from "../../../demo/src/screens/Symbol";
 import { AREAS, PACKAGE, REPO } from "@/lib/site";
 
 export function Areas({ className }: { className: string }) {
@@ -36,11 +37,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
     <header id="nd-nav" className="sticky top-0 z-30 flex items-center border-b bg-fd-background px-4 md:px-5">
       {children}
       <Link to="/" className="brand" aria-label={`${PACKAGE} home`}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M2 6.5 11 2a2.2 2.2 0 0 1 2 0l9 4.5-10 5z" />
-          <path d="M2 9.4 12 14.4 22 9.4v4.1l-10 5-10-5z" opacity=".74" />
-          <path d="m2 16.4 10 5 10-5v2.1L13 23a2.2 2.2 0 0 1-2 0l-9-4.5z" opacity=".5" />
-        </svg>
+        <Mark />
       </Link>
       <Areas className="ml-7 hidden items-center gap-6 md:flex" />
       <div className="ml-auto flex items-center gap-1">

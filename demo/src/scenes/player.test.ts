@@ -74,6 +74,9 @@ test.each(["chat", "home"] as const)("%s plays every quick action once before re
     expect(beats.some(({ act }) => act.type === "confirm")).toBe(true);
     if (!round) return id === "chat" ? "send_email" : "post_message";
     const selection = beats.map(({ act }) => act).find((act) => act.type === "select");
+    const typing = beats.filter(({ act }) => act.type === "char");
+    expect(typing.map(({ act }) => act.type === "char" ? act.text : "").join("")).toBe(selection?.example.text);
+    expect(typing.at(-1)?.at).toBeGreaterThan(typing[0]?.at ?? 0);
     return selection?.example.action;
   });
   expect(actions.slice(1, 4)).toEqual(["calculate", "send_money", "trade_stocks"]);

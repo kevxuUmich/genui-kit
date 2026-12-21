@@ -25,9 +25,9 @@ export function timeline(steps: SceneStep[], pace: Pace): Beat[] {
   let at = 0;
   for (const step of steps) {
     if (step.type === "type") {
-      const gaps = gapsFor(step.text, pace);
+      const gaps = step.pace === "quick" ? null : gapsFor(step.text, pace);
       characters(step.text).forEach((char, i) => {
-        at += gaps[i] ?? 0;
+        at += gaps ? gaps[i] ?? 0 : char === " " ? 82 : 42;
         beats.push({ at, act: { type: "char", text: char } });
       });
       continue;
