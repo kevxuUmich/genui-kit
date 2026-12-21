@@ -1,3 +1,5 @@
+@import "./generation.css";
+
 .gk {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -58,12 +60,6 @@
   box-shadow: 0 6px 16px -6px var(--shade-2);
 }
 
-.home .send {
-  background: linear-gradient(140deg, oklch(0.64 0.16 243), oklch(0.67 0.2 345) 64%, oklch(0.76 0.16 65));
-  border: 2px solid var(--surface);
-  color: white;
-}
-
 .hint {
   padding: 18px 8px 2px 16px;
   margin-top: -26px;
@@ -113,9 +109,9 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  color: var(--bg);
+  color: #222;
   cursor: pointer;
-  background: var(--ink);
+  background: linear-gradient(140deg in oklab, #f5ebd9, #f2d4db 31%, #ebbdde 50%, #ccbae3 65%, #8cbff0 82%, #78b0ff);
   border: 0;
   border-radius: 50%;
   transition: transform 150ms var(--ease);

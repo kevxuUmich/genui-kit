@@ -72,7 +72,7 @@ export function People({ people, labelledBy, editable, addresses, onRemove, onEm
     <ul className="mail-people" aria-labelledby={labelledBy}>
       {people.map((person) => (
         <li key={person.id} className="mail-person" title={person.detail}>
-          <span className="mail-avatar" data-tone={toneOf(person.label)} aria-hidden="true">{initials(person.label)}</span>
+          <span className="mail-avatar" data-portrait={person.label} data-tone={toneOf(person.label)} aria-hidden="true">{initials(person.label)}</span>
           <span className="mail-identity">
             <span className="mail-name">{person.label}</span>
             {addresses ? <span className="mail-address">{person.detail}</span> : null}

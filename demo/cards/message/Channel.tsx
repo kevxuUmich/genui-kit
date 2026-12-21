@@ -2,13 +2,14 @@ import type { ReactElement } from "react";
 import { contextFor, dayOf, timeOf } from "./logic";
 import { Avatar, Head, NewPost, type MessageProps } from "./parts";
 
-export function Channel({ fields, context, set, mode }: MessageProps): ReactElement {
+export function Channel(props: MessageProps): ReactElement {
+  const { fields, context, set, mode } = props;
   const around = contextFor(fields, context);
   const recent = around?.recent ?? [];
   const first = recent[0];
   return (
     <div className="msg" data-size="panel">
-      <Head fields={fields} context={around} />
+      <Head {...props} />
       <div className="msg-scroll">
         {first ? <p className="msg-day">{dayOf(first.at)}</p> : null}
         <ol className="msg-posts">

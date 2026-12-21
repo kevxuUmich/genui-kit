@@ -176,7 +176,7 @@ export function Head({ edit, fields, set, mode }: { edit: Edit } & Pick<EventPro
         <Guests />
         {lanes.map((person) => (
           <span key={person.id} className="ev-person">
-            <span className="ev-avatar" data-tone={tone(person)} aria-hidden="true">{person.id === YOU ? "Y" : initials(person.label)}</span>
+            <span className="ev-avatar" data-portrait={person.id === YOU ? "You" : person.label} data-tone={tone(person)} aria-hidden="true">{person.id === YOU ? "Y" : initials(person.label)}</span>
             {person.id === YOU ? "You" : person.label}
           </span>
         ))}

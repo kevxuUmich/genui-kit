@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 test("the switch stays centered in the viewport and clear of the toolbar controls", async ({ page }) => {
@@ -89,15 +90,69 @@ test("quick actions reopen dismissed previews and keep edits when switching tool
   await expect(draft.getByRole("button", { name: "Review" })).toBeVisible();
 });
 
+test("switching to #demo keeps the draft and records the selected channel", async ({ page }) => {
+  await page.goto("/#chat");
+  await page.getByRole("navigation", { name: "Sidebar" }).getByRole("button", { name: "Post a message" }).click();
+  const card = page.getByRole("region", { name: "Post a message" });
+  await card.getByRole("button", { name: "Review" }).click();
+  await card.getByLabel("Message #team").fill("The walkthrough is ready.");
+  await card.getByRole("combobox", { name: "Channel" }).selectOption("demo");
+  const panel = page.getByRole("complementary", { name: "Preview" });
+  await expect(panel.getByLabel("Message #demo")).toHaveValue("The walkthrough is ready.");
+  await expect(panel).toContainText("6 members");
+  await expect(panel).toContainText("sandbox");
+  const portraits = await panel.locator("[data-portrait]").evaluateAll((nodes) =>
+    nodes.map((node) => getComputedStyle(node, "::after").backgroundImage));
+  expect(new Set(portraits).size).toBe(3);
+  expect(portraits).not.toContain("none");
+  await card.getByRole("button", { name: "Post a message", exact: true }).click();
+  await expect(page.locator(".rec:visible")).toContainText("Channel: #demo");
+});
+
+function decodedPhoto(locator: Locator): Promise<string> {
+  return locator.evaluate(async (img) => {
+    if (!(img instanceof HTMLImageElement)) throw new Error("Missing portrait image");
+    await img.decode();
+    return img.src;
+  });
+}
+
+test("short payment names match the distinct photos shown in chat", async ({ page }) => {
+  await page.goto("/#chat");
+  const sidebar = page.getByRole("navigation", { name: "Sidebar" });
+  await sidebar.getByRole("button", { name: "Post a message" }).click();
+  await page.getByRole("button", { name: "Review" }).click();
+  const authors = page.locator(".pv .msg-post:not(.msg-new) [data-portrait]");
+  await expect(authors).toHaveCount(3);
+  const images = await authors.evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el, "::after").backgroundImage));
+  await sidebar.getByRole("button", { name: "Send money" }).click();
+  const recipient = page.locator(".slot").getByLabel("Recipient");
+  await expect(recipient).toHaveValue("Alex");
+  const avatar = page.locator(".slot .venmo-to img");
+  const photos = [await decodedPhoto(avatar)];
+  for (const [i, name] of ["Maya", "@sam.rivera", "Priya"].entries()) {
+    await recipient.fill(name);
+    const src = await decodedPhoto(avatar);
+    expect(images[i]).toContain(src);
+    photos.push(src);
+  }
+  expect(new Set(photos).size).toBe(4);
+});
+
 test("a demo profile and appearance persist locally and sign out returns to guest", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   const surface = page.locator(".dc .frame").first();
   const lightShadow = await surface.evaluate((node) => getComputedStyle(node).boxShadow);
-  await page.getByRole("button", { name: "Guest Sign in" }).click();
+  const account = page.getByRole("button", { name: "Guest Sign in Settings" });
+  await expect(page.locator(".rail-bottom:visible button")).toHaveCount(1);
+  const guest = await decodedPhoto(account.locator("img"));
+  await account.click();
   const settings = page.getByRole("dialog", { name: "Settings" });
   await settings.getByLabel("Display name").fill("Avery Chen");
   await settings.getByRole("button", { name: "Sign in" }).click();
+  const photo = await decodedPhoto(settings.locator("img"));
+  expect(photo).not.toBe(guest);
   await settings.getByLabel("Appearance").selectOption("Dark");
   await page.keyboard.press("Escape");
   await expect(settings).toBeHidden();
@@ -105,7 +160,13 @@ test("a demo profile and appearance persist locally and sign out returns to gues
   await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening), Avery$/u })).toBeVisible();
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   await expect(surface).not.toHaveCSS("box-shadow", lightShadow);
-  await page.getByRole("button", { name: "Settings" }).click();
+  const signedIn = page.getByRole("button", { name: "Avery Chen Demo Settings" });
+  await expect(signedIn.locator("img")).toHaveJSProperty("src", photo);
+  await page.getByRole("navigation", { name: "Sidebar" }).getByRole("button", { name: "Post a message" }).click();
+  const you = page.locator('.slot [data-portrait="You"]:visible');
+  await expect(you).toBeVisible();
+  expect(await you.evaluate((el) => getComputedStyle(el, "::after").backgroundImage)).toContain(photo);
+  await signedIn.click();
   await settings.getByRole("button", { name: "Sign out" }).click();
   await settings.getByRole("button", { name: "Close settings" }).click();
   await expect(page.getByRole("button", { name: "Guest Sign in" })).toBeVisible();

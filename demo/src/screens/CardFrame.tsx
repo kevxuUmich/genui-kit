@@ -34,8 +34,10 @@ export function CardFrame({ view, composer, size, quiet = false }: FrameProps): 
   return (
     <Frame className="frame" data-size={size} role={size === "card" ? undefined : "group"} aria-label={view.label}>
       <FrameHeading action={view.action} title={view.label} filling={view.filling} account={view.account?.label} />
-      <div className="frame-content" key={view.action}>
-        <div className="frame-body">
+      <div className="frame-content" key={view.action} data-filling={view.filling ? "" : undefined}>
+        <div className="frame-body" onFocusCapture={({ target }) => {
+          if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.dataset.touched = "";
+        }}>
           {lookAlike ? (
             <lookAlike.Card {...view.props} set={set} size={size} />
           ) : (
@@ -92,7 +94,7 @@ function PickGroup({ action, pick, composer }: { action: string; pick: OpenPick;
       <div className="frame-chips">
         {pick.candidates.map((candidate) => (
           <button key={candidate.id} type="button" className="frame-chip frame-option" onClick={() => { composer.pick(pick.field, candidate, pick.query); }}>
-            {contact ? <span className="frame-avatar" aria-hidden="true">{initials(candidate.label)}</span> : null}
+            {contact ? <span className="frame-avatar" data-portrait={candidate.label} aria-hidden="true">{initials(candidate.label)}</span> : null}
             <span>{candidate.label} <small>{candidate.detail}</small></span>
           </button>
         ))}

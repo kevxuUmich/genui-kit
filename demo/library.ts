@@ -50,7 +50,7 @@ const primitives = [
   part("primitives", "buttons", "Buttons", "Use a solid button for confirmation, an outline for an alternative and a quiet button for dismissal.", "src/screens/frame-actions.css", "", ".btn", ["screens/frame-actions", "sidebar"], ["enabled", "disabled"]),
   part("primitives", "pills", "Pills", "A suggestion offers one action to accept or two interpretations to choose between.", screen("Composer"), "Slot", ".pill", ["screens/composer"], ["ghost", "choose"]),
   part("primitives", "chips", "Chips", "Chips resolve a field when a name points to several people. Choose a candidate to see the draft update.", screen("CardFrame"), "CardFrame", ".frame-chip", ["screens/card-frame"]),
-  part("primitives", "avatars", "Avatars", "An avatar shows a profile initial or the guest symbol when no name is set.", screen("Settings"), "Avatar", ".avatar", ["sidebar"], ["guest", "profile"]),
+  part("primitives", "avatars", "Avatars", "The same local portrait follows the demo account from the sidebar to its messages and calendar events.", screen("Settings"), "Avatar", ".avatar", ["sidebar"], ["guest", "profile"]),
 ];
 
 const components = [

@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 import { dollars, type PaymentFields } from "./logic";
 import "./card.css";
 
-export function Card({ fields, mode, size, set }: LookAlikeProps<PaymentFields, null>): ReactElement {
+export function Card({ fields, mode, size, set, portrait }: LookAlikeProps<PaymentFields, null> & { portrait?: string | undefined }): ReactElement {
   const [draft, edit] = useState<string | null>(null);
   const recipient = typeof fields.recipient === "string" ? fields.recipient : "";
   const note = typeof fields.note === "string" ? fields.note : "";
@@ -14,7 +14,7 @@ export function Card({ fields, mode, size, set }: LookAlikeProps<PaymentFields, 
     <div className="venmo" data-size={size}>
       <div className="venmo-head"><strong>venmo</strong><span>Simulated payment</span></div>
       <label className="venmo-to">
-        <span aria-hidden="true">{recipient.trim().replace(/^@/u, "").slice(0, 1).toUpperCase() || "@"}</span>
+        {portrait ? <img src={portrait} alt="" /> : <span aria-hidden="true">{recipient.trim().replace(/^@/u, "").slice(0, 1).toUpperCase() || "@"}</span>}
         <textarea rows={1} aria-label="Recipient" placeholder="Name or @username" readOnly={locked} value={recipient} maxLength={60}
           onChange={(event) => { set({ recipient: event.target.value.replaceAll("\n", " ") }); }} />
       </label>

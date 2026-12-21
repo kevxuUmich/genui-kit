@@ -1,0 +1,27 @@
+[data-portrait] {
+  position: relative;
+}
+
+[data-portrait]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--portrait, none) center / cover;
+  border-radius: inherit;
+}
+
+[data-portrait="You" i] { --portrait: var(--self-portrait, url("./1535713875002-d1d0cf377fde.jpg")); }
+
+[data-portrait="Sam Rivera" i] { --portrait: url("./1507003211169-0a1dd7228f2d.jpg"); }
+
+[data-portrait="Maya Chen" i] { --portrait: url("./1534528741775-53994a69daeb.jpg"); }
+
+[data-portrait="Dana Lee" i] { --portrait: url("./1531123897727-8f129e1688ce.jpg"); }
+
+[data-portrait="Dana Ortiz" i] { --portrait: url("./1494790108377-be9c29b29330.jpg"); }
+
+[data-portrait="Priya Shah" i] { --portrait: url("./1487412720507-e7ab37603c6f.jpg"); }
+
+[data-portrait="Sam Chen" i] { --portrait: url("./1500648767791-00dcc994a43e.jpg"); }
+
+[data-portrait="Alexandra VillanuevaMontgomeryHarrington" i] { --portrait: url("./1524504388940-b1c1722653e1.jpg"); }

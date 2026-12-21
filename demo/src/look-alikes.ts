@@ -3,7 +3,7 @@ import type { LookAlikeProps } from "genui-kit/react";
 import type { ComponentType } from "react";
 import { Card as Calculator } from "../cards/calculator/Card";
 import { describe as describeCalculator } from "../cards/calculator/logic";
-import { Card as Venmo } from "../cards/venmo/Card";
+import { Payment } from "./screens/Payment";
 import { describe as describePayment } from "../cards/venmo/logic";
 import { Card as Robinhood } from "../cards/robinhood/Card";
 import { describe as describeTrade } from "../cards/robinhood/logic";
@@ -13,7 +13,7 @@ import { Card as Issue } from "../cards/issue/Card";
 import { describe as describeIssue } from "../cards/issue/logic";
 import { Mail } from "./screens/Mail";
 import { describe as describeMail } from "../cards/mail/logic";
-import { Card as Message } from "../cards/message/Card";
+import { Message } from "./screens/Message";
 import { describe as describeMessage } from "../cards/message/logic";
 import { Card as TimeOff } from "../cards/time-off/Card";
 import { describe as describeTimeOff } from "../cards/time-off/logic";
@@ -27,7 +27,7 @@ export function lookAlike<F extends JsonObject, C extends JsonValue>(Card: Compo
 
 export const lookAlikes: Record<string, LookAlike> = {
   calculator_evaluate: lookAlike(Calculator, describeCalculator),
-  venmo_pay: lookAlike(Venmo, describePayment),
+  venmo_pay: lookAlike(Payment, describePayment),
   robinhood_order: lookAlike(Robinhood, describeTrade),
   mail_send: lookAlike(Mail, describeMail),
   chat_post_message: lookAlike(Message, describeMessage),

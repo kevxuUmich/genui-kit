@@ -36,6 +36,7 @@
 
 .msg-head {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   gap: 2px 10px;
   align-items: baseline;
@@ -55,6 +56,28 @@
 .msg-channel {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+select.msg-channel {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  margin: -3px -4px;
+  padding: 3px 4px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+select.msg-channel:hover {
+  background: var(--msg-wf);
+}
+
+select.msg-channel:focus-visible {
+  outline: 2px solid var(--msg-accent);
 }
 
 .msg-none {
