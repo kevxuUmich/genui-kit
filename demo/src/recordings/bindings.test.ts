@@ -29,7 +29,7 @@ test("a recording answers its own text only, and a replay on another day reads f
   expect(onTuesday).toMatchObject({ title: TITLE, start: { dateTime: "2026-12-18T12:00", timeZone: ZONE } });
   const onSaturday = await filled(localRoute(() => new Date("2026-12-19T18:00:00Z")), LUNCH, "create_event");
   expect(onSaturday).toMatchObject({ title: TITLE, start: { dateTime: "2026-12-25T12:00", timeZone: ZONE } });
-  expect(await filled(tuesday, `${LUNCH} please`, "create_event")).not.toHaveProperty("title");
+  expect(await filled(tuesday, `${LUNCH} please`, "create_event")).toMatchObject({ title: "Lunch with Sam" });
 });
 
 test("a text a scene pauses on before its message is whole is decided from its recording, and its fill writes nothing", async () => {

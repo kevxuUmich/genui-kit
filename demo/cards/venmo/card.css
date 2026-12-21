@@ -1,0 +1,112 @@
+.venmo {
+  --v-blue: var(--venmo, #0065ae);
+  --v-base: var(--surface, white);
+  --v-ink: var(--ink, #162333);
+  --v-muted: var(--ink-3, #565e67);
+  --v-line: var(--line, #d1d6da);
+  --v-error: var(--warn, #b42318);
+  --v-sans: var(--sans, system-ui);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+  border: 1px solid var(--v-line);
+  border-radius: 14px;
+  background: var(--v-base);
+  color: var(--v-ink);
+  font: 14px/1.5 var(--v-sans);
+}
+
+.venmo-head,
+.venmo-to,
+.venmo-amount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.venmo-head,
+.venmo-foot {
+  justify-content: space-between;
+  color: var(--v-muted);
+  font-size: 12px;
+}
+
+.venmo-head strong {
+  color: var(--v-blue);
+  font: italic 800 23px/1 system-ui;
+  letter-spacing: -0.06em;
+}
+
+.venmo-to {
+  margin-top: 16px;
+}
+
+.venmo-to span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--v-blue);
+  background: color-mix(in srgb, var(--v-blue) 10%, var(--v-base));
+  font-weight: 600;
+}
+
+.venmo :is(input, textarea) {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.venmo textarea {
+  box-sizing: border-box;
+  padding: 7px 2px;
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+
+.venmo :is(input, textarea)::placeholder {
+  color: var(--v-muted);
+}
+
+.venmo :focus-visible {
+  outline: 2px solid var(--v-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.venmo-amount {
+  justify-content: center;
+  gap: 2px;
+  margin: 12px 0;
+  font-weight: 500;
+  font-size: 36px;
+  color: var(--v-blue);
+}
+
+.venmo-amount input {
+  flex: none;
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 84%;
+  height: 54px;
+}
+
+.venmo .venmo-note {
+  border-bottom: 1px solid var(--v-line);
+}
+
+.venmo-foot {
+  margin-top: 12px;
+}
+
+.venmo-error {
+  color: var(--v-error);
+  font-size: 12px;
+}

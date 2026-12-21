@@ -1,10 +1,11 @@
 import { expect, test } from "vitest";
 import { readIssue } from "./issue";
 import { readRange } from "./range";
-import { readTimes } from "./times";
+import { readTiming } from "./times";
 
 const at = (iso: string, timeZone = "America/Los_Angeles") => ({ now: new Date(iso), timeZone, locale: "en-US" });
-const startOf = (text: string, iso: string, timeZone?: string) => readTimes(text, at(iso, timeZone)).start?.dateTime;
+const readTimes = (text: string, ctx: ReturnType<typeof at>) => readTiming(text, ctx).times;
+const startOf = (text: string, iso: string, timeZone?: string) => readTimes(text, at(iso, timeZone))?.start.dateTime;
 const TUESDAY = "2026-12-15T18:00:00Z";
 const inLA = (dateTime: string) => ({ dateTime, timeZone: "America/Los_Angeles" });
 
@@ -46,10 +47,10 @@ test("a time with no date is the next time it comes round", () => {
   expect(startOf("standup at 9:30 for 15 minutes", TUESDAY)).toBe("2026-12-16T09:30");
 });
 
-test("a date with no time starts at noon for a lunch and nine otherwise; no date is nothing", () => {
+test("the parser distinguishes a day from a request that needs a suggested day", () => {
   expect(startOf("lunch with sam friday", TUESDAY)).toBe("2026-12-18T12:00");
   expect(startOf("review with dana friday", TUESDAY)).toBe("2026-12-18T09:00");
-  expect(readTimes("coffee with dana", at(TUESDAY))).toEqual({});
+  expect(readTimes("coffee with dana", at(TUESDAY))).toBeNull();
 });
 
 test("a range across the new year ends in the new year", () => {

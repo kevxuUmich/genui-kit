@@ -4,6 +4,9 @@ export const EXAMPLES = [
   { action: "create_event", tool: "Calendar", text: "lunch with sam friday at noon" },
   { action: "request_time_off", tool: "Time off", text: "out dec 21 through jan 1" },
   { action: "create_issue", tool: "Issue tracker", text: "dana should fix the login redirect, high priority" },
+  { action: "calculate", tool: "Math", text: "calculate 18% of 245" },
+  { action: "send_money", tool: "Venmo", text: "venmo Alex $35 for dinner" },
+  { action: "trade_stocks", tool: "Robinhood", text: "buy $100 of Apple on Robinhood" },
 ] as const;
 
 export type Example = (typeof EXAMPLES)[number];

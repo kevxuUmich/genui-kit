@@ -36,3 +36,14 @@ test("every export the guide names exists where it says", () => {
   expect(rows.length).toBeGreaterThan(5);
   expect(missing).toEqual([]);
 });
+
+test("the design system lives in the docs and links to the demo's actual tokens and cards", () => {
+  const guide = read("docs/design-system.md");
+  expect(read("README.md")).toContain("](docs/design-system.md)");
+  const links = [...guide.matchAll(/\]\(([^)#]+)\)/gu)].map((match) => match[1] ?? "");
+  expect(links.filter((link) => !existsSync(new URL(`docs/${link}`, REPO)))).toEqual([]);
+  for (const kind of kinds()) expect(links).toContain(`../demo/cards/${kind}/Card.tsx`);
+  const tokens = read("demo/src/tokens.css");
+  for (const name of spans(guide).filter((span) => span.startsWith("--"))) expect(tokens).toContain(`${name}:`);
+  expect(existsSync(new URL("demo/design.html", REPO)), "Keep the design system in docs/design-system.md").toBe(false);
+});

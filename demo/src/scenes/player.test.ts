@@ -1,9 +1,10 @@
 import { normalise } from "genui-kit";
 import { expect, test } from "vitest";
 import { recordings } from "../recordings/bindings";
+import { EXAMPLES } from "../screens/phrases";
 import pace from "./pace.json";
 import { advance, characters, end, START, still, STUCK_MS, timeline } from "./player";
-import { CHAT_SCENE, HOME_SCENE, SCENE_MESSAGES, SCENE_TEXTS, type Pace } from "./script";
+import { CHAT_SCENE, HOME_SCENE, sceneAt, SCENE_MESSAGES, SCENE_TEXTS, type Pace } from "./script";
 
 const seeded: Pace = { source: "seeded", recordedAt: null, texts: {} };
 const ab = timeline([{ type: "type", text: "ab" }, { type: "key", key: "Enter" }], { ...seeded, texts: { ab: [0, 140] } });
@@ -64,8 +65,19 @@ test("under reduced motion a scene is its steps up to the last confirm, typed at
   expect(still(HOME_SCENE).map((beat) => beat.act.type)).toEqual(["approve", "type", "key"]);
 });
 
-test("every scene's message has a pace", () => {
-  for (const steps of [CHAT_SCENE, HOME_SCENE]) expect(() => timeline(steps, pace as Pace)).not.toThrow();
+test.each(["chat", "home"] as const)("%s plays every quick action once before returning to its opening", (id) => {
+  const opening = id === "chat" ? CHAT_SCENE : HOME_SCENE;
+  expect(sceneAt(id, 0)).toBe(opening);
+  expect(sceneAt(id, EXAMPLES.length)).toBe(opening);
+  const actions = EXAMPLES.map((_, round) => {
+    const beats = timeline(sceneAt(id, round), pace as Pace);
+    expect(beats.some(({ act }) => act.type === "confirm")).toBe(true);
+    if (!round) return id === "chat" ? "send_email" : "post_message";
+    const selection = beats.map(({ act }) => act).find((act) => act.type === "select");
+    return selection?.example.action;
+  });
+  expect(actions.slice(1, 4)).toEqual(["calculate", "send_money", "trade_stocks"]);
+  expect(actions.toSorted()).toEqual(EXAMPLES.map(({ action }) => action).sort());
 });
 
 test("every text a scene's composer can pause on has a recorded answer, so a scene never falls back to the offline matcher", () => {

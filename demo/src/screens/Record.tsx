@@ -5,11 +5,13 @@ import { labelOf, summary, toolOf } from "./fields";
 
 export type Entry = { kind: "ran" | "sent"; title: string; detail: string | null; meta: string };
 
+export const receipts = new Map([["calculate", "Calculation saved"], ["send_money", "Venmo · simulated payment"], ["trade_stocks", "Robinhood · simulated order"]]);
+
 export const ranEntry = (action: string, fields: JsonObject): Entry => ({
   kind: "ran",
   title: labelOf(action),
   detail: summary(action, fields) || null,
-  meta: `${toolOf(action)} · nothing was sent`,
+  meta: receipts.get(action) ?? `${toolOf(action)} · nothing was sent`,
 });
 
 export const sentEntry = (text: string, attached: Attached | null): Entry => ({

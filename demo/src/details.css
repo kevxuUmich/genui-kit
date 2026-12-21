@@ -50,10 +50,28 @@
 }
 
 .activity {
+  position: relative;
   margin-block: 20px;
   display: grid;
-  grid-template-columns: repeat(21, 1fr);
-  gap: 3px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 12px);
+  grid-auto-columns: 12px;
+  gap: 2px;
+}
+
+.activity [data-current] {
+  outline: 1px solid var(--ink);
+}
+
+.activity [role="tooltip"] {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  color: var(--bg);
+  background: var(--ink);
 }
 
 .activity i {
@@ -62,26 +80,28 @@
   border-radius: 2px;
 }
 
-.activity [data-active] {
-  background: oklch(0.83 0.1 235);
-}
+.activity [data-level="1"] { background: light-dark(#d9edff, #193951); }
+.activity [data-level="2"] { background: light-dark(#a3d7ff, #236396); }
+.activity [data-level="3"] { background: light-dark(#5bb5fc, #3895e2); }
+.activity [data-level="4"] { background: light-dark(#2083e6, #81caff); }
 
 .side details {
   padding-block: 14px;
   border-top: 1px dashed var(--line);
 }
 
-:is(.side, .rail) summary {
-  padding-block: 5px;
+.workspace summary {
+  padding: 5px 8px;
   cursor: pointer;
   list-style: none;
+  border-radius: var(--radius-sm);
 }
 
-:is(.side, .rail) summary::-webkit-details-marker {
+.workspace summary::-webkit-details-marker {
   display: none;
 }
 
-:is(.side, .rail) summary::after {
+.workspace summary::after {
   content: "";
   display: inline-block;
   margin-left: 9px;
@@ -89,13 +109,13 @@
   border-left-color: var(--ink-3);
 }
 
-:is(.side, .rail) details[open] summary::after {
+.workspace details[open] summary::after {
   rotate: 90deg;
 }
 
 .side summary {
   font-weight: 500;
-  margin-bottom: 6px;
+  margin: 0 -8px 6px;
 }
 
 .tool-row {
@@ -111,7 +131,7 @@
 }
 
 .session {
-  padding: 16px;
+  padding: 24px 16px 16px;
 }
 
 .session h3 {

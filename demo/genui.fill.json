@@ -1,5 +1,20 @@
 [
   {
+    "text": "calculate 18% of 245",
+    "action": "calculate",
+    "expect": { "expression": "18% × 245", "result": 44.1 }
+  },
+  {
+    "text": "venmo Alex $35 for dinner",
+    "action": "send_money",
+    "expect": { "recipient": "Alex", "amount": "35", "note": "dinner" }
+  },
+  {
+    "text": "buy $100 of Apple on Robinhood",
+    "action": "trade_stocks",
+    "expect": { "side": "Buy", "symbol": "AAPL", "quantity": "100", "unit": "dollars" }
+  },
+  {
     "text": "email maya the q3 deck",
     "action": "send_email",
     "expect": { "to": ["maya-chen"], "attachment": "q3-deck", "subject": "Q3 deck" },
@@ -187,7 +202,7 @@
     "text": "book a call with Maya",
     "action": "create_event",
     "now": "2026-12-15T02:30:00Z", "timeZone": "UTC",
-    "expect": { "guests": ["maya-chen"], "start": null, "end": null },
+    "expect": { "guests": ["maya-chen"], "start": { "dateTime": "2026-12-15T09:00", "timeZone": "UTC", "suggested": true }, "end": { "dateTime": "2026-12-15T10:00", "timeZone": "UTC" } },
     "candidates": {
       "contact": [{ "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" },
         { "id": "maya-chen", "label": "Maya Chen", "detail": "maya.chen@company.example", "value": "maya.chen@company.example" }]

@@ -37,6 +37,7 @@ const action = z.strictObject({
   tool: z.string().optional(),
   fields: z.record(z.string(), field),
   parse: fn.optional(),
+  draft: fn.optional(),
   contextQuery: fn.optional(),
   commitAt: probability.optional(),
 });

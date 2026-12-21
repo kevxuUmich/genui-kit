@@ -1,3 +1,4 @@
+import type { CorrectionStore } from "genui-kit";
 import { useComposer, type Attached, type Composer } from "genui-kit/react";
 import { useImperativeHandle, useState, useSyncExternalStore, type RefObject } from "react";
 import config from "../genui.config";
@@ -8,6 +9,11 @@ import type { Example } from "./phrases";
 import { watched, type Path, type Ran } from "./watch";
 
 const WHO = { org: "demo", user: "visitor" };
+const sceneCorrections: CorrectionStore = {
+  list: () => Promise.resolve([]),
+  save: () => Promise.resolve(),
+  remove: () => Promise.resolve(),
+};
 
 export type Handlers = { ran: (ran: Ran) => void; sent: (text: string, attached: Attached | null) => void };
 export type PickExample = (example: Example) => void;
@@ -29,15 +35,15 @@ export type Played = {
   onTake: ((text: string) => void) | undefined;
 };
 
-export function useScreen(base: DemoTransport, on: Handlers): { composer: Composer; path: Path } {
+export function useScreen(base: DemoTransport, on: Handlers, corrections?: CorrectionStore): { composer: Composer; path: Path } {
   const [transport] = useState(() => watched(base, (ran) => { on.ran(ran); }));
-  const composer = useComposer({ config, transport, who: WHO, onSend: (text, attached) => { on.sent(text, attached); } });
+  const composer = useComposer({ config, transport, who: WHO, ...(corrections && { corrections }), onSend: (text, attached) => { on.sent(text, attached); } });
   const path = useSyncExternalStore(transport.subscribe, transport.path, (): Path => "local");
   return { composer, path };
 }
 
 export function usePlayedScreen(page: DemoTransport, on: Handlers, scene: Scene): Played {
-  const played = useScreen(sceneTransport, on);
+  const played = useScreen(sceneTransport, on, sceneCorrections);
   const own = useScreen(page, on);
   const [mine, setMine] = useState(false);
   const play = useScene({ ...scene, composer: played.composer });

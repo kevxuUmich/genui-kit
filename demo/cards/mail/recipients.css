@@ -19,7 +19,6 @@
   max-width: 100%;
   min-height: 28px;
   padding: 2px 4px 2px 3px;
-  font-size: 13px;
   background: var(--mail-surface-2);
   border: 1px solid var(--mail-line);
   border-radius: 14px;

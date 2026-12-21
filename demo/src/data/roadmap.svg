@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" font-family="Arial, sans-serif" fill="#173c33">
+  <rect width="540" height="360" fill="#edfaf4"/>
+  <text x="32" y="48" font-size="18" font-weight="bold" fill="#126151">PRODUCT</text>
+  <text x="30" y="106" font-size="49" font-weight="bold" letter-spacing="-2">2027 roadmap</text>
+  <path stroke="#a1cebc" d="M32 138h476M32 188h476M32 238h476M32 288h476"/>
+  <g font-size="22">
+    <text x="32" y="171">Q1</text><text x="90" y="171">Search</text>
+    <text x="32" y="221">Q2</text><text x="90" y="221">Shared folders</text>
+    <text x="32" y="271">Q3</text><text x="90" y="271">Reporting</text>
+    <text x="32" y="321">Q4</text><text x="90" y="321">Integrations</text>
+  </g>
+  <path stroke="#12806a" stroke-width="20" stroke-linecap="round" d="M282 163h38m21 50h38m21 50h38m21 50h38"/>
+</svg>

@@ -7,6 +7,8 @@ An app that already has the component, such as its own calendar or board, regist
 Each card in `demo/cards/` is a folder that imports only React, genui-kit and its own files, and lint holds that, so the folder copies into an app whole.
 If a step below means untangling a card from the rest of the demo, the card is wrong, not the guide, and that is a bug to fix in the card.
 
+See the [design system](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md) for visual tokens, interaction states and examples of each card.
+
 ## What a card folder holds
 
 | File | What it is |
@@ -107,6 +109,10 @@ The first rule in `card.css` maps each variable the card reads to a token, with 
 
 Point each one at the app's own token, and leave the rest of the file alone, since it reads only these variables.
 The class names all start with the card's own prefix, `msg-` here and `mail-` in the mail card, so they do not meet the app's.
+
+When separating fields, follow the [inset divider pattern](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#inset-dividers).
+Check that both ends align with the content in the card and the panel.
+Use [14px text for the draft](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#typography-and-spacing) and keep the [right-aligned actions](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#right-aligned-card-actions) in the shared footer.
 
 ## 6. Run the card's logic tests
 

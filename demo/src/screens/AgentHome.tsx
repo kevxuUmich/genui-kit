@@ -1,7 +1,6 @@
 import type { Attached } from "genui-kit/react";
 import { useId, useRef, useState, type ReactElement, type RefObject } from "react";
 import { localTransport } from "../local-route";
-import { HOME_SCENE } from "../scenes/script";
 import type { DemoTransport } from "../transport";
 import { ComposerBox, Slot, Status, ToolHint } from "./Composer";
 import { DecisionLine } from "./DecisionLine";
@@ -41,7 +40,7 @@ function HomeBody({ transport, pick, loop, name }: Props & { loop: Loop }): Reac
   };
   const frame = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
-  const { composer, path, quiet, stop, hand, onTake } = usePlayedScreen(transport, on, { field, pick, id: "home", steps: HOME_SCENE, opening: '[data-item="move"]', frame, onEnd: loop.end });
+  const { composer, path, quiet, stop, hand, onTake } = usePlayedScreen(transport, on, { field, pick, id: "home", steps: loop.steps, opening: ".composer", frame, onEnd: loop.end });
   return (
     <div className="app home" ref={frame} data-again={loop.round > 0 ? "" : undefined} data-ending={loop.ending && quiet ? "" : undefined} onPointerDownCapture={stop} onFocusCapture={stop}>
       <div className="main">
@@ -50,8 +49,8 @@ function HomeBody({ transport, pick, loop, name }: Props & { loop: Loop }): Reac
           <div className="gk">
             <ComposerBox composer={composer} field={field} label="Ask the agent" placeholder="Ask anything, or describe a task" hand={hand} onTake={onTake} />
             <ToolHint active={!composer.text && !composer.card} />
-            <Slot composer={composer} quiet={quiet} />
             <DecisionLine line={composer.line} ui={composer.ui} path={path} />
+            <div className="slot"><Slot composer={composer} quiet={quiet} /></div>
             <Status composer={composer} quiet={quiet} />
           </div>
           <Feed transport={localTransport} onDone={add} />

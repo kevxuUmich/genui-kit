@@ -1,5 +1,6 @@
 import { AgentMark } from "./AgentMark";
 import type { ReactElement, RefObject } from "react";
+import { useScenes } from "../scenes/use-scene";
 import { ActionIcon } from "./ActionIcon";
 import { labelOf } from "./fields";
 import { EXAMPLES, type Example } from "./phrases";
@@ -24,6 +25,8 @@ type Props = {
 };
 
 export function Sidebar({ current, profile, onPick, onSettings, onCollapse, drawer }: Props): ReactElement {
+  const { active, stopped } = useScenes();
+  const view = current === "#chat" ? "chat" : "home";
   const close = () => { drawer?.current?.close(); };
   const settings = () => { close(); onSettings(); };
   const pick = (example: Example) => { close(); onPick(example); };
@@ -45,8 +48,10 @@ export function Sidebar({ current, profile, onPick, onSettings, onCollapse, draw
         <details open>
           <summary>Quick actions</summary>
           {EXAMPLES.map((example) => (
-            <button type="button" key={example.action} title={example.text} onClick={() => { pick(example); }}>
+            <button type="button" key={example.action} title={example.text} onClick={() => { pick(example); }}
+              aria-current={!stopped[view] && active[view] === example.action ? "step" : undefined}>
               <ActionIcon action={example.action} />{labelOf(example.action)}
+              {example.action === "send_money" || example.action === "trade_stocks" ? <small>{example.tool}</small> : null}
             </button>
           ))}
         </details>

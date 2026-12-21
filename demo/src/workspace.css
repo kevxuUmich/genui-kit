@@ -47,7 +47,7 @@
 .blur {
   position: absolute;
   z-index: -1;
-  inset: 0 0 -24px;
+  inset: 0;
   pointer-events: none;
   content: "";
   backdrop-filter: blur(1.5px);
@@ -55,13 +55,13 @@
 }
 
 .blur {
-  bottom: -14px;
+  bottom: 6px;
   backdrop-filter: blur(5px);
   mask-image: linear-gradient(black 50%, transparent);
 }
 
 .toolbar::after {
-  bottom: -2px;
+  bottom: 12px;
   backdrop-filter: blur(16px);
   mask-image: linear-gradient(black 25%, transparent);
 }
@@ -105,8 +105,11 @@
   min-width: min(8vw, 32px);
   width: auto;
   gap: 4px;
-  padding: 0;
   justify-content: center;
+}
+
+.toolbar button:not(.pause) {
+  padding: 0;
 }
 
 #about {

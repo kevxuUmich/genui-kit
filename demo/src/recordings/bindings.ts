@@ -1,5 +1,6 @@
 import { normalise } from "genui-kit";
 import type { ClassifyAnswer, Classifier, Writer, WriterInput } from "genui-kit/server";
+import { namedGuests } from "../parse/event";
 import seeded from "./recordings.json" with { type: "json" };
 
 type Answer = { decision: ClassifyAnswer; entities?: Record<string, string[]>; texts?: Record<string, string> };
@@ -34,7 +35,12 @@ export function recordedWriter(from: Recordings): Writer {
     return answer && topOf(answer.decision) === input.action.id ? answer : undefined;
   };
   return {
-    entities: (input) => Promise.resolve(answerFor(input)?.entities ?? null),
+    entities: (input) => {
+      const recorded = answerFor(input)?.entities;
+      if (recorded || input.action.id !== "create_event") return Promise.resolve(recorded ?? null);
+      const guests = namedGuests(input.text);
+      return Promise.resolve(guests.length ? { guests } : null);
+    },
     texts: (input) => Promise.resolve(answerFor(input)?.texts ?? null),
   };
 }

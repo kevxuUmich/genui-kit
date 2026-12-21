@@ -12,7 +12,7 @@ const builtFiles = () =>
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name));
 
-test("no product's name is on the built page", async ({ page }) => {
+test("generic tools keep product names out of the built assets and page text", async ({ page }) => {
   expect(builtFiles().length).toBeGreaterThan(0);
   for (const file of builtFiles()) expect(readFileSync(file, "utf8"), file).not.toMatch(PRODUCT_NAMES);
   await page.goto("/");

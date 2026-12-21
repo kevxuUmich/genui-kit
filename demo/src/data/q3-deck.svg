@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" font-family="Arial, sans-serif" fill="#182649">
+  <rect width="540" height="360" fill="#f0f4ff"/>
+  <text x="32" y="48" font-size="18" font-weight="bold" fill="#3756bc">FINANCE</text>
+  <text x="30" y="111" font-size="54" font-weight="bold" letter-spacing="-2">Q3 review</text>
+  <text x="32" y="148" font-size="23">Monthly revenue</text>
+  <path fill="#aac1ff" d="M32 204h144v100H32z"/>
+  <path fill="#6388fa" d="M198 179h144v125H198z"/>
+  <path fill="#254ddf" d="M364 154h144v150H364z"/>
+  <g font-size="25" font-weight="bold" text-anchor="middle">
+    <text x="104" y="244">$1.2M</text>
+    <text x="270" y="219" fill="#101b37">$1.5M</text>
+    <text x="436" y="194" fill="#fff">$1.8M</text>
+  </g>
+  <g font-size="21" text-anchor="middle">
+    <text x="104" y="334">July</text>
+    <text x="270" y="334">August</text>
+    <text x="436" y="334">September</text>
+  </g>
+</svg>

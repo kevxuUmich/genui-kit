@@ -1,7 +1,11 @@
+import type { JsonObject } from "genui-kit";
+import { calculation } from "../../cards/calculator/logic.ts";
+import { EXAMPLES, type Example } from "../screens/phrases.ts";
 import { characters } from "./player.ts";
 
 export type Pace = { source: "seeded" | "recorded"; recordedAt: string | null; texts: Record<string, number[]> };
 export type SceneStep = { type: "type"; text: string } | { type: "wait"; ms: number } | { type: "key"; key: "Enter" }
+  | { type: "select"; example: Example } | { type: "edit"; fields: JsonObject }
   | { type: "pick"; field: string; label: string } | { type: "confirm" } | { type: "approve"; item: string };
 export type SceneId = "chat" | "home";
 
@@ -35,3 +39,40 @@ export const HOME_SCENE: SceneStep[] = [
   { type: "confirm" },
   { type: "wait", ms: 3400 },
 ];
+
+function review(action: Example["action"]): SceneStep[] {
+  switch (action) {
+    case "calculate": return [{ type: "edit", fields: calculation("245 + 18% × 245") }];
+    case "send_money": return [{ type: "edit", fields: { note: "Friday dinner" } }];
+    case "trade_stocks": return [{ type: "edit", fields: { unit: "shares", quantity: "0.5" } }];
+    case "send_email": return [{ type: "pick", field: "to", label: "Dana Lee" }];
+    case "create_issue": return [{ type: "pick", field: "assignee", label: "Dana Lee" }];
+    default: return [];
+  }
+}
+
+function quickAction(example: Example): SceneStep[] {
+  return [
+    { type: "wait", ms: 500 },
+    { type: "select", example },
+    { type: "wait", ms: 1300 },
+    { type: "key", key: "Enter" },
+    { type: "wait", ms: 1600 },
+    ...review(example.action),
+    { type: "wait", ms: 1800 },
+    { type: "confirm" },
+    { type: "wait", ms: 2400 },
+  ];
+}
+
+const start = EXAMPLES.findIndex(({ action }) => action === "calculate");
+const examples = [...EXAMPLES.slice(start), ...EXAMPLES.slice(0, start)];
+const rotations = {
+  chat: [CHAT_SCENE, ...examples.filter(({ action }) => action !== "send_email").map(quickAction)],
+  home: [HOME_SCENE, ...examples.filter(({ action }) => action !== "post_message").map(quickAction)],
+} as const;
+
+export function sceneAt(id: SceneId, round: number): SceneStep[] {
+  const rotation = rotations[id];
+  return rotation[round % rotation.length] ?? rotation[0];
+}

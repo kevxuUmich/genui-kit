@@ -98,17 +98,40 @@ export function People({ people, labelledBy, editable, addresses, onRemove, onEm
   );
 }
 
-type FileProps = { file: Candidate; editable: boolean; onRemove: () => void };
+export type FilePreview = { src: string; alt: string };
+type FileProps = { file: Candidate; preview: FilePreview | undefined; editable: boolean; onRemove: () => void };
 
-export function FileChip({ file, editable, onRemove }: FileProps): ReactElement {
+export function FileChip({ file, preview, editable, onRemove }: FileProps): ReactElement {
+  const dialog = useRef<HTMLDialogElement>(null);
   const kind = fileKind(file.label);
+  const label = (
+    <span className="mail-file-text">
+      <span className="mail-file-name">{file.label}</span>
+      <span className="mail-file-where">{file.detail}</span>
+    </span>
+  );
   return (
     <div className="mail-file">
-      <span className="mail-kind" data-kind={kind} aria-hidden="true">{kind}</span>
-      <span className="mail-file-text">
-        <span className="mail-file-name">{file.label}</span>
-        <span className="mail-file-where">{file.detail}</span>
-      </span>
+      {preview ? (
+        <>
+          <button type="button" className="mail-preview" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+            <img src={preview.src} alt="Preview" />
+            {label}
+          </button>
+          <dialog className="mail-viewer" ref={dialog} aria-label={file.label}>
+            <div className="mail-bar">
+              <span className="mail-file-name">{file.label}</span>
+              <button type="button" className="mail-x" aria-label="Close preview" onClick={() => dialog.current?.close()}><Cross /></button>
+            </div>
+            <img src={preview.src} alt={preview.alt} />
+          </dialog>
+        </>
+      ) : (
+        <span className="mail-file-info">
+          <span className="mail-kind" data-kind={kind} aria-hidden="true">{kind}</span>
+          {label}
+        </span>
+      )}
       {editable ? (
         <button type="button" className="mail-x" aria-label={`Remove ${file.label}`} onClick={onRemove} onKeyDown={(event) => { removeKey(event, onRemove); }}>
           <Cross />

@@ -44,13 +44,14 @@
 
 .rail nav {
   min-height: 0;
-  padding-block: 2px 24px;
+  padding-block: 16px 24px;
   overflow-y: auto;
+  overscroll-behavior: none;
   scrollbar-width: thin;
 }
 
 .rail summary {
-  margin: 22px 8px 6px;
+  margin: 22px 0 6px;
   font-size: 12px;
   color: var(--ink-3);
 }
@@ -84,12 +85,18 @@
   margin-inline: 1px;
 }
 
-:is(.toolbar, .rail) :is(a, button):hover, .icon-btn:hover, .examples:hover, .example:hover {
+:is(.toolbar, .rail) :is(a, button):hover, .workspace summary:hover, :is(.icon-btn, .examples, .example):hover {
   background: var(--wf);
 }
 
-.rail a[aria-current] {
+.rail [aria-current] {
   background: var(--surface-2);
+}
+
+.rail nav button small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
 :is(.toolbar, .rail, .sheet) :focus-visible, .examples:focus-visible {
@@ -179,6 +186,8 @@ body:has(dialog:modal) {
 .sheet input {
   flex: 1;
   min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
 }
 
 .sheet p {
@@ -192,12 +201,17 @@ body:has(dialog:modal) {
 }
 
 .sheet :is(input, select) {
-  padding: 6px 10px;
   font: inherit;
   color: inherit;
   background: var(--surface-2);
-  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+}
+
+.sheet select {
+  padding: 7px 4px;
+  border: none;
+  border-inline-end: 6px solid transparent;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .examples {

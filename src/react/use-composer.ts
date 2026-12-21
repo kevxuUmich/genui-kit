@@ -3,6 +3,7 @@ import { useMemo, useRef, type RefObject } from "react";
 import {
   attachment,
   correctable,
+  draftFor,
   fillWanted,
   keyIntent,
   messageEndsOnClear,
@@ -210,11 +211,22 @@ export function useComposer(options: ComposerOptions): Composer {
   const view = shadow ? { ...state, card: null, dismissed: true } : state;
   useFill({ state, config, transport, dispatch, messageId, timeZone, lastKey, enabled: !shadow, onError: options.onError });
   const card = view.dismissed ? null : view.card;
-  useCardContext(card, card ? config.actions[card.action] : undefined, transport, dispatch, messageId, timeZone, options.onError);
+  const spec = card ? config.actions[card.action] : undefined;
+  const pending = card && (!card.fill || card.fill.status === "stale" || (card.fill.status === "filling" && !card.fill.steps.length));
+  const draft = useMemo(() => {
+    if (!pending || !spec?.draft || !state.text.trim()) return undefined;
+    try {
+      return draftFor(spec, state.text, { now: new Date(), timeZone, locale: navigator.language })?.fields;
+    } catch {
+      return undefined;
+    }
+  }, [pending, spec, state.text, timeZone]);
+  const preview = card && draft ? { ...card, fields: { ...draft, ...card.fields } } : card;
+  useCardContext(preview, spec, transport, dispatch, messageId, timeZone, options.onError);
   return {
     text: state.text,
     ui: view.dismissed ? INPUT : view.memory.ui,
-    card: card ? cardView(card, config, dispatch) : null,
+    card: card ? cardView(card, config, dispatch, preview?.fields) : null,
     line: shadow ? null : lineOf(state),
     ...handlers(() => ({ ...session, view, options, decider, store, timeZone, lastKey })),
   };

@@ -24,7 +24,6 @@ const homeOf = (page: Page) => page.getByRole("region", { name: "An agent home" 
 const chatBox = (page: Page) => page.locator("#chat textarea[aria-label='Message the assistant']");
 const homeBox = (page: Page) => page.locator("#home textarea[aria-label='Ask the agent']");
 const LAPTOP = { width: 1440, height: 900 };
-const toCentre = (opening: Locator) => opening.evaluate((element) => { element.scrollIntoView({ block: "center" }); });
 
 async function typing(box: Locator, text: string): Promise<string> {
   const value = await box.inputValue();
@@ -85,12 +84,16 @@ test("a scene plays only while its view and the browser tab are visible", async 
   await expect(box).not.toHaveValue(hidden, { timeout: 4000 });
 });
 
-test("the chat scene plays as the design tells it, and loops", async ({ page }) => {
+test("chat moves from email through the quick actions and updates each preview", async ({ page }) => {
   test.slow();
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/genui")) requests.push(request.url());
+  });
   await page.setViewportSize(LAPTOP);
   await page.goto("/#chat");
   const chat = chatOf(page);
-  await toCentre(chat.locator(".dock"));
+  await expect(chat.locator(".dock")).toBeInViewport({ ratio: 1 });
   await watchEnding(page, ".app.chat");
   await expect(chat.locator(".pill[data-ghost]")).toContainText("Send an email", { timeout: 6000 });
   const mail = chat.getByRole("region", { name: "Send an email" });
@@ -102,15 +105,29 @@ test("the chat scene plays as the design tells it, and loops", async ({ page }) 
   await fadesOut(page);
   await expect(chat.locator(".app[data-again]")).toHaveCount(1);
   await expect(chat.getByRole("list", { name: "Thread" })).toHaveCount(0);
-  await expect(chatBox(page)).toHaveValue(/^email/u, { timeout: 8000 });
+  const active = page.locator('.desktop-nav button[aria-current="step"]');
+  const preview = chat.getByRole("complementary", { name: "Preview" });
+  const thread = chat.getByRole("list", { name: "Thread" });
+  await expect(active).toContainText("Calculator");
+  await expect(preview.getByLabel("Result")).toHaveText("44.1");
+  await expect(preview.getByLabel("Result")).toHaveText("289.1");
+  await expect(thread).toContainText("Calculation saved");
+  await expect(active).toContainText("Venmo");
+  await expect(preview.getByLabel("Payment note")).toHaveValue("Friday dinner");
+  await expect(thread).toContainText("simulated payment");
+  await expect(active).toContainText("Robinhood");
+  await expect(preview.getByRole("textbox", { name: "Shares" })).toHaveValue("0.5");
+  await expect(thread).toContainText("simulated order");
+  expect(requests).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("genui:corrections")))).toEqual([]);
 });
 
-test("the home scene plays as the design tells it, and loops", async ({ page }) => {
+test("home approves the move, posts the message and rotates to Calculator", async ({ page }) => {
   test.slow();
   await page.setViewportSize(LAPTOP);
   await page.goto("/");
   const home = homeOf(page);
-  await toCentre(home.locator('[data-item="move"]'));
+  await expect(home.locator(".composer")).toBeInViewport({ ratio: 1 });
   await watchEnding(page, ".app.home");
   const done = home.getByRole("list", { name: "Done today" });
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
@@ -121,13 +138,16 @@ test("the home scene plays as the design tells it, and loops", async ({ page }) 
   await expect(home.locator(".app[data-again]")).toHaveCount(1);
   await expect(done).toHaveCount(0);
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toBeVisible();
+  await expect(homeBox(page)).toHaveValue("calculate 18% of 245");
+  await expect(home.getByRole("region", { name: "Calculator" }).getByLabel("Result")).toHaveText("289.1");
+  await expect(done).toContainText("Calculation saved");
 });
 
 test("the pause control holds both scenes and plays them again, and a reload keeps the choice", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1400 });
   await page.goto("/");
   const toChat = () => page.getByRole("link", { name: "Chat Assistant" }).click();
-  await toCentre(homeOf(page).locator('[data-item="move"]'));
+  await expect(homeOf(page).locator(".composer")).toBeInViewport({ ratio: 1 });
   await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 12_000 });
   await toChat();
   await expect(chatBox(page)).toHaveValue(/^e/u, { timeout: 8000 });
@@ -168,7 +188,7 @@ test("a suggestion stops its scene and drives the card", async ({ page }) => {
   await page.setViewportSize(LAPTOP);
   await page.goto("/");
   const home = homeOf(page);
-  await toCentre(home.locator('[data-item="move"]'));
+  await expect(home.locator(".composer")).toBeInViewport({ ratio: 1 });
   await expect(homeBox(page)).toHaveValue(/^t/u, { timeout: 8000 });
   await home.getByRole("button", { name: "Examples" }).click();
   await home.getByRole("button", { name: "out dec 21 through jan 1" }).click();

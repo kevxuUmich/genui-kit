@@ -159,6 +159,7 @@ export function Head({ edit, fields, set, mode }: { edit: Edit } & Pick<EventPro
   return (
     <div className="ev-head">
       <Title value={fields.title ?? ""} readOnly={mode === "record"} onChange={(title) => { set({ title }); }} />
+      {target?.start.suggested && mode === "compose" ? <span className="ev-suggested">Suggested time</span> : null}
       <p className="ev-meta">
         <Clock />
         {target ? (

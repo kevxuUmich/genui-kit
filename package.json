@@ -8,6 +8,8 @@
   },
   "files": [
     "dist",
+    "!dist/cli.cjs",
+    "docs/proactive-ui.md",
     "docs/idempotency.md",
     "docs/verification.md"
   ],

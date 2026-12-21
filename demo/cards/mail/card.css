@@ -21,7 +21,7 @@
 
   display: grid;
   container: mail / inline-size;
-  font: 13px/1.5 var(--mail-sans);
+  font: 14px/1.5 var(--mail-sans);
   color: var(--mail-ink);
   background: var(--mail-surface);
   border: 1px solid var(--mail-line-2);
@@ -46,15 +46,18 @@
   column-gap: 8px;
   align-items: center;
   min-height: 44px;
-  padding: 7px 12px 7px 14px;
+  margin: 0 14px;
+  padding: 7px 0;
   border-bottom: 1px solid var(--mail-line);
 }
 
 .mail-row:has(:focus-visible) {
-  box-shadow: inset 2px 0 0 var(--mail-accent);
+  border-color: var(--mail-accent);
+  box-shadow: inset 0 -1px var(--mail-accent);
 }
 
 .mail-key {
+  font-size: 13px;
   color: var(--mail-ink-3);
 }
 
@@ -106,7 +109,7 @@
 
 .mail-file {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   width: min(100% - 28px, 280px);
@@ -117,8 +120,68 @@
   border-radius: 10px;
 }
 
+.mail-file-info,
+.mail-preview {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.mail-preview {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: zoom-in;
+}
+
+.mail-preview:focus-visible {
+  outline: 2px solid var(--mail-accent);
+  outline-offset: 3px;
+}
+
+.mail-preview:hover .mail-file-name {
+  text-decoration: underline;
+}
+
+.mail-preview img {
+  width: 54px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--mail-line), 0 2px 4px var(--mail-shade);
+}
+
+.mail-viewer {
+  width: min(700px, 94vw);
+  max-height: 94dvh;
+  padding: 0;
+  color: inherit;
+  background: var(--mail-surface);
+  border: 1px solid var(--mail-line);
+  border-radius: 12px;
+}
+
+.mail-viewer::backdrop {
+  background: rgb(12 16 26 / 54%);
+}
+
+.mail-viewer .mail-bar {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mail-viewer img {
+  display: block;
+  width: 100%;
+  max-height: calc(94dvh - 42px);
+  object-fit: contain;
+}
+
 .mail-kind {
   display: grid;
+  flex: none;
   place-items: center;
   width: 30px;
   height: 36px;

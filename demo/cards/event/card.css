@@ -27,7 +27,7 @@
 
   display: grid;
   container: ev / inline-size;
-  font: 13px/1.5 var(--ev-sans);
+  font: 14px/1.5 var(--ev-sans);
   color: var(--ev-ink);
   background: var(--ev-surface);
   border: 1px solid var(--ev-line-2);

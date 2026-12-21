@@ -1,6 +1,5 @@
 import type { Attached } from "genui-kit/react";
 import { useRef, useState, type ReactElement, type RefObject } from "react";
-import { CHAT_SCENE } from "../scenes/script";
 import type { DemoTransport } from "../transport";
 import { ActionIcon } from "./ActionIcon";
 import { ComposerBox, Slot, Status } from "./Composer";
@@ -69,27 +68,30 @@ function ChatBody({ transport, pick, loop }: Props & { loop: Loop }): ReactEleme
   };
   const frame = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
-  const { composer, path, quiet, stop, hand, onTake } = usePlayedScreen(transport, on, { field, pick, id: "chat", steps: CHAT_SCENE, opening: ".dock", frame, onEnd: loop.end });
+  const { composer, path, quiet, stop, hand, onTake } = usePlayedScreen(transport, on, { field, pick, id: "chat", steps: loop.steps, opening: ".dock", frame, onEnd: loop.end });
   const wide = useWide();
   const stage = composer.card?.stage;
-  const held = stage === "open" || stage === "failed" ? composer.card : null;
+  const planning = stage === "shown" && composer.card?.action === "create_event";
+  const held = planning || stage === "open" || stage === "failed" ? composer.card : null;
   return (
     <div className="app chat" ref={frame} data-again={loop.round > 0 ? "" : undefined} data-ending={loop.ending && quiet ? "" : undefined} onPointerDownCapture={stop} onFocusCapture={stop}>
       <div className="main">
-        <div className="thread">
-          <div className="thread-in">
-            <Review />
-            {thread.length > 0 ? (
-              <ol className="said" aria-label="Thread">
-                {thread.map((item) => (item.kind === "message" ? (
-                  <Message key={item.id} text={item.text} attached={item.attached} />
-                ) : (
-                  <RecordLine key={item.id} entry={item.entry} />
-                )))}
-              </ol>
-            ) : null}
-            <Slot composer={composer} quiet={quiet} />
+        <div className="stage">
+          <div className="thread">
+            <div className="thread-in">
+              <Review />
+              {thread.length > 0 ? (
+                <ol className="said" aria-label="Thread">
+                  {thread.map((item) => (item.kind === "message" ? (
+                    <Message key={item.id} text={item.text} attached={item.attached} />
+                  ) : (
+                    <RecordLine key={item.id} entry={item.entry} />
+                  )))}
+                </ol>
+              ) : null}
+            </div>
           </div>
+          <div className="slot"><Slot composer={composer} quiet={quiet} /></div>
         </div>
         <div className="dock">
           <div className="gk">

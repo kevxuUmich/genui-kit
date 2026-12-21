@@ -31,6 +31,12 @@ for (const example of examples) {
   });
 }
 
+test("mail attachment preview", async ({ page }) => {
+  const frame = await render(page, { card: "mail", size: "card", mode: "compose" });
+  await frame.getByRole("button", { name: "Preview Q3 deck.pdf" }).click();
+  await expect(page.getByRole("dialog", { name: "Q3 deck.pdf" })).toHaveScreenshot("mail-attachment.png");
+});
+
 test("input, ghost and choice in the chat composer", async ({ page }) => {
   const { chat, box } = await suggestions(page);
   const app = chat.locator(".app");

@@ -22,6 +22,46 @@ async function opened(page: Page): Promise<void> {
   await expect(panelCard(page)).toBeVisible();
 }
 
+for (const [width, height] of [[1440, 800], [320, 568]] as const) {
+  for (const screen of ["home", "chat"]) {
+    test(`drafts float over the ${screen} content at ${String(width)}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(screen === "home" ? "/" : "/#chat");
+      const region = screen === "home" ? home(page) : chat(page);
+      const box = screen === "home" ? region.getByRole("textbox", { name: "Ask the agent" }) : composer(page);
+      const draft = region.locator('.frame[data-size="card"]');
+      const layout = () => region.locator(".composer, .feed, .reply").evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, y, width } = node.getBoundingClientRect();
+          return [x, y, width];
+        }));
+      await expect(box).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await region.locator(".app").evaluate(async (node) => {
+        await Promise.all(node.closest(".view")?.getAnimations().map((animation) => animation.finished) ?? []);
+      });
+      const before = await layout();
+      await box.fill(SUGGESTION);
+      await expect(draft.getByRole("button", { name: "Review" })).toBeVisible();
+      expect(await layout()).toEqual(before);
+      await box.press("Enter");
+      await expect(draft.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
+      expect(await layout()).toEqual(before);
+      const footer = draft.locator(".frame-foot");
+      await expect(footer).toBeInViewport({ ratio: 1 });
+      if (width === 320) {
+        const content = draft.locator(".frame-content");
+        await draft.getByRole("button", { name: /^Dana Lee/u }).scrollIntoViewIfNeeded();
+        expect(await content.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+        await expect(footer).toBeInViewport({ ratio: 1 });
+      }
+      await box.press("Escape");
+      await expect(draft).toHaveCount(0);
+      expect(await layout()).toEqual(before);
+    });
+  }
+}
+
 test.describe("where the panel fits", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
@@ -49,7 +89,33 @@ test.describe("where the panel fits", () => {
     await expect(thread(page).getByRole("listitem").last()).toContainText("Send an email");
   });
 
-  test("the panel does not change while the person types", async ({ page }) => {
+  test("a meeting shows the upcoming week while typing and keeps hand edits through a new fill", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-20T15:00:00Z"));
+    await page.goto("/#chat");
+    const box = composer(page);
+    const title = card(page).getByLabel("Title", { exact: true });
+    await box.fill("schedule a meeting");
+    await expect(title).toHaveValue("Meeting");
+    await expect(card(page).getByText("Suggested time")).toBeVisible();
+    await expect(card(page).getByRole("group", { name: "Day" }).getByRole("button", { pressed: true })).toHaveText("Mon 21");
+    await expect(panel(page).locator(".ev-week-day")).toHaveCount(7);
+    await expect(panel(page)).toContainText("9 – 10 AM");
+    await expect(card(page).getByRole("button", { name: "Review" })).toBeVisible();
+    await box.fill("schedule a meeting with Sam");
+    await expect(title).toHaveValue("Meeting with Sam");
+    await expect(panel(page)).toContainText("11 AM – 12 PM");
+    await expect(card(page)).toContainText("Sam Rivera");
+    await title.fill("Hiring sync");
+    await box.fill("schedule a meeting with Sam tomorrow at 3");
+    await expect(panel(page)).toContainText("3 – 4 PM");
+    await expect(card(page).getByText("Suggested time")).toHaveCount(0);
+    await box.press("Enter");
+    await expect(card(page).getByRole("button", { name: "Create an event", exact: true })).toBeEnabled();
+    await expect(panel(page).getByLabel("Title", { exact: true })).toHaveValue("Hiring sync");
+    await expect(thread(page)).toHaveCount(0);
+  });
+
+  test("the panel stays put while the person types an email", async ({ page }) => {
     await page.goto("/#chat");
     const before = await panel(page).innerHTML();
     await composer(page).pressSequentially(SUGGESTION, { delay: 60 });

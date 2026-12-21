@@ -8,14 +8,9 @@ import { boardQuery } from "../cards/issue/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
+import { EXAMPLES } from "../src/screens/phrases";
 
-const SUGGESTIONS = [
-  ["email dana the q3 deck", "send_email"],
-  ["tell the team standup moved to 10:30", "post_message"],
-  ["lunch with sam friday at noon", "create_event"],
-  ["out dec 21 through jan 1", "request_time_off"],
-  ["dana should fix the login redirect, high priority", "create_issue"],
-] as const;
+const SUGGESTIONS = EXAMPLES.map(({ text, action }) => [text, action] as const);
 
 test("the config validates with the demo's bindings", () => {
   const bindings = demoBindings({ identify: () => null, origins: () => true });

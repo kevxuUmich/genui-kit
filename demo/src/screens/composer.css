@@ -1,10 +1,16 @@
 .gk {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(20px, auto);
   gap: 10px;
 }
 
-.ub, .rec, :is(.gk, .thread-in) > .frame, .pill {
+.home .gk {
+  position: relative;
+  grid-template-rows: auto minmax(26px, auto);
+}
+
+.ub, .rec, .slot .frame, .pill {
   transition: opacity 180ms var(--ease), translate 180ms var(--ease);
 
   @starting-style {
@@ -36,7 +42,6 @@
   max-height: 168px;
   margin: 0;
   padding: 10px 8px;
-  font: inherit;
   color: inherit;
   field-sizing: content;
   resize: none;
@@ -66,6 +71,20 @@
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
+@media (max-width: 480px) {
+  .app .gk {
+    grid-template-rows: auto minmax(39px, auto);
+  }
+
+  .hint .tools {
+    display: none;
+  }
+
+  .hint {
+    padding-block: 26px 4px;
+  }
+}
+
 .chat .composer {
   flex-wrap: nowrap;
   background: light-dark(var(--surface), oklch(0.31 0 0));
@@ -80,7 +99,7 @@
   display: none;
 }
 
-.chat textarea {
+.chat .composer textarea {
   flex: 1;
   min-width: 0;
   min-height: 32px;
@@ -122,6 +141,10 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  width: fit-content;
+  padding: 6px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
 }
 
 .pill {

@@ -1,18 +1,20 @@
 import { expect, test } from "@playwright/test";
+import config from "../../demo/src/genui.config";
 import { expectNoHorizontalOverflow } from "./layout";
 
 test("each example selects its own tool and fits a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/", { waitUntil: "networkidle" });
   const group = page.getByRole("group", { name: "Choose an action" });
-  const tools = new Set<string>();
-  for (const button of await group.getByRole("button").all()) {
+  const actions = Object.values(config.actions);
+  await expect(group.getByRole("button")).toHaveCount(actions.length);
+  for (const { label, tool } of actions) {
+    const button = group.getByRole("button", { name: label, exact: true });
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
-    tools.add(await page.locator("main div[aria-live] code").innerText());
+    await expect(page.locator("main div[aria-live] code")).toHaveText(tool);
     await expectNoHorizontalOverflow(page);
   }
-  expect(tools.size).toBe(5);
 });
 
 test("the introduction has a complete Markdown copy and a working mobile menu", async ({ page, request }) => {

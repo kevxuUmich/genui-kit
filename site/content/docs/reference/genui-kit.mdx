@@ -30,6 +30,15 @@ Keep a lookup result's displayed label alongside its id and value.
 ### `ParseContext`
 Interpret dates relative to the request time, time zone and locale.
 <Generated name="api" entry="genui-kit" export="ParseContext" />
+### `Draft`
+Provide editable field suggestions and, optionally, a set of named alternatives for the writer to choose from.
+For a meeting, each alternative can supply a start and end time for one available slot.
+<Generated name="api" entry="genui-kit" export="Draft" />
+### `draftFor`
+Run the action's draft function with the current text and parse context.
+The returned fields include only valid values for declared, non-entity fields.
+If the action has no draft function, the result is `undefined`.
+<Generated name="api" entry="genui-kit" export="draftFor" />
 ### `hasValue`
 Check whether a field has a value before asking for it.
 <Generated name="api" entry="genui-kit" export="hasValue" />

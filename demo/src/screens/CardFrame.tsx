@@ -4,6 +4,7 @@ import { useId, useState, type ReactElement } from "react";
 import { initials } from "../../cards/mail/logic";
 import { lookAlikes } from "../look-alikes";
 import { ActionIcon } from "./ActionIcon";
+import { receipts } from "./Record";
 import { ACTIONS, defined, fieldLabel, labelOf, schemaOf, shown, toolOf } from "./fields";
 import "./card-frame.css";
 
@@ -11,9 +12,13 @@ export type FrameComposer = Pick<Composer, "pick" | "review" | "confirm" | "send
 type FrameProps = { view: CardView; composer: FrameComposer; size: "card" | "panel"; quiet?: boolean };
 
 const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/u.test(navigator.userAgent) ? "⌘" : "Ctrl";
+const confirmations = new Map([["send_money", "Simulate payment"], ["trade_stocks", "Simulate order"], ["calculate", "Save result"]]);
 
-const resultOf = (result: JsonValue | null): string =>
-  isJsonObject(result) && result.sent === false ? "Nothing was sent, because no app stands behind this page." : "Done.";
+function resultOf(result: JsonValue | null): string {
+  if (!isJsonObject(result) || result.sent !== false) return "Done.";
+  const receipt = typeof result.action === "string" ? receipts.get(result.action) : undefined;
+  return receipt ?? "Nothing was sent, because no app stands behind this page.";
+}
 
 export function CardFrame({ view, composer, size, quiet = false }: FrameProps): ReactElement {
   const lookAlike = lookAlikes[toolOf(view.action)];
@@ -29,20 +34,22 @@ export function CardFrame({ view, composer, size, quiet = false }: FrameProps): 
   return (
     <Frame className="frame" data-size={size} role={size === "card" ? undefined : "group"} aria-label={view.label}>
       <FrameHeading action={view.action} title={view.label} filling={view.filling} account={view.account?.label} />
-      <div className="frame-body">
-        {lookAlike ? (
-          <lookAlike.Card {...view.props} set={set} size={size} />
-        ) : (
-          <FieldPreview toolName={view.label} schema={schemaOf(view.action)} args={shown(view.props.fields)} className="frame-preview" classNames={{ name: "frame-hidden", rows: "frame-rows", row: "frame-row", label: "frame-label", value: "frame-value" }} />
-        )}
+      <div className="frame-content" key={view.action}>
+        <div className="frame-body">
+          {lookAlike ? (
+            <lookAlike.Card {...view.props} set={set} size={size} />
+          ) : (
+            <FieldPreview toolName={view.label} schema={schemaOf(view.action)} args={shown(view.props.fields)} className="frame-preview" classNames={{ name: "frame-hidden", rows: "frame-rows", row: "frame-row", label: "frame-label", value: "frame-value" }} />
+          )}
+        </div>
+        {size === "card" ? <Offer view={view} composer={composer} /> : null}
+        {view.picks.map((pick) => <PickGroup key={JSON.stringify([pick.field, pick.query])} action={view.action} pick={pick} composer={composer} />)}
+        {size === "card" && open && missing.length > 0 ? <p className="frame-note">Still to fill: {missing.map((field) => fieldLabel(view.action, field)).join(", ")}</p> : null}
+        {view.error ? <p className="frame-note frame-error" role="alert">{view.error}</p> : null}
+        {size === "card" && view.stage === "done" ? <p className="frame-note">{resultOf(view.result)}</p> : null}
       </div>
-      {size === "card" ? <Offer view={view} composer={composer} /> : null}
-      {view.picks.map((pick) => <PickGroup key={JSON.stringify([pick.field, pick.query])} action={view.action} pick={pick} composer={composer} />)}
-      {size === "card" && open && missing.length > 0 ? <p className="frame-note">Still to fill: {missing.map((field) => fieldLabel(view.action, field)).join(", ")}</p> : null}
-      {view.error ? <p className="frame-note frame-error" role="alert">{view.error}</p> : null}
-      {size === "card" && view.stage === "done" ? <p className="frame-note">{resultOf(view.result)}</p> : null}
       {size === "card" ? <Actions view={view} composer={composer} open={open} /> : null}
-      <p className="frame-live" aria-live="polite">{quiet ? "" : view.stage === "done" ? resultOf(view.result) : said}</p>
+      <p className="sr" aria-live="polite">{quiet ? "" : view.stage === "done" ? resultOf(view.result) : said}</p>
     </Frame>
   );
 }
@@ -56,7 +63,7 @@ export function FrameHeading({ action, title, id, filling, account, tool }: Head
       <span className="frame-icon" data-tool={action} title={tool ?? toolOf(action)} aria-hidden="true"><ActionIcon action={action} /></span>
       <Title className="frame-title" id={id}>{title}</Title>
       {filling ? <span className="frame-filling">Filling</span> : null}
-      {tool ? <span className="frame-live">{tool}</span> : null}
+      {tool ? <span className="sr">{tool}</span> : null}
       {account ? <span className="frame-account">as {account}</span> : null}
     </header>
   );
@@ -98,18 +105,18 @@ function Actions({ view, composer, open }: { view: CardView; composer: FrameComp
   const uncertain = view.errorCode === "may_have_run";
   return (
     <div className="frame-foot">
+      {view.stage === "running" ? null : (
+        <button type="button" className="btn" data-kind="ghost" onClick={composer.dismiss}>Dismiss <kbd aria-hidden="true">Esc</kbd></button>
+      )}
+      {view.stage === "done" || uncertain || view.stage === "running" ? null : (
+        <button type="button" className="btn" data-kind="outline" onClick={composer.sendToAgent}>Send to agent <kbd aria-hidden="true">{MOD} ⏎</kbd></button>
+      )}
       {view.stage === "shown" ? (
         <button type="button" className="btn" data-kind="primary" onClick={composer.review}>Review <kbd aria-hidden="true">⏎</kbd></button>
       ) : null}
       {open ? (
-        <button type="button" className="btn" data-kind="primary" disabled={!view.canConfirm} onClick={composer.confirm}>{uncertain ? "Check status" : view.label} <kbd aria-hidden="true">⏎</kbd></button>
+        <button type="button" className="btn" data-kind="primary" disabled={!view.canConfirm} onClick={composer.confirm}>{uncertain ? "Check status" : confirmations.get(view.action) ?? view.label} <kbd aria-hidden="true">⏎</kbd></button>
       ) : null}
-      {view.stage === "done" || uncertain || view.stage === "running" ? null : (
-        <button type="button" className="btn" data-kind="outline" onClick={composer.sendToAgent}>Send to agent <kbd aria-hidden="true">{MOD} ⏎</kbd></button>
-      )}
-      {view.stage === "running" ? null : (
-        <button type="button" className="btn" data-kind="ghost" onClick={composer.dismiss}>Dismiss <kbd aria-hidden="true">Esc</kbd></button>
-      )}
     </div>
   );
 }

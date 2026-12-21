@@ -1,12 +1,12 @@
 import type { LookAlikeProps } from "genui-kit/react";
 import { useId, useRef, type ReactElement } from "react";
 import { attachmentOf, recipients, textOf, windowTitle, without, type MailContext, type MailFields } from "./logic";
-import { FileChip, Line, People, Text } from "./parts";
+import { FileChip, Line, People, Text, type FilePreview } from "./parts";
 import "./card.css";
 
 export type MailProps = LookAlikeProps<MailFields, MailContext>;
 
-export function Card({ fields, set, mode, size }: MailProps): ReactElement {
+export function Card({ fields, set, mode, size, preview }: MailProps & { preview?: FilePreview | undefined }): ReactElement {
   const panel = size === "panel";
   const id = useId();
   const subject = useRef<HTMLInputElement>(null);
@@ -33,7 +33,7 @@ export function Card({ fields, set, mode, size }: MailProps): ReactElement {
         <Line id={`${id}-subject`} ref={subject} className="mail-subject" placeholder={editable ? "Add a subject" : ""} value={textOf(fields, "subject")} readOnly={!editable} onChange={(value) => { set({ subject: value }); }} />
       </div>
       <Text ref={body} className="mail-body" placeholder={editable ? "Write a message" : ""} aria-label="Message body" rows={panel ? 7 : 3} value={textOf(fields, "body")} readOnly={!editable} onChange={(value) => { set({ body: value }); }} />
-      {file ? <FileChip file={file} editable={editable} onRemove={() => { body.current?.focus(); set({ attachment: null }); }} /> : null}
+      {file ? <FileChip key={file.id} file={file} preview={preview} editable={editable} onRemove={() => { body.current?.focus(); set({ attachment: null }); }} /> : null}
     </div>
   );
 }
