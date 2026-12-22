@@ -85,10 +85,13 @@ html:has(.catalog) body { background: light-dark(#f9f9f9,#191919); }
 [data-name=chips] .frame-pick ~ .frame-pick { display: none; }
 [data-name=chips] .mini .frame-pick { border: 0; }
 [data-name=chips] .mini .frame { text-align: left; zoom: .8; }
-[data-name=pills] .gk > :not(.gk-sugg),
-[data-name=decision-line] .gk > :not(.gk-line),
+[data-name=pills] .gk-line,
+[data-name=decision-line] .gk-sugg,
+:is([data-name=pills], [data-name=decision-line]) .gk > :not(.gk-row),
 [data-name=suggestions] .composer > :not(.examples) { display: none; }
 [data-name=suggestions] .composer { justify-content: center; background: transparent; border: 0; }
+:is([data-name=pills], [data-name=decision-line]) .gk-row { justify-content: center; }
+[data-name=decision-line] .gk-line { margin: 0; }
 [data-name=decision-line] .mini-content { padding: 12px 0; background: var(--surface); border-radius: 6px; }
 [data-name=buttons] .cluster { zoom: .85; }
 .mini .gk { zoom: .8; }

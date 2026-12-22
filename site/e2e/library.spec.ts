@@ -65,3 +65,13 @@ test("the chat preview opens at the chat screen with its own stylesheet", async 
   await expect(page.locator("body")).toHaveCSS("font-family", /ABC Diatype/u);
   await expect(page.locator(".prose code").first()).toHaveCSS("font-family", /ABC Diatype Mono/u);
 });
+
+test("every symbol in the icon preview has visible artwork", async ({ page }) => {
+  await page.goto("/preview/icons");
+  const symbols = page.locator(".cluster span[title]");
+  await expect(symbols.first()).toBeVisible();
+  await expect.poll(() => symbols.evaluateAll((items) => items.flatMap((item) => {
+    const bounds = item.querySelector("svg")?.getBBox();
+    return bounds && Math.max(bounds.width, bounds.height) > 0 ? [] : [item.getAttribute("title")];
+  }))).toEqual([]);
+});

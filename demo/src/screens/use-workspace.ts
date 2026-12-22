@@ -41,13 +41,23 @@ export function usePreference<T extends string>(key: string, parse: (saved: stri
   return [choice, choose] as const;
 }
 
+const darkMode = () => window.matchMedia("(prefers-color-scheme: dark)");
+
+function onSchemeChange(update: () => void): () => void {
+  const query = darkMode();
+  query.addEventListener("change", update);
+  return () => { query.removeEventListener("change", update); };
+}
+
 export function useProfile() {
+  const systemDark = useSyncExternalStore(onSchemeChange, () => darkMode().matches);
   const [theme, setTheme] = usePreference("genui-kit.theme", (value) => value === "Light" || value === "Dark" ? value : "System");
   const [profile, setProfile] = usePreference("genui-kit.profile", (value) => value?.trim().slice(0, 32) ?? "");
   useLayoutEffect(() => {
     document.documentElement.style.colorScheme = theme === "System" ? "" : theme.toLowerCase();
   }, [theme]);
-  return { theme, setTheme, profile, setProfile };
+  const dark = theme === "System" ? systemDark : theme === "Dark";
+  return { theme, setTheme, profile, setProfile, dark };
 }
 
 export type Profile = ReturnType<typeof useProfile>;

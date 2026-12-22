@@ -4,7 +4,7 @@ import { EXAMPLES, type Example } from "../screens/phrases.ts";
 import { characters } from "./player.ts";
 
 export type Pace = { source: "seeded" | "recorded"; recordedAt: string | null; texts: Record<string, number[]> };
-export type SceneStep = { type: "type"; text: string } | { type: "wait"; ms: number } | { type: "key"; key: "Enter" }
+export type SceneStep = { type: "type"; text: string; pace?: "quick" } | { type: "wait"; ms: number } | { type: "key"; key: "Enter" }
   | { type: "select"; example: Example } | { type: "edit"; fields: JsonObject }
   | { type: "pick"; field: string; label: string } | { type: "confirm" } | { type: "approve"; item: string };
 export type SceneId = "chat" | "home";
@@ -55,6 +55,7 @@ function quickAction(example: Example): SceneStep[] {
   return [
     { type: "wait", ms: 500 },
     { type: "select", example },
+    { type: "type", text: example.text, pace: "quick" },
     { type: "wait", ms: 1300 },
     { type: "key", key: "Enter" },
     { type: "wait", ms: 1600 },

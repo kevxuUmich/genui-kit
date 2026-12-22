@@ -25,9 +25,9 @@ export function timeline(steps: SceneStep[], pace: Pace): Beat[] {
   let at = 0;
   for (const step of steps) {
     if (step.type === "type") {
-      const gaps = gapsFor(step.text, pace);
+      const gaps = step.pace === "quick" ? null : gapsFor(step.text, pace);
       characters(step.text).forEach((char, i) => {
-        at += gaps[i] ?? 0;
+        at += gaps ? gaps[i] ?? 0 : char === " " ? 82 : 42;
         beats.push({ at, act: { type: "char", text: char } });
       });
       continue;
@@ -61,5 +61,13 @@ export function advance(beats: Beat[], clock: Clock, dt: number, ready: (act: Ac
     const held = clock.held + dt;
     return { clock: { t: beat.at, next: clock.next, held }, fire: null, done: held >= STUCK_MS };
   }
-  return { clock: { t, next: clock.next + 1, held: 0 }, fire: beat.act, done: false };
+  let next = clock.next + 1;
+  let fire = beat.act;
+  while (fire.type === "char") {
+    const following = beats[next];
+    if (!following || following.at > t || following.act.type !== "char" || !ready(following.act)) break;
+    fire = { type: "char", text: fire.text + following.act.text };
+    next++;
+  }
+  return { clock: { t, next, held: 0 }, fire, done: false };
 }

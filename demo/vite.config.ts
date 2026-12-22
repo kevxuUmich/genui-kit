@@ -74,6 +74,7 @@ export default defineConfig({
   environments: {
     client: {
       build: {
+        modulePreload: { polyfill: false },
         assetsInlineLimit: 0,
         cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
         rolldownOptions: { input: pages },

@@ -47,6 +47,12 @@
   border-radius: var(--radius-sm);
 }
 
+.frame-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
 .frame-title {
   margin: 0;
   font-weight: 600;

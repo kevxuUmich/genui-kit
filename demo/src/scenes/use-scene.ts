@@ -132,7 +132,6 @@ function perform(act: Act, o: Options, typed: RefObject<string>): void {
   if (act.type === "select") {
     highlight(o.id, act.example.action);
     o.composer.force(act.example.action);
-    o.composer.setText(act.example.text);
   }
   if (act.type === "key") {
     highlight(o.id, o.composer.card?.action ?? null);

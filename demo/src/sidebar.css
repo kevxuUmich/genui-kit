@@ -105,6 +105,8 @@
 }
 
 .rail-bottom {
+  display: flex;
+  align-items: center;
   padding-block: 10px max(10px, env(safe-area-inset-bottom));
   margin-top: auto;
   border-top: 1px solid var(--line);
@@ -120,8 +122,8 @@
   color: var(--ink-3);
 }
 
-.account > svg {
-  margin-left: auto;
+.account {
+  min-width: 0;
 }
 
 .rail .icon-btn, .icon-btn {

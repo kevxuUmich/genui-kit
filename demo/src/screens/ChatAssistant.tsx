@@ -2,8 +2,7 @@ import type { Attached } from "genui-kit/react";
 import { useRef, useState, type ReactElement, type RefObject } from "react";
 import type { DemoTransport } from "../transport";
 import { ActionIcon } from "./ActionIcon";
-import { ComposerBox, Slot, Status } from "./Composer";
-import { DecisionLine } from "./DecisionLine";
+import { ComposerBox, DraftCard, SuggestionRow, Status } from "./Composer";
 import { labelOf } from "./fields";
 import { Panel } from "./Panel";
 import { RecordLine, ranEntry, type Entry } from "./Record";
@@ -91,13 +90,13 @@ function ChatBody({ transport, pick, loop }: Props & { loop: Loop }): ReactEleme
               ) : null}
             </div>
           </div>
-          <div className="slot"><Slot composer={composer} quiet={quiet} /></div>
+          <div className="slot"><DraftCard composer={composer} path={path} quiet={quiet} /></div>
         </div>
         <div className="dock">
           <div className="gk">
             <ComposerBox composer={composer} field={field} label="Message the assistant" placeholder="Reply" hand={hand} onTake={onTake} />
-            {!composer.line ? <span className="pv-note">This demo uses sample data. Actions are simulated.</span> : null}
-            <DecisionLine line={composer.line} ui={composer.ui} path={path} />
+            {!composer.line || composer.card ? <span className="pv-note">This demo uses sample data. Actions are simulated.</span> : null}
+            <SuggestionRow composer={composer} path={path} />
             <Status composer={composer} quiet={quiet} />
           </div>
         </div>
