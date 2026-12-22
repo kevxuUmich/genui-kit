@@ -37,7 +37,16 @@ test("a wait moves the clock on, and a scene lasts to the end of its last wait",
   expect(end(beats)).toBe(1400);
 });
 
-test("the clock fires one due beat a frame, and stops at a beat that is not ready until it is", () => {
+test("a delayed frame types all due characters without crossing into the next action", () => {
+  const beats = timeline([{ type: "type", text: "abc", pace: "quick" }, { type: "key", key: "Enter" }], seeded);
+  const first = advance(beats, START, 100, () => true);
+  expect(first.fire).toEqual({ type: "char", text: "ab" });
+  const second = advance(beats, first.clock, 200, () => true);
+  expect(second.fire).toEqual({ type: "char", text: "c" });
+  expect(advance(beats, second.clock, 16, () => true).fire).toEqual({ type: "key", key: "Enter" });
+});
+
+test("the clock waits for the next character and stops at an action until it is ready", () => {
   let step = advance(ab, START, 16, () => true);
   expect(step.fire).toEqual({ type: "char", text: "a" });
   step = advance(ab, step.clock, 100, () => true);

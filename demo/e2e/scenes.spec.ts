@@ -8,7 +8,7 @@ test.use({ scenes: "playing" });
 
 const SHADOWS_OFF = "*, *::before, *::after { box-shadow: none !important; }";
 
-test.beforeEach("Linux WebKit paints shadows in software, at about a frame a second on this page, and a scene plays a beat a frame, so there it plays without them", async ({ page, browserName }) => {
+test.beforeEach("Linux WebKit paints shadows in software, so disable them to keep intermediate states visible", async ({ page, browserName }) => {
   if (browserName !== "webkit" || process.platform !== "linux") return;
   await page.addInitScript((css) => {
     document.addEventListener("DOMContentLoaded", () => {
@@ -113,9 +113,11 @@ test("chat moves from email through the quick actions and updates each preview",
   await expect(preview.getByLabel("Result")).toHaveText("289.1");
   await expect(thread).toContainText("Calculation saved");
   await expect(active).toContainText("Venmo");
+  await expect(preview.getByLabel("Payment note")).toHaveValue("dinner");
   await expect(preview.getByLabel("Payment note")).toHaveValue("Friday dinner");
   await expect(thread).toContainText("simulated payment");
   await expect(active).toContainText("Robinhood");
+  await expect(preview.getByRole("textbox", { name: "Amount ($)" })).toHaveValue("100");
   await expect(preview.getByRole("textbox", { name: "Shares" })).toHaveValue("0.5");
   await expect(thread).toContainText("simulated order");
   expect(requests).toEqual([]);

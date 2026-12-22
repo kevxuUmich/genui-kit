@@ -61,5 +61,13 @@ export function advance(beats: Beat[], clock: Clock, dt: number, ready: (act: Ac
     const held = clock.held + dt;
     return { clock: { t: beat.at, next: clock.next, held }, fire: null, done: held >= STUCK_MS };
   }
-  return { clock: { t, next: clock.next + 1, held: 0 }, fire: beat.act, done: false };
+  let next = clock.next + 1;
+  let fire = beat.act;
+  while (fire.type === "char") {
+    const following = beats[next];
+    if (!following || following.at > t || following.act.type !== "char" || !ready(following.act)) break;
+    fire = { type: "char", text: fire.text + following.act.text };
+    next++;
+  }
+  return { clock: { t, next, held: 0 }, fire, done: false };
 }
