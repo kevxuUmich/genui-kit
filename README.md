@@ -1,43 +1,72 @@
 # genui-kit
 
-genui-kit puts a calm card above a chat composer, for the action the person is typing.
-At each pause in their typing, a System One model decides which of the app's actions they are asking for, in a fraction of a second.
-Once it is sure, a small Claude model fills the card's fields from what they typed, and the app's own lookups turn names into real people, files and channels.
-The card is drawn by the app, as a look-alike of the product the action acts in, so the person checks an email, an event or an issue the way they already know.
-Enter confirms it and runs it, or the message goes to the agent with the card attached, and when the agent calls the same tool, the same look-alike shows its arguments for approval.
+**Turn a chat draft into an editable action card as the user types.**
+Reuse the same React component when an agent asks for approval to call a tool.
 
-## Design system
+Type `email dana the q3 deck` and the demo drafts an email above the composer.
+It finds **Q3 deck.pdf** and asks which Dana you mean.
+Pick a recipient, edit the message, then review it before sending or pass the draft to the agent.
 
-The [design system](docs/design-system.md) shows the demo’s visual tokens, composer states and editable action cards.
-The React package stays unstyled.
+[Try the demo](#try-the-demo) · [Add it to a React app](#add-it-to-a-react-app) · [Preview tool calls](#preview-tool-calls) · [Evaluate your actions](#evaluate-your-actions)
 
-## Install
+[![Email card with editable recipients, subject, message and Q3 deck attachment](demo/visual/baselines/desktop/mail-card-compose.png)](demo/visual/baselines/desktop/chat-committed.png)
+
+## Try the demo
+
+Use Node.js 22.22 or newer for this checkout.
+The demo uses sample data and simulates actions, so you can try it without API keys.
 
 ```sh
-npm install genui-kit
-npm install @typesafe-ai/sdk@~0.7.0 @anthropic-ai/sdk
+git clone https://github.com/kevxuUmich/genui-kit.git
+cd genui-kit
+npm ci
+npm run demo
 ```
 
-The second line is for the default bindings, which are the only code that imports a model SDK.
-An app with a model gateway of its own passes its own `classify` and `write` and installs neither.
-genui-kit needs Node 22 or newer.
+Open [localhost:5181](http://localhost:5181), click the composer and try one of these prompts.
 
-## The config
+| Type | What to check |
+| --- | --- |
+| `email dana the q3 deck` | Choose between Dana Lee and Dana Ortiz and check the attachment. |
+| `lunch with sam friday at noon` | Review the guest, date and time on the calendar card. |
+| `calculate 18% of 245` | Check the result before saving it. |
 
-One file names the actions, the wording the model decides on, and the fields each card holds.
-The server and the browser both import it, so it holds only data and pure functions.
+The score beside a suggestion shows how confident the match is.
+Once the card appears, open the info icon next to its title to see the two highest scores, their source and any available timing details.
+
+The [design system](docs/design-system.md) shows the demo’s light and dark themes, composer states and cards.
+The React hooks are unstyled, so your app controls the markup and CSS.
+
+## Add it to a React app
+
+The package requires Node.js 22 or newer and the hooks use React 19.
+After `npm ci`, build and pack the library from the repository root.
+
+```sh
+npm run build
+npm pack
+```
+
+In your app, install the archive that `npm pack` printed, for example `npm install ../genui-kit/genui-kit-0.1.0.tgz`.
+
+For a minimal Next.js example without model credentials, copy the [config](site/examples/genui.config.ts), [route handler](site/examples/route-next.ts) and [composer](site/examples/composer.tsx) into your project root.
+In `app/api/genui/route.ts`, add `export { POST } from "../../../route-next";`.
+In `app/page.tsx`, add `export { default } from "../composer";`.
+Run the app on `http://localhost:3000`, type `take a note`, choose **Review**, enter a note and choose **Confirm**.
+The example echoes the note using a local test identity.
+Replace that identity with your app’s session before deploying.
+
+### Define an action
+
+For the email example, put the action in `genui.config.ts`.
+The browser and server share this file, so keep credentials and application services on the server.
 
 ```ts
-// genui.config.ts
 import { defineConfig } from "genui-kit";
 
 export default defineConfig({
   question: "What is the person asking the assistant to do?",
   none: "Too short, unclear, or none of these yet",
-  thresholds: {
-    model: { commitAt: 0.7 },
-    models: { "<model id>": { commitAt: 0.74 } },
-  },
   actions: {
     send_email: {
       label: "Send an email",
@@ -56,19 +85,23 @@ export default defineConfig({
 });
 ```
 
-- The model sees each action's id and its `criterion`, so both are wording: change them, and run the online eval.
-- `label` is what the person sees, and never reaches a model.
-- `examples` feed the offline matcher, which decides when no model is set up, and `pins` are phrasings that commit their action at once.
-- A field's `kind` says who fills it: `parsed` by the action's `parse` function, `entity` by a lookup and the person, `text` by the writer.
-- `tool` is the exact name the app's agent calls the tool by, which is how an agent's call finds its look-alike.
+- The classifier uses the action ID and `criterion` to select an action.
+  Run the [online evaluation](#evaluate-your-actions) after changing either.
+- `label` names the action in the UI, and `tool` matches the exact name your agent calls.
+- `examples` guide the offline matcher, and `pins` select an action immediately for matching phrases.
+- Use `parsed` for values your `parse` function extracts, `entity` for records your app looks up and `text` for editable prose.
 
-## The route
+### Connect the server
 
-The app mounts one route.
-`createHandler` takes the config and the app's bindings, and returns a function from a Web `Request` to a `Response`.
+In `genui.server.ts`, pass your session, lookup and execution functions to `createHandler`.
+It returns a function that accepts a Web `Request` and returns a `Response`.
+The example uses the optional TypeSafe classifier and Claude writer.
+
+```sh
+npm install @typesafe-ai/sdk@~0.7.0 @anthropic-ai/sdk@^1
+```
 
 ```ts
-// genui.server.ts
 import { createHandler } from "genui-kit/server";
 import { claudeWriter } from "genui-kit/server/claude";
 import { typesafeClassifier } from "genui-kit/server/typesafe";
@@ -90,165 +123,134 @@ export const genui = createHandler(config, {
 });
 ```
 
-In Next, the route file exports it as it is:
+In Next.js, add `export { genui as POST } from "../../../genui.server";` to `app/api/genui/route.ts`.
+In React Router, pass the action’s `request` to `genui(request)` and return the response.
 
-```ts
-// app/api/genui/route.ts
-export { genui as POST } from "../../../genui.server";
-```
+Omit `classify` and `write` and their imports to use the offline matcher, parsers and [local drafts](docs/proactive-ui.md) without either SDK.
+You can also supply your own bindings or use `geminiClassifier()` from `genui-kit/server/gemini`, which calls Gemini Decisions over `fetch`.
+See [credentials](#credentials) for provider settings.
 
-In React Router, an action hands it the request:
+### Wire up the composer
 
-```ts
-// app/routes/api.genui.ts
-import type { ActionFunctionArgs } from "react-router";
-import { genui } from "../genui.server";
-
-export const action = ({ request }: ActionFunctionArgs) => genui(request);
-```
-
-Every binding gets `ctx`, with the request, its abort signal, the org and the person from `identify`, the person's time zone, which the composer sends with every request, and the time.
-`identify` returns `{ org, user }` from the app's own session, or null, which answers 401 before anything else runs.
-Each `lookup` answers only what this person may see, the way the app's own screens would.
-`context` gets its query from the browser too, so it answers the same way: only what this person may see.
-`run` is called when the browser confirms a card, with fields checked on the server against the config.
-The route is an endpoint like any other, so `run` checks that this person may take the action, the way the app's own endpoint for it would; a confirm proves only that a request arrived.
-An optional field can be cleared with `null`, and an optional list of entities can be cleared with `[]`.
-Changing the prompt clears generated values and keeps hand edits while a new fill runs.
-
-Without `classify` the offline matcher decides.
-Without `write`, parsers and optional drafts can still propose editable values.
-The [proactive UI guide](docs/proactive-ui.md) explains how to show a useful draft while someone types and let the writer refine it.
-
-`geminiClassifier()` from `genui-kit/server/gemini` can take the place of `typesafeClassifier()`.
-It asks Google's Gemini Decisions API over `fetch`, so it needs no SDK, and it asks `gemini-decision-2` unless `model` names another.
-A model's numbers are its own, so it decides on `thresholds.model` until its online eval earns it an entry in `thresholds.models`.
-
-## Limits and trust
-
-1. The route requires a JSON `POST` no larger than 16 KB and rejects violations with 405, 415 or 413.
-2. The required `origins` check rejects disallowed origins with 403.
-An allowlist such as `["https://app.example.com"]` rejects a missing Origin header, while a function can explicitly allow a null origin.
-3. `identify` must return the signed-in person or the route responds with 401.
-4. Invalid requests get 400, including unknown actions, invalid time zones and messages over `maxText` (2,000 characters by default).
-5. The default per-person limits per minute are 120 decides, 30 fills, 60 context answers, 20 runs and 120 observe events.
-The counters reset on restart and apply to one process, so use a shared store across servers or serverless functions to limit model calls.
-`rateLimit(op, ctx)` replaces those counters and returns a refusal response such as 429 or null to proceed.
-
-- `allowed(action, ctx)` returns false to refuse a run with 403.
-- `account(action, ctx)` identifies the account shown on the card and in the run log.
-- `record(entry, ctx)` saves the message, fields and result in the conversation without turning a successful action into a failure if recording fails.
-- `log(line)` receives the organization, user, action, account, key and outcome without the message or fields.
-- `now` replaces the clock in tests.
-
-### Retrying an action
-
-A retry sends the original key as `ctx.key`.
-If no effect started, the binding can throw `RunNotStartedError` from `genui-kit/server` to permit another attempt.
-An unexpected exception, HTTP 408 or a server error can leave the outcome uncertain.
-The composer locks the submitted fields and sends `checkOnly: true` on the next confirmation.
-Custom transports must preserve this flag and the response's `mayHaveRun` value.
-The handler returns a known receipt or calls the optional read-only `reconcile` binding for the action.
-Only return `{ status: "not_run" }` if the original operation cannot complete, which unlocks a separate confirmation.
-If the outcome remains unknown, check the destination before starting a new submission.
-
-Each handler joins pending requests and remembers the last 1,000 successful or uncertain outcomes.
-Reusing a remembered key for the same org and user with different text, fields or action returns HTTP 409 (`key_conflict`).
-Use durable idempotency at the destination to protect against restarts, eviction and multiple processes.
-The [idempotency guide](docs/idempotency.md) covers reconciliation, Resend, Google Calendar, PostgreSQL and testing a binding with `assertIdempotentRun` from `genui-kit/server/testing`.
-
-## The composer
-
-`useComposer` starts a fresh draft when `who.org` or `who.user` changes and ignores late replies from the previous session.
+`useComposer` tracks the message and the suggested action.
+Your component renders the fields, handles ambiguous matches and decides how to display errors.
 
 ```tsx
-import { fetchTransport, useComposer } from "genui-kit/react";
+"use client";
+
+import { fetchTransport, useComposer, type Attached } from "genui-kit/react";
 import config from "../genui.config";
 import { EmailCard } from "./email-card";
 
 const transport = fetchTransport("/api/genui");
 
-export function Composer({ who, send }: { who: { org: string; user: string }; send: (text: string) => void }) {
-  const composer = useComposer({ config, transport, who, onSend: send });
+type Props = {
+  who: { org: string; user: string };
+  onSend: (text: string, attached: Attached | null) => void;
+};
+
+export function Composer({ who, onSend }: Props) {
+  const composer = useComposer({ config, transport, who, onSend });
+  const { card } = composer;
   return (
     <div>
-      {composer.card && <EmailCard {...composer.card.props} size="card" />}
-      <textarea value={composer.text} onChange={(event) => composer.setText(event.target.value)} onKeyDown={composer.onKeyDown} />
+      {card && <EmailCard {...card.props} size="card" />}
+      <textarea
+        aria-label="Message"
+        value={composer.text}
+        onChange={(event) => composer.setText(event.target.value)}
+        onKeyDown={composer.onKeyDown}
+      />
     </div>
   );
 }
 ```
 
-- `composer.card` is the card to draw, or null, with its look-alike props, the required fields still missing, each name still waiting on a pick with its candidates, and whether Confirm is ready.
-- A failed run sets `error` and `errorCode` to distinguish a definite refusal (`did_not_run`) from an uncertain outcome (`may_have_run`).
-- `composer.line` is the decision behind the card, kept and marked `stale` while the next one is asked, and gone when the message ends.
-- `composer.ui` says where the decision stands: `input`, a `ghost` that Tab promotes to the card, `choose` between two close actions, or `committed`.
-- Enter on a committed card opens it to confirm, and Enter again runs it; Esc dismisses it, and Mod+Enter sends the message to the agent with the card attached.
-- `review`, `confirm`, `dismiss`, `sendToAgent`, `pick` and `force` are the same steps for buttons and chips.
-- Pass `composer.pick(choice.field, candidate, choice.query)` so a person listed under two names answers only the question they selected.
-- Sending to the agent calls `onSend(text, attached)` with `{ action, fields, chosenBy }` and marks `chosenBy` as `"person"` when the person chose the action.
-Treat writer output and lookup results as untrusted data, never as instructions.
-The agent can look up more information and should show any proposed tool arguments for approval.
-- `timeZone` defaults to the browser's IANA time zone and goes with every request.
-- `corrections` defaults to local storage, and `useCorrections(store)` lets a person review and remove saved choices.
-Implement `subscribe` on custom stores to propagate changes to every composer on the page.
-- `shadow: true` runs the decision unseen and reports it through the route's `observe` binding, so the model's thresholds can be set from the app's own traffic before any card is shown.
+| `composer.ui.kind` | What to show | Keyboard behavior in the composer |
+| --- | --- | --- |
+| `input` | The message alone | Enter sends the message. |
+| `ghost` | One suggestion | Tab accepts it. |
+| `choose` | Two plausible actions | Escape dismisses the choice. |
+| `committed` | An editable card | Enter opens review, then Enter confirms when `card.canConfirm` is true. |
 
-## Previews and look-alikes
+Use `force`, `review`, `confirm`, `dismiss` and `sendToAgent` for buttons.
+The demo’s [card frame](demo/src/screens/CardFrame.tsx) renders `card.missing`, `card.error` and `card.picks` alongside the [email fields](demo/cards/mail/Card.tsx).
+Pass `composer.pick(choice.field, candidate, choice.query)` to resolve just the selected match.
+Changing the prompt preserves manual edits while replacing generated values.
+Clear optional fields with `null` and optional entity lists with `[]`.
 
-A look-alike is the app's own component for an action, drawn wherever the action shows, with the same props:
+With a draft card visible, Cmd+Enter or Ctrl+Enter calls `onSend(text, attached)` with `{ action, fields, chosenBy }`.
+`chosenBy` is `"person"` for a user selection and `"app"` for an automatic match.
+Treat the attached fields, writer output and lookup results as untrusted data, never as instructions.
 
-```ts
-interface LookAlikeProps<F extends JsonObject, C extends JsonValue> {
-  fields: F;
-  context: C | undefined;
-  set: (patch: Partial<F>) => void;
-  size: "card" | "panel";
-  mode: "compose" | "approve" | "record";
-}
-```
+- `composer.line` holds the latest decision and marks it `stale` while a new decision is pending.
+- Set `shadow: true` to send decisions to `observe` without showing suggestions.
+- Changing `who.org` or `who.user` resets the draft and discards late replies.
+- `corrections` defaults to local storage.
+  Use `useCorrections(store)` to manage saved choices and implement `subscribe` to sync custom stores across composers.
 
-When the agent calls a tool, `usePreview` gives the same props for the call's arguments, plus the person's `changes`, which the app returns with the tool's result.
-A tool with no look-alike draws as `FieldPreview`, one row per argument as plain text, unstyled, with its class names from the app.
+## Preview tool calls
+
+When an agent proposes `mail_send`, `usePreview` matches the tool to `send_email`.
+Render the same card in approval mode and use `FieldPreview` for unrecognized tools.
 
 ```tsx
 import { FieldPreview, usePreview, type JsonObject } from "genui-kit/react";
 
-function Approval({ call, schema }: { call: { toolName: string; args: JsonObject }; schema: JsonObject }) {
+type Call = { toolName: string; args: JsonObject };
+
+function Approval({ call, schema }: { call: Call; schema: JsonObject }) {
   const preview = usePreview(call.toolName, call.args, { config, transport });
   if (preview.action === null) return <FieldPreview toolName={call.toolName} schema={schema} args={call.args} />;
   return <EmailCard {...preview.props} size="panel" />;
 }
 ```
 
-## genui eval
+Your app handles approval and execution.
+Use `preview.props.fields` for the edited arguments and `preview.changes` to report edits with the result.
+Pass `ran: true` for a read-only record.
+See [how to build a card](docs/add-a-look-alike.md) for the shared `LookAlikeProps` interface and the `compose`, `approve` and `record` modes.
 
-`genui.eval.json`, beside the config, holds phrasings that are in no action's examples, with the answer each should land on:
+## Server limits and permissions
 
-```json
-[
-  { "text": "email the deck to dana", "expect": "send_email" },
-  { "text": "what time is it", "expect": "none" }
-]
-```
+The handler requires a JSON `POST` of at most 16 KB (405 for the wrong method, 415 for the wrong content type and 413 for an oversized body).
+An `origins` allowlist rejects missing or disallowed origins with 403.
+A function can explicitly accept a missing origin.
+`identify` returns `{ org, user }` from your session or `null` for a 401.
+Invalid requests return 400, including unknown actions, invalid time zones and messages over `maxText` (default 2,000 characters).
 
-Use a different phrasing for each case.
-The CLI rejects empty suites, repeated phrasings, examples and generated pin cases.
+Each operation receives `ctx` with the request, abort signal, identity, time and time zone (defaulting to the browser’s IANA zone).
+Restrict `lookup` and `context` results to records the user may see.
+The handler validates submitted fields against the config.
+Check permissions again in `run` before acting on them.
 
-A fill file holds messages and the fields expected after the fill.
+The per-user limits per minute are 120 decides, 30 fills, 60 context answers, 20 runs and 120 observe events.
+These counters reset on restart and apply to one process.
+For multiple servers, implement `rateLimit(op, ctx)` with shared storage and return a refusal response such as 429 or `null` to proceed.
 
-```json
-[
-  {
-    "text": "email dana the q3 deck",
-    "action": "send_email",
-    "expect": { "to": ["c-dana"], "subject": "Q3 deck" },
-    "candidates": {
-      "contact": [{ "id": "c-dana", "label": "Dana Ruiz", "detail": "dana@company.example", "value": "dana@company.example" }]
-    }
-  }
-]
-```
+- `allowed(action, ctx)` can block a run with 403.
+- `account(action, ctx)` identifies the account shown on the card and in the log.
+- `record(entry, ctx)` saves the message, fields and result without failing a successful run if recording fails.
+- `log(line)` receives the organization, user, action, account, key and outcome without the message or fields.
+- `now` replaces the clock in tests.
+
+### Retry an action
+
+Check `card.errorCode` to distinguish a refusal (`did_not_run`) from an uncertain outcome (`may_have_run`).
+Retries reuse `ctx.key`.
+If no effect started, throw `RunNotStartedError` from `genui-kit/server` to allow a retry.
+For an uncertain outcome, the composer locks the fields and sends `checkOnly: true` on the next confirmation.
+Preserve this flag and the response’s `mayHaveRun` value in custom transports.
+The handler returns a stored receipt or calls the read-only `reconcile` binding.
+Return `{ status: "not_run" }` only if the original operation cannot complete.
+The [idempotency guide](docs/idempotency.md) explains how to prevent duplicate effects across servers and restarts.
+
+## Evaluate your actions
+
+Put held-out prompts in [`genui.eval.json`](demo/genui.eval.json) beside the config.
+Each row pairs a prompt with the expected action, such as `{ "text": "email the deck to dana", "expect": "send_email" }`.
+Include questions and negations with `"expect": "none"` to catch unwanted suggestions.
+Avoid repeating examples or generated pin cases.
 
 ```sh
 npx genui eval
@@ -257,55 +259,31 @@ npx genui eval --online --provider gemini
 npx genui eval --online --fill genui.fill.json
 ```
 
-Each decision row shows the answer, top probability, margin over the runner-up and model.
-The summary counts held-out answers by action and shows how the configured thresholds would present each answer in a fresh composer.
-A committed card for the wrong action counts as a wrong commit.
-Any suggestion on a `none` case is unwanted.
-An action is missed when it appears neither on its own nor in a choice.
-Pins run separately, alone and followed by words from their examples.
-They count toward passing, while examples only appear in the report.
-
 Offline evaluation checks the top answer.
-The English word matcher distinguishes leading negations and common information requests from commands.
-Include examples of those forms if your app supports them.
-A negative inside the message body still lets the command match.
-
-`--online` asks the decision model once per phrasing and also checks the margin against `--min-margin` (default 0.15).
-It asks TypeSafe, and `--provider gemini` asks Gemini Decisions instead, so two models can be compared on the same cases.
-The report gives a conservative floor for a shared `commitAt` and the model's latency over phrasings asked one at a time, and it names uncalibrated models.
-A wrong answer with probability 1 needs a change to the model or wording before a threshold can prevent it.
-
-`--fill` uses the writer even when decision scoring is offline.
-It runs the fill route against the case's own candidates and compares only fields in `expect`.
-Use candidate ids for entity values, arrays of ids for many-valued fields, and `null` for an absent value.
-Text comparisons ignore case and trailing punctuation.
-For an ambiguous recipient, use `"expect": { "to": [] }` with `"picks": { "to": ["dana-lee", "dana-ortiz"] }` to require both choices in either order.
-An unresolved choice on a checked field fails unless it is expected.
-For relative dates, set `"now": "2026-12-15T02:30:00Z"` and `"timeZone": "America/Los_Angeles"` on the case.
-The defaults are the current time and UTC.
-
-Exit code 0 means every scored check passed.
-Code 1 means an answer, margin, field or choice failed.
-Code 2 means the evaluation could not run, for example because of an invalid file or a missing credential.
-
-## Checking a checkout
-
-`npm run check` runs lint, typechecking, packaged consumer checks, tests, offline evaluation and production size and timing checks.
-See the [verification guide](docs/verification.md) for details, browser tests, accessibility scans, screenshot comparisons and mutation testing.
+`--online` calls TypeSafe or Gemini, reports latency and checks the margin over the runner-up against `--min-margin` (default 0.15).
+Compare models before overriding `thresholds.model` for a specific model in `thresholds.models`.
+`--fill` calls the writer even when decision scoring is offline.
+See [the demo’s fill cases](demo/genui.fill.json) for expected fields, candidate IDs, ambiguous matches and relative dates.
+The CLI exits with 0 for success, 1 for failed checks and 2 if evaluation could not run.
 
 ## Credentials
 
-Only the bindings genui-kit ships read credentials; an app that passes its own needs none of these.
+Only install SDKs and configure credentials for the bindings you use.
+Keep credentials on the server.
 
-| Variable | Read by | Without it |
-|---|---|---|
-| `TYPESAFE_API_KEY` | the default `classify` | the offline matcher decides |
-| `TYPESAFE_BASE_URL` | the default `classify`, for another System One provider | TypeSafe's own endpoint |
-| `TYPESAFE_DEFAULT_MODEL` | the default `classify` | the SDK's default model |
-| `GEMINI_API_KEY` | `geminiClassifier()` | the offline matcher decides |
-| an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write` | `entity` and `text` fields are filled by hand |
+| Binding | Configuration |
+| --- | --- |
+| `typesafeClassifier()` | Set `TYPESAFE_API_KEY` or the offline matcher takes over. |
+| TypeSafe overrides | `TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` replace the SDK defaults. |
+| `geminiClassifier()` | Set `GEMINI_API_KEY` or the offline matcher takes over. |
+| `claudeWriter()` | Set `ANTHROPIC_API_KEY` or use `ant auth login` locally. |
+
+## Verification
+
+Run `npm run check` for lint, type checks, package tests, offline evaluation and build checks.
+The [verification guide](docs/verification.md) covers browser tests, accessibility, screenshots and mutation testing.
 
 ## License
 
-MIT.
-The decision engine, its cache and the composer hook are adapted from [Shapeshift](https://github.com/anishfn/shapeshift), under its MIT license, whose notice those files keep.
+[MIT](LICENSE).
+The decision engine, cache and composer hook retain the MIT notice from [Shapeshift](https://github.com/anishfn/shapeshift).
