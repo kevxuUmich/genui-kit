@@ -42,7 +42,7 @@ test("input, ghost and choice in the chat composer", async ({ page }) => {
   const app = chat.locator(".app");
   await expect(app).toHaveScreenshot("chat-input.png");
   await box.fill("email dana");
-  await expect(chat.getByRole("status")).toContainText("Send an email. Tab takes it.");
+  await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email. Tab takes it.");
   await expect(app).toHaveScreenshot("chat-ghost.png");
   await box.fill("tell dana");
   await expect(chat.getByRole("group", { name: "Which did you mean?" }).getByRole("button")).toHaveCount(2);

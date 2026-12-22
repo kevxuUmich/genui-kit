@@ -3,7 +3,7 @@ import type { Entry } from "../../../demo/library";
 import { sceneTransport } from "../../../demo/src/scenes/use-scene";
 import { AgentMark } from "../../../demo/src/screens/AgentMark";
 import { ActionIcon } from "../../../demo/src/screens/ActionIcon";
-import { SymbolIcon, Mark } from "../../../demo/src/screens/Symbol";
+import { icons, SymbolIcon, Mark } from "../../../demo/src/screens/Symbol";
 import { ComposerBox, DraftCard, SuggestionRow } from "../../../demo/src/screens/Composer";
 import { Suggestions } from "../../../demo/src/screens/Suggestions";
 import { AgentSide } from "../../../demo/src/screens/Details";
@@ -17,8 +17,6 @@ import { useScreen } from "../../../demo/src/screens/use-screen";
 import { sampleTransport, useExample } from "./use-example";
 import { Draft } from "./draft";
 import { Foundation } from "./foundation";
-
-const icons = ["search", "files", "sidebar", "plus", "decisions", "done", "chat", "moon", "sun", "profile", "close", "more", "copy", "info"] as const;
 
 function ComposerSample({ state, id }: { state: string; id: string }) {
   const field = useRef<HTMLTextAreaElement>(null);
