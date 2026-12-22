@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import symbols from "./symbols.svg?no-inline";
 
-export const icons = ["search", "files", "sidebar", "plus", "decisions", "done", "chat", "moon", "sun", "profile", "close", "more", "copy", "info"] as const;
+export const icons = ["microphone", "stop", "search", "files", "sidebar", "plus", "decisions", "done", "chat", "moon", "sun", "profile", "close", "more", "copy", "info"] as const;
 
 export function SymbolIcon({ name }: { name: typeof icons[number] }): ReactElement {
   return <svg className="i" viewBox="0 0 20 20" aria-hidden="true"><use href={`${symbols}#${name}`} /></svg>;

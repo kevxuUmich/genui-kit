@@ -66,13 +66,12 @@ export function usePlayedScreen(page: DemoTransport, on: Handlers, scene: Scene)
     scene.field.current?.focus();
     scene.field.current?.scrollIntoView({ block: "nearest" });
   });
-  const before = played.composer.text;
   return {
     composer: shown.composer,
     path: shown.path,
     quiet: !play.stopped,
     stop: play.stop,
     hand,
-    onTake: mine ? undefined : (text) => { take(text.startsWith(before) ? text.slice(before.length) : text); },
+    onTake: mine ? undefined : take,
   };
 }

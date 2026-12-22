@@ -8,6 +8,7 @@ import { labelOf } from "./fields";
 import { Suggestions } from "./Suggestions";
 import type { PickExample } from "./use-screen";
 import { ToolStack } from "./Details";
+import { useDictation } from "./use-dictation";
 import { SymbolIcon } from "./Symbol";
 
 type BoxProps = {
@@ -19,6 +20,7 @@ type BoxProps = {
   onTake?: ((text: string) => void) | undefined;
 };
 
+const LIMIT = 300;
 const SEND = { key: "Enter", metaKey: true, ctrlKey: false, shiftKey: false, preventDefault: () => undefined };
 
 function said(composer: Kit): string {
@@ -92,6 +94,14 @@ export function ToolHint({ active }: { active: boolean }): ReactElement | null {
 }
 
 export function ComposerBox({ composer, label, placeholder, hand, field, onTake }: BoxProps): ReactElement {
+  const speech = useDictation(onTake ? "" : composer.text, onTake ?? composer.setText, LIMIT);
+  function edit(text: string) {
+    speech.cancel();
+    if (onTake) onTake(text.startsWith(composer.text) ? text.slice(composer.text.length) : text);
+    else composer.setText(text);
+  }
+  const listening = speech.preview !== null;
+  const micLabel = speech.stopping ? "Finishing dictation" : listening ? "Stop dictation" : "Dictate message";
   const running = composer.card?.stage === "running" || composer.card?.errorCode === "may_have_run";
   return (
     <div className="composer">
@@ -101,14 +111,23 @@ export function ComposerBox({ composer, label, placeholder, hand, field, onTake 
         enterKeyHint="send"
         aria-label={label}
         placeholder={placeholder}
-        maxLength={300}
-        value={composer.text}
-        onPointerDown={() => { onTake?.(composer.text); }}
-        onChange={(event) => { (onTake ?? composer.setText)(event.target.value); }}
-        onKeyDown={composer.onKeyDown}
+        maxLength={LIMIT}
+        value={speech.preview ?? composer.text}
+        readOnly={speech.stopping}
+        onPointerDown={speech.stopping ? undefined : () => { speech.cancel(); onTake?.(""); }}
+        onChange={(event) => { edit(event.target.value); }}
+        onKeyDown={speech.stopping ? undefined : composer.onKeyDown}
       />
       <Suggestions onPick={(example) => { hand(example); field.current?.focus(); }} />
-      <button type="button" className="send" aria-label="Send" disabled={running || !composer.text.trim()} onClick={() => { composer.onKeyDown(SEND); }}>
+      {speech.supported && (
+        <button type="button" className="icon-btn dictate" aria-label={micLabel}
+          title={micLabel} disabled={running || speech.stopping} onClick={(event) => { event.currentTarget.focus(); speech.toggle(); }}
+          onMouseDown={(event) => { event.preventDefault(); }} onBlur={speech.stopping ? undefined : speech.cancel} onKeyDown={(event) => { if (event.key === "Escape") speech.cancel(); }}>
+          <SymbolIcon name={listening ? "stop" : "microphone"} />
+        </button>
+      )}
+      {speech.supported && <span role="status" className={speech.notice ? "speech-notice" : "sr"}>{speech.notice || (speech.stopping ? micLabel : listening ? "Listening" : "")}</span>}
+      <button type="button" className="send" aria-label="Send" disabled={listening || running || !composer.text.trim()} onClick={() => { composer.onKeyDown(SEND); }}>
         <svg className="i" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" /></svg>
       </button>
     </div>
