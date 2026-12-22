@@ -1,6 +1,8 @@
 import type { Composer as Kit } from "genui-kit/react";
 import { useState, type ReactElement, type RefObject } from "react";
 import { ActionIcon } from "./ActionIcon";
+import { DecisionLine } from "./DecisionLine";
+import type { Path } from "./watch";
 import { CardFrame } from "./CardFrame";
 import { labelOf } from "./fields";
 import { Suggestions } from "./Suggestions";
@@ -27,12 +29,31 @@ function said(composer: Kit): string {
 }
 
 export function Status({ composer, quiet }: { composer: Kit; quiet: boolean }): ReactElement {
-  return <p className="sr" role="status">{quiet ? "" : said(composer)}</p>;
+  return <p className="sr" role="status" aria-label="Action suggestion">{quiet ? "" : said(composer)}</p>;
 }
 
-export function Slot({ composer, quiet }: { composer: Kit; quiet: boolean }): ReactElement | null {
-  const { card, ui } = composer;
-  if (card) return <CardFrame view={card} composer={composer} size="card" quiet={quiet} />;
+type DecisionProps = { composer: Kit; path: Path };
+
+export function DraftCard({ composer, quiet, path }: DecisionProps & { quiet: boolean }): ReactElement | null {
+  const { card, line } = composer;
+  if (!card) return null;
+  const info = line ? <DecisionLine line={line} path={path} inCard /> : null;
+  return <CardFrame view={card} composer={composer} size="card" quiet={quiet} info={info} />;
+}
+
+export function SuggestionRow({ composer, path }: DecisionProps): ReactElement | null {
+  const { ui, line, card } = composer;
+  if (card || (!line && ui.kind !== "ghost" && ui.kind !== "choose")) return null;
+  return (
+    <div className="gk-row" data-state={ui.kind}>
+      <Pills composer={composer} />
+      {line && <DecisionLine line={line} path={path} />}
+    </div>
+  );
+}
+
+export function Pills({ composer }: { composer: Kit }): ReactElement | null {
+  const { ui } = composer;
   if (ui.kind === "ghost") {
     return (
       <div className="gk-sugg">

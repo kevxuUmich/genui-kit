@@ -85,16 +85,17 @@ test.describe("WCAG A and AA", () => {
     await page.setViewportSize({ width: 320, height: 900 });
     const { chat, box } = await suggestions(page);
     await box.fill("email dana");
-    await expect(chat.getByRole("status")).toContainText("Send an email. Tab takes it.");
+    await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email. Tab takes it.");
     await accessible(page);
     await box.fill("tell dana");
-    await expect(chat.getByRole("status")).toContainText("Send an email, or Post a message?");
+    await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email, or Post a message?");
     const choices = chat.getByRole("group", { name: "Which did you mean?" });
     await expect(choices.getByRole("button")).toHaveCount(2);
     const gap = await choices.evaluate((node) => {
       const composer = node.closest(".chat")?.querySelector(".composer");
-      return (composer?.getBoundingClientRect().top ?? Infinity) - node.getBoundingClientRect().bottom;
+      return node.getBoundingClientRect().top - (composer?.getBoundingClientRect().bottom ?? -Infinity);
     });
+    expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThan(32);
     await accessible(page);
   });
@@ -110,6 +111,7 @@ test.describe("WCAG A and AA", () => {
     await page.getByRole("link", { name: "Chat Assistant" }).click();
     await box.fill("email dana the q3 deck");
     await expect(chat.getByRole("button", { name: "Review" })).toBeVisible();
+    await expect(chat.getByRole("button", { name: /^Preview Q3 deck\.pdf/u })).toBeVisible();
     await accessible(page);
     await box.press("Enter");
     const panel = chat.getByRole("complementary", { name: "Preview" });

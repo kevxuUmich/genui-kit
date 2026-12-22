@@ -75,7 +75,8 @@ code {
 }
 
 .home .slot {
-  inset: calc(100% + 8px) 0 auto;
+  grid-row: 1 / 2;
+  inset: calc(100% + 10px) 0 auto;
   max-height: max(264px, 100dvh - 100% - 144px);
 }
 
@@ -88,7 +89,7 @@ code {
   max-height: calc(100% - 24px);
 }
 
-.slot .frame, .gk-sugg {
+.slot .frame {
   min-height: 0;
   box-shadow: var(--shadow-floating);
 }
@@ -279,8 +280,7 @@ code {
   .rec,
   .slot .frame,
   .pill,
-  .dc,
-  .gk-why .i {
+  .dc {
     transition: none;
   }
 }

@@ -15,7 +15,7 @@ test("a suggestion typed shows its ghost, then its card, and Enter fills it from
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const message = chat.getByRole("textbox", { name: "Message the assistant" });
   await message.pressSequentially("email dana");
-  await expect(chat.getByRole("status")).toContainText("Send an email");
+  await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email");
   await message.pressSequentially(" the q3 deck");
   const card = chat.getByRole("region", { name: "Send an email" });
   await expect(card).toBeVisible();
@@ -34,7 +34,9 @@ test("offline negation clears a pending card while negated message content stays
   await message.fill("email Priya the roadmap");
   await expect(card).toBeVisible();
   await message.fill("please don't email Priya the roadmap");
-  await expect(chat.locator(".gk-why")).toContainText(/none .*offline matcher/u);
+  const details = chat.getByRole("button", { name: /Decision details, No action/u });
+  await details.hover();
+  await expect(chat.getByRole("tooltip")).toContainText("offline matcher");
   await expect(card).toHaveCount(0);
   await expect(chat.getByRole("group", { name: "Which did you mean?" })).toHaveCount(0);
   await message.fill("email Lee saying don't share the document yet");

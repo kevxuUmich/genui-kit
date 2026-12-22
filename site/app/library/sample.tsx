@@ -4,9 +4,8 @@ import { sceneTransport } from "../../../demo/src/scenes/use-scene";
 import { AgentMark } from "../../../demo/src/screens/AgentMark";
 import { ActionIcon } from "../../../demo/src/screens/ActionIcon";
 import { SymbolIcon, Mark } from "../../../demo/src/screens/Symbol";
-import { ComposerBox, Slot } from "../../../demo/src/screens/Composer";
+import { ComposerBox, DraftCard, SuggestionRow } from "../../../demo/src/screens/Composer";
 import { Suggestions } from "../../../demo/src/screens/Suggestions";
-import { DecisionLine } from "../../../demo/src/screens/DecisionLine";
 import { AgentSide } from "../../../demo/src/screens/Details";
 import { Feed } from "../../../demo/src/screens/Feed";
 import { Agenda } from "../../../demo/src/screens/Agenda";
@@ -19,7 +18,7 @@ import { sampleTransport, useExample } from "./use-example";
 import { Draft } from "./draft";
 import { Foundation } from "./foundation";
 
-const icons = ["search", "files", "sidebar", "plus", "decisions", "done", "chat", "settings", "profile", "close", "more", "copy", "info"] as const;
+const icons = ["search", "files", "sidebar", "plus", "decisions", "done", "chat", "moon", "sun", "profile", "close", "more", "copy", "info"] as const;
 
 function ComposerSample({ state, id }: { state: string; id: string }) {
   const field = useRef<HTMLTextAreaElement>(null);
@@ -33,21 +32,22 @@ function ComposerSample({ state, id }: { state: string; id: string }) {
   return (
     <div className="gk">
       {id === "suggestions" && state === "search" && <Suggestions search onPick={hand} />}
-      <Slot composer={composer} quiet={false} />
+      <DraftCard composer={composer} path={path} quiet={false} />
       <ComposerBox composer={composer} label="Ask the agent" placeholder="Ask anything, or describe a task" field={field} hand={hand} />
-      <DecisionLine line={composer.line} ui={composer.ui} path={path} />
+      <SuggestionRow composer={composer} path={path} />
       {result && <output>{result}</output>}
     </div>
   );
 }
 
 function Navigation({ state }: { state: string }) {
+  const [dark, setDark] = useState(document.documentElement.dataset.preview === "dark");
   const [closed, collapse] = useState(state === "collapsed");
   const [choice, choose] = useState("");
   return (
-    <div className="nav-example">
+    <div className="nav-example" style={{ colorScheme: dark ? "dark" : "light" }}>
       {closed ? <button className="icon-btn" type="button" title="Expand sidebar" onClick={() => { collapse(false); }}><SymbolIcon name="sidebar" /></button> :
-        <Sidebar profile="" current={location.hash || "#home"} onCollapse={() => { collapse(true); }}
+        <Sidebar profile="" dark={dark} setTheme={(theme) => { setDark(theme === "Dark"); }} current={location.hash || "#home"} onCollapse={() => { collapse(true); }}
           onPick={({ text }) => { choose(text); }} onSettings={() => { location.assign("/preview/settings"); }} />}
       {choice && <output>{choice}</output>}
     </div>

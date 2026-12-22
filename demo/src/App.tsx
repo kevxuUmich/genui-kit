@@ -22,6 +22,8 @@ export function App({ transport, start }: { transport: DemoTransport; start?: "#
   const navigation = {
     current,
     profile: preferences.profile,
+    dark: preferences.dark,
+    setTheme: preferences.setTheme,
     onPick: (example: Example) => {
       if (!chat && current !== "#home") window.location.hash = "home";
       (chat ? chatPick : homePick).current?.(example);

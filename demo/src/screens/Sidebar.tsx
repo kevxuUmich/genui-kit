@@ -15,17 +15,17 @@ const destinations = [
   { href: "#done", label: "Done today", icon: "done" },
 ] as const;
 
-type Props = {
+type Props = Pick<Profile, "profile" | "dark" | "setTheme"> & {
   current: string;
-  profile: Profile["profile"];
   onPick: (example: Example) => void;
   onSettings: () => void;
   onCollapse: () => void;
   drawer?: RefObject<HTMLDialogElement | null>;
 };
 
-export function Sidebar({ current, profile, onPick, onSettings, onCollapse, drawer }: Props): ReactElement {
+export function Sidebar({ current, profile, dark, setTheme, onPick, onSettings, onCollapse, drawer }: Props): ReactElement {
   const { active, stopped } = useScenes();
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
   const view = current === "#chat" ? "chat" : "home";
   const close = () => { drawer?.current?.close(); };
   const settings = () => { close(); onSettings(); };
@@ -66,7 +66,10 @@ export function Sidebar({ current, profile, onPick, onSettings, onCollapse, draw
         <button type="button" className="account" onClick={settings} aria-haspopup="dialog">
           <Avatar name={profile} /><span>{profile || "Guest"}</span>
           <small>{profile ? "Demo" : "Sign in"}</small>
-          <span className="sr">Settings</span><SymbolIcon name="settings" />
+          <span className="sr">Settings</span>
+        </button>
+        <button type="button" className="icon-btn" aria-label={label} title={label} onClick={() => { setTheme(dark ? "Light" : "Dark"); }}>
+          <SymbolIcon name={dark ? "sun" : "moon"} />
         </button>
       </div>
     </div>

@@ -145,7 +145,7 @@ test("a demo profile and appearance persist locally and sign out returns to gues
   const surface = page.locator(".dc .frame").first();
   const lightShadow = await surface.evaluate((node) => getComputedStyle(node).boxShadow);
   const account = page.getByRole("button", { name: "Guest Sign in Settings" });
-  await expect(page.locator(".rail-bottom:visible button")).toHaveCount(1);
+  await expect(page.locator(".rail-bottom:visible button")).toHaveCount(2);
   const guest = await decodedPhoto(account.locator("img"));
   await account.click();
   const settings = page.getByRole("dialog", { name: "Settings" });

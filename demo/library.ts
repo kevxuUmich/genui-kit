@@ -48,7 +48,7 @@ const primitives = [
   part("primitives", "action-icons", "Action icons", "Each action keeps its symbol and color from the first suggestion through review.", screen("ActionIcon"), "ActionIcon", "[data-tool]", ["tokens"]),
   part("primitives", "agent-mark", "Agent mark", "Pip blinks and looks around while visible. Reduced motion keeps the face still.", screen("AgentMark"), "AgentMark", ".agent-mark", ["details", "sidebar"]),
   part("primitives", "buttons", "Buttons", "Use a solid button for confirmation, an outline for an alternative and a quiet button for dismissal.", "src/screens/frame-actions.css", "", ".btn", ["screens/frame-actions", "sidebar"], ["enabled", "disabled"]),
-  part("primitives", "pills", "Pills", "A suggestion offers one action to accept or two interpretations to choose between.", screen("Composer"), "Slot", ".pill", ["screens/composer"], ["ghost", "choose"]),
+  part("primitives", "pills", "Pills", "A suggestion offers one action to accept or two interpretations to choose between.", screen("Composer"), "Pills", ".pill", ["screens/composer"], ["ghost", "choose"]),
   part("primitives", "chips", "Chips", "Chips resolve a field when a name points to several people. Choose a candidate to see the draft update.", screen("CardFrame"), "CardFrame", ".frame-chip", ["screens/card-frame"]),
   part("primitives", "avatars", "Avatars", "The same local portrait follows the demo account from the sidebar to its messages and calendar events.", screen("Settings"), "Avatar", ".avatar", ["sidebar"], ["guest", "profile"]),
 ];
@@ -56,7 +56,7 @@ const primitives = [
 const components = [
   part("components", "composer", "Composer", "Type a request, choose an example or accept a suggestion with Tab. Enter opens the draft for review.", screen("Composer"), "ComposerBox", ".composer", ["screens/composer"], ["input", "ghost", "choose", "committed", "open"]),
   part("components", "suggestions", "Suggestions", "Browse example prompts or search by action, tool or phrase. Picking an example fills the composer.", screen("Suggestions"), "Suggestions", ".examples, .brand .icon-btn", ["sidebar"], ["examples", "search"]),
-  part("components", "decision-line", "Decision line", "Expand the decision to see the confidence margin, where the answer came from and how long each step took.", screen("DecisionLine"), "DecisionLine", ".gk-line", ["screens/composer"], ["committed", "open"]),
+  part("components", "decision-line", "Decision line", "Compare the top two matches alongside the suggestion. Open the info icon on a draft to see the source and timing of each step.", screen("DecisionLine"), "DecisionLine", ".gk-line, .gk-info", ["screens/composer", "screens/decision"], ["ghost", "choose", "committed", "open"]),
   part("components", "card-frame", "Card frame", "The frame names the action and account, asks for missing information and holds the confirmation controls.", screen("CardFrame"), "CardFrame", ".frame", ["screens/card-frame", "screens/frame-actions"]),
   part("components", "panel", "Panel", "Chat Assistant gives the open draft a second, wider editing surface. With no draft, the panel lists session activity.", screen("Panel"), "Panel", ".panel", ["page", "details"], ["draft", "session"], [chat]),
   part("components", "feed", "Feed", "Review proposed tool calls, change a field and confirm or ask the agent. The agenda reflects changes to the meeting.", screen("Feed"), "Feed", ".feed", ["screens/feed"], [], [home]),

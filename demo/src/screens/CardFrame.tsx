@@ -9,7 +9,7 @@ import { ACTIONS, defined, fieldLabel, labelOf, schemaOf, shown, toolOf } from "
 import "./card-frame.css";
 
 export type FrameComposer = Pick<Composer, "pick" | "review" | "confirm" | "sendToAgent" | "dismiss" | "force">;
-type FrameProps = { view: CardView; composer: FrameComposer; size: "card" | "panel"; quiet?: boolean };
+type FrameProps = { view: CardView; composer: FrameComposer; size: "card" | "panel"; quiet?: boolean; info?: ReactElement | null };
 
 const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/u.test(navigator.userAgent) ? "⌘" : "Ctrl";
 const confirmations = new Map([["send_money", "Simulate payment"], ["trade_stocks", "Simulate order"], ["calculate", "Save result"]]);
@@ -20,7 +20,7 @@ function resultOf(result: JsonValue | null): string {
   return receipt ?? "Nothing was sent, because no app stands behind this page.";
 }
 
-export function CardFrame({ view, composer, size, quiet = false }: FrameProps): ReactElement {
+export function CardFrame({ view, composer, size, info, quiet = false }: FrameProps): ReactElement {
   const lookAlike = lookAlikes[toolOf(view.action)];
   const [said, setSaid] = useState("");
   const set = (patch: Partial<JsonObject>) => {
@@ -33,7 +33,7 @@ export function CardFrame({ view, composer, size, quiet = false }: FrameProps): 
   const Frame = size === "card" ? "section" : "div";
   return (
     <Frame className="frame" data-size={size} role={size === "card" ? undefined : "group"} aria-label={view.label}>
-      <FrameHeading action={view.action} title={view.label} filling={view.filling} account={view.account?.label} />
+      <FrameHeading info={info} action={view.action} title={view.label} filling={view.filling} account={view.account?.label} />
       <div className="frame-content" key={view.action} data-filling={view.filling ? "" : undefined}>
         <div className="frame-body" onFocusCapture={({ target }) => {
           if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.dataset.touched = "";
@@ -56,14 +56,17 @@ export function CardFrame({ view, composer, size, quiet = false }: FrameProps): 
   );
 }
 
-type HeadingProps = { action: string; title: string; id?: string; filling?: boolean; account: string | undefined; tool?: string };
+type HeadingProps = { action: string; title: string; id?: string; filling?: boolean; account: string | undefined; tool?: string; info?: ReactElement | null | undefined };
 
-export function FrameHeading({ action, title, id, filling, account, tool }: HeadingProps): ReactElement {
+export function FrameHeading({ action, title, id, filling, account, tool, info }: HeadingProps): ReactElement {
   const Title = id ? "h4" : "span";
   return (
     <header className="frame-head">
       <span className="frame-icon" data-tool={action} title={tool ?? toolOf(action)} aria-hidden="true"><ActionIcon action={action} /></span>
-      <Title className="frame-title" id={id}>{title}</Title>
+      <div className="frame-name">
+        <Title className="frame-title" id={id}>{title}</Title>
+        {info}
+      </div>
       {filling ? <span className="frame-filling">Filling</span> : null}
       {tool ? <span className="sr">{tool}</span> : null}
       {account ? <span className="frame-account">as {account}</span> : null}

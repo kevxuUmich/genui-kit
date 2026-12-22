@@ -2,8 +2,7 @@ import type { Attached } from "genui-kit/react";
 import { useId, useRef, useState, type ReactElement, type RefObject } from "react";
 import { localTransport } from "../local-route";
 import type { DemoTransport } from "../transport";
-import { ComposerBox, Slot, Status, ToolHint } from "./Composer";
-import { DecisionLine } from "./DecisionLine";
+import { ComposerBox, DraftCard, SuggestionRow, Status, ToolHint } from "./Composer";
 import { Feed } from "./Feed";
 import { RecordLine, ranEntry, sentEntry, type Entry } from "./Record";
 import { useLoop, type Loop } from "../scenes/use-scene";
@@ -49,8 +48,8 @@ function HomeBody({ transport, pick, loop, name }: Props & { loop: Loop }): Reac
           <div className="gk">
             <ComposerBox composer={composer} field={field} label="Ask the agent" placeholder="Ask anything, or describe a task" hand={hand} onTake={onTake} />
             <ToolHint active={!composer.text && !composer.card} />
-            <DecisionLine line={composer.line} ui={composer.ui} path={path} />
-            <div className="slot"><Slot composer={composer} quiet={quiet} /></div>
+            <SuggestionRow composer={composer} path={path} />
+            <div className="slot"><DraftCard composer={composer} path={path} quiet={quiet} /></div>
             <Status composer={composer} quiet={quiet} />
           </div>
           <Feed transport={localTransport} onDone={add} />

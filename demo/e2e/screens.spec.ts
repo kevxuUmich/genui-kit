@@ -222,20 +222,6 @@ test("below 1024px the card is alone and carries the editor", async ({ page }) =
   await expect(chat(page).locator(".frame")).toHaveCount(1);
 });
 
-test("the decision line names what decided, and opens into the fill's steps", async ({ page }) => {
-  await page.goto("/#chat");
-  await shown(page);
-  const line = chat(page).getByRole("button", { name: /^send_email · p 0\.93 · margin 0\.92 · sample, not yet recorded/u });
-  await expect(line).toHaveAttribute("aria-expanded", "false");
-  await composer(page).press("Enter");
-  await expect(card(page).getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
-  await line.click();
-  await expect(line).toHaveAttribute("aria-expanded", "true");
-  const steps = chat(page).getByRole("table", { name: "The fill's steps" });
-  await expect(steps.getByRole("rowheader")).toHaveCount(5);
-  expect((await steps.getByRole("rowheader").allTextContents()).sort()).toEqual(["entities", "lookup", "lookup", "parse", "texts"]);
-});
-
 for (const width of [390, 1440]) {
   test(`workspace navigation keeps both drafts at ${String(width)}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
