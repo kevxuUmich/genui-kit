@@ -52,7 +52,11 @@ export function App({ transport, start }: { transport: DemoTransport; start?: "#
         </nav>
         <PauseControl />
         <button type="button" aria-label="About this demo" popoverTarget="about"><SymbolIcon name="info" /></button>
-        <p className="sheet" id="about" popover="auto">When live, what you type goes to TypeSafe and Anthropic. People and files are samples. Confirming runs a simulation.<br /><br />Enter reviews or confirms. Esc dismisses a card. Use Ctrl or ⌘ with Enter to send to the agent.</p>
+        <p className="sheet" id="about" popover="auto">
+          {import.meta.env.MODE === "static" ? "Your text stays in this browser." : "When live, what you type goes to TypeSafe and Anthropic."}
+          {" "}People and files are samples. Confirming runs a simulation.
+          <br /><br />Enter reviews or confirms. Esc dismisses a card. Use Ctrl or ⌘ with Enter to send to the agent.
+        </p>
       </header>
       <main>
         <div className="view" hidden={chat}><AgentHome transport={transport} pick={homePick} name={preferences.profile} /></div>

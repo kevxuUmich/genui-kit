@@ -102,6 +102,8 @@
     "eval": "node dist/cli.js eval --config demo/src/genui.config.ts --cases demo/genui.eval.json",
     "demo": "vite dev demo --port 5181 --strictPort",
     "demo:build": "vite build demo",
+    "demo:static": "vite build demo --mode static",
+    "deploy:static": "npm run demo:static && wrangler deploy --config demo/static/wrangler.jsonc",
     "demo:preview": "vite preview demo --port 4181 --strictPort",
     "demo:types": "wrangler types --cwd demo --strict-vars=false",
     "predeploy": "node demo/scripts/predeploy.ts",

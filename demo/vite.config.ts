@@ -46,7 +46,8 @@ const theme = readFileSync(page("src/tokens.css"), "utf8");
 const rootTokens = /:root\s*\{([^}]+)\}/u.exec(theme)?.[1] ?? "";
 const tokens = new Set([...rootTokens.matchAll(/^\s*(--[\w-]+):/gmu)].map(([, name]) => name));
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  publicDir: mode === "static" ? "static/public" : "public",
   resolve: { alias: viteAliases },
   css: {
     postcss: {
@@ -70,15 +71,16 @@ export default defineConfig({
       }],
     },
   },
-  plugins: [paceRecorder(), react(), cloudflare()],
+  plugins: [paceRecorder(), react(), mode !== "static" && cloudflare()],
   environments: {
     client: {
       build: {
         modulePreload: { polyfill: false },
         assetsInlineLimit: 0,
         cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
-        rolldownOptions: { input: pages },
+        ...(mode === "static" ? { outDir: "dist/static" } : {}),
+        rolldownOptions: { input: mode === "static" ? { index: page("index.html") } : pages },
       },
     },
   },
-});
+}));

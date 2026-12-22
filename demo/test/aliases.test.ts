@@ -24,6 +24,6 @@ test("the alias map, Vite and TypeScript agree with package.json's exports", () 
   expect(SOURCES).toEqual(Object.fromEntries(exported));
   expect(app.compilerOptions.paths).toEqual(Object.fromEntries(Object.entries(SOURCES).map(([name, path]) => [name, [`../${path}`]])));
   expect(viteAliases.map(({ replacement }) => existsSync(replacement))).toEqual(viteAliases.map(() => true));
-  expect(vite.resolve?.alias).toEqual(viteAliases);
+  for (const mode of ["production", "static"]) expect(vite({ mode, command: "build" }).resolve?.alias).toEqual(viteAliases);
   expect(demoAliases()).toEqual(viteAliases);
 });
