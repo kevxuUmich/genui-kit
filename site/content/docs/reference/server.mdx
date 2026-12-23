@@ -64,6 +64,18 @@ Read the requested fields alongside the draft and action.
 Signal that the writer could not authenticate.
 <Generated name="api" entry="genui-kit/server" export="WriterAuthError" />
 
+## Build a view
+
+### `Generator`
+Stream a title and then parts for a message that has no card.
+<Generated name="api" entry="genui-kit/server" export="Generator" />
+### `GenerateInput`
+Read the message and the view it may be changing.
+<Generated name="api" entry="genui-kit/server" export="GenerateInput" />
+### `GenerateChunk`
+Yield the title first and each part as it is ready.
+<Generated name="api" entry="genui-kit/server" export="GenerateChunk" />
+
 ## Execution
 
 ### `RunNotStartedError`
@@ -105,6 +117,12 @@ Use Claude to extract search queries and draft text.
 ### `ClaudeOptions`
 Configure the writer and set separate timeouts for its two jobs.
 <Generated name="api" entry="genui-kit/server/claude" export="ClaudeOptions" />
+### `claudeGenerator`
+Use Claude to arrange a view from the parts your app draws.
+<Generated name="api" entry="genui-kit/server/claude" export="claudeGenerator" />
+### `ClaudeGeneratorOptions`
+Set the model, credentials and timeout for a view.
+<Generated name="api" entry="genui-kit/server/claude" export="ClaudeGeneratorOptions" />
 
 ## genui-kit/server/testing
 

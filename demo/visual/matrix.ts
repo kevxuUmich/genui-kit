@@ -16,6 +16,13 @@ export async function suggestions(page: Page) {
   return { chat, box };
 }
 
+export async function renderView(page: Page, name: string) {
+  await page.goto(`/harness.html?view=${name}&asked`);
+  const view = page.getByRole("article");
+  await expect(view).toBeVisible();
+  return view;
+}
+
 export async function render(page: Page, example: Example) {
   const { card, size, mode, state } = example;
   await page.goto(`/harness.html?${new URLSearchParams(example).toString()}`);

@@ -12,7 +12,7 @@ const SDKS = {
   },
   claude: {
     regex: "^@anthropic-ai/sdk(/|$)",
-    message: "Only src/server/claude.ts imports @anthropic-ai/sdk. Every fill goes through the write binding.",
+    message: "Only src/server/claude.ts imports @anthropic-ai/sdk. Every fill goes through the write binding, and every view through the generate binding.",
   },
 };
 const HOOKS = ["src/react/use-*.ts", "src/react/use-*.tsx"];

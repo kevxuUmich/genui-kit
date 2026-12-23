@@ -3,7 +3,7 @@ import type { ReactElement, RefObject } from "react";
 import { useScenes } from "../scenes/use-scene";
 import { ActionIcon } from "./ActionIcon";
 import { labelOf } from "./fields";
-import { EXAMPLES, type Example } from "./phrases";
+import { EXAMPLES, type Pickable } from "./phrases";
 import { Avatar } from "./Settings";
 import { Suggestions } from "./Suggestions";
 import { Mark, SymbolIcon } from "./Symbol";
@@ -17,7 +17,7 @@ const destinations = [
 
 type Props = Pick<Profile, "profile" | "dark" | "setTheme"> & {
   current: string;
-  onPick: (example: Example) => void;
+  onPick: (example: Pickable) => void;
   onSettings: () => void;
   onCollapse: () => void;
   drawer?: RefObject<HTMLDialogElement | null>;
@@ -29,7 +29,7 @@ export function Sidebar({ current, profile, dark, setTheme, onPick, onSettings, 
   const view = current === "#chat" ? "chat" : "home";
   const close = () => { drawer?.current?.close(); };
   const settings = () => { close(); onSettings(); };
-  const pick = (example: Example) => { close(); onPick(example); };
+  const pick = (example: Pickable) => { close(); onPick(example); };
   return (
     <div className="rail">
       <div className="brand">

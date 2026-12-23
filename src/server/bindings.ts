@@ -1,4 +1,4 @@
-import type { Account, Candidate, JsonObject, JsonValue, ObserveEvent, Op } from "../core";
+import type { Account, Candidate, JsonObject, JsonValue, ObserveEvent, Op, View } from "../core";
 
 export type Identity = { org: string; user: string };
 export type Ctx = {
@@ -24,6 +24,9 @@ export type Writer = {
   entities(input: WriterInput, ctx: Ctx): Promise<Record<string, string[]> | null>;
   texts(input: WriterInput, ctx: Ctx): Promise<Record<string, string> | null>;
 };
+export type GenerateInput = { text: string; previous: View | null };
+export type GenerateChunk = { title: string } | { part: unknown };
+export type Generator = (input: GenerateInput, ctx: Ctx) => AsyncIterable<GenerateChunk>;
 export type Reconciliation = { status: "succeeded"; result: JsonValue } | { status: "not_run" } | { status: "unknown" };
 export type RecordEntry = { action: string; text: string; fields: JsonObject; result: JsonValue; at: string };
 export type RunLogLine = { org: string; user: string; action: string; account: string | null; key: string; ok: boolean };
@@ -34,6 +37,7 @@ export type Bindings = {
   now?: () => Date;
   classify?: Classifier;
   write?: Writer;
+  generate?: Generator;
   lookup?: Record<string, (query: string, ctx: Ctx) => Promise<Candidate[]>>;
   context?: Record<string, (query: JsonValue, ctx: Ctx) => Promise<JsonValue>>;
   run: Record<string, (fields: JsonObject, ctx: Ctx) => Promise<JsonValue>>;

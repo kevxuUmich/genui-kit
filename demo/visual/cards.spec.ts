@@ -1,8 +1,8 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { examples, nameOf } from "./cases";
-import { render, suggestions } from "./matrix";
+import { examples, nameOf, views } from "./cases";
+import { render, renderView, suggestions } from "./matrix";
 
 const client = join(import.meta.dirname, "../dist/client");
 const assets = new Map(readdirSync(client, { recursive: true, withFileTypes: true })
@@ -28,6 +28,12 @@ for (const example of examples) {
   test(name, async ({ page }) => {
     const frame = await render(page, example);
     await expect(frame).toHaveScreenshot(`${name}.png`);
+  });
+}
+
+for (const name of views) {
+  test(`view ${name}`, async ({ page }) => {
+    await expect(await renderView(page, name)).toHaveScreenshot(`view-${name}.png`);
   });
 }
 

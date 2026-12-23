@@ -6,7 +6,7 @@ type Limit = [RateLimit, "visitor" | "address"];
 
 function limitsFor(env: Env, op: Op): Limit[] {
   if (op === "decide") return [[env.VISITOR_DECIDE, "visitor"], [env.IP_DECIDE, "address"]];
-  if (op === "fill") return [[env.VISITOR_FILL, "visitor"], [env.IP_FILL, "address"]];
+  if (op === "fill" || op === "generate") return [[env.VISITOR_FILL, "visitor"], [env.IP_FILL, "address"]];
   return [[env.VISITOR_OTHER, "visitor"]];
 }
 
@@ -23,7 +23,8 @@ export function demoRateLimit(env: Env): (op: Op, ctx: Ctx) => Promise<Response 
       await day.limited();
       return refuse("limit");
     }
-    if (op !== "decide" && op !== "fill") return null;
-    return (await day.take(op, capOf(op === "decide" ? env.CAP_DECIDE : env.CAP_FILL))) ? null : refuse("cap");
+    if (op !== "decide" && op !== "fill" && op !== "generate") return null;
+    const caps = { decide: env.CAP_DECIDE, fill: env.CAP_FILL, generate: env.CAP_GENERATE };
+    return (await day.take(op, capOf(caps[op]))) ? null : refuse("cap");
   };
 }

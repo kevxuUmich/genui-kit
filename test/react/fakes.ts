@@ -7,11 +7,11 @@ import { deferred, type Deferred } from "../schedule";
 
 type Options = Parameters<typeof useComposer>[0];
 
-export function lineStream() {
-  const queue: FillLine[] = [];
+export function lineStream<T = FillLine>() {
+  const queue: T[] = [];
   const state: { done: boolean; failure: Error | null; wake: () => void } = { done: false, failure: null, wake: () => undefined };
   return {
-    push(...lines: FillLine[]) {
+    push(...lines: T[]) {
       queue.push(...lines);
       state.wake();
     },
@@ -23,7 +23,7 @@ export function lineStream() {
       state.failure = error;
       state.wake();
     },
-    async *iterate(signal: AbortSignal): AsyncGenerator<FillLine> {
+    async *iterate(signal: AbortSignal): AsyncGenerator<T> {
       for (;;) {
         const next = queue.shift();
         if (next) {

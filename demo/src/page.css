@@ -80,7 +80,7 @@ code {
   max-height: max(264px, 100dvh - 100% - 144px);
 }
 
-.hm:has(.feed:focus-within, :target) .gk:not(:focus-within) .slot {
+.hm:has(:is(.feed, .made):focus-within, :target) .gk:not(:focus-within) .slot {
   display: none;
 }
 

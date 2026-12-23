@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import type { FillLine } from "../../src/core";
 import { fetchTransport, TransportError } from "../../src/react";
+import { samples, sampleView } from "../fixtures/view";
 
 const options = { signal: new AbortController().signal, messageId: "m-1", timeZone: "Asia/Tokyo" };
 const decision = { action: "send_email", probabilities: { send_email: 0.9, none: 0.1 }, source: "model", model: "jev-1" };
@@ -96,4 +97,19 @@ test("context, run and observe post their ops, a failed run is an answer, and an
   const stopped = new AbortController();
   stopped.abort();
   await expect(transport.decide("hi", { signal: stopped.signal, messageId: "m-2", timeZone: "Asia/Tokyo" })).rejects.toMatchObject({ name: "AbortError" });
+});
+
+test("it streams a view line by line, and refuses a part nothing can draw", async () => {
+  const viewLines = [{ title: "T" }, { part: samples.bars }, { end: "done" }];
+  const answers = [viewLines, [{ title: "T" }, { part: { kind: "map" } }]];
+  const fetch = vi.fn<typeof globalThis.fetch>(() => Promise.resolve(new Response((answers.shift() ?? []).map((line) => `${JSON.stringify(line)}\n`).join(""))));
+  const transport = fetchTransport("/api/genui", { fetch });
+  const read = async () => {
+    const found = [];
+    for await (const line of transport.generate({ text: "make it a timeline", previous: sampleView }, options)) found.push(line);
+    return found;
+  };
+  expect(await read()).toEqual(viewLines);
+  expect(body(fetch.mock.calls[0]?.[1])).toEqual({ op: "generate", text: "make it a timeline", previous: sampleView, timeZone: "Asia/Tokyo" });
+  await expect(read()).rejects.toMatchObject({ code: "bad_response" });
 });

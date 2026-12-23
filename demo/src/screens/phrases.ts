@@ -9,6 +9,9 @@ export const EXAMPLES = [
   { action: "trade_stocks", tool: "Robinhood", text: "buy $100 of Apple on Robinhood" },
 ] as const;
 
+export const VIEW_EXAMPLE = { action: null, tool: "View", text: "create a visualization for infectious diseases" } as const;
+
 export type Example = (typeof EXAMPLES)[number];
+export type Pickable = Example | typeof VIEW_EXAMPLE;
 
 export const PHRASES = EXAMPLES.map(({ text }) => text);

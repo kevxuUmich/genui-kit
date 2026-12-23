@@ -115,5 +115,7 @@
   { "text": "could you", "expect": "none" },
   { "text": "emai", "expect": "none" },
   { "text": "translate this into Spanish", "expect": "none" },
+  { "text": "create an visualization for infectious diseases", "expect": "none" },
+  { "text": "send a rocket to mars", "expect": "none" },
   { "text": "🙌", "expect": "none" }
 ]

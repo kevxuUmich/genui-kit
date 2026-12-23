@@ -5,6 +5,7 @@ import { guard } from "./guard";
 import { createContext } from "./ops/context";
 import { createDecide } from "./ops/decide";
 import { createFill } from "./ops/fill";
+import { createGenerate } from "./ops/generate";
 import { createObserve } from "./ops/observe";
 import { createRun } from "./ops/run";
 import { defaultRateLimit } from "./rate-limit";
@@ -54,6 +55,7 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
   const fill = createFill(config, bindings);
   const context = createContext(bindings);
   const run = createRun(config, bindings);
+  const generate = createGenerate(bindings.generate);
   const answer = async (route: RouteRequest, ctx: Ctx): Promise<Response> => {
     switch (route.op) {
       case "decide":
@@ -66,6 +68,8 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
         return run(route, ctx);
       case "observe":
         return observe(route, ctx);
+      case "generate":
+        return generate(route, ctx);
     }
   };
   return async (request) => {

@@ -1,7 +1,8 @@
 import type { JsonObject, JsonValue } from "./json";
 import type { Candidate, Source } from "./types";
+import type { Part, View } from "./view";
 
-export type Op = "decide" | "fill" | "context" | "run" | "observe";
+export type Op = "decide" | "fill" | "context" | "run" | "observe" | "generate";
 export type DecideRequest = { op: "decide"; text: string; timeZone: string };
 export type FillRequest = { op: "fill"; text: string; action: string; timeZone: string };
 export type ContextRequest = { op: "context"; action: string; query: JsonValue | null; timeZone: string };
@@ -15,7 +16,9 @@ export type ObserveEvent = {
   outcome: "sent" | "left";
 };
 export type ObserveRequest = { op: "observe"; event: ObserveEvent; timeZone: string };
-export type RouteRequest = DecideRequest | FillRequest | ContextRequest | RunRequest | ObserveRequest;
+export type GenerateRequest = { op: "generate"; text: string; previous?: View | undefined; timeZone: string };
+export type ViewLine = { title: string } | { part: Part } | { end: "done" | "none" | "cut" };
+export type RouteRequest = DecideRequest | FillRequest | ContextRequest | RunRequest | ObserveRequest | GenerateRequest;
 export type Account = { id: string; label: string };
 export type ContextAnswer = { context: JsonValue | null; account: Account | null };
 export type StepName = "parse" | "entities" | "lookup" | "texts";

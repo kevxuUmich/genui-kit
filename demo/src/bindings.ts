@@ -1,5 +1,5 @@
 import type { Account, JsonObject } from "genui-kit";
-import type { Bindings, Classifier, Identity, Writer } from "genui-kit/server";
+import type { Bindings, Classifier, Generator, Identity, Writer } from "genui-kit/server";
 import { calendarContext } from "./data/calendars";
 import { channelContext } from "./data/messages";
 import { boardContext } from "./data/board";
@@ -12,6 +12,7 @@ type DemoOptions = {
   origins: Bindings["origins"];
   classify?: Classifier;
   write?: Writer;
+  generate?: Generator;
 };
 
 const MAX_TEXT = 300;
@@ -22,7 +23,7 @@ const wouldRun = (action: string, tool: string) => (fields: JsonObject) => Promi
 
 const run = Object.fromEntries(Object.entries(config.actions).map(([action, spec]) => [action, wouldRun(action, spec.tool)]));
 
-export function demoBindings({ identify, origins, classify, write }: DemoOptions): Bindings {
+export function demoBindings({ identify, origins, classify, write, generate }: DemoOptions): Bindings {
   return {
     identify,
     origins,
@@ -39,5 +40,6 @@ export function demoBindings({ identify, origins, classify, write }: DemoOptions
     account: (action) => Promise.resolve(accountFor(action)),
     ...(classify ? { classify } : {}),
     ...(write ? { write } : {}),
+    ...(generate ? { generate } : {}),
   };
 }

@@ -1,6 +1,8 @@
-import type { Attached } from "genui-kit/react";
-import { useRef, useState, type ReactElement, type RefObject } from "react";
+import type { Attached, Generated, GeneratedViews } from "genui-kit/react";
+import { useImperativeHandle, useRef, useState, type ReactElement, type RefObject } from "react";
 import type { DemoTransport } from "../transport";
+import { latestOf } from "../views/latest";
+import { ViewCard } from "../views/ViewCard";
 import { ActionIcon } from "./ActionIcon";
 import { ComposerBox, DraftCard, SuggestionRow, Status } from "./Composer";
 import { labelOf } from "./fields";
@@ -12,7 +14,8 @@ import { useWide } from "./use-wide";
 import type { Ran } from "./watch";
 import { reviewFiles } from "../data/files";
 
-type Said = ({ kind: "message"; text: string; attached: Attached | null } | { kind: "record"; action: string; entry: Entry }) & { id: number };
+type Said = ({ kind: "message"; text: string; attached: Attached | null } | { kind: "record"; action: string; entry: Entry } | { kind: "view"; view: string; text: string }) & { id: number };
+export type OpenView = (view: Generated) => void;
 
 function Message({ text, attached }: { text: string; attached: Attached | null }): ReactElement {
   return (
@@ -48,7 +51,16 @@ function Review(): ReactElement {
   );
 }
 
-type Props = { transport: DemoTransport; pick: RefObject<PickExample | null> };
+function Asked({ text, view, onRetry }: { text: string; view: Generated | undefined; onRetry: () => void }): ReactElement {
+  return (
+    <>
+      <Message text={text} attached={null} />
+      {view && view.status !== "none" ? <li><ViewCard view={view} onRetry={onRetry} /></li> : null}
+    </>
+  );
+}
+
+type Props = { transport: DemoTransport; drawn: GeneratedViews; pick: RefObject<PickExample | null>; open: RefObject<OpenView | null> };
 
 export function ChatAssistant(props: Props): ReactElement {
   const loop = useLoop("chat");
@@ -59,15 +71,25 @@ export function ChatAssistant(props: Props): ReactElement {
   );
 }
 
-function ChatBody({ transport, pick, loop }: Props & { loop: Loop }): ReactElement {
+function ChatBody({ transport, drawn, pick, open, loop }: Props & { loop: Loop }): ReactElement {
   const [thread, setThread] = useState<Said[]>([]);
+  const asked = thread.flatMap((item) => (item.kind === "view" ? [item.view] : []));
+  const show = (view: string, text: string) => { setThread((list) => [...list, { kind: "view", view, text, id: list.length }]); };
   const on = {
     ran: ({ action, fields }: Ran) => { setThread((list) => [...list, { kind: "record", action, entry: ranEntry(action, fields), id: list.length }]); },
-    sent: (text: string, attached: Attached | null) => { setThread((list) => [...list, { kind: "message", text, attached, id: list.length }]); },
+    sent: (text: string, attached: Attached | null) => {
+      if (attached) setThread((list) => [...list, { kind: "message", text, attached, id: list.length }]);
+      else show(drawn.generate(text, latestOf(drawn.views, asked)), text);
+    },
   };
   const frame = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const { composer, path, quiet, stop, hand, onTake } = usePlayedScreen(transport, on, { field, pick, id: "chat", steps: loop.steps, opening: ".dock", frame, onEnd: loop.end });
+  useImperativeHandle(open, () => (view: Generated) => {
+    onTake?.("");
+    if (!asked.includes(view.id)) show(view.id, view.text);
+    field.current?.focus();
+  });
   const wide = useWide();
   const stage = composer.card?.stage;
   const planning = stage === "shown" && composer.card?.action === "create_event";
@@ -81,11 +103,11 @@ function ChatBody({ transport, pick, loop }: Props & { loop: Loop }): ReactEleme
               <Review />
               {thread.length > 0 ? (
                 <ol className="said" aria-label="Thread">
-                  {thread.map((item) => (item.kind === "message" ? (
-                    <Message key={item.id} text={item.text} attached={item.attached} />
-                  ) : (
-                    <RecordLine key={item.id} entry={item.entry} />
-                  )))}
+                  {thread.map((item) => {
+                    if (item.kind === "message") return <Message key={item.id} text={item.text} attached={item.attached} />;
+                    if (item.kind === "record") return <RecordLine key={item.id} entry={item.entry} />;
+                    return <Asked key={item.id} text={item.text} view={drawn.views.find(({ id }) => id === item.view)} onRetry={() => { drawn.retry(item.view); }} />;
+                  })}
                 </ol>
               ) : null}
             </div>

@@ -1,5 +1,5 @@
-import { createHandler, WriterAuthError, type Classifier, type Writer } from "genui-kit/server";
-import { claudeWriter } from "genui-kit/server/claude";
+import { createHandler, WriterAuthError, type Classifier, type Generator, type Writer } from "genui-kit/server";
+import { claudeGenerator, claudeWriter } from "genui-kit/server/claude";
 import { geminiClassifier } from "genui-kit/server/gemini";
 import { typesafeClassifier } from "genui-kit/server/typesafe";
 import { demoBindings } from "../src/bindings";
@@ -50,6 +50,17 @@ function writer(apiKey: string): Writer {
   return { entities: quietly((input, ctx) => claude.entities(input, ctx)), texts: quietly((input, ctx) => claude.texts(input, ctx)) };
 }
 
+function generator(apiKey: string): Generator {
+  const claude = claudeGenerator({ apiKey });
+  return async function* (input, ctx) {
+    try {
+      yield* claude(input, ctx);
+    } catch (error) {
+      throw textless(error);
+    }
+  };
+}
+
 function handlerFor(origin: string, env: Env): Handler {
   const known = handlers.get(origin);
   if (known) return known;
@@ -59,7 +70,7 @@ function handlerFor(origin: string, env: Env): Handler {
     identify,
     origins: [origin],
     ...(classify ? { classify } : {}),
-    ...(anthropic ? { write: writer(anthropic) } : {}),
+    ...(anthropic ? { write: writer(anthropic), generate: generator(anthropic) } : {}),
   });
   const handler = createHandler(config, { ...bindings, rateLimit: demoRateLimit(env) });
   handlers.set(origin, handler);

@@ -1,0 +1,89 @@
+[
+  {
+    "asked": [
+      "create a visualization for infectious diseases",
+      "create an visualization for infectious diseases"
+    ],
+    "model": "claude-haiku-5-5",
+    "recordedAt": "2026-12-23",
+    "view": {
+      "title": "Major infectious diseases by annual global deaths",
+      "parts": [
+        {
+          "kind": "bars",
+          "title": "Estimated annual deaths from leading infectious diseases",
+          "unit": "million deaths per year",
+          "period": "recent year, approximate global estimate",
+          "rows": [
+            {
+              "label": "Lower respiratory infections",
+              "low": 2.5,
+              "high": 2.5
+            },
+            {
+              "label": "Tuberculosis",
+              "low": 1.2,
+              "high": 1.2
+            },
+            {
+              "label": "HIV/AIDS",
+              "low": 0.6,
+              "high": 0.6
+            },
+            {
+              "label": "Malaria",
+              "low": 0.6,
+              "high": 0.6
+            },
+            {
+              "label": "Diarrhoeal diseases",
+              "low": 1.1,
+              "high": 1.1
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "title": "Common infectious diseases at a glance",
+          "columns": [
+            "Disease",
+            "Main cause",
+            "Transmission",
+            "Main prevention"
+          ],
+          "rows": [
+            [
+              "Influenza",
+              "Influenza virus",
+              "Airborne droplets",
+              "Annual vaccination"
+            ],
+            [
+              "Tuberculosis",
+              "Mycobacterium tuberculosis",
+              "Airborne, prolonged contact",
+              "BCG vaccine, early treatment"
+            ],
+            [
+              "Malaria",
+              "Plasmodium parasites",
+              "Bite of infected Anopheles mosquito",
+              "Bed nets, antimalarial drugs"
+            ],
+            [
+              "Measles",
+              "Measles virus",
+              "Airborne, very contagious",
+              "MMR vaccine"
+            ]
+          ]
+        },
+        {
+          "kind": "text",
+          "title": "Reading the picture",
+          "body": "Infectious diseases are caused by microbes such as viruses, bacteria, parasites and fungi. Many are preventable through vaccination, clean water, sanitation and vector control, which is why their burden has fallen sharply in many countries over the past century."
+        }
+      ]
+    }
+  }
+]

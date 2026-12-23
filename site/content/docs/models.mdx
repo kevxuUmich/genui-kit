@@ -5,7 +5,7 @@ description: Choose the classifier and writer independently.
 
 ## Start offline
 
-Omit both `classify` and `write` from the handler.
+Omit `classify`, `write` and `generate` from the handler.
 The offline matcher uses the examples in the shared config, and the person fills in the card.
 Use this to check the interaction without calling a model.
 
@@ -23,5 +23,12 @@ A score that reliably picks the right card for one model can be too low for anot
 Pass `claudeWriter()` from `genui-kit/server/claude` as `write` to draft text.
 Keep directory searches in the app's lookup bindings so that the results respect the person's permissions.
 
+## Add a view builder
+
+Pass `claudeGenerator()` from the same entry as `generate` to build a view when no card fits.
+Without it the route answers 501 and the message is sent as it is.
+
+## Use your own gateway
+
 For an existing model gateway, supply your own bindings to [the handler](/docs/route).
-The classifier and writer each receive the request context, including an abort signal to pass along to the gateway.
+The classifier, writer and view builder each receive the request context, including an abort signal to pass along to the gateway.

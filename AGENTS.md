@@ -14,7 +14,7 @@ The package is four layers, one per entry it exports, and lint holds the boundar
 | `src/react` | `genui-kit/react` | core |
 | `src/cli` | the `genui` bin | core, server |
 
-- Every model call goes through the `classify` and `write` bindings; only `src/server/typesafe.ts` and `src/server/claude.ts` import a model SDK, and lint holds it.
+- Every model call goes through the `classify`, `write` and `generate` bindings; only `src/server/typesafe.ts` and `src/server/claude.ts` import a model SDK, and lint holds it.
 - Effects and timers live in `src/react/use-*.ts` hooks. A component derives what it needs during render, resets with `key`, and acts in its event handlers.
 - The package ships behaviour and unstyled parts. Styling comes from the app through `className`.
 - A file stays under 300 lines and a function under 60. Past that, split by what each part does.

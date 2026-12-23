@@ -12,8 +12,10 @@ import { Agenda } from "../../../demo/src/screens/Agenda";
 import { Avatar } from "../../../demo/src/screens/Settings";
 import { Sidebar } from "../../../demo/src/screens/Sidebar";
 import { RecordLine, ranEntry, sentEntry } from "../../../demo/src/screens/Record";
-import { EXAMPLES, type Example } from "../../../demo/src/screens/phrases";
+import { EXAMPLES, type Pickable } from "../../../demo/src/screens/phrases";
 import { useScreen } from "../../../demo/src/screens/use-screen";
+import { viewFixture } from "../../../demo/src/views/fixture";
+import { ViewCard } from "../../../demo/src/views/ViewCard";
 import { sampleTransport, useExample } from "./use-example";
 import { Draft } from "./draft";
 import { Foundation } from "./foundation";
@@ -26,7 +28,7 @@ function ComposerSample({ state, id }: { state: string; id: string }) {
     sent: (message) => { setResult(`Sent to the sample agent: ${message}`); },
   });
   useExample(composer, state);
-  const hand = ({ text, action }: Example) => { composer.force(action); composer.setText(text); };
+  const hand = ({ text, action }: Pickable) => { if (action) composer.force(action); composer.setText(text); };
   return (
     <div className="gk">
       {id === "suggestions" && state === "search" && <Suggestions search onPick={hand} />}
@@ -62,6 +64,11 @@ function Buttons({ disabled }: { disabled: boolean }) {
   </div>;
 }
 
+function ViewSample({ state }: { state: string }) {
+  const [name, show] = useState(state);
+  return <ViewCard view={viewFixture(name)} asked onRetry={() => { show("charts"); }} />;
+}
+
 export function Sample({ item, state, size }: { item: Entry; state: string; size: "card" | "panel" }) {
   const { id, group } = item;
   if (group === "foundations") return <Foundation id={id} />;
@@ -74,6 +81,7 @@ export function Sample({ item, state, size }: { item: Entry; state: string; size
   if (id === "agenda") return <Agenda moved={null} />;
   if (id === "details") return <AgentSide count={state === "active" ? 3 : 0} />;
   if (id === "feed") return <Feed transport={sceneTransport} onDone={() => undefined} />;
+  if (id === "view") return <ViewSample key={state} state={state} />;
   if (id === "sidebar") return <Navigation state={state} />;
   if (id === "record") return <ol className="recs"><RecordLine entry={state === "sent" ? sentEntry(EXAMPLES[0].text, null) : ranEntry("send_email", { subject: "Q3 deck" })} /></ol>;
   if (["composer", "suggestions", "decision-line", "pills"].includes(id)) return <ComposerSample state={state} id={id} />;

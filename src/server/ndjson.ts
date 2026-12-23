@@ -1,6 +1,6 @@
-import type { FillLine } from "../core";
+import type { FillLine, ViewLine } from "../core";
 
-export function ndjsonResponse(lines: AsyncIterable<FillLine>, onCancel: () => void = () => undefined): Response {
+export function ndjsonResponse(lines: AsyncIterable<FillLine | ViewLine>, onCancel: () => void = () => undefined): Response {
   const encoder = new TextEncoder();
   const iterator = lines[Symbol.asyncIterator]();
   const body = new ReadableStream<Uint8Array>({

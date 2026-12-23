@@ -36,6 +36,7 @@ export type {
   DecideRequest,
   FillLine,
   FillRequest,
+  GenerateRequest,
   ObserveEvent,
   ObserveRequest,
   Op,
@@ -44,6 +45,7 @@ export type {
   RunAnswer,
   RunRequest,
   StepName,
+  ViewLine,
 } from "./protocol";
 export { uncertainRun, uncertainStatus } from "./protocol";
 export { rankCandidates } from "./rank";
@@ -63,3 +65,5 @@ export type {
   Source,
   Thresholds,
 } from "./types";
+export { checkPart, checkTitle, checkView, VIEW_LIMITS } from "./view";
+export type { BarsPart, LinePart, Part, PartKind, StatsPart, StepsPart, TablePart, TextPart, TimelinePart, View } from "./view";

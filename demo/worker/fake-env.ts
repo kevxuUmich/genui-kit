@@ -20,6 +20,7 @@ export function envWith(overrides: Partial<Env> = {}): Env {
   return {
     CAP_DECIDE: "500",
     CAP_FILL: "300",
+    CAP_GENERATE: "300",
     TYPESAFE_DEFAULT_MODEL: "",
     DAILY_CAP: env.DAILY_CAP,
     VISITOR_DECIDE: open(),

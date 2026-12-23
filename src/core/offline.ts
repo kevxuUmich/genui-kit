@@ -32,9 +32,20 @@ function phraseOf(text: string) {
   return { prefix, tokens: [...new Set(content.map(token))] };
 }
 
-function phraseScore(said: Set<string>, phrase: string[]): number {
-  const found = phrase.filter((word) => said.has(word)).length;
-  return found / phrase.length / Math.sqrt(phrase.length);
+function wordsInSeveral(actions: { phrases: { tokens: string[] }[] }[]): Set<string> {
+  const seen = new Set<string>();
+  const several = new Set<string>();
+  for (const { phrases } of actions) {
+    const own = new Set(phrases.flatMap(({ tokens }) => tokens));
+    for (const word of own) (seen.has(word) ? several : seen).add(word);
+  }
+  return several;
+}
+
+function phraseScore(said: Set<string>, phrase: string[], shared: Set<string>): number {
+  const found = phrase.filter((word) => said.has(word));
+  const onlyShared = found.length === 1 && phrase.length > 1 && found.every((word) => shared.has(word));
+  return onlyShared ? 0 : found.length / phrase.length / Math.sqrt(phrase.length);
 }
 
 export function createOfflineMatcher(
@@ -47,12 +58,13 @@ export function createOfflineMatcher(
     id,
     phrases: [...spec.examples, ...(spec.pins ?? []), spec.criterion].map(phraseOf).filter((p) => p.tokens.length > 0),
   }));
+  const shared = wordsInSeveral(phrases);
   return (text) => {
     const { prefix, tokens } = phraseOf(text);
     const said = new Set(tokens);
     const scores: [string, number][] = [
       ["none", noneScore],
-      ...phrases.map(({ id, phrases: list }): [string, number] => [id, Math.max(0, ...list.map((p) => p.prefix === prefix ? phraseScore(said, p.tokens) : 0))]),
+      ...phrases.map(({ id, phrases: list }): [string, number] => [id, Math.max(0, ...list.map((p) => p.prefix === prefix ? phraseScore(said, p.tokens, shared) : 0))]),
     ];
     const top = Math.max(...scores.map(([, score]) => score));
     const weights = scores.map(([id, score]): [string, number] => [id, Math.exp((score - top) / temperature)]);

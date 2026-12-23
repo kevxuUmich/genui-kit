@@ -26,7 +26,8 @@ Where the screen has room, a panel beside the thread shows the whole picture, th
 
 The demo lets a visitor switch between Agent Home and Chat Assistant in one workspace.
 
-The UI is chosen by a System One decision model (TypeSafe's Jev, or any endpoint that serves the System One protocol), not written by an LLM.
+A card is chosen by a System One decision model (TypeSafe's Jev, or any endpoint that serves the System One protocol), not written by an LLM.
+When no card fits, a language model arranges a view from parts the app draws, and never writes markup or code (see Views when no card fits).
 This is the pattern Shapeshift (github.com/anishfn/shapeshift, MIT) proved: one fast classifier call decides, deterministic code computes, and a small state machine keeps the UI calm while the person types.
 Shapeshift is one app with every decision written into it.
 genui-kit turns it into a template any app can configure, and adds what Shapeshift does not do: acting through a tool, a fast writer model for the fields only a language model can fill, and previews of tool calls that can be edited.
@@ -38,6 +39,7 @@ The division of labour, which is the design's spine:
 | The decision model | Picks the action the person is asking for, at each pause in their typing | 0.13 to 0.38s of model time a call, measured in the computer-use repo |
 | Code | Parses dates, times and amounts; searches the app's data for candidates and ranks them; fetches what is around the action; runs the action | milliseconds to one round trip |
 | The writer model (Claude Haiku 5.5 by default) | Pulls out the words that name things ("dana", "q3 deck"), and writes the free-text fields (a subject, a message) | to be measured; runs while the card opens |
+| The view model (Claude Haiku 5.5 by default) | Arranges a view from the parts when a message has no card | first part in 1.5s at the median and 3.1s at worst, over fourteen requests |
 | The person | Picks among candidates when a name matches several, adjusts the card by hand where it is off, and confirms | a glance, or a drag |
 | The app's own agent | Whatever the person sends to it, with the action suggested | the app's normal turn |
 
@@ -62,8 +64,9 @@ The agent is one key away for anything the card cannot do.
 
 ## Non-goals
 
-- An LLM writing UI.
-Models pick among actions the app declared and write field values; none composes components.
+- An LLM writing markup or code.
+Models pick among actions the app declared, write field values, and arrange a view from a fixed set of parts.
+The app's own components draw all of it.
 - A new wire format.
 If one is needed later, it is A2UI (see the seams).
 - Styled components.
@@ -156,8 +159,8 @@ One npm package with subpath exports, so an app installs one thing:
 | `genui-kit/server` | `createHandler(config, bindings)`: one Web `Request` in, a `Response` out, for every step; config validation | the app's server |
 | `genui-kit/server/typesafe` | `typesafeClassifier()`, the default `classify` binding | the app's server |
 | `genui-kit/server/gemini` | `geminiClassifier()`, a `classify` binding over Google's Gemini Decisions API, with no SDK | the app's server |
-| `genui-kit/server/claude` | `claudeWriter()`, the default `write` binding | the app's server |
-| `genui-kit/react` | `useComposer`, `usePreview(toolName, args)`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
+| `genui-kit/server/claude` | `claudeWriter()`, the default `write` binding, and `claudeGenerator()`, the default `generate` binding | the app's server |
+| `genui-kit/react` | `useComposer`, `useGenerated`, `usePreview(toolName, args)`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
 | `genui` (bin) | `genui eval` | the developer's terminal and CI |
 
 The two defaults are the only files that import a model SDK, so an app with a model gateway of its own passes its own bindings and never installs either SDK.
@@ -171,6 +174,7 @@ The app mounts one route, and the request's body names the step:
 It is answered as newline-delimited JSON: one line per step with the fields it set, then a last line with `complete` and, if false, the reason.
 - `{ "op": "context", "action", "query" }` when an action's context query changes, answered with one JSON result.
 - `{ "op": "run", "action", "fields", "key" }` on confirm, where `key` is the card's idempotency key, answered with the action's result.
+- `{ "op": "generate", "text", "previous" }` when a message is sent with no card, answered as newline-delimited JSON: the title, each part as it closes, then a last line with `done`, `none` or `cut`.
 
 Every request also carries `"timeZone"`, the person's IANA time zone, which the composer sends and the route checks, so every binding reads dates as the person means them.
 
@@ -216,7 +220,7 @@ Every binding receives `ctx = { request, signal, org, user, timeZone, now, key, 
 - `timeZone` is the zone the request carried, the person's own, never the server's.
 - A binding may throw a `Response`, such as a redirect to log in, and `createHandler` returns it unchanged.
 - `setHeader` adds a header to the route's response, such as a refreshed session cookie.
-- Without `classify` the offline matcher decides, and without `write` the person fills the fields.
+- Without `classify` the offline matcher decides, without `write` the person fills the fields, and without `generate` the route answers 501 and no view is built.
 Either may also return null to decline, for instance when an org's data settings do not allow that model provider, with the same result.
 - `context` answers what is around an action, from the query its config computes (see What is around an action).
 The query comes from the browser, so the binding treats it the way a lookup treats its query: it answers only what this person may see, as the app's own screens would.
@@ -426,6 +430,22 @@ The person can change the call in its preview first, the way they would in the t
 It then runs with their changes, and the tool's result carries `changes`, each field's value before and after, so the agent's next turn works from what ran rather than from what it proposed.
 An app whose agent runs tool calls without a pause needs one before this holds: the call is streamed to the browser as an event, shown with `usePreview`, and run when the person confirms.
 Until it has one, its previews arrive after the write, and its agent should propose rather than act, for instance by saving a draft.
+
+### Views when no card fits
+
+A message sent with no card can still ask for something to look at, such as "create a visualization for infectious diseases".
+The app calls `generate` from its `onSend`, and the composer's state machine does not change.
+Typing never starts a view.
+
+- The model returns a title and up to six parts: text, stats, bars, line, table, timeline or steps.
+It is a flat list, because the Claude API does not accept recursive schemas.
+- The server checks each part as it closes, drops one that breaks a limit, and streams the rest, so finished parts stay when a later one fails.
+- The model returns no parts for small talk, questions about the app and requests for an action, and the message stays an ordinary message.
+- A follow-up sends the last view with it, and the model returns the whole revised view.
+- Nothing is looked up, so the app labels every figure as an estimate, and the model is told never to name a source.
+Figures can differ between two builds of the same request.
+- A view does not act.
+Sending, paying and booking stay with cards and their confirm step.
 
 ### Corrections
 
@@ -710,8 +730,12 @@ The route keeps no text and logs none.
 
 Run locally with keys (`npm run demo`), the same page calls the real models through a dev-server route that mounts `createHandler`; without keys it is the static build.
 
+A message with no card builds a view, under its own cap of 300 a day.
+At the cap the page replays the one recorded view and says why it cannot build another.
+
 The budget is $0.50 a day for both providers together, at most about $15 a month.
 At the price checked, Haiku 5.5 at $0.10 and $0.50 per million input and output tokens, a fill of two calls, about 2,000 tokens in and 300 out, costs about $0.00035, so the budget covers about 1,400 fills a day before TypeSafe's share.
+A view, about 2,900 tokens in and 250 to 500 out, costs about $0.0005, so its cap adds at most about $0.15 a day.
 TypeSafe's price per call has not been checked, so the caps start low and are set from the first week's measured cost to keep each day under the budget.
 
 Three ways to show it were considered.
