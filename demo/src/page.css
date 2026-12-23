@@ -90,7 +90,11 @@ code {
 }
 
 .slot .frame {
+  --surface: var(--surface-floating);
+  --surface-2: var(--surface-floating-2);
+  --band: var(--surface-2);
   min-height: 0;
+  border-color: var(--line-floating);
   box-shadow: var(--shadow-floating);
 }
 

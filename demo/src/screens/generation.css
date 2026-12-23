@@ -1,4 +1,23 @@
+@property --edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .slot .frame::after {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    pointer-events: none;
+    content: "";
+    background: conic-gradient(from var(--edge-angle), transparent 50%, var(--ink) 92%, transparent);
+    border-radius: calc(var(--radius-lg) - 1px);
+    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+    opacity: 0;
+    animation: edge-light 800ms cubic-bezier(0.45, 0, 0.3, 1) 80ms;
+  }
+
   :is(.slot, .pv) .frame-content {
     .frame-body > [data-size] > *,
     .msg-posts > .msg-post,
@@ -46,6 +65,12 @@
       animation: waiting-field 1.25s ease-in-out 180ms infinite;
     }
   }
+}
+
+@keyframes edge-light {
+  from { --edge-angle: 0deg; }
+  15%, 60% { opacity: 1; }
+  to { --edge-angle: 360deg; opacity: 0; }
 }
 
 @keyframes reveal-value {

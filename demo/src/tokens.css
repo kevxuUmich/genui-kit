@@ -13,11 +13,14 @@
   --surface: light-dark(oklch(1 0 0), oklch(0.225 0 0));
   --surface-2: light-dark(oklch(0.968 0 0), oklch(0.26 0 0));
   --band: var(--surface-2);
+  --surface-floating: light-dark(oklch(1 0 0), oklch(0.265 0 0));
+  --surface-floating-2: light-dark(oklch(0.968 0 0), oklch(0.305 0 0));
   --ink: light-dark(oklch(0.19 0 0), oklch(0.985 0 0));
   --ink-2: color-mix(in srgb, var(--ink) 74%, transparent);
   --ink-3: light-dark(oklch(0.5 0 0), oklch(0.74 0 0));
   --line: color-mix(in srgb, var(--ink) 12%, transparent);
   --line-2: color-mix(in srgb, var(--ink) 18%, transparent);
+  --line-floating: color-mix(in srgb, var(--ink) 30%, transparent);
   --wf: color-mix(in srgb, var(--ink) 5.5%, transparent);
   --wf-2: color-mix(in srgb, var(--ink) 10%, transparent);
   --accent: light-dark(oklch(0.26 0 0), oklch(0.93 0 0));
