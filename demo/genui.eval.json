@@ -35,6 +35,7 @@
   { "text": "reply to the email with the new numbers", "expect": "send_email" },
   { "text": "mail the revised agenda to the whole group", "expect": "send_email" },
   { "text": "please send me the updated roadmap", "expect": "send_email" },
+  { "text": "send an email to", "expect": "send_email" },
 
   { "text": "tell eng the deploy is done", "expect": "post_message" },
   { "text": "post in team that the offsite is booked", "expect": "post_message" },
@@ -114,6 +115,7 @@
   { "text": "don't post in #eng", "expect": "none" },
   { "text": "please do not request time off", "expect": "none" },
   { "text": "how do I send an email?", "expect": "none" },
+  { "text": "how do I send a file?", "expect": "none" },
   { "text": "how can I post a message to the team?", "expect": "none" },
   { "text": "how do I file a bug?", "expect": "none" },
   { "text": "did you schedule a meeting with Sam?", "expect": "none" },

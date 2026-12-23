@@ -79,7 +79,7 @@ export default defineConfig({
     },
     send_email: {
       label: "Send an email",
-      criterion: "Sending an email to one or more people, including a note, a reply, a forward or a follow-up",
+      criterion: "Sending an email or a file by email to one or more people or to the person asking, including a reply, a forward, a follow-up or an email they have only started to ask for",
       examples: [
         "email dana the q3 deck",
         "email the notes",
