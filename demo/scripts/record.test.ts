@@ -24,6 +24,35 @@ test("a text a scene only passes through keeps its decision and no words", async
   expect(r.answers[LUNCH]).toHaveProperty("texts.title", "Lunch with Sam");
 });
 
+test("an action with nothing to write keeps its decision alone", async () => {
+  const sums: Classifier = { maxOptions: 255, classify: () => Promise.resolve({ probabilities: { calculate: 0.98, none: 0.02 }, model: "jev-1" }) };
+  const r = await record(["calculate 18% of 245"], { classify: sums, write, now });
+  expect(r.answers["calculate 18% of 245"]).toEqual({ decision: { probabilities: { calculate: 0.98, none: 0.02 }, model: "jev-1" } });
+});
+
+test("scores are kept as whole percents, without the actions that round to nothing", async () => {
+  const exact: Classifier = { maxOptions: 255, classify: () => Promise.resolve({ probabilities: { create_event: 0.9766835, none: 0.0213, calculate: 0.0010324 }, model: "jev-1" }) };
+  const r = await record([LUNCH], { classify: exact, write, now });
+  expect(r.answers[LUNCH]?.decision.probabilities).toEqual({ create_event: 0.98, none: 0.02 });
+});
+
+test("an optional field left blank is a real answer", async () => {
+  const away = { probabilities: { request_time_off: 0.95, none: 0.05 }, model: "jev-1" };
+  const blank: Writer = { entities: () => Promise.resolve(null), texts: () => Promise.resolve({}) };
+  const r = await record(["out dec 21 through jan 1"], { classify: { maxOptions: 255, classify: () => Promise.resolve(away) }, write: blank, now });
+  expect(r.answers["out dec 21 through jan 1"]).toEqual({ decision: away, texts: {} });
+});
+
+test("a message whose writer fails is refused rather than recorded", async () => {
+  const failing: Writer = { ...write, texts: () => Promise.reject(new Error("no credit")) };
+  await expect(record([LUNCH], { classify, write: failing, now })).rejects.toThrow(LUNCH);
+});
+
+test("a message that opens no card is refused rather than recorded", async () => {
+  const none: Classifier = { maxOptions: 255, classify: () => Promise.resolve({ probabilities: { create_event: 0.1, none: 0.9 }, model: "jev-1" }) };
+  await expect(record([LUNCH], { classify: none, write, now })).rejects.toThrow(LUNCH);
+});
+
 test("a message the writer leaves without words is refused rather than recorded", async () => {
   const silent: Writer = { entities: () => Promise.resolve(null), texts: () => Promise.resolve({}) };
   await expect(record([LUNCH], { classify, write: silent, now })).rejects.toThrow(LUNCH);

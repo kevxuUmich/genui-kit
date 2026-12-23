@@ -1,5 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
+import recordings from "../src/recordings/recordings.json" with { type: "json" };
 import { expect, test } from "./fixtures";
+import { watchDrawn } from "./harness-page";
 
 const CHAT = "email dana the q3 deck and say I'll walk through it friday";
 const HOME = "tell the team standup moved to 10:30";
@@ -119,7 +121,19 @@ test("chat moves from email through the quick actions and updates each preview",
   await expect(active).toContainText("Robinhood");
   await expect(preview.getByRole("textbox", { name: "Amount ($)" })).toHaveValue("100");
   await expect(preview.getByRole("textbox", { name: "Shares" })).toHaveValue("0.5");
-  await expect(thread).toContainText("simulated order");
+  await expect(thread).toContainText("Robinhood · simulated order");
+  const drawn = await watchDrawn(page, "#chat .frame[data-size=card] .amz");
+  await expect(active).toContainText("Amazon");
+  await expect(preview.getByRole("radio", { checked: true })).toHaveAccessibleName(/^Crew socks, 6 pairs/u);
+  await expect(preview.getByLabel("Quantity")).toHaveValue("2");
+  await expect(thread).toContainText("Amazon · simulated order");
+  const views = await drawn();
+  expect(views.filter(({ text }) => text.includes("No match"))).toEqual([]);
+  const usual = views.slice(views.findIndex(({ text }) => text.includes("Crew socks"))).filter(({ locked }) => !locked);
+  expect(usual.filter(({ text }) => !text.includes("Crew socks") || text.includes("Rating"))).toEqual([]);
+  const answered = usual.slice(usual.findIndex(({ text }) => text.includes("Bought")));
+  expect(answered.filter(({ text }) => !text.includes("Bought"))).toEqual([]);
+  expect(new Set(answered.map(({ height }) => height)).size).toBe(1);
   expect(requests).toEqual([]);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("genui:corrections")))).toEqual([]);
 });
@@ -135,7 +149,7 @@ test("home approves the move, posts the message and rotates to Calculator", asyn
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
   await expect(done).toContainText("Move Standup to 10:30");
   await expect(home.getByRole("region", { name: "Post a message" })).toBeVisible({ timeout: 12_000 });
-  await expect(done).toContainText("Heads up: standup has moved to 10:30.", { timeout: 12_000 });
+  await expect(done).toContainText(recordings.answers["tell the team standup moved to 10:30"].texts.message, { timeout: 12_000 });
   await fadesOut(page);
   await expect(home.locator(".app[data-again]")).toHaveCount(1);
   await expect(done).toHaveCount(0);

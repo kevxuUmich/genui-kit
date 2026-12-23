@@ -20,7 +20,7 @@ The [offline matcher](/docs/reference/genui-kit#createofflinematcher) compares t
 - `challengerOverride` lets a strong challenger replace the current action immediately.
 - `challengerWins` counts the consecutive wins a weaker challenger needs before reconsideration.
 - `dropBelow` lets the composer release a fading action when no strong replacement is available.
-- `forcedChangeRatio` compares edit distance with the longer draft to decide when a person's explicit choice can expire.
+- `forcedChangeRatio` compares edit distance with the longer draft to decide when a person's explicit choice can expire, when a model's answer stops holding off the offline matcher, and when a replaced message starts over.
 
 ## Tune for the model
 

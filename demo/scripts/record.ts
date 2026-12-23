@@ -1,8 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { normalise } from "genui-kit";
-import { createHandler, type ClassifyAnswer, type Classifier, type Writer } from "genui-kit/server";
+import { normalise, type GenuiConfig } from "genui-kit";
+import { createHandler, type ClassifyAnswer, type Classifier, type Writer, type WriterInput } from "genui-kit/server";
 import { claudeWriter } from "genui-kit/server/claude";
+import { geminiClassifier } from "genui-kit/server/gemini";
 import { typesafeClassifier } from "genui-kit/server/typesafe";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
@@ -14,30 +15,42 @@ import { PHRASES } from "../src/screens/phrases";
 type Deps = { classify: Classifier; write: Writer; now: Date };
 type Answer = Recordings["answers"][string];
 
+const { actions }: GenuiConfig = config;
 const WRITE_MODEL = "claude-haiku-5-5";
 const ROUTE = "https://record.invalid/api/genui";
+
+function inWholePercents(answer: ClassifyAnswer): ClassifyAnswer {
+  const rounded = Object.entries(answer.probabilities).map(([id, p]) => [id, Math.round(p * 100) / 100] as const);
+  return { ...answer, probabilities: Object.fromEntries(rounded.filter(([, p]) => p > 0)) };
+}
 
 export async function record(messages: string[], deps: Deps, passing: string[] = []): Promise<Recordings> {
   const decisions = new Map<string, ClassifyAnswer>();
   const named = new Map<string, Record<string, string[]>>();
   const wrote = new Map<string, Record<string, string>>();
-  const silent = new Set<string>();
-  const kept = <V extends object>(store: Map<string, V>, text: string, answer: V | null): V | null => {
-    if (answer && Object.keys(answer).length > 0) store.set(normalise(text), answer);
-    else silent.add(normalise(text));
+  const owed = new Map<string, number>();
+  const owe = (key: string, change: number) => owed.set(key, (owed.get(key) ?? 0) + change);
+  const kept = async <V extends object>(store: Map<string, V>, { text, action, fields }: WriterInput, writing: Promise<V | null>): Promise<V | null> => {
+    const key = normalise(text);
+    owe(key, 1);
+    const answer = await writing;
+    const specs = actions[action.id]?.fields ?? {};
+    if (!answer || fields.some(({ name }) => specs[name]?.required && !(name in answer))) return answer;
+    store.set(key, answer);
+    owe(key, -1);
     return answer;
   };
   const classify: Classifier = {
     maxOptions: deps.classify.maxOptions,
     classify: async (input, ctx) => {
       const answer = await deps.classify.classify(input, ctx);
-      if (answer) decisions.set(normalise(input.text), answer);
+      if (answer) decisions.set(normalise(input.text), inWholePercents(answer));
       return answer;
     },
   };
   const write: Writer = {
-    entities: async (input, ctx) => kept(named, input.text, await deps.write.entities(input, ctx)),
-    texts: async (input, ctx) => kept(wrote, input.text, await deps.write.texts(input, ctx)),
+    entities: (input, ctx) => kept(named, input, deps.write.entities(input, ctx)),
+    texts: (input, ctx) => kept(wrote, input, deps.write.texts(input, ctx)),
   };
   const bindings = demoBindings({ identify: () => ({ org: "demo", user: "recorder" }), origins: () => true, classify, write });
   const route = createHandler(config, { ...bindings, rateLimit: () => Promise.resolve(null), now: () => deps.now });
@@ -51,7 +64,9 @@ export async function record(messages: string[], deps: Deps, passing: string[] =
   const texts = [...new Map([...messages, ...passing].map((text) => [normalise(text), text])).values()];
   for (const text of texts) {
     const { decision } = (await (await post({ op: "decide", text, timeZone: "UTC" })).json()) as { decision: { action: string } };
-    if (filled.has(normalise(text)) && decision.action !== "none") await (await post({ op: "fill", text, action: decision.action, timeZone: "UTC" })).text();
+    if (!filled.has(normalise(text)) || decision.action === "none") continue;
+    owe(normalise(text), 0);
+    await (await post({ op: "fill", text, action: decision.action, timeZone: "UTC" })).text();
   }
 
   const answers: Record<string, Answer> = {};
@@ -61,7 +76,7 @@ export async function record(messages: string[], deps: Deps, passing: string[] =
     const decision = decisions.get(key);
     const entities = named.get(key);
     const said = wrote.get(key);
-    const wordless = filled.has(key) && (silent.has(key) || (!entities && !said));
+    const wordless = filled.has(key) && owed.get(key) !== 0;
     if (!decision || wordless) missing.push(text);
     else answers[key] = { decision, ...(filled.has(key) && entities ? { entities } : {}), ...(filled.has(key) && said ? { texts: said } : {}) };
   }
@@ -71,7 +86,8 @@ export async function record(messages: string[], deps: Deps, passing: string[] =
 }
 
 async function main(): Promise<void> {
-  const recorded = await record([...SCENE_MESSAGES, ...PHRASES], { classify: typesafeClassifier(), write: claudeWriter({ model: WRITE_MODEL }), now: new Date() }, SCENE_TEXTS);
+  const classify = process.env["GEMINI_API_KEY"] ? geminiClassifier() : typesafeClassifier();
+  const recorded = await record([...SCENE_MESSAGES, ...PHRASES], { classify, write: claudeWriter({ model: WRITE_MODEL }), now: new Date() }, SCENE_TEXTS);
   writeFileSync(new URL("../src/recordings/recordings.json", import.meta.url), `${JSON.stringify(recorded, null, 2)}\n`);
   console.log(`Recorded ${String(Object.keys(recorded.answers).length)} answers from ${recorded.models.decide ?? ""} and ${recorded.models.write ?? ""}.`);
 }

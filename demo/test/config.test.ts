@@ -5,6 +5,7 @@ import heldOut from "../genui.eval.json" with { type: "json" };
 import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
 import { boardQuery } from "../cards/issue/logic";
+import { purchaseQuery } from "../cards/amazon/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
@@ -25,6 +26,10 @@ test("the message card's context is asked for by channel", () => {
 
 test("the event card's context is asked for by week, zone and guests", () => {
   expect(config.actions.create_event.contextQuery).toBe(eventQuery);
+});
+
+test("the amazon card's context is asked for by the trimmed item", () => {
+  expect(config.actions.buy_product.contextQuery).toBe(purchaseQuery);
 });
 
 test("the time-off card's context is asked for by the year of From", () => {

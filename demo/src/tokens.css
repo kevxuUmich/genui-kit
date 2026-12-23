@@ -36,10 +36,11 @@
   --calculator: light-dark(#a94900, #ffb45f);
   --venmo: light-dark(#0066b2, #74bdff);
   --robinhood: light-dark(#006b37, #87ea69);
+  --amazon: light-dark(#8a5000, #ffbd4a);
   --on-av: light-dark(oklch(1 0 0), oklch(0.168 0.021 279));
   --shade: light-dark(oklch(0.19 0 0 / 0.06), oklch(0 0 0 / 0.4));
   --shade-2: light-dark(oklch(0.19 0 0 / 0.2), oklch(0 0 0 / 0.65));
-  --shade-floating: color-mix(in srgb, var(--shade-2) 80%, transparent);
+  --shade-floating: color-mix(in srgb, var(--shade-2) 40%, transparent);
   --shadow-floating:
     0 1px 2px var(--shade),
     0 2px 4px -1px var(--shade-floating),
@@ -72,6 +73,7 @@
 [data-tool="calculate"] { color: var(--calculator); }
 [data-tool="send_money"] { color: var(--venmo); }
 [data-tool="trade_stocks"] { color: var(--robinhood); }
+[data-tool="buy_product"] { color: var(--amazon); }
 
 @media (pointer: coarse) {
   :root {

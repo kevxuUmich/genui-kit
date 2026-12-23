@@ -5,7 +5,7 @@ import { labelOf, summary, toolOf } from "./fields";
 
 export type Entry = { kind: "ran" | "sent"; title: string; detail: string | null; meta: string };
 
-export const receipts = new Map([["calculate", "Calculation saved"], ["send_money", "Venmo · simulated payment"], ["trade_stocks", "Robinhood · simulated order"]]);
+export const receipts = new Map([["calculate", "Calculation saved"], ["send_money", "Venmo · simulated payment"], ["trade_stocks", "Robinhood · simulated order"], ["buy_product", "Amazon · simulated order"]]);
 
 export const ranEntry = (action: string, fields: JsonObject): Entry => ({
   kind: "ran",

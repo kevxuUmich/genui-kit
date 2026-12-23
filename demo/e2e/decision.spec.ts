@@ -1,5 +1,9 @@
+import recordings from "../src/recordings/recordings.json" with { type: "json" };
 import { choice } from "../visual/cases";
 import { expect, test } from "./fixtures";
+
+const scores = (text: "email dana" | "email dana the q3 deck") => Object.values(recordings.answers[text].decision.probabilities).sort((a, b) => b - a);
+const percent = (score: number) => `${String(Math.round(score * 100))}%`;
 
 for (const width of [320, 1440]) {
   for (const mode of ["ghost", "choose"]) {
@@ -33,7 +37,7 @@ for (const width of [320, 1440]) {
       await details.hover();
       const tooltip = row.getByRole("tooltip");
       await expect(tooltip).toBeInViewport({ ratio: 1 });
-      await expect(tooltip).toContainText(mode === "ghost" ? "52%" : "48%");
+      await expect(tooltip).toContainText(mode === "ghost" ? percent(scores("email dana")[0] ?? 0) : "48%");
       await page.mouse.move(0, 0);
       await expect(tooltip).toBeHidden();
     });
@@ -53,9 +57,10 @@ test("the card title opens the decision and preparation times without changing t
   await expect(card.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
   await info.click();
   const tip = card.getByRole("tooltip");
-  await expect(tip).toContainText("93%");
-  await expect(tip).toContainText("92 percentage points");
-  await expect(tip).toContainText("sample answer");
+  const [best = 0, next = 0] = scores("email dana the q3 deck");
+  await expect(tip).toContainText(`Confidence ${percent(best)}`);
+  await expect(tip).toContainText(`Next best match ${percent(next)}`);
+  await expect(tip).toContainText(`Recorded on ${recordings.recordedAt} with ${recordings.models.decide} and ${recordings.models.write}.`);
   const steps = tip.getByRole("table", { name: "Card preparation time" });
   await expect(steps.getByRole("rowheader")).toHaveCount(5);
   await expect(steps).toContainText("Draft text");

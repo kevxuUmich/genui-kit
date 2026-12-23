@@ -31,7 +31,8 @@ export type ComposerState = {
   last: Decision | null;
   memory: DecideMemory;
   local: Source | null;
-  heldModel: boolean;
+  modelText: string | null;
+  decidedText: string | null;
   card: Card | null;
   shelf: Record<string, Card>;
   dismissed: boolean;
@@ -61,7 +62,8 @@ export const initialComposer: ComposerState = {
   last: null,
   memory: initialMemory,
   local: null,
-  heldModel: false,
+  modelText: null,
+  decidedText: null,
   card: null,
   shelf: {},
   dismissed: false,
