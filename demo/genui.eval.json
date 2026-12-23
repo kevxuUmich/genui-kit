@@ -35,6 +35,7 @@
   { "text": "reply to the email with the new numbers", "expect": "send_email" },
   { "text": "mail the revised agenda to the whole group", "expect": "send_email" },
   { "text": "please send me the updated roadmap", "expect": "send_email" },
+  { "text": "send me the roadmap", "expect": "send_email" },
   { "text": "send an email to", "expect": "send_email" },
 
   { "text": "tell eng the deploy is done", "expect": "post_message" },
