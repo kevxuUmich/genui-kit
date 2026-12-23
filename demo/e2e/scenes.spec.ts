@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import recordings from "../src/recordings/recordings.json" with { type: "json" };
 import { expect, test } from "./fixtures";
 
 const CHAT = "email dana the q3 deck and say I'll walk through it friday";
@@ -135,7 +136,7 @@ test("home approves the move, posts the message and rotates to Calculator", asyn
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
   await expect(done).toContainText("Move Standup to 10:30");
   await expect(home.getByRole("region", { name: "Post a message" })).toBeVisible({ timeout: 12_000 });
-  await expect(done).toContainText("Heads up: standup has moved to 10:30.", { timeout: 12_000 });
+  await expect(done).toContainText(recordings.answers["tell the team standup moved to 10:30"].texts.message, { timeout: 12_000 });
   await fadesOut(page);
   await expect(home.locator(".app[data-again]")).toHaveCount(1);
   await expect(done).toHaveCount(0);

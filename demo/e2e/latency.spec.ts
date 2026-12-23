@@ -35,7 +35,7 @@ async function measure(page: Page) {
   await expect(card.getByRole("button", { name: "Review" })).toBeVisible();
   await box.press("Enter");
   await expect(card.getByRole("button", { name: "Post a message" })).toBeEnabled();
-  await expect(card.getByLabel("Message #team", { exact: true })).toHaveValue(/standup has moved/u);
+  await expect(card.getByLabel("Message #team", { exact: true })).toHaveValue(/standup has moved/iu);
   return page.evaluate(() => ({
     review: performance.measure("last key to Review", "typed", "review").duration,
     ready: performance.measure("Enter to ready", "enter", "ready").duration,

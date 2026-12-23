@@ -703,7 +703,7 @@ The caps are Worker variables, and a cap of 0 turns the live path off without a 
 When the route cannot answer, at a limit, at the cap, on an error or a timeout, the page does what its static build does.
 The cap keeps the page on that path for the rest of the visit; a limit, an error or a timeout, for that message only.
 The offline matcher decides, dates and times are read by code, and each suggestion replays answers recorded from the real models, labelled as recordings with the model ids and the date.
-A recording keeps the decision and the writer's words, and its dates are read again by code at each visit, so "friday" is always the coming Friday.
+A recording keeps the decision, its scores in whole percents, and the writer's words, and its dates are read again by code at each visit, so "friday" is always the coming Friday.
 A message a visitor types then fills its parsed fields only, and the visitor fills the rest.
 The line under the composer always says which answered, and that what a visitor types is sent to Google or TypeSafe, and to Anthropic, to decide and fill the card.
 The route keeps no text and logs none.
@@ -711,8 +711,10 @@ The route keeps no text and logs none.
 Run locally with keys (`npm run demo`), the same page calls the real models through a dev-server route that mounts `createHandler`; without keys it is the static build.
 
 The budget is $0.50 a day for both providers together, at most about $15 a month.
-At the price checked, Haiku 5.5 at $0.10 and $0.50 per million input and output tokens, a fill of two calls, about 2,000 tokens in and 300 out, costs about $0.00035, so the budget covers about 1,400 fills a day before TypeSafe's share.
-TypeSafe's price per call has not been checked, so the caps start low and are set from the first week's measured cost to keep each day under the budget.
+At the price checked, Haiku 5.5 at $0.10 and $0.50 per million input and output tokens, a fill of two calls, about 2,000 tokens in and 300 out, costs about $0.00035, and Gemini Decision 2 at $0.10 per million input tokens, a decision of about 300 tokens, costs about $0.00003.
+The caps are 5,000 decisions and 300 fills a day, about $0.15 and $0.11, so a day at both caps costs about $0.26.
+A typed message asks for about one decision a letter, so 5,000 decisions cover about 120 messages.
+TypeSafe's price per call has not been checked, so set the decision cap again before deciding with it.
 
 Three ways to show it were considered.
 A recorded video is cheapest, but nobody can type into it.

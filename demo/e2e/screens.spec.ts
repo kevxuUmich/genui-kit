@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import recordings from "../src/recordings/recordings.json" with { type: "json" };
 import { expect, test } from "./fixtures";
 
 const SUGGESTION = "email dana the q3 deck";
@@ -204,7 +205,7 @@ test("the agent home's composer fills its card under it and runs it", async ({ p
   const posted = home(page).locator('.frame[data-size="card"]');
   await expect(posted).toBeVisible();
   await ask.press("Enter");
-  await expect(posted.getByLabel("Message #team", { exact: true })).toHaveValue("Heads up: standup has moved to 10:30.");
+  await expect(posted.getByLabel("Message #team", { exact: true })).toHaveValue(recordings.answers["tell the team standup moved to 10:30"].texts.message);
   await ask.press("Enter");
   await expect(home(page).getByRole("list", { name: "Done today" })).toContainText("Post a message");
 });

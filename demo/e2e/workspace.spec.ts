@@ -84,7 +84,7 @@ test("quick actions reopen dismissed previews and keep edits when switching tool
   await sidebar.getByRole("button", { name: "Post a message" }).click();
   const message = page.getByRole("region", { name: "Post a message" });
   await message.getByRole("button", { name: "Review" }).click();
-  await expect(message.getByLabel("Message #team")).toHaveValue(/standup/u);
+  await expect(message.getByLabel("Message #team")).toHaveValue(/standup/iu);
   await mail.click();
   await expect(subject).toHaveValue("Edited subject");
   await expect(draft.getByRole("button", { name: "Review" })).toBeVisible();
