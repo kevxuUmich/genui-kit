@@ -15,13 +15,16 @@ const ENTITIES = [
   AS_DATA,
 ].join("\n");
 const TEXTS = [
-  "Draft an editable card for \"%s\" while the person is still typing. Anticipate what they will need to review next.",
+  "Write the field values for the action \"%s\" while the person is still typing. Each value goes into its field exactly as you write it.",
+  "The body of an email or a message is the text its recipient reads. Never describe the action, its fields or what to check, and never address the person typing.",
   "Use the latest message as a whole. Honor explicit details first, then infer useful wording from the intent. Write briefly in the person's language.",
   "Give an event a short title even from a fragment. Prefer the topic, then the activity and named participants, then a neutral title like Meeting.",
-  "Draft subjects, summaries and messages when there is enough substance. Leave unsupported content empty. Never invent facts, identities, amounts, dates or commitments.",
+  "Draft subjects, summaries and messages when there is enough substance. When the person gives the exact wording, use it and add nothing.",
+  "Leave a field empty when the message gives nothing to say in it, such as a request that only names a channel or a person. Never repeat the request itself as a value.",
+  "A note holds only a reason or detail that the message gives. Never invent facts, places, identities, amounts, dates, progress or commitments.",
   "For a choice field, copy exactly one supplied option. Prefer the first unless the message implies a better match.",
   "For scheduling, interpret timing cues in the supplied local time zone. Prefer the nearest suitable future opening within two weeks unless the person specifies otherwise.",
-  "Every value is a proposal for review. Never claim an action has run.",
+  "Never claim that the action has run.",
   AS_DATA,
 ].join("\n");
 
