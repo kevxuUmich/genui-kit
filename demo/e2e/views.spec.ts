@@ -8,9 +8,10 @@ const homeBox = (page: Page) => home(page).getByRole("textbox", { name: "Ask the
 const chatBox = (page: Page) => chat(page).getByRole("textbox", { name: "Message the assistant" });
 const thread = (page: Page) => chat(page).getByRole("list", { name: "Thread" });
 
-const spread = { kind: "bars", title: "How far one case spreads", unit: "people infected", period: "no immunity", rows: [{ label: "Measles", low: 12, high: 18 }] };
+const spread = { kind: "bars", title: "How far one case spreads", unit: "people infected", period: "no immunity", rows: [{ label: "Measles", low: 12, high: 18 }, { label: "Flu", low: 1, high: 2 }], highlight: "Measles" };
 const routes = { kind: "table", title: "How each one spreads", columns: ["Disease", "Route"], rows: [["Measles", "Airborne"]] };
-type Sent = { op: string; text: string; previous?: { title: string; parts: unknown[] } };
+type Sent = { op: string; text: string; previous?: { title: string; lead: string; parts: unknown[] } };
+const LEAD = "Measles spreads further than any other disease here.";
 
 async function live(page: Page, answer: (sent: Sent, route: Route) => Promise<void>): Promise<Sent[]> {
   const asked: Sent[] = [];
@@ -24,7 +25,7 @@ async function live(page: Page, answer: (sent: Sent, route: Route) => Promise<vo
 }
 
 const lines = (...all: unknown[]) => ({ contentType: "application/x-ndjson", body: all.map((line) => `${JSON.stringify(line)}\n`).join("") });
-const built = (title: string, ...parts: unknown[]) => lines({ title }, ...parts.map((part) => ({ part })), { end: "done" });
+const built = (title: string, ...parts: unknown[]) => lines({ title }, ...parts.map((part) => ({ part })), { lead: LEAD }, { end: "done" });
 
 test("on Agent Home a request with no card builds a view at the top of the feed", async ({ page }) => {
   await live(page, (_, route) => route.fulfill(built("Infectious diseases at a glance", spread, routes)));
@@ -32,7 +33,8 @@ test("on Agent Home a request with no card builds a view at the top of the feed"
   await homeBox(page).fill(ASK);
   await homeBox(page).press("Enter");
   const view = home(page).getByRole("article", { name: ASK });
-  await expect(view).toContainText("Infectious diseases at a glance");
+  await expect(view.getByRole("status")).toHaveText(LEAD);
+  await expect(view).not.toContainText("Infectious diseases at a glance");
   await expect(view).toContainText("Estimates from the model, not looked up");
   await expect(view.getByRole("region", { name: "How far one case spreads" })).toContainText("12 to 18");
   await expect(view.getByRole("table")).toContainText("Airborne");
@@ -58,7 +60,7 @@ test("in Chat Assistant the request and its view go into the thread, and a follo
   await expect(thread(page).getByRole("article")).toHaveCount(2);
   expect(asked.map(({ text, previous }) => ({ text, previous }))).toEqual([
     { text: ASK, previous: undefined },
-    { text: "make it a list", previous: { title: "At a glance", parts: [spread] } },
+    { text: "make it a list", previous: { title: "At a glance", lead: LEAD, parts: [spread] } },
   ]);
 });
 
@@ -128,6 +130,106 @@ test("once the day's views are used up, the example still opens and any other re
   await homeBox(page).press("Enter");
   const view = home(page).getByRole("article", { name: ASK });
   await expect(view.locator(".vw-part").nth(1)).toBeVisible();
+});
+
+test("a view without a headline is headed by its title", async ({ page }) => {
+  await live(page, (_, route) => route.fulfill(lines({ title: "At a glance" }, { part: spread }, { end: "done" })));
+  await page.goto("/");
+  await homeBox(page).fill(ASK);
+  await homeBox(page).press("Enter");
+  await expect(home(page).getByRole("article", { name: ASK }).getByRole("status")).toHaveText("At a glance");
+});
+
+const places = async (page: Page, view: string) => {
+  await page.goto(`/harness.html?view=${view}&asked`);
+  const card = await page.getByRole("article").boundingBox();
+  const tops = await page.locator(".vw-from, .vw-part").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().y));
+  return tops.slice(0, 2).map((top) => top - (card?.y ?? 0));
+};
+
+for (const width of [320, 390, 560, 700, 1440]) {
+  test(`at ${String(width)}px the longest headline takes the place kept for it, and nothing moves`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const before = await places(page, "building");
+    expect(before).toHaveLength(2);
+    expect(await places(page, "headline")).toEqual(before);
+    expect(await places(page, "cut")).toEqual(before);
+  });
+}
+
+test("two short parts share a line on a wide card, and stack on a phone", async ({ page }) => {
+  await page.goto("/harness.html?view=pair&asked");
+  const boxes = () => page.locator('.vw-part:is([data-kind="bars"], [data-kind="stats"])').evaluateAll((nodes) => nodes.map((node) => { const { x, y, right, bottom } = node.getBoundingClientRect(); return { x, y, right, bottom }; }));
+  const [chart, tile] = await boxes();
+  expect(tile?.y).toBe(chart?.y);
+  expect(tile?.bottom).toBe(chart?.bottom);
+  expect(tile?.x).toBeGreaterThanOrEqual(chart?.right ?? Infinity);
+  await page.setViewportSize({ width: 390, height: 900 });
+  const [above, below] = await boxes();
+  expect(below?.x).toBe(above?.x);
+  expect(below?.y).toBeGreaterThanOrEqual(above?.bottom ?? Infinity);
+});
+
+test("on the widest card, a chart beside a figure still puts each bar under its label", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const figure = { kind: "stats", title: "Deaths", period: "", items: [{ label: "Deaths a year", value: "About 10 million", detail: "worldwide" }] };
+  await live(page, (_, route) => route.fulfill(built("At a glance", spread, figure)));
+  await page.goto("/#chat");
+  await chatBox(page).fill(ASK);
+  await chatBox(page).press("Enter");
+  const row = thread(page).locator(".vw-row[data-pair] .vw-bars li").first();
+  await expect(row).toBeVisible();
+  const [label, bar] = await row.locator(":scope > :first-child, .vw-track").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()));
+  expect(bar?.top).toBeGreaterThanOrEqual(label?.bottom ?? Infinity);
+});
+
+test("only the bar the headline names is lit", async ({ page }) => {
+  await page.goto("/harness.html?view=pair&asked");
+  const colors = await page.locator(".vw-bars li i:not([data-reach])").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+  expect(new Set(colors).size).toBe(2);
+  expect(colors.filter((color) => color === colors[0])).toHaveLength(1);
+});
+
+test("a matrix keeps its things side by side on a phone, and says yes and no in words", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/harness.html?view=matrix");
+  const matrix = page.getByRole("region", { name: "Key traits of three databases" }).getByRole("table");
+  const at = (names: string[]) => Promise.all(names.map(async (name) => matrix.getByRole("columnheader", { name }).boundingBox()));
+  const heads = await at(["PostgreSQL", "MySQL", "SQLite"]);
+  expect(new Set(heads.map((box) => box?.y)).size).toBe(1);
+  expect(new Set(heads.map((box) => box?.x)).size).toBe(3);
+  const needed = matrix.getByRole("row", { name: "Server process needed" });
+  await expect(needed.getByRole("cell")).toHaveText(["Yes", "Yes (one)", "No, it runs in the app"]);
+  await expect(needed.locator("svg")).toHaveCount(3);
+  const cells = await needed.getByRole("cell").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().x));
+  expect(cells).toEqual(heads.map((box) => box?.x));
+});
+
+test("no word in a table or a matrix breaks in half on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  for (const view of ["pair", "matrix"]) {
+    await page.goto(`/harness.html?view=${view}`);
+    await page.evaluate(() => document.fonts.ready);
+    const broken = await page.locator("table :is(th, td):not(:has(.sr))").evaluateAll((cells) => cells.flatMap((cell) => {
+      const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT).nextNode();
+      return [...(text?.textContent ?? "").matchAll(/\p{L}+/gu)].filter(({ index, 0: word }) => {
+        const range = document.createRange();
+        if (!text) return false;
+        range.setStart(text, index);
+        range.setEnd(text, index + word.length);
+        return new Set([...range.getClientRects()].map(({ top }) => top)).size > 1;
+      }).map(([word]) => word);
+    }));
+    expect(broken).toEqual([]);
+  }
+});
+
+test("shares name what is left over, in the list and in the table", async ({ page }) => {
+  await page.goto("/harness.html?view=matrix");
+  const shares = page.getByRole("region", { name: "Electricity by source" });
+  await expect(shares.getByRole("listitem").last()).toHaveText("Other4%");
+  await shares.getByRole("button", { name: "Show as table: Electricity by source" }).click();
+  await expect(shares.getByRole("row", { name: "Other 4%" })).toBeVisible();
 });
 
 test("every event in a timeline lines up, however long its date is", async ({ page }) => {

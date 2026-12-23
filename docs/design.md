@@ -39,7 +39,7 @@ The division of labour, which is the design's spine:
 | The decision model | Picks the action the person is asking for, at each pause in their typing | 0.13 to 0.38s of model time a call, measured in the computer-use repo |
 | Code | Parses dates, times and amounts; searches the app's data for candidates and ranks them; fetches what is around the action; runs the action | milliseconds to one round trip |
 | The writer model (Claude Haiku 5.5 by default) | Pulls out the words that name things ("dana", "q3 deck"), and writes the free-text fields (a subject, a message) | to be measured; runs while the card opens |
-| The view model (Claude Haiku 5.5 by default) | Arranges a view from the parts when a message has no card | first part in 1.5s at the median and 3.1s at worst, over fourteen requests |
+| The view model (Claude Haiku 5.5 by default) | Arranges a view from the parts when a message has no card | first line of parts in 2.0s at the median and 2.8s at worst, over 24 requests |
 | The person | Picks among candidates when a name matches several, adjusts the card by hand where it is off, and confirms | a glance, or a drag |
 | The app's own agent | Whatever the person sends to it, with the action suggested | the app's normal turn |
 
@@ -439,8 +439,16 @@ A message sent with no card can still ask for something to look at, such as "cre
 The app calls `generate` from its `onSend`, and the composer's state machine does not change.
 Typing never starts a view.
 
-- The model returns a title and up to six parts: text, stats, bars, line, table, timeline or steps.
+- The model returns a title, up to six parts and a lead: one sentence with the main point.
+A part is text, stats, bars, shares, line, table, compare, timeline or steps.
 It is a flat list, because the Claude API does not accept recursive schemas.
+Parts with the same shape share one schema entry, because Claude Haiku 5.5 refuses a schema with one entry for each kind.
+- The lead is written last, so it describes the data that is already there.
+One row of a bar chart can be highlighted, and `arrange` clears the highlight when the lead does not name that row.
+- `arrange` decides the layout in the browser, because Haiku left gaps when it chose which parts sit side by side.
+Two small neighbors share a line, and a figure or chart the view already shows is dropped.
+While the view builds, a small part waits for the next one, so nothing moves once it is drawn.
+That wait adds about 0.6s at the median before the first line appears.
 - The server checks each part as it closes, drops one that breaks a limit, and streams the rest, so finished parts stay when a later one fails.
 - The model returns no parts for small talk, questions about the app and requests for an action, and the message stays an ordinary message.
 - A follow-up sends the last view with it, and the model returns the whole revised view.
@@ -737,8 +745,8 @@ At the cap the page replays the one recorded view and says why it cannot build a
 
 The budget is $0.50 a day for both providers together, at most about $15 a month.
 At the price checked, Haiku 5.5 at $0.10 and $0.50 per million input and output tokens, a fill of two calls, about 2,000 tokens in and 300 out, costs about $0.00035, and Gemini Decision 2 at $0.10 per million input tokens, a decision of about 300 tokens, costs about $0.00003.
-A view, about 2,900 tokens in and 250 to 500 out, costs about $0.0005.
-The caps are 5,000 decisions, 300 fills and 300 views a day, about $0.15, $0.11 and $0.15, so a day at all three caps costs about $0.41.
+A view, about 3,200 tokens in and 350 to 600 out, costs about $0.0006.
+The caps are 5,000 decisions, 300 fills and 300 views a day, about $0.15, $0.11 and $0.18, so a day at all three caps costs about $0.44.
 A typed message asks for about one decision a letter, so 5,000 decisions cover about 120 messages.
 TypeSafe's price per call has not been checked, so set the decision cap again before deciding with it.
 

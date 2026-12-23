@@ -62,7 +62,7 @@ const fillLine = z.discriminatedUnion("step", [
 ]);
 
 const part = z.unknown().check(z.refine((value) => checkPart(value) !== null));
-const viewLine = z.union([z.object({ title: z.string() }), z.object({ part }), z.object({ end: z.enum(["done", "none", "cut"]) })]);
+const viewLine = z.union([z.object({ title: z.string() }), z.object({ part }), z.object({ lead: z.string() }), z.object({ end: z.enum(["done", "none", "cut"]) })]);
 
 function checked<T>(schema: z.ZodMiniType<T>, value: unknown, status: number): T {
   const parsed = schema.safeParse(value);

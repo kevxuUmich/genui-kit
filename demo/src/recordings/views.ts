@@ -13,5 +13,6 @@ export function recordedGenerator(from: RecordedView[]): Generator {
     if (!found) throw Response.json({ error: "unsupported" }, { status: 501 });
     yield await Promise.resolve({ title: found.view.title });
     for (const part of found.view.parts) yield { part };
+    yield { lead: found.view.lead };
   };
 }

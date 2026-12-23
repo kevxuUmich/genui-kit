@@ -7,13 +7,14 @@
     "model": "claude-haiku-5-5",
     "recordedAt": "2026-12-23",
     "view": {
-      "title": "Major infectious diseases by annual global deaths",
+      "title": "Major infectious diseases by annual deaths worldwide",
+      "lead": "Lower respiratory infections cause the most infectious deaths, roughly 2.5 million a year.",
       "parts": [
         {
           "kind": "bars",
-          "title": "Estimated annual deaths from leading infectious diseases",
+          "title": "Estimated annual deaths by infectious disease",
           "unit": "million deaths per year",
-          "period": "recent year, approximate global estimate",
+          "period": "recent estimate",
           "rows": [
             {
               "label": "Lower respiratory infections",
@@ -27,8 +28,8 @@
             },
             {
               "label": "HIV/AIDS",
-              "low": 0.6,
-              "high": 0.6
+              "low": 0.65,
+              "high": 0.65
             },
             {
               "label": "Malaria",
@@ -37,51 +38,64 @@
             },
             {
               "label": "Diarrhoeal diseases",
-              "low": 1.1,
-              "high": 1.1
+              "low": 1.5,
+              "high": 1.5
+            }
+          ],
+          "highlight": "Lower respiratory infections"
+        },
+        {
+          "kind": "stats",
+          "title": "Headline figures",
+          "period": "per year, worldwide",
+          "items": [
+            {
+              "label": "Infectious disease deaths",
+              "value": "About 10 million",
+              "detail": "Estimated annual total across all infectious diseases"
+            },
+            {
+              "label": "Leading infectious killer",
+              "value": "Lower respiratory infections",
+              "detail": "Pneumonia and related infections, most deaths of any infectious cause"
             }
           ]
         },
         {
-          "kind": "table",
-          "title": "Common infectious diseases at a glance",
+          "kind": "compare",
+          "title": "Key infectious diseases compared",
           "columns": [
             "Disease",
-            "Main cause",
-            "Transmission",
-            "Main prevention"
+            "Cause",
+            "Main transmission",
+            "Vaccine available"
           ],
           "rows": [
             [
-              "Influenza",
-              "Influenza virus",
-              "Airborne droplets",
-              "Annual vaccination"
-            ],
-            [
               "Tuberculosis",
               "Mycobacterium tuberculosis",
-              "Airborne, prolonged contact",
-              "BCG vaccine, early treatment"
+              "Airborne",
+              "Partial (BCG)"
             ],
             [
               "Malaria",
               "Plasmodium parasites",
-              "Bite of infected Anopheles mosquito",
-              "Bed nets, antimalarial drugs"
+              "Mosquito bite",
+              "Yes (RTS,S, R21)"
             ],
             [
-              "Measles",
-              "Measles virus",
-              "Airborne, very contagious",
-              "MMR vaccine"
+              "HIV/AIDS",
+              "Human immunodeficiency virus",
+              "Blood and sexual contact",
+              "No"
+            ],
+            [
+              "Influenza",
+              "Influenza virus",
+              "Airborne droplets",
+              "Yes (seasonal)"
             ]
           ]
-        },
-        {
-          "kind": "text",
-          "title": "Reading the picture",
-          "body": "Infectious diseases are caused by microbes such as viruses, bacteria, parasites and fungi. Many are preventable through vaccination, clean water, sanitation and vector control, which is why their burden has fallen sharply in many countries over the past century."
         }
       ]
     }

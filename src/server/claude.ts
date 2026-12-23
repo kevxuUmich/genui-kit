@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Ctx, Generator, Writer, WriterInput } from "./bindings";
 import { closedParts } from "./closed-parts";
 import { WriterAuthError } from "./errors";
-import { VIEW_PROMPT, viewSchema } from "./view-prompt";
+import { partOf, VIEW_PROMPT, viewSchema } from "./view-prompt";
 
 type Account = { apiKey?: string; model?: string };
 export type ClaudeOptions = Account & { entitiesTimeoutMs?: number; textsTimeoutMs?: number };
@@ -119,7 +119,9 @@ export function claudeGenerator(options: ClaudeGeneratorOptions = {}): Generator
         { signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(timeout)]), timeout },
       );
       for await (const event of events) {
-        if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield* read(event.delta.text);
+        if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+          for (const chunk of read(event.delta.text)) yield "part" in chunk ? { part: partOf(chunk.part) } : chunk;
+        }
         if (event.type === "message_delta") stop = event.delta.stop_reason;
       }
     } catch (error) {

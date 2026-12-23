@@ -27,7 +27,7 @@ test("the example and the way it was first typed both replay the recorded view",
   for (const text of [VIEW_EXAMPLE.text, "create an visualization for infectious diseases", " Create a Visualization for infectious diseases "]) {
     const lines = await read(localTransport, text);
     expect(lines[0], text).toEqual({ title: recordedViews[0]?.view.title });
-    expect(lines.at(-1)).toEqual({ end: "done" });
+    expect(lines.slice(-2)).toEqual([{ lead: recordedViews[0]?.view.lead }, { end: "done" }]);
     expect(new Set(lines.flatMap((line) => ("part" in line ? [line.part.kind] : []))).size).toBeGreaterThan(1);
   }
   await expect(read(localTransport, "compare the planets")).rejects.toMatchObject({ code: "unsupported" });

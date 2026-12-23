@@ -11,7 +11,7 @@ export function Chart({ title, unit, period, columns, rows, children }: Props): 
   return (
     <>
       <div className="vw-sub">
-        <p>{unit}, {period}</p>
+        <p>{period ? `${unit}, ${period}` : unit}</p>
         <button type="button" className="vw-swap" aria-label={`${swap}: ${title}`} onClick={() => { setTable(!table); }}>{swap}</button>
       </div>
       {table ? <Grid label={title} columns={columns} rows={rows} /> : children}

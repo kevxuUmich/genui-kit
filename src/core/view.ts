@@ -1,18 +1,22 @@
 type Fields = Record<string, unknown>;
 
 export type TextPart = { kind: "text"; title: string; body: string };
-export type StatsPart = { kind: "stats"; title: string; period: string; items: { label: string; value: string; unit: string }[] };
-export type BarsPart = { kind: "bars"; title: string; unit: string; period: string; rows: { label: string; low: number; high: number }[] };
+export type StatsPart = { kind: "stats"; title: string; period: string; items: { label: string; value: string; detail: string }[] };
+export type BarsPart = { kind: "bars"; title: string; unit: string; period: string; rows: { label: string; low: number; high: number }[]; highlight: string };
+export type SharesPart = { kind: "shares"; title: string; unit: string; period: string; rows: { label: string; share: number }[] };
 export type LinePart = { kind: "line"; title: string; unit: string; period: string; x: string[]; series: { label: string; values: number[] }[] };
 export type TablePart = { kind: "table"; title: string; columns: string[]; rows: string[][] };
+export type ComparePart = { kind: "compare"; title: string; columns: string[]; rows: string[][] };
 export type TimelinePart = { kind: "timeline"; title: string; events: { when: string; what: string; detail: string }[] };
 export type StepsPart = { kind: "steps"; title: string; items: { label: string; detail: string }[] };
-export type Part = TextPart | StatsPart | BarsPart | LinePart | TablePart | TimelinePart | StepsPart;
+export type Part = TextPart | StatsPart | BarsPart | SharesPart | LinePart | TablePart | ComparePart | TimelinePart | StepsPart;
 export type PartKind = Part["kind"];
-export type View = { title: string; parts: Part[] };
+export type View = { title: string; lead: string; parts: Part[] };
 
-export const VIEW_LIMITS = Object.freeze({ parts: 6, rows: 12, columns: 6, points: 50, series: 4, title: 80, label: 60, cell: 140, body: 600 });
+export const VIEW_LIMITS = Object.freeze({ parts: 6, rows: 12, columns: 6, points: 50, series: 4, slices: 4, title: 80, lead: 120, label: 60, cell: 140, body: 600 });
 
+const ROUNDED_WHOLE = 101;
+const COMPARED = [2, 3];
 const graphemes = new Intl.Segmenter();
 const isFields = (value: unknown): value is Fields => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -32,7 +36,7 @@ const label = (value: unknown) => text(value, VIEW_LIMITS.label);
 const cell = (value: unknown) => optionalText(value, VIEW_LIMITS.cell);
 const amount = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : refuse());
 
-function list<T>(value: unknown, max: number, read: (item: unknown) => T): T[] {
+function list<T>(value: unknown, max: number, read: (item: unknown, index: number) => T): T[] {
   return Array.isArray(value) && value.length > 0 && value.length <= max ? value.map(read) : refuse();
 }
 
@@ -51,25 +55,40 @@ function lineOf(part: Fields): Pick<LinePart, "x" | "series"> {
   return x.length > 1 && series.every(({ values }) => values.length === x.length) ? { x, series } : refuse();
 }
 
-function tableOf(part: Fields): Pick<TablePart, "columns" | "rows"> {
-  const columns = list(part.columns, VIEW_LIMITS.columns, label);
+function barsOf(part: Fields): Pick<BarsPart, "rows" | "highlight"> {
+  const rows = records(part.rows, VIEW_LIMITS.rows, range);
+  const highlight = typeof part.highlight === "string" ? part.highlight.trim() : "";
+  return { rows, highlight: rows.filter((row) => row.label === highlight).length === 1 ? highlight : "" };
+}
+
+function sharesOf(part: Fields): SharesPart["rows"] {
+  const rows = records(part.rows, VIEW_LIMITS.rows, (row) => ({ label: label(row.label), share: amount(row.share) }));
+  return rows.every(({ share }) => share > 0) ? rows.toSorted((a, b) => b.share - a.share) : refuse();
+}
+
+function gridOf(part: Fields): Pick<TablePart, "columns" | "rows"> {
   const rows = list(part.rows, VIEW_LIMITS.rows, (row) => list(row, VIEW_LIMITS.columns, cell));
+  const written = Array.isArray(part.columns) ? (part.columns as unknown[]) : refuse();
+  const cornered = rows.every((row) => row.length === written.length + 1) ? ["", ...written] : written;
+  const columns = list(cornered, VIEW_LIMITS.columns, (column, index) => (index === 0 ? optionalText(column, VIEW_LIMITS.label) : label(column)));
   return rows.every((row) => row.length === columns.length) ? { columns, rows } : refuse();
 }
 
-const measured = (part: Fields) => ({ unit: label(part.unit), period: text(part.period, VIEW_LIMITS.title) });
+const measured = (part: Fields) => ({ unit: label(part.unit), period: optionalText(part.period, VIEW_LIMITS.title) });
 
 const readers: { [K in PartKind]: (part: Fields, title: string) => Extract<Part, { kind: K }> } = {
   text: (part, title) => ({ kind: "text", title, body: text(part.body, VIEW_LIMITS.body) }),
   stats: (part, title) => ({
     kind: "stats",
     title,
-    period: text(part.period, VIEW_LIMITS.title),
-    items: records(part.items, VIEW_LIMITS.columns, (item) => ({ label: label(item.label), value: label(item.value), unit: label(item.unit) })),
+    period: optionalText(part.period, VIEW_LIMITS.title),
+    items: records(part.items, VIEW_LIMITS.columns, (item) => ({ label: label(item.label), value: label(item.value), detail: cell(item.detail) })),
   }),
-  bars: (part, title) => ({ kind: "bars", title, ...measured(part), rows: records(part.rows, VIEW_LIMITS.rows, range) }),
+  bars: (part, title) => ({ kind: "bars", title, ...measured(part), ...barsOf(part) }),
+  shares: (part, title) => ({ kind: "shares", title, ...measured(part), rows: sharesOf(part) }),
   line: (part, title) => ({ kind: "line", title, ...measured(part), ...lineOf(part) }),
-  table: (part, title) => ({ kind: "table", title, ...tableOf(part) }),
+  table: (part, title) => ({ kind: "table", title, ...gridOf(part) }),
+  compare: (part, title) => ({ kind: "compare", title, ...gridOf(part) }),
   timeline: (part, title) => ({
     kind: "timeline",
     title,
@@ -88,11 +107,24 @@ export function checkTitle(value: unknown): string | null {
   return typeof value === "string" ? optionalText(value, VIEW_LIMITS.title) || null : null;
 }
 
+export function checkLead(value: unknown): string | null {
+  const lead = typeof value === "string" ? value.trim() : "";
+  return lead !== "" && Array.from(graphemes.segment(lead)).length <= VIEW_LIMITS.lead ? lead : null;
+}
+
+function settled(part: Part): Part {
+  if (part.kind === "compare" && !COMPARED.includes(part.columns.length - 1)) return { ...part, kind: "table" };
+  if (part.kind !== "shares") return part;
+  const whole = part.rows.reduce((sum, { share }) => sum + share, 0);
+  if (whole <= ROUNDED_WHOLE) return { ...part, rows: part.rows.slice(0, VIEW_LIMITS.slices) };
+  return { ...part, kind: "bars", rows: part.rows.map(({ label, share }) => ({ label, low: share, high: share })), highlight: "" };
+}
+
 export function checkPart(value: unknown): Part | null {
   const kind = isFields(value) && typeof value.kind === "string" ? value.kind.toLowerCase() : "";
   if (!isFields(value) || !isKind(kind)) return null;
   try {
-    return readers[kind](value, text(value.title, VIEW_LIMITS.title));
+    return settled(readers[kind](value, text(value.title, VIEW_LIMITS.title)));
   } catch {
     return null;
   }
@@ -103,5 +135,5 @@ export function checkView(value: unknown): View | null {
   const title = checkTitle(value.title);
   const parts = value.parts.flatMap((part) => checkPart(part) ?? []);
   const whole = parts.length > 0 && parts.length === value.parts.length && parts.length <= VIEW_LIMITS.parts;
-  return title !== null && whole ? { title, parts } : null;
+  return title !== null && whole ? { title, lead: checkLead(value.lead) ?? "", parts } : null;
 }

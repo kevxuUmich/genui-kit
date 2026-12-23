@@ -35,12 +35,12 @@ function render() {
 test("the request shows at once, then the title and each part in the order they arrive", async () => {
   const h = render();
   const id = h.start(TEXT, sampleView);
-  expect(h.views()).toEqual([{ id, text: TEXT, title: "", parts: [], status: "building", error: null }]);
+  expect(h.views()).toEqual([{ id, text: TEXT, title: "", lead: "", parts: [], status: "building", error: null }]);
   expect(h.generate.mock.calls[0]?.[0]).toEqual({ text: TEXT, previous: sampleView });
   await flush(() => { h.stream(0).push({ title: "Infectious diseases" }, { part: samples.bars }); });
   expect(h.views()[0]).toMatchObject({ title: "Infectious diseases", parts: [samples.bars], status: "building" });
-  await flush(() => { h.stream(0).push({ part: samples.table }, { end: "done" }); h.stream(0).close(); });
-  expect(h.views()[0]).toMatchObject({ parts: [samples.bars, samples.table], status: "done", error: null });
+  await flush(() => { h.stream(0).push({ part: samples.table }, { lead: "Measles leads." }, { end: "done" }); h.stream(0).close(); });
+  expect(h.views()[0]).toMatchObject({ lead: "Measles leads.", parts: [samples.bars, samples.table], status: "done", error: null });
 });
 
 test("a message that wants no view keeps its text", async () => {
@@ -82,11 +82,11 @@ test("a stream that closes without an end line was cut", async () => {
 test("trying again rebuilds the same view from the same request", async () => {
   const h = render();
   const id = h.start(TEXT, sampleView);
-  await flush(() => { h.stream(0).push({ title: "T" }, { part: samples.bars }, { end: "cut" }); h.stream(0).close(); });
+  await flush(() => { h.stream(0).push({ title: "T" }, { part: samples.bars }, { lead: "Said." }, { end: "cut" }); h.stream(0).close(); });
   act(() => { h.result.current.retry(id); h.result.current.retry(id); });
   expect(h.generate).toHaveBeenCalledTimes(2);
   expect(h.generate.mock.calls[1]?.[0]).toEqual({ text: TEXT, previous: sampleView });
-  expect(h.views()).toEqual([{ id, text: TEXT, title: "", parts: [], status: "building", error: null }]);
+  expect(h.views()).toEqual([{ id, text: TEXT, title: "", lead: "", parts: [], status: "building", error: null }]);
   await flush(() => { h.stream(1).push({ title: "T2" }, { part: samples.table }, { end: "done" }); h.stream(1).close(); });
   expect(h.views()).toMatchObject([{ id, title: "T2", parts: [samples.table], status: "done" }]);
 });

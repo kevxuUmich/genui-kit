@@ -8,6 +8,7 @@ export type Generated = {
   id: string;
   text: string;
   title: string;
+  lead: string;
   parts: Part[];
   status: "building" | "done" | "none" | "cut";
   error: string | null;
@@ -19,10 +20,11 @@ export type GeneratedViews = {
   retry: (id: string) => void;
 };
 
-const started = (id: string, text: string): Generated => ({ id, text, title: "", parts: [], status: "building", error: null });
+const started = (id: string, text: string): Generated => ({ id, text, title: "", lead: "", parts: [], status: "building", error: null });
 
 function added(view: Generated, line: ViewLine): Generated {
   if ("title" in line) return { ...view, title: line.title };
+  if ("lead" in line) return { ...view, lead: line.lead };
   if ("part" in line) return { ...view, parts: [...view.parts, line.part] };
   return { ...view, status: line.end };
 }

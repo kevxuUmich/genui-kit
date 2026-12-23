@@ -100,7 +100,7 @@ test("context, run and observe post their ops, a failed run is an answer, and an
 });
 
 test("it streams a view line by line, and refuses a part nothing can draw", async () => {
-  const viewLines = [{ title: "T" }, { part: samples.bars }, { end: "done" }];
+  const viewLines = [{ title: "T" }, { part: samples.bars }, { lead: "Measles leads." }, { end: "done" }];
   const answers = [viewLines, [{ title: "T" }, { part: { kind: "map" } }]];
   const fetch = vi.fn<typeof globalThis.fetch>(() => Promise.resolve(new Response((answers.shift() ?? []).map((line) => `${JSON.stringify(line)}\n`).join(""))));
   const transport = fetchTransport("/api/genui", { fetch });

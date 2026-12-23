@@ -1,4 +1,4 @@
-import { checkPart, checkTitle, VIEW_LIMITS, type GenerateRequest, type ViewLine } from "../../core";
+import { checkLead, checkPart, checkTitle, VIEW_LIMITS, type GenerateRequest, type ViewLine } from "../../core";
 import type { Ctx, GenerateChunk, Generator } from "../bindings";
 import { failureLog, routeError, type FailureLog } from "../errors";
 import { ndjsonResponse } from "../ndjson";
@@ -15,6 +15,12 @@ async function* viewLines(chunks: () => AsyncIterable<GenerateChunk>, text: stri
         titled ||= title !== null;
         continue;
       }
+      if ("lead" in chunk) {
+        const lead = checkLead(chunk.lead);
+        if (lead !== null && drawn > 0) yield { lead };
+        continue;
+      }
+      if (drawn === VIEW_LIMITS.parts) break;
       offered += 1;
       const part = checkPart(chunk.part);
       if (!part) continue;
@@ -22,7 +28,6 @@ async function* viewLines(chunks: () => AsyncIterable<GenerateChunk>, text: stri
       titled = true;
       yield { part };
       drawn += 1;
-      if (drawn === VIEW_LIMITS.parts) break;
     }
     yield { end: drawn > 0 ? "done" : offered > 0 ? "cut" : "none" };
   } catch (error) {

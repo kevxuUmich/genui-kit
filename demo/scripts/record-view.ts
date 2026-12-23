@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { checkView } from "genui-kit";
+import { arrange, checkView } from "genui-kit";
 import { claudeGenerator } from "genui-kit/server/claude";
 import { dayOf } from "../src/pace/take";
 import type { RecordedView } from "../src/recordings/views";
@@ -11,13 +11,14 @@ const ASKED = [VIEW_EXAMPLE.text, "create an visualization for infectious diseas
 async function main(): Promise<void> {
   const now = new Date();
   const ctx = { request: new Request("https://record.invalid/"), signal: new AbortController().signal, org: "demo", user: "recorder", timeZone: "UTC", now, key: "", setHeader: () => undefined };
-  const draft: { title: string; parts: unknown[] } = { title: "", parts: [] };
+  const draft: { title: string; lead: string; parts: unknown[] } = { title: "", lead: "", parts: [] };
   for await (const chunk of claudeGenerator({ model: MODEL })({ text: VIEW_EXAMPLE.text, previous: null }, ctx)) {
     if ("title" in chunk) draft.title = chunk.title;
+    else if ("lead" in chunk) draft.lead = chunk.lead;
     else draft.parts.push(chunk.part);
   }
   const view = checkView(draft);
-  if (!view || new Set(view.parts.map(({ kind }) => kind)).size < 2) throw new Error("The model's view was not worth keeping; nothing was written.");
+  if (!view?.lead || !arrange(view).some((line) => line.length === 2)) throw new Error("The model's view was not worth keeping; nothing was written.");
   const recorded: RecordedView[] = [{ asked: ASKED, model: MODEL, recordedAt: dayOf(now), view }];
   writeFileSync(new URL("../src/recordings/views.json", import.meta.url), `${JSON.stringify(recorded, null, 2)}\n`);
   console.log(`Recorded "${view.title}" with ${String(view.parts.length)} parts.`);

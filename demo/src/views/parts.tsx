@@ -3,6 +3,8 @@ import type { ComponentType, ReactElement } from "react";
 import { Bars } from "./Bars";
 import { Grid } from "./Grid";
 import { Line } from "./Line";
+import { Matrix } from "./Matrix";
+import { Shares } from "./Shares";
 
 function Text({ part }: { part: TextPart }): ReactElement {
   return <p className="vw-text">{part.body}</p>;
@@ -11,12 +13,12 @@ function Text({ part }: { part: TextPart }): ReactElement {
 function Stats({ part }: { part: StatsPart }): ReactElement {
   return (
     <>
-      <p className="vw-sub">{part.period}</p>
       <dl className="vw-stats">
-        {part.items.map(({ label, value, unit }, index) => (
-          <div key={index}><dt>{label}</dt><dd><b>{value}</b> {unit}</dd></div>
+        {part.items.map(({ label, value, detail }, index) => (
+          <div key={index}><dt>{label}</dt><dd><b>{value}</b> {detail}</dd></div>
         ))}
       </dl>
+      {part.period ? <p className="vw-sub">{part.period}</p> : null}
     </>
   );
 }
@@ -47,8 +49,10 @@ const drawings: { [K in PartKind]: ComponentType<{ part: Extract<Part, { kind: K
   text: Text,
   stats: Stats,
   bars: Bars,
+  shares: Shares,
   line: Line,
   table: Table,
+  compare: Matrix,
   timeline: Timeline,
   steps: Steps,
 };

@@ -1,3 +1,4 @@
+export { arrange } from "./arrange";
 export { attachment, canConfirm, contextQueryOf, fillWanted } from "./composer/view";
 export { draftFor, hasValue, validField } from "./fields";
 export { missingFields } from "./composer/card";
@@ -65,5 +66,5 @@ export type {
   Source,
   Thresholds,
 } from "./types";
-export { checkPart, checkTitle, checkView, VIEW_LIMITS } from "./view";
-export type { BarsPart, LinePart, Part, PartKind, StatsPart, StepsPart, TablePart, TextPart, TimelinePart, View } from "./view";
+export { checkLead, checkPart, checkTitle, checkView, VIEW_LIMITS } from "./view";
+export type { BarsPart, ComparePart, LinePart, Part, PartKind, SharesPart, StatsPart, StepsPart, TablePart, TextPart, TimelinePart, View } from "./view";

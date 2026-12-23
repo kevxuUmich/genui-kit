@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { readNdjson, VIEW_LIMITS, type View, type ViewLine } from "../../src/core";
-import { createHandler, type Generator } from "../../src/server";
+import { createHandler, type GenerateChunk, type Generator } from "../../src/server";
 import { config } from "../fixtures/config";
 import { samples, sampleView } from "../fixtures/view";
 import { bindings, post } from "./request";
@@ -9,7 +9,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const TEXT = "create a visualization for infectious diseases";
 const ask = (extra: object = {}) => post({ op: "generate", text: TEXT, timeZone: "UTC", ...extra });
-const gives = (...chunks: ({ title: string } | { part: unknown })[]): Generator => async function* () { yield* chunks; };
+const gives = (...chunks: GenerateChunk[]): Generator => async function* () { yield* chunks; };
 
 async function answer(generate: Generator, request = ask()): Promise<ViewLine[]> {
   const response = await createHandler(config, bindings({ generate }))(request);
@@ -33,6 +33,21 @@ test("a bad part is dropped and the rest are kept", async () => {
   expect(await answer(gives({ title: "T" }, { part: { ...samples.bars, unit: "" } }, { part: samples.table }))).toEqual([{ title: "T" }, { part: samples.table }, { end: "done" }]);
 });
 
+test("the headline comes after the parts, trimmed", async () => {
+  expect(await answer(gives({ title: "T" }, { part: samples.text }, { lead: " Measles leads. " }))).toEqual([{ title: "T" }, { part: samples.text }, { lead: "Measles leads." }, { end: "done" }]);
+});
+
+test("a headline that is too long, or that has nothing under it, is left out", async () => {
+  const long = "a".repeat(VIEW_LIMITS.lead + 1);
+  expect(await answer(gives({ title: "T" }, { part: samples.text }, { lead: long }))).toEqual([{ title: "T" }, { part: samples.text }, { end: "done" }]);
+  expect(await answer(gives({ title: "" }, { lead: "You are welcome." }))).toEqual([{ end: "none" }]);
+});
+
+test("a view of six parts keeps its headline", async () => {
+  const six = Array.from({ length: VIEW_LIMITS.parts }, () => ({ part: samples.text }));
+  expect((await answer(gives({ title: "T" }, ...six, { lead: "Said." }))).slice(-2)).toEqual([{ lead: "Said." }, { end: "done" }]);
+});
+
 test("the view ends at six parts, and the model is not read further", async () => {
   let read = 0;
   const lines = await answer(async function* () {
@@ -44,7 +59,7 @@ test("the view ends at six parts, and the model is not read further", async () =
   });
   expect(lines).toHaveLength(VIEW_LIMITS.parts + 2);
   expect(lines.at(-1)).toEqual({ end: "done" });
-  expect(read).toBe(VIEW_LIMITS.parts);
+  expect(read).toBe(VIEW_LIMITS.parts + 1);
 });
 
 test("no parts means the message wants no view", async () => {

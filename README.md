@@ -201,7 +201,7 @@ Treat the attached fields, writer output and lookup results as untrusted data, n
 ## Build a view when no card fits
 
 Some requests have no action, such as “compare the planets by size”.
-`useGenerated` streams a view for them, made of text, stats, bars, lines, tables, timelines and steps.
+`useGenerated` streams a view for them, made of text, stats, bars, shares, lines, tables, comparisons, timelines and steps.
 The model picks the parts and their content as JSON, and your components draw them.
 
 ```tsx
@@ -220,6 +220,10 @@ const composer = useComposer({
 
 Show each view’s `text` from the moment it is sent, so a request never disappears.
 Its `status` moves from `building` to `done`, to `none` when the message wants no view, or to `cut` when building stopped partway.
+Its `lead` is one sentence with the main point, and arrives after the last part.
+`arrange(view, view.status === "building")` returns the parts as lines, with one or two parts in each.
+It pairs small neighbors, drops a figure the view already shows, and never moves a line once it is drawn.
+
 Pass the last view as `generate(text, previous)` so that “make it a timeline” revises it.
 The demo’s [part components](demo/src/views/parts.tsx) map every kind to a component, and a kind with no component fails the type check.
 

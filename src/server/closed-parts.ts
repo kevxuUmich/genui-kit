@@ -2,6 +2,11 @@ import type { GenerateChunk } from "./bindings";
 
 const PARTS_DEPTH = 2;
 
+function headline(rest: string): GenerateChunk | null {
+  const { lead } = JSON.parse(`{${rest.replace(",", "")}`) as { lead?: string };
+  return lead === undefined ? null : { lead };
+}
+
 export function closedParts(): (chunk: string) => GenerateChunk[] {
   let text = "";
   let at = 0;
@@ -17,6 +22,8 @@ export function closedParts(): (chunk: string) => GenerateChunk[] {
     } else if (mark === "]" || mark === "}") {
       depth -= 1;
       if (depth === PARTS_DEPTH) return { part: JSON.parse(text.slice(start, at + 1)) as unknown };
+      if (depth === PARTS_DEPTH - 1) start = at + 1;
+      if (depth === 0) return headline(text.slice(start, at + 1));
     }
     return null;
   }

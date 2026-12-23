@@ -17,7 +17,7 @@ export type ObserveEvent = {
 };
 export type ObserveRequest = { op: "observe"; event: ObserveEvent; timeZone: string };
 export type GenerateRequest = { op: "generate"; text: string; previous?: View | undefined; timeZone: string };
-export type ViewLine = { title: string } | { part: Part } | { end: "done" | "none" | "cut" };
+export type ViewLine = { title: string } | { part: Part } | { lead: string } | { end: "done" | "none" | "cut" };
 export type RouteRequest = DecideRequest | FillRequest | ContextRequest | RunRequest | ObserveRequest | GenerateRequest;
 export type Account = { id: string; label: string };
 export type ContextAnswer = { context: JsonValue | null; account: Account | null };

@@ -25,7 +25,7 @@ export type Writer = {
   texts(input: WriterInput, ctx: Ctx): Promise<Record<string, string> | null>;
 };
 export type GenerateInput = { text: string; previous: View | null };
-export type GenerateChunk = { title: string } | { part: unknown };
+export type GenerateChunk = { title: string } | { part: unknown } | { lead: string };
 export type Generator = (input: GenerateInput, ctx: Ctx) => AsyncIterable<GenerateChunk>;
 export type Reconciliation = { status: "succeeded"; result: JsonValue } | { status: "not_run" } | { status: "unknown" };
 export type RecordEntry = { action: string; text: string; fields: JsonObject; result: JsonValue; at: string };

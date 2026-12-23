@@ -21,6 +21,6 @@ export const examples: Example[] = [
   ...states.map((state) => ({ card: "mail" as const, size: "card" as const, mode: "compose" as const, state })),
 ];
 
-export const views = ["charts", "lists", "long", "signed", "building", "cut", "none", "unsupported"] as const;
+export const views = ["pair", "matrix", "headline", "charts", "lists", "long", "signed", "building", "cut", "none", "unsupported"] as const;
 
 export const nameOf = ({ card, size, mode, state }: Example) => [card, size, state ?? mode].join("-");
