@@ -199,6 +199,63 @@ Describe a single edited argument.
 Compare arguments before and after review.
 <Generated name="api" entry="genui-kit" export="changesBetween" />
 
+## Generated views
+
+### `View`
+Hold a title, the parts under it and a lead with the main point.
+<Generated name="api" entry="genui-kit" export="View" />
+### `Part`
+Narrow a part by its kind to pick the component that draws it.
+<Generated name="api" entry="genui-kit" export="Part" />
+### `PartKind`
+Map every kind to a component so that a missing one fails the type check.
+<Generated name="api" entry="genui-kit" export="PartKind" />
+### `TextPart`
+Show a short passage that no other part can say.
+<Generated name="api" entry="genui-kit" export="TextPart" />
+### `StatsPart`
+Show headline figures, each with a detail.
+<Generated name="api" entry="genui-kit" export="StatsPart" />
+### `BarsPart`
+Compare amounts, each with a low and a high that match when there is one figure, and highlight one row.
+<Generated name="api" entry="genui-kit" export="BarsPart" />
+### `SharesPart`
+Split one whole into percents, largest first.
+<Generated name="api" entry="genui-kit" export="SharesPart" />
+### `LinePart`
+Plot one or more series over the same labels.
+<Generated name="api" entry="genui-kit" export="LinePart" />
+### `TablePart`
+List several attributes in rows that match the columns.
+<Generated name="api" entry="genui-kit" export="TablePart" />
+### `ComparePart`
+Set two or three things against each other, one column each and one fact per row.
+<Generated name="api" entry="genui-kit" export="ComparePart" />
+### `TimelinePart`
+List dated events in order.
+<Generated name="api" entry="genui-kit" export="TimelinePart" />
+### `StepsPart`
+List what to do in order.
+<Generated name="api" entry="genui-kit" export="StepsPart" />
+### `VIEW_LIMITS`
+Read the most rows, columns, points and characters a part may hold.
+<Generated name="api" entry="genui-kit" export="VIEW_LIMITS" />
+### `arrange`
+Return the parts as lines of one or two, without repeats.
+<Generated name="api" entry="genui-kit" export="arrange" />
+### `checkPart`
+Return a clean copy of a valid part or null.
+<Generated name="api" entry="genui-kit" export="checkPart" />
+### `checkTitle`
+Return a trimmed title or null when it is blank.
+<Generated name="api" entry="genui-kit" export="checkTitle" />
+### `checkLead`
+Return a trimmed lead or null when it is blank or too long.
+<Generated name="api" entry="genui-kit" export="checkLead" />
+### `checkView`
+Return a clean copy of a whole view or null if any part is invalid.
+<Generated name="api" entry="genui-kit" export="checkView" />
+
 ## Route messages
 
 ### `Op`
@@ -222,6 +279,12 @@ Read one update from the fill stream.
 ### `StepName`
 Identify the timed work behind a fill.
 <Generated name="api" entry="genui-kit" export="StepName" />
+### `GenerateRequest`
+Ask for a view and pass the last one when the message may change it.
+<Generated name="api" entry="genui-kit" export="GenerateRequest" />
+### `ViewLine`
+Read one update from the view stream.
+<Generated name="api" entry="genui-kit" export="ViewLine" />
 ### `ContextRequest`
 Ask for supporting data for the current fields.
 <Generated name="api" entry="genui-kit" export="ContextRequest" />

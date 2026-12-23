@@ -6,8 +6,8 @@ import { totalGzip } from "./limits.mjs";
 
 const root = join(import.meta.dirname, "..");
 const limits = {
-  ".": 7_300,
-  "./react": 19_000,
+  ".": 9_300,
+  "./react": 20_300,
   "./server": 39_000,
   "./server/testing": 41_000,
   "./server/claude": 103_000,
@@ -47,8 +47,8 @@ export async function bundles() {
   }));
   return [
     ...entries,
-    size("Demo JavaScript", assets("client", /\.m?js$/u), 170_000),
-    size("Demo CSS", assets("client", /\.css$/u), 15_100),
+    size("Demo JavaScript", assets("client", /\.m?js$/u), 178_000),
+    size("Demo CSS", assets("client", /\.css$/u), 17_300),
     size("Worker JavaScript", assets("genui_kit_demo", /\.m?js$/u), 390_000),
   ];
 }

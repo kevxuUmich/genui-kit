@@ -1,8 +1,8 @@
 import * as z from "zod/mini";
-import { readNdjson, uncertainRun, uncertainStatus, type ContextAnswer, type Decision, type FillLine, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer, type RunRequest } from "../core";
+import { checkPart, readNdjson, uncertainRun, uncertainStatus, type ContextAnswer, type Decision, type FillLine, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer, type RunRequest, type View, type ViewLine } from "../core";
 
 export type TransportOptions = { signal: AbortSignal; messageId: string; timeZone: string };
-export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections";
+export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections" | "generate";
 export type OnError = (op: ErrorOp, error: unknown) => void;
 export type Transport = {
   decide(text: string, o: TransportOptions): Promise<Decision>;
@@ -11,6 +11,9 @@ export type Transport = {
   run(request: Omit<RunRequest, "op" | "timeZone">, o: TransportOptions): Promise<RunAnswer>;
   observe(event: ObserveEvent, o: TransportOptions): Promise<void>;
 };
+
+export type ViewRequest = { text: string; previous?: View };
+export type ViewTransport = { generate(request: ViewRequest, o: TransportOptions): AsyncIterable<ViewLine> };
 
 export class TransportError extends Error {
   readonly status: number;
@@ -58,6 +61,9 @@ const fillLine = z.discriminatedUnion("step", [
   z.object({ step: z.literal("end"), complete: z.boolean(), missing: z.array(z.string()), picks: z.array(z.string()) }),
 ]);
 
+const part = z.unknown().check(z.refine((value) => checkPart(value) !== null));
+const viewLine = z.union([z.object({ title: z.string() }), z.object({ part }), z.object({ lead: z.string() }), z.object({ end: z.enum(["done", "none", "cut"]) })]);
+
 function checked<T>(schema: z.ZodMiniType<T>, value: unknown, status: number): T {
   const parsed = schema.safeParse(value);
   if (!parsed.success) throw new TransportError(status, "bad_response");
@@ -75,16 +81,16 @@ async function failure(response: Response): Promise<TransportError> {
   return new TransportError(response.status, code);
 }
 
-async function* linesOf(response: Response): AsyncGenerator<FillLine> {
+async function* linesOf<T>(response: Response, schema: z.ZodMiniType): AsyncGenerator<T> {
   if (!response.body) return;
   try {
-    for await (const line of readNdjson(response.body)) yield checked(fillLine, line, response.status) as FillLine;
+    for await (const line of readNdjson<unknown>(response.body)) yield checked(schema, line, response.status) as T;
   } catch (error) {
     throw error instanceof SyntaxError ? new TransportError(response.status, "bad_response") : error;
   }
 }
 
-export function fetchTransport(url: string, options: { fetch?: typeof fetch; headers?: Record<string, string> } = {}): Transport {
+export function fetchTransport(url: string, options: { fetch?: typeof fetch; headers?: Record<string, string> } = {}): Transport & ViewTransport {
   const send = options.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   async function post(request: RouteRequest, signal: AbortSignal): Promise<Response> {
     const headers = { ...options.headers, "Content-Type": "application/json" };
@@ -95,7 +101,10 @@ export function fetchTransport(url: string, options: { fetch?: typeof fetch; hea
   return {
     decide: async (text, o) => (await answerOf(await post({ op: "decide", text, timeZone: o.timeZone }, o.signal), decided)).decision as Decision,
     async *fill(request, o) {
-      yield* linesOf(await post({ op: "fill", ...request, timeZone: o.timeZone }, o.signal));
+      yield* linesOf<FillLine>(await post({ op: "fill", ...request, timeZone: o.timeZone }, o.signal), fillLine);
+    },
+    async *generate(request, o) {
+      yield* linesOf<ViewLine>(await post({ op: "generate", ...request, timeZone: o.timeZone }, o.signal), viewLine);
     },
     context: async (request, o) => answerOf(await post({ op: "context", ...request, timeZone: o.timeZone }, o.signal), contextAnswer),
     run: async (request, o) => answerOf(await post({ op: "run", ...request, timeZone: o.timeZone }, o.signal), runAnswer),

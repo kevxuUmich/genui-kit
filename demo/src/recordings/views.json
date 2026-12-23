@@ -1,0 +1,103 @@
+[
+  {
+    "asked": [
+      "create a visualization for infectious diseases",
+      "create an visualization for infectious diseases"
+    ],
+    "model": "claude-haiku-5-5",
+    "recordedAt": "2026-12-23",
+    "view": {
+      "title": "Major infectious diseases by annual deaths worldwide",
+      "lead": "Lower respiratory infections cause the most infectious deaths, roughly 2.5 million a year.",
+      "parts": [
+        {
+          "kind": "bars",
+          "title": "Estimated annual deaths by infectious disease",
+          "unit": "million deaths per year",
+          "period": "recent estimate",
+          "rows": [
+            {
+              "label": "Lower respiratory infections",
+              "low": 2.5,
+              "high": 2.5
+            },
+            {
+              "label": "Tuberculosis",
+              "low": 1.2,
+              "high": 1.2
+            },
+            {
+              "label": "HIV/AIDS",
+              "low": 0.65,
+              "high": 0.65
+            },
+            {
+              "label": "Malaria",
+              "low": 0.6,
+              "high": 0.6
+            },
+            {
+              "label": "Diarrhoeal diseases",
+              "low": 1.5,
+              "high": 1.5
+            }
+          ],
+          "highlight": "Lower respiratory infections"
+        },
+        {
+          "kind": "stats",
+          "title": "Headline figures",
+          "period": "per year, worldwide",
+          "items": [
+            {
+              "label": "Infectious disease deaths",
+              "value": "About 10 million",
+              "detail": "Estimated annual total across all infectious diseases"
+            },
+            {
+              "label": "Leading infectious killer",
+              "value": "Lower respiratory infections",
+              "detail": "Pneumonia and related infections, most deaths of any infectious cause"
+            }
+          ]
+        },
+        {
+          "kind": "compare",
+          "title": "Key infectious diseases compared",
+          "columns": [
+            "Disease",
+            "Cause",
+            "Main transmission",
+            "Vaccine available"
+          ],
+          "rows": [
+            [
+              "Tuberculosis",
+              "Mycobacterium tuberculosis",
+              "Airborne",
+              "Partial (BCG)"
+            ],
+            [
+              "Malaria",
+              "Plasmodium parasites",
+              "Mosquito bite",
+              "Yes (RTS,S, R21)"
+            ],
+            [
+              "HIV/AIDS",
+              "Human immunodeficiency virus",
+              "Blood and sexual contact",
+              "No"
+            ],
+            [
+              "Influenza",
+              "Influenza virus",
+              "Airborne droplets",
+              "Yes (seasonal)"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+]

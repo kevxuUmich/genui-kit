@@ -38,6 +38,8 @@ They also exercise long values, loading, missing fields, ambiguous recipients, a
 Add new card kinds to this list and to the fixtures in `demo/src/harness/scenarios.ts`.
 The fixture check compares the cases with the card directories and the configured actions.
 
+The view cases in the same file cover each kind of part, long and negative values, and a view that is building, cut off or not built.
+
 The accessibility tests scan both color schemes at desktop and phone widths with axe's WCAG A and AA rules.
 They also exercise the real composer, preview and approval feed.
 Use the failing selector and rule link to reproduce an issue, then inspect focus order, announcements and readability with a keyboard and screen reader.

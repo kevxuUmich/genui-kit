@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { cardView } from "../../../src/react/card-view";
 import config from "../genui.config";
 import { CardFrame, type FrameComposer } from "../screens/CardFrame";
+import { viewFixture } from "../views/fixture";
+import { ViewCard } from "../views/ViewCard";
 import { answer, fill, scenario } from "./scenarios";
 import "../tokens.css";
 
@@ -60,10 +62,15 @@ function Harness(): ReactElement {
   );
 }
 
+function ViewHarness({ name }: { name: string }): ReactElement {
+  return <main><ViewCard view={viewFixture(name)} asked={params.has("asked")} onRetry={() => undefined} {...(params.has("asked") ? { onContinue: () => undefined } : {})} /></main>;
+}
+
+const shown = params.get("view");
 const root = document.getElementById("root");
 if (!root) throw new Error("The harness has no #root to draw into.");
 createRoot(root).render(
   <StrictMode>
-    <Harness />
+    {shown ? <ViewHarness name={shown} /> : <Harness />}
   </StrictMode>,
 );

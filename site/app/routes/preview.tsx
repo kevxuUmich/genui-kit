@@ -1,6 +1,7 @@
 import { useParams, useSearchParams } from "react-router";
 import { App } from "../../../demo/src/App";
 import { findEntry } from "../../../demo/library";
+import { localTransport } from "../../../demo/src/local-route";
 import { sceneTransport } from "../../../demo/src/scenes/use-scene";
 import { Gallery } from "@/library/gallery";
 import { Sample } from "@/library/sample";
@@ -21,7 +22,7 @@ export default function Preview() {
   const ready = usePreviewPage(name, params);
   if (!ready) return null;
   if (!item) return <Gallery />;
-  if (item.group === "screens") return <App transport={sceneTransport} start={name === "chat-assistant" ? "#chat" : "#home"} />;
+  if (item.group === "screens") return <App transport={sceneTransport} viewer={localTransport} start={name === "chat-assistant" ? "#chat" : "#home"} />;
   const state = params.get("state") || item.states[0] || "";
   return (
     <main className="sample" data-part={name}>

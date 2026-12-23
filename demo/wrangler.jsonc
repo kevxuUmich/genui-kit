@@ -10,6 +10,7 @@
   "vars": {
     "CAP_DECIDE": "5000",
     "CAP_FILL": "300",
+    "CAP_GENERATE": "300",
     "TYPESAFE_DEFAULT_MODEL": ""
   },
   "ratelimits": [

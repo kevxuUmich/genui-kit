@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 function onPage(update: () => void): () => void {
   window.addEventListener("hashchange", update);
@@ -12,11 +12,18 @@ const page = (start: string) => {
 
 export function useWorkspace(start = "#home") {
   const current = useSyncExternalStore(onPage, () => page(start));
+  const arrived = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     if (current === "#chat" || current === "#home") window.scrollTo(0, 0);
     else document.querySelector(current)?.scrollIntoView();
+    arrived.current?.();
+    arrived.current = null;
   }, [current]);
-  return { current, chat: current === "#chat" };
+  const openChat = (then: () => void) => {
+    arrived.current = then;
+    window.location.hash = "chat";
+  };
+  return { current, chat: current === "#chat", openChat };
 }
 
 function read(key: string): string | null {

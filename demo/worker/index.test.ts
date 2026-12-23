@@ -26,6 +26,7 @@ test("a cap of 0, or no keys at all, turns the live path off", async () => {
   const answers = [
     await worker.fetch(post(origin(), { op: "decide", text: TEXT, timeZone: "UTC" }), envWith({ ...KEYS, CAP_DECIDE: "0" })),
     await worker.fetch(post(origin(), { op: "fill", text: TEXT, action: "send_email", timeZone: "UTC" }), envWith({ ...KEYS, CAP_FILL: "0" })),
+    await worker.fetch(post(origin(), { op: "generate", text: TEXT, timeZone: "UTC" }), envWith({ ...KEYS, CAP_GENERATE: "0" })),
     await worker.fetch(post(origin(), { op: "decide", text: TEXT, timeZone: "UTC" }), envWith()),
   ];
   for (const answer of answers) {
@@ -79,4 +80,13 @@ test.each([["TypeSafe", KEYS], ["Gemini", { ...KEYS, GEMINI_API_KEY: "test-key" 
   expect(asked.filter((body) => body.includes(MARK)).length).toBeGreaterThanOrEqual(2);
   expect(lines.filter((line) => line.includes("failed")).length).toBeGreaterThanOrEqual(2);
   expect(lines.filter((line) => line.includes(MARK))).toEqual([]);
+});
+
+test("a view that fails is logged without a word of the request", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ type: "error", error: { type: "invalid_request_error", message: TEXT } }, { status: 400 }));
+  const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const response = await worker.fetch(post(origin(), { op: "generate", text: TEXT, timeZone: "UTC" }), envWith(KEYS));
+  expect(await response.text()).toBe('{"end":"cut"}\n');
+  expect(log).toHaveBeenCalled();
+  expect(log.mock.calls.flat().map(shown).join(" ")).not.toContain(MARK);
 });

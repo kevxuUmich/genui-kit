@@ -31,9 +31,13 @@ Open [localhost:5181](http://localhost:5181), click the composer and try one of 
 | `email dana the q3 deck` | Choose between Dana Lee and Dana Ortiz and check the attachment. |
 | `lunch with sam friday at noon` | Review the guest, date and time on the calendar card. |
 | `calculate 18% of 245` | Check the result before saving it. |
+| `create a visualization for infectious diseases` | Press Enter to see a view built from charts, tables and text. |
 
 The score beside a suggestion shows how confident the match is.
 Once the card appears, open the info icon next to its title to see the two highest scores, their source and any available timing details.
+
+Without a key, only the infectious diseases request builds a view, from a recording.
+Set `ANTHROPIC_API_KEY` in `demo/.dev.vars` to build a view for any request.
 
 To build the browser-only version, run `npm run demo:static`.
 The `npm run deploy:static` command builds and publishes just the static files to Cloudflare.
@@ -107,7 +111,7 @@ npm install @typesafe-ai/sdk@~0.7.0 @anthropic-ai/sdk@^1
 
 ```ts
 import { createHandler } from "genui-kit/server";
-import { claudeWriter } from "genui-kit/server/claude";
+import { claudeGenerator, claudeWriter } from "genui-kit/server/claude";
 import { typesafeClassifier } from "genui-kit/server/typesafe";
 import config from "./genui.config";
 
@@ -116,6 +120,7 @@ export const genui = createHandler(config, {
   origins: ["https://app.example.com"],
   classify: typesafeClassifier(),
   write: claudeWriter(),
+  generate: claudeGenerator(),
   lookup: {
     contact: (query, ctx) => searchContacts(ctx, query),
     file: (query, ctx) => searchFiles(ctx, query),
@@ -130,7 +135,7 @@ export const genui = createHandler(config, {
 In Next.js, add `export { genui as POST } from "../../../genui.server";` to `app/api/genui/route.ts`.
 In React Router, pass the action’s `request` to `genui(request)` and return the response.
 
-Omit `classify` and `write` and their imports to use the offline matcher, parsers and [local drafts](docs/proactive-ui.md) without either SDK.
+Omit `classify`, `write` and `generate` and their imports to use the offline matcher, parsers and [local drafts](docs/proactive-ui.md) without either SDK.
 You can also supply your own bindings or use `geminiClassifier()` from `genui-kit/server/gemini`, which calls Gemini Decisions over `fetch`.
 See [credentials](#credentials) for provider settings.
 
@@ -193,6 +198,38 @@ Treat the attached fields, writer output and lookup results as untrusted data, n
 - `corrections` defaults to local storage.
   Use `useCorrections(store)` to manage saved choices and implement `subscribe` to sync custom stores across composers.
 
+## Build a view when no card fits
+
+Some requests have no action, such as “compare the planets by size”.
+`useGenerated` streams a view for them, made of text, stats, bars, shares, lines, tables, comparisons, timelines and steps.
+The model picks the parts and their content as JSON, and your components draw them.
+
+```tsx
+import { useComposer, useGenerated } from "genui-kit/react";
+
+const { views, generate, retry } = useGenerated({ transport });
+const composer = useComposer({
+  config,
+  transport,
+  who,
+  onSend: (text, attached) => {
+    if (!attached) generate(text);
+  },
+});
+```
+
+Show each view’s `text` from the moment it is sent, so a request never disappears.
+Its `status` moves from `building` to `done`, to `none` when the message wants no view, or to `cut` when building stopped partway.
+Its `lead` is one sentence with the main point, and arrives after the last part.
+`arrange(view, view.status === "building")` returns the parts as lines, with one or two parts in each.
+It pairs small neighbors, drops a figure the view already shows, and never moves a line once it is drawn.
+
+Pass the last view as `generate(text, previous)` so that “make it a timeline” revises it.
+The demo’s [part components](demo/src/views/parts.tsx) map every kind to a component, and a kind with no component fails the type check.
+
+The figures come from the model’s own knowledge and nothing is looked up, so label them as estimates.
+The server checks every part and drops one that is malformed.
+
 ## Preview tool calls
 
 When an agent proposes `mail_send`, `usePreview` matches the tool to `send_email`.
@@ -228,7 +265,7 @@ Restrict `lookup` and `context` results to records the user may see.
 The handler validates submitted fields against the config.
 Check permissions again in `run` before acting on them.
 
-The per-user limits per minute are 120 decides, 30 fills, 60 context answers, 20 runs and 120 observe events.
+The per-user limits per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events and 20 views.
 These counters reset on restart and apply to one process.
 For multiple servers, implement `rateLimit(op, ctx)` with shared storage and return a refusal response such as 429 or `null` to proceed.
 
@@ -280,7 +317,7 @@ Keep credentials on the server.
 | `typesafeClassifier()` | Set `TYPESAFE_API_KEY` or the offline matcher takes over. |
 | TypeSafe overrides | `TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` replace the SDK defaults. |
 | `geminiClassifier()` | Set `GEMINI_API_KEY` or the offline matcher takes over. |
-| `claudeWriter()` | Set `ANTHROPIC_API_KEY` or use `ant auth login` locally. |
+| `claudeWriter()` and `claudeGenerator()` | Set `ANTHROPIC_API_KEY` or use `ant auth login` locally. |
 
 ## Verification
 

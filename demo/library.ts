@@ -63,6 +63,7 @@ const components = [
   part("components", "agenda", "Agenda", "The agenda puts proposed changes beside the day's meetings so a conflict is visible before confirmation.", screen("Agenda"), "Agenda", ".agenda", ["screens/feed"], [], [home]),
   part("components", "sidebar", "Sidebar", "Navigate between views, search actions and prefill a task from the quick actions list.", screen("Sidebar"), "Sidebar", ".rail", ["sidebar", "workspace"], ["expanded", "collapsed"]),
   part("components", "details", "Details", "Pip's activity, connected accounts and available tools share a compact side panel.", screen("Details"), "AgentSide", ".side", ["details"], ["empty", "active"], [home]),
+  part("components", "view", "View", "A request with no card builds a view from charts, tables and text. The request stays on screen while the parts arrive.", "src/views/ViewCard.tsx", "ViewCard", ".vw", ["views/views", "screens/card-frame"], ["charts", "lists", "building", "cut", "none"]),
   part("components", "record", "Record", "A completed task and a message passed to the agent leave distinct records in the same thread.", screen("Record"), "RecordLine", ".rec", ["page"], ["ran", "sent"]),
 ];
 

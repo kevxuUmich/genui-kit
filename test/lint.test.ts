@@ -15,6 +15,11 @@ test("a model SDK is imported only by its default binding's file", async () => {
   expect(await rules("src/server/claude.ts", 'import "@anthropic-ai/sdk/helpers/zod";\n')).not.toContain("@typescript-eslint/no-restricted-imports");
 });
 
+test("tests share one fake of the Claude SDK", async () => {
+  expect(await rules("test/server/claude.test.ts", 'import { vi } from "vitest";\nvi.mock("@anthropic-ai/sdk", () => ({ default: 1 }));\n')).toContain("no-restricted-syntax");
+  expect(await rules("test/server/claude.test.ts", 'import { vi } from "vitest";\nvi.mock("@anthropic-ai/sdk", () => import("./claude-sdk"));\n')).not.toContain("no-restricted-syntax");
+});
+
 test("server code runs on Web APIs alone", async () => {
   expect(await rules("src/server/index.ts", 'import "node:crypto";\n')).toContain("no-restricted-imports");
 });

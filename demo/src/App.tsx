@@ -1,30 +1,35 @@
+import { useGenerated, type ViewTransport } from "genui-kit/react";
 import { portraitFor } from "./portraits";
 import { useRef, type CSSProperties, type ReactElement } from "react";
 import { PauseControl } from "./scenes/PauseControl";
 import { AgentHome } from "./screens/AgentHome";
-import { ChatAssistant } from "./screens/ChatAssistant";
+import { ChatAssistant, type OpenView } from "./screens/ChatAssistant";
 import { Settings } from "./screens/Settings";
 import { Sidebar } from "./screens/Sidebar";
 import { SymbolIcon } from "./screens/Symbol";
-import type { Example } from "./screens/phrases";
+import type { Pickable } from "./screens/phrases";
 import type { PickExample } from "./screens/use-screen";
 import { usePreference, useProfile, useWorkspace } from "./screens/use-workspace";
 import type { DemoTransport } from "./transport";
 
-export function App({ transport, start }: { transport: DemoTransport; start?: "#home" | "#chat" }): ReactElement {
-  const { current, chat } = useWorkspace(start);
+type Props = { transport: DemoTransport; viewer: ViewTransport; start?: "#home" | "#chat" };
+
+export function App({ transport, viewer, start }: Props): ReactElement {
+  const { current, chat, openChat } = useWorkspace(start);
+  const drawn = useGenerated({ transport: viewer });
   const [rail, setRail] = usePreference("genui-kit.sidebar", (value) => value === "collapsed" ? value : "expanded");
   const preferences = useProfile();
   const drawer = useRef<HTMLDialogElement>(null);
   const settings = useRef<HTMLDialogElement>(null);
   const homePick = useRef<PickExample>(null);
   const chatPick = useRef<PickExample>(null);
+  const chatView = useRef<OpenView>(null);
   const navigation = {
     current,
     profile: preferences.profile,
     dark: preferences.dark,
     setTheme: preferences.setTheme,
-    onPick: (example: Example) => {
+    onPick: (example: Pickable) => {
       if (!chat && current !== "#home") window.location.hash = "home";
       (chat ? chatPick : homePick).current?.(example);
     },
@@ -59,8 +64,8 @@ export function App({ transport, start }: { transport: DemoTransport; start?: "#
         </p>
       </header>
       <main>
-        <div className="view" hidden={chat}><AgentHome transport={transport} pick={homePick} name={preferences.profile} /></div>
-        <div className="view" hidden={!chat}><ChatAssistant transport={transport} pick={chatPick} /></div>
+        <div className="view" hidden={chat}><AgentHome transport={transport} drawn={drawn} pick={homePick} name={preferences.profile} onContinue={(view) => { openChat(() => { chatView.current?.(view); }); }} /></div>
+        <div className="view" hidden={!chat}><ChatAssistant transport={transport} drawn={drawn} pick={chatPick} open={chatView} /></div>
       </main>
     </div>
   );

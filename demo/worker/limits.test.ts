@@ -34,3 +34,10 @@ test("each op is held to a visitor's limit and an address's, as the Worker's con
     expect(answers[limit]?.status, binding).toBe(429);
   }
 });
+
+test("a view is held to the same limits as a fill", async () => {
+  for (const binding of ["VISITOR_FILL", "IP_FILL"] as const) {
+    const answer = await demoRateLimit(envWith({ [binding]: limiterAllowing(0) }))("generate", ctxFor("visitor"));
+    expect(await answer?.json(), binding).toEqual({ error: "limit" });
+  }
+});

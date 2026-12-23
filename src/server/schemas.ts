@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { validField, type ActionSpec, type GenuiConfig, type JsonObject, type JsonValue, type RouteRequest } from "../core";
+import { checkView, validField, type ActionSpec, type GenuiConfig, type JsonObject, type JsonValue, type RouteRequest, type View } from "../core";
 
 export const jsonValue: z.ZodType<JsonValue> = z.json();
 export const candidate = z.strictObject({ id: z.string(), label: z.string(), detail: z.string(), value: jsonValue });
@@ -22,6 +22,13 @@ export function fieldsSchema(action: ActionSpec): z.ZodType<JsonObject> {
     }
   });
 }
+
+const view = z.unknown().transform((value, ctx): View => {
+  const checked = checkView(value);
+  if (checked) return checked;
+  ctx.issues.push({ code: "custom", message: "Not a view.", input: value });
+  return z.NEVER;
+});
 
 const validTimeZone = (zone: string) => {
   try {
@@ -52,5 +59,6 @@ export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<R
     z.strictObject({ op: z.literal("context"), action, query: jsonValue, timeZone }),
     z.strictObject({ op: z.literal("run"), action, fields: z.record(z.string(), jsonValue), key: z.string().min(8).max(64), text, timeZone, checkOnly: z.literal(true).optional() }),
     z.strictObject({ op: z.literal("observe"), event, timeZone }),
+    z.strictObject({ op: z.literal("generate"), text, previous: view.optional(), timeZone }),
   ]);
 }

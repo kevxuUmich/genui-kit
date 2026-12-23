@@ -10,6 +10,9 @@ export const EXAMPLES = [
   { action: "buy_product", tool: "Amazon", text: "buy a pair of socks from Amazon" },
 ] as const;
 
+export const VIEW_EXAMPLE = { action: null, tool: "View", text: "create a visualization for infectious diseases" } as const;
+
 export type Example = (typeof EXAMPLES)[number];
+export type Pickable = Example | typeof VIEW_EXAMPLE;
 
 export const PHRASES = EXAMPLES.map(({ text }) => text);

@@ -7,9 +7,14 @@
   margin-inline: auto;
 }
 
-.feed, .done {
+.feed, .done, .made {
   isolation: isolate;
   margin-top: 24px;
+}
+
+.made {
+  display: grid;
+  gap: 16px;
 }
 
 .feed-h {

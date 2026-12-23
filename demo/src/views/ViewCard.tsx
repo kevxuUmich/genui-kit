@@ -1,0 +1,59 @@
+import { arrange, type Part } from "genui-kit";
+import type { Generated } from "genui-kit/react";
+import { useId, type ReactElement } from "react";
+import { Drawing } from "./parts";
+import "../screens/card-frame.css";
+import "./views.css";
+
+type Props = { view: Generated; asked?: boolean; onRetry: () => void; onContinue?: () => void };
+
+const FAILED = new Map([
+  ["unsupported", "Sent to the agent. Building a view needs the live version of this demo, but the infectious diseases example works here."],
+  ["cap", "Sent to the agent. The demo has built all the views it can today."],
+  ["limit", "That was a lot of requests at once. Wait a minute, then try again."],
+]);
+const FINAL = new Set(["unsupported", "cap"]);
+
+function statusOf({ status, parts, error }: Generated): string {
+  if (status === "building") return parts.length > 0 ? "Drawing the next part" : "Building a view";
+  if (status === "none") return "Sent to the agent. There was nothing to draw.";
+  return FAILED.get(error ?? "") ?? (parts.length > 0 ? "The view stopped before it was finished." : "The view could not be built.");
+}
+
+const isOneStat = (part: Part) => part.kind === "stats" && part.items.length === 1;
+
+export function ViewCard({ view, asked = false, onRetry, onContinue }: Props): ReactElement {
+  const titleId = useId();
+  const { text, title, lead, parts, status, error } = view;
+  const lines = arrange(view, status === "building");
+  const heading = asked ? text : title;
+  const retry = status === "cut" && !FINAL.has(error ?? "");
+  const goOn = parts.length > 0 || status === "building" ? onContinue : undefined;
+  return (
+    <article className="frame vw" data-status={status} {...(heading ? { "aria-labelledby": titleId } : { "aria-label": text })} aria-busy={status === "building"}>
+      <header className="vw-head">
+        {heading ? <h3 id={titleId} className={asked ? undefined : "sr"}>{heading}</h3> : null}
+        <div className="vw-say">
+          <p role="status" className={status === "done" ? "vw-lead" : "vw-status"}>{status === "done" ? lead || title : statusOf(view)}</p>
+          {lines.length > 0 ? <p className="vw-from">Estimates from the model, not looked up</p> : null}
+        </div>
+      </header>
+      {lines.map((line, index) => (
+        <div key={index} className="vw-row" data-pair={line.length > 1 ? "" : undefined}>
+          {line.map((part, at) => (
+            <section key={at} className="vw-part" data-kind={part.kind} aria-label={part.title}>
+              <h4 className={isOneStat(part) ? "sr" : undefined}>{part.title}</h4>
+              <Drawing part={part} />
+            </section>
+          ))}
+        </div>
+      ))}
+      {retry || goOn ? (
+        <div className="frame-foot">
+          {retry ? <button type="button" className="btn" data-kind="outline" onClick={onRetry}>Try again</button> : null}
+          {goOn ? <button type="button" className="btn" data-kind="outline" onClick={goOn}>Continue in chat</button> : null}
+        </div>
+      ) : null}
+    </article>
+  );
+}

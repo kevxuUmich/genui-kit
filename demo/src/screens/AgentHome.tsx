@@ -1,7 +1,9 @@
-import type { Attached } from "genui-kit/react";
+import type { Attached, Generated, GeneratedViews } from "genui-kit/react";
 import { useId, useRef, useState, type ReactElement, type RefObject } from "react";
 import { localTransport } from "../local-route";
 import type { DemoTransport } from "../transport";
+import { latestOf } from "../views/latest";
+import { ViewCard } from "../views/ViewCard";
 import { ComposerBox, DraftCard, SuggestionRow, Status, ToolHint } from "./Composer";
 import { Feed } from "./Feed";
 import { RecordLine, ranEntry, sentEntry, type Entry } from "./Record";
@@ -10,7 +12,7 @@ import { usePlayedScreen, type PickExample } from "./use-screen";
 import type { Ran } from "./watch";
 import { AgentSide } from "./Details";
 
-type Props = { transport: DemoTransport; pick: RefObject<PickExample | null>; name: string };
+type Props = { transport: DemoTransport; drawn: GeneratedViews; pick: RefObject<PickExample | null>; name: string; onContinue: (view: Generated) => void };
 
 export function AgentHome(props: Props): ReactElement {
   const loop = useLoop("home");
@@ -27,15 +29,21 @@ function greeting(name: string): string {
   return `Good ${time}${name ? `, ${name.split(/\s+/u)[0] ?? name}` : ""}`;
 }
 
-function HomeBody({ transport, pick, loop, name }: Props & { loop: Loop }): ReactElement {
+function HomeBody({ transport, drawn, pick, loop, name, onContinue }: Props & { loop: Loop }): ReactElement {
   const doneId = useId();
   const [done, setDone] = useState<(Entry & { id: number })[]>([]);
+  const [asked, setAsked] = useState<string[]>([]);
   const add = (entry: Entry) => {
     setDone((list) => [...list, { ...entry, id: list.length }]);
   };
   const on = {
     ran: ({ action, fields }: Ran) => { add(ranEntry(action, fields)); },
-    sent: (text: string, attached: Attached | null) => { add(sentEntry(text, attached)); },
+    sent: (text: string, attached: Attached | null) => {
+      add(sentEntry(text, attached));
+      if (attached) return;
+      const id = drawn.generate(text, latestOf(drawn.views, asked));
+      setAsked((list) => [...list, id]);
+    },
   };
   const frame = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -52,6 +60,13 @@ function HomeBody({ transport, pick, loop, name }: Props & { loop: Loop }): Reac
             <div className="slot"><DraftCard composer={composer} path={path} quiet={quiet} /></div>
             <Status composer={composer} quiet={quiet} />
           </div>
+          {asked.length > 0 ? (
+            <section className="made" aria-label="What you asked for">
+              {drawn.views.filter(({ id }) => asked.includes(id)).reverse().map((view) => (
+                <ViewCard key={view.id} view={view} asked onRetry={() => { drawn.retry(view.id); }} onContinue={() => { onContinue(view); }} />
+              ))}
+            </section>
+          ) : null}
           <Feed transport={localTransport} onDone={add} />
           <section id="done" className="done" aria-labelledby={doneId}>
             <h3 id={doneId} className="feed-h">Done today <span>{done.length}</span></h3>

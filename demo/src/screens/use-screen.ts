@@ -5,7 +5,7 @@ import config from "../genui.config";
 import type { SceneId, SceneStep } from "../scenes/script";
 import { sceneTransport, useScene } from "../scenes/use-scene";
 import type { DemoTransport } from "../transport";
-import type { Example } from "./phrases";
+import type { Pickable } from "./phrases";
 import { watched, type Path, type Ran } from "./watch";
 
 const WHO = { org: "demo", user: "visitor" };
@@ -16,7 +16,7 @@ const sceneCorrections: CorrectionStore = {
 };
 
 export type Handlers = { ran: (ran: Ran) => void; sent: (text: string, attached: Attached | null) => void };
-export type PickExample = (example: Example) => void;
+export type PickExample = (example: Pickable) => void;
 type Scene = {
   pick: RefObject<PickExample | null>;
   field: RefObject<HTMLTextAreaElement | null>;
@@ -58,10 +58,10 @@ export function usePlayedScreen(page: DemoTransport, on: Handlers, scene: Scene)
     const { card } = composer;
     if (card?.stage === "running" || card?.errorCode === "may_have_run") return;
     if (card?.stage === "open" || card?.stage === "failed") composer.dismiss();
-    composer.force(action);
+    if (action) composer.force(action);
     take(text);
   };
-  useImperativeHandle(scene.pick, () => (example: Example) => {
+  useImperativeHandle(scene.pick, () => (example: Pickable) => {
     hand(example);
     scene.field.current?.focus();
     scene.field.current?.scrollIntoView({ block: "nearest" });

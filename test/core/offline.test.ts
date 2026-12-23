@@ -61,3 +61,13 @@ test("a config can explicitly recognize help requests and negative commands", ()
   expect(match("could you email Dana?").action).toBe("send");
   expect(match("how do I print?").action).toBe("none");
 });
+
+test("one word that several actions share is not a match on its own", () => {
+  const match = tiny({ event: ["create an event", "lunch friday"], issue: ["create an issue"], leave: ["out friday"], trade: ["invest"] });
+  expect(match("create a visualization").action).toBe("none");
+  expect(match("friday").action).toBe("none");
+  expect(match("create an issue").action).toBe("issue");
+  expect(match("event").action).toBe("event");
+  expect(match("lunch").action).toBe("event");
+  expect(match("invest").action).toBe("trade");
+});
