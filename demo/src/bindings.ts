@@ -3,6 +3,7 @@ import type { Bindings, Classifier, Identity, Writer } from "genui-kit/server";
 import { calendarContext } from "./data/calendars";
 import { channelContext } from "./data/messages";
 import { boardContext } from "./data/board";
+import { purchaseContext } from "./data/products";
 import { timeOffContext } from "./data/time-off";
 import config from "./genui.config";
 import { lookups } from "./lookups";
@@ -16,7 +17,7 @@ type DemoOptions = {
 
 const MAX_TEXT = 300;
 export const ACCOUNT: Account = { id: "you", label: "you@company.example" };
-export const accountFor = (action: string) => ["calculate", "send_money", "trade_stocks"].includes(action) ? null : ACCOUNT;
+export const accountFor = (action: string) => ["calculate", "send_money", "trade_stocks", "buy_product"].includes(action) ? null : ACCOUNT;
 
 const wouldRun = (action: string, tool: string) => (fields: JsonObject) => Promise.resolve({ sent: false, action, tool, arguments: fields });
 
@@ -32,6 +33,7 @@ export function demoBindings({ identify, origins, classify, write }: DemoOptions
       post_message: (query, ctx) => Promise.resolve(channelContext(query, ctx.now)),
       create_event: (query) => Promise.resolve(calendarContext(query)),
       request_time_off: (query, ctx) => Promise.resolve(timeOffContext(query, ctx.now, ctx.timeZone)),
+      buy_product: (query, ctx) => Promise.resolve(purchaseContext(query, ctx.now, ctx.timeZone)),
       create_issue: (query) => Promise.resolve(boardContext(query)),
     },
     run,

@@ -7,6 +7,7 @@ export const EXAMPLES = [
   { action: "calculate", tool: "Math", text: "calculate 18% of 245" },
   { action: "send_money", tool: "Venmo", text: "venmo Alex $35 for dinner" },
   { action: "trade_stocks", tool: "Robinhood", text: "buy $100 of Apple on Robinhood" },
+  { action: "buy_product", tool: "Amazon", text: "buy a pair of socks from Amazon" },
 ] as const;
 
 export type Example = (typeof EXAMPLES)[number];

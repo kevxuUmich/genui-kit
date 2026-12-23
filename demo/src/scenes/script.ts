@@ -45,6 +45,7 @@ function review(action: Example["action"]): SceneStep[] {
     case "calculate": return [{ type: "edit", fields: calculation("245 + 18% × 245") }];
     case "send_money": return [{ type: "edit", fields: { note: "Friday dinner" } }];
     case "trade_stocks": return [{ type: "edit", fields: { unit: "shares", quantity: "0.5" } }];
+    case "buy_product": return [{ type: "edit", fields: { quantity: "2" } }];
     case "send_email": return [{ type: "pick", field: "to", label: "Dana Lee" }];
     case "create_issue": return [{ type: "pick", field: "assignee", label: "Dana Lee" }];
     default: return [];

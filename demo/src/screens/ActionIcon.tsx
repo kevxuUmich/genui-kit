@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import amazon from "./amazon.svg";
 import calculator from "./calculator.svg";
 import calendar from "./calendar.svg";
 import linear from "./linear.svg";
@@ -13,6 +14,7 @@ const logos = new Map<string, string>(Object.entries({
   calculate: calculator,
   send_money: venmo,
   trade_stocks: robinhood,
+  buy_product: amazon,
   send_email: mail,
   post_message: teamChat,
   create_event: calendar,

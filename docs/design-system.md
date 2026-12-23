@@ -135,6 +135,7 @@ For an unfamiliar tool, use a labeled row for each argument.
 | [Calculator](../demo/cards/calculator/Card.tsx) | `--calculator` | Expression, keypad and live result |
 | [Venmo](../demo/cards/venmo/Card.tsx) | `--venmo` | Recipient, amount and note for a simulated payment |
 | [Robinhood](../demo/cards/robinhood/Card.tsx) | `--robinhood` | Buy or sell order in dollars or shares with a sample price |
+| [Amazon](../demo/cards/amazon/Card.tsx) | `--amazon` | The usual product with its last purchase, or up to three options compared by price, rating and arrival |
 
 ### Team chat
 
@@ -181,5 +182,5 @@ When three buttons appear in a frame 460px wide or narrower, give the primary ac
 - Provide a keyboard path for changing dates, times and board positions.
 - Check that missing fields and errors are readable without relying on color.
 
-Run `npm run demo` and use Examples in the existing composer to try the eight tools.
+Run `npm run demo` and use Examples in the existing composer to try the nine tools.
 Follow the [verification guide](verification.md) for browser, accessibility and visual checks.

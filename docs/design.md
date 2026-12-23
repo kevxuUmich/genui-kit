@@ -57,7 +57,7 @@ The agent is one key away for anything the card cannot do.
 - A card that opens the instant Enter is pressed, fills while it is open, and runs on one confirm.
 - Previews for tool calls in two tiers: a generic field preview for every tool, and look-alikes for the two or three core actions an app chooses, which look like the product, show what is around the action, and are edited by hand.
 - An eval command that runs phrasings the config has never seen, and reports what each lands on, with its probability and margin.
-- A demo page with eight actions to try in Agent Home and Chat Assistant, available through a hosted route or offline without keys.
+- A demo page with nine actions to try in Agent Home and Chat Assistant, available through a hosted route or offline without keys.
 - A measured report: time from clone to the demo running, time from install to the first card in a real app, time to add one look-alike by following the guide, the composer's timings, the hosted route's cost, and what an app changes to adopt it.
 
 ## Non-goals
@@ -139,7 +139,7 @@ Every action confirms.
 - **The agent path** attaches the action as a suggestion, never as an instruction to act.
 An agent's call can be edited in its preview, runs with the edits, and its result tells the agent what changed.
 - **Corrections** live in the browser.
-- **Previews** include `FieldPreview` for every tool and editable cards for eight demo actions.
+- **Previews** include `FieldPreview` for every tool and editable cards for nine demo actions.
 - **Calibration:** thresholds per model id, from the online eval and a shadow run in the app before any card is shown.
 
 Later, each gated on the report's numbers: a model ranking or choosing among candidates, a model check of the finished card, actions that run on Enter without a confirm, corrections stored by the app on every device, and pins a person sets for themselves.
@@ -678,7 +678,7 @@ The [card footer](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-
 - The transparent header progressively blurs content as it scrolls behind the controls.
 Increased contrast and reduced transparency preferences replace the blur with a solid surface.
 - Mail, team chat, calendar, leave and issue previews use generic labels and familiar tool icons.
-The payment and trading examples name Venmo and Robinhood and simulate every transaction.
+The payment, trading and shopping examples name Venmo, Robinhood and Amazon and simulate every transaction.
 - Each view starts with a message typed at a recorded human pace once its composer is on screen.
 It then cycles through the other quick actions, highlighting each in the sidebar as the card opens, updates and confirms.
 Playback pauses while the view or browser tab is hidden and returns to the opening scene after the last action.

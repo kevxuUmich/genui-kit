@@ -1,11 +1,13 @@
 import { defineConfig } from "genui-kit";
 import { readCalculation } from "../cards/calculator/logic";
 import { readPayment } from "../cards/venmo/logic";
-import { readTrade } from "../cards/robinhood/logic";
+import { readTrade, stocks } from "../cards/robinhood/logic";
+import { purchaseQuery } from "../cards/amazon/logic";
 import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
 import { boardQuery } from "../cards/issue/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
+import { draftOrder, readOrder } from "./parse/order";
 import { readIssue } from "./parse/issue";
 import { readRange } from "./parse/range";
 import { draftEvent } from "./parse/event";
@@ -13,7 +15,7 @@ import { draftEvent } from "./parse/event";
 export default defineConfig({
   question: "What is the person asking the assistant to do?",
   none: "Anything else: a question about how something works or what already happened, a request not to do something, small talk, or text too short to tell",
-  thresholds: { model: { commitAt: 0.7 }, offline: { commitAt: 0.6 } },
+  thresholds: { model: { commitAt: 0.7 }, offline: { commitAt: 0.59 } },
   actions: {
     calculate: {
       label: "Calculator",
@@ -43,7 +45,14 @@ export default defineConfig({
     trade_stocks: {
       label: "Trade stocks",
       criterion: "Buying or selling stock in a brokerage account",
-      examples: ["robinhood", "buy shares of stock", "sell shares of stock", "invest", "buy stock", "sell stock"],
+      examples: [
+        "robinhood",
+        "buy shares of stock",
+        "sell shares of stock",
+        "invest",
+        "stock",
+        ...stocks.map(({ symbol }) => symbol),
+      ],
       pins: ["trade stocks"],
       tool: "robinhood_order",
       fields: {
@@ -53,6 +62,20 @@ export default defineConfig({
         quantity: { label: "Quantity", kind: "parsed", required: true },
       },
       parse: readTrade,
+    },
+    buy_product: {
+      label: "Buy a product",
+      criterion: "Ordering a physical product from the Amazon store, only when Amazon is named",
+      examples: ["buy something from amazon", "order something from amazon", "get something from amazon", "purchase something from amazon"],
+      tool: "amazon_order",
+      fields: {
+        item: { label: "Item", kind: "parsed", required: true },
+        product: { label: "Product", kind: "parsed", required: true },
+        quantity: { label: "Quantity", kind: "parsed", required: true },
+      },
+      parse: readOrder,
+      draft: draftOrder,
+      contextQuery: purchaseQuery,
     },
     send_email: {
       label: "Send an email",

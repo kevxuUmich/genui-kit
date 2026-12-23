@@ -921,6 +921,15 @@
         },
         "model": "gemini-decision-2"
       }
+    },
+    "buy a pair of socks from amazon": {
+      "decision": {
+        "probabilities": {
+          "none": 0.01,
+          "buy_product": 0.99
+        },
+        "model": "gemini-decision-2"
+      }
     }
   }
 }

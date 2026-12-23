@@ -21,7 +21,7 @@ export async function render(page: Page, example: Example) {
   await page.goto(`/harness.html?${new URLSearchParams(example).toString()}`);
   const frame = page.locator(`.frame[data-size="${size}"]`);
   await expect(frame).toBeVisible();
-  const selectors = { mail: "mail", message: "msg", issue: "is", event: "ev", "time-off": "to", calculator: "calc", venmo: "venmo", robinhood: "rh" };
+  const selectors = { mail: "mail", message: "msg", issue: "is", event: "ev", "time-off": "to", calculator: "calc", venmo: "venmo", robinhood: "rh", amazon: "amz" };
   await expect(frame.locator(`.${selectors[card]}`)).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("data-mode", state === "uncertain" ? "record" : mode);
   if (state === "loading") await expect(frame.getByText("Filling")).toBeVisible();
