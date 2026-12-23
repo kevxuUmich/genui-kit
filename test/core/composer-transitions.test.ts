@@ -83,7 +83,7 @@ test("offline answers can replace one another until a model or correction takes 
   const offline = answer(action, 0.95, "offline");
   const next = answer("post_message", 0.97, "offline");
   const state = run(initialComposer, typed(TEXT), decided(offline));
-  expect(state.heldModel).toBe(false);
+  expect(state.modelText).toBeNull();
   expect(run(state, decided(next)).decision).toEqual(next);
   const pinned = run(state, decided(local(action, "pin")));
   expect(run(pinned, decided(local("post_message", "user"))).decision).toEqual(local("post_message", "user"));

@@ -1,4 +1,4 @@
-import { decide, force, initialMemory, pinChallenge, promote, rawState, type UiState } from "../decide";
+import { changedSubstantially, decide, force, initialMemory, pinChallenge, promote, rawState, type UiState } from "../decide";
 import { canonicalJson, type JsonValue } from "../json";
 import { uncertainRun } from "../protocol";
 import { thresholdsFor } from "../thresholds";
@@ -55,17 +55,25 @@ function pinOffer(state: ComposerState, decision: Decision, t: Thresholds): Comp
   return challenge && state.card ? withCard(state, { ...state.card, offer: challenge[1] }) : state;
 }
 
+function replaced(state: ComposerState, text: string, t: Thresholds): boolean {
+  const before = state.decidedText;
+  if (before === null || state.memory.forcedText !== null || text.startsWith(before) || before.startsWith(text)) return false;
+  return changedSubstantially(before, text, t.forcedChangeRatio);
+}
+
 function decided(state: ComposerState, text: string, decision: Decision, config: GenuiConfig): ComposerState {
   if (text !== state.text) return state;
   const t = thresholdsFor(config, decision);
-  const heldModel = state.heldModel || decision.source === "model";
+  const modelText = decision.source === "model" ? text : decision.source === "offline" ? null : state.modelText;
   const local = decision.source === "user" || decision.source === "pin" ? decision.source : null;
   if (local === null) {
-    if (decision.source === "offline" && state.heldModel) return state;
-    if (state.local === "user") return { ...state, heldModel };
-    if (state.local === "pin") return pinOffer({ ...state, heldModel }, decision, t);
+    const sameRequest = state.modelText !== null && !changedSubstantially(state.modelText, text, t.forcedChangeRatio);
+    if (decision.source === "offline" && sameRequest) return state;
+    if (state.local === "user") return { ...state, modelText };
+    if (state.local === "pin") return pinOffer({ ...state, modelText }, decision, t);
   }
-  const next: ComposerState = { ...state, decision, last: decision, memory: decide(state.memory, decision, text, t), local, heldModel };
+  const memory = decide(replaced(state, text, t) ? initialMemory : state.memory, decision, text, t);
+  const next: ComposerState = { ...state, decision, last: decision, memory, local, modelText, decidedText: text };
   if (next.card && next.card.stage !== "shown") return offerFrom(next, next.card, rawState(decision, t));
   return reconcile(next.card ? withCard(next, { ...next.card, offer: null }) : next);
 }

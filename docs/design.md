@@ -318,6 +318,7 @@ The default calls TypeSafe with a 2.5s timeout and no retries.
 4. **The offline matcher**, when there is no model, or no model answer has arrived for this message (a failure or a timeout).
 It scores each action by word overlap between the text and the action's examples, pins and criterion, and turns the scores into probabilities with a softmax.
 Once a model answer has arrived for a message, a later failure holds that answer rather than switching to the offline matcher, so the card cannot flip between sources mid-message.
+The hold ends once the text has changed by more than `forcedChangeRatio` from the text the model answered, because a rewritten message is a new request.
 
 A pin or a correction commits its action directly; the thresholds apply to model and offline answers only.
 Every answer has the same shape, `{ action, probabilities, source, model }`, where `source` is `"user"`, `"pin"`, `"model"` or `"offline"`, and `model` is the id that answered.
@@ -343,6 +344,7 @@ They were tuned on Shapeshift's own model and actions, so calibration starts fro
 - `ghost`: a faint preview of the top action, below `commitAt`.
 - `choose`: two chips when the top two are within `chooseGap` and both above `chooseFloor`.
 - `committed`: the card, held until a challenger wins twice in a row or reaches `challengerOverride`.
+A message replaced outright, rather than extended or shortened, starts over: its first answer decides.
 
 Hysteresis decides what is shown; it never decides what is filled or run.
 
