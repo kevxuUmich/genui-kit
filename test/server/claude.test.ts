@@ -72,6 +72,8 @@ test("the writer asks Haiku 5.5 for JSON built from the fields, with thinking of
   expect(await writer.texts(texts, ctx)).toEqual({ subject: "Q3 deck" });
   const [textParams, textOptions] = call(1);
   expect(textParams.output_config.format.schema).toMatchObject({ properties: { subject: { type: "string" }, body: { type: "string" } } });
+  expect(textParams.system).toContain("exactly as you write it");
+  expect(textParams.system).toContain("Never describe the action, its fields or what to check");
   expect(textOptions).toEqual({ signal: ctx.signal, timeout: 6000 });
   expect(sdk.configs).toEqual([{ apiKey: "sk-test", maxRetries: 0 }]);
 });

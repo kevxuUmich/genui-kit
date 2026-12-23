@@ -12,12 +12,12 @@ import { draftEvent } from "./parse/event";
 
 export default defineConfig({
   question: "What is the person asking the assistant to do?",
-  none: "Too short, unclear, or none of these yet",
+  none: "Anything else: a question about how something works or what already happened, a request not to do something, small talk, or text too short to tell",
   thresholds: { model: { commitAt: 0.7 }, offline: { commitAt: 0.6 } },
   actions: {
     calculate: {
       label: "Calculator",
-      criterion: "Evaluating arithmetic expressions or calculating a percentage",
+      criterion: "Working out arithmetic or a percentage, or opening the calculator",
       examples: ["calculate", "compute", "multiply", "divide", "what is 20 percent of 50", "what is 15% of 60"],
       pins: ["calculator"],
       tool: "calculator_evaluate",
@@ -29,7 +29,7 @@ export default defineConfig({
     },
     send_money: {
       label: "Send money",
-      criterion: "Sending a payment to a person using Venmo",
+      criterion: "Sending a payment to a person using Venmo, including paying back money owed",
       examples: ["venmo", "pay", "send money to alex", "transfer money", "send a payment"],
       pins: ["send money"],
       tool: "venmo_pay",
@@ -56,7 +56,7 @@ export default defineConfig({
     },
     send_email: {
       label: "Send an email",
-      criterion: "Sending an email message to one or more people",
+      criterion: "Sending an email to one or more people, including a note, a reply, a forward or a follow-up",
       examples: [
         "email dana the q3 deck",
         "email the notes",
@@ -77,7 +77,7 @@ export default defineConfig({
     },
     post_message: {
       label: "Post a message",
-      criterion: "Posting a message to a team chat channel",
+      criterion: "Telling a team or a channel something in team chat",
       examples: [
         "tell the team standup moved to 10:30",
         "tell the team",
@@ -97,7 +97,7 @@ export default defineConfig({
     },
     create_event: {
       label: "Create an event",
-      criterion: "Putting a new event on the person's calendar",
+      criterion: "Putting a meeting, call, meal or other plan on the person's calendar",
       examples: [
         "lunch with sam friday at noon",
         "lunch friday",
@@ -120,7 +120,7 @@ export default defineConfig({
     },
     request_time_off: {
       label: "Request time off",
-      criterion: "Asking for days away from work, such as a vacation or leave",
+      criterion: "Asking for days away from work, or saying they will be away, such as a vacation, leave or sick day",
       examples: [
         "out dec 21 through jan 1",
         "take friday off",
@@ -142,7 +142,7 @@ export default defineConfig({
     },
     create_issue: {
       label: "Create an issue",
-      criterion: "Filing a bug, task or issue in the team's tracker",
+      criterion: "Filing a bug, task or issue in the team's tracker, or reporting that something is broken",
       examples: [
         "dana should fix the login redirect, high priority",
         "file a bug",

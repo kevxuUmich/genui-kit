@@ -4,7 +4,7 @@ import { ctxFor, envWith, limiterAllowing } from "./fake-env";
 import { demoRateLimit } from "./limits";
 
 const LIMITS = [
-  { binding: "VISITOR_DECIDE", op: "decide", by: "visitor", limit: 40 },
+  { binding: "VISITOR_DECIDE", op: "decide", by: "visitor", limit: 120 },
   { binding: "IP_DECIDE", op: "decide", by: "address", limit: 120 },
   { binding: "VISITOR_FILL", op: "fill", by: "visitor", limit: 10 },
   { binding: "IP_FILL", op: "fill", by: "address", limit: 30 },

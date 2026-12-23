@@ -138,7 +138,7 @@ export function summary(text: string, log: Log): Typed {
 async function measured(browser: Browser, url: string, text: string, gap: () => number): Promise<Typed> {
   for (let tries = 1; ; tries++) {
     const log = await typeOne(browser, url, text, gap);
-    if (log.refused.includes("cap")) throw new Error("The route answered with its cap, so what followed would be offline answers: give it TYPESAFE_API_KEY and ANTHROPIC_API_KEY in demo/.dev.vars, raise CAP_DECIDE and CAP_FILL there for the run, and start it again.");
+    if (log.refused.includes("cap")) throw new Error("The route answered with its cap, so what followed would be offline answers: give it GEMINI_API_KEY or TYPESAFE_API_KEY, and ANTHROPIC_API_KEY, in demo/.dev.vars, raise CAP_DECIDE and CAP_FILL there for the run, and start it again.");
     if (log.refused.length === 0) return summary(text, log);
     if (tries === TRIES) throw new Error(`The route kept refusing ${JSON.stringify(text)}: ${log.refused.join(", ")}.`);
     await sleep(MINUTE_MS);

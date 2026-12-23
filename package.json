@@ -94,7 +94,7 @@
   },
   "scripts": {
     "build": "tsup",
-    "typecheck": "wrangler types --cwd demo --strict-vars=false --check && tsc --noEmit && tsc -b demo && npm run typecheck -w site",
+    "typecheck": "wrangler types --cwd demo --strict-vars=false --env-file /dev/null --check && tsc --noEmit && tsc -b demo && npm run typecheck -w site",
     "lint": "npm run typegen -w site && eslint .",
     "test": "vitest run",
     "test:package": "npm run build && node scripts/check-package.mjs",
@@ -105,7 +105,7 @@
     "demo:static": "vite build demo --mode static",
     "deploy:static": "npm run demo:static && wrangler deploy --config demo/static/wrangler.jsonc",
     "demo:preview": "vite preview demo --port 4181 --strictPort",
-    "demo:types": "wrangler types --cwd demo --strict-vars=false",
+    "demo:types": "wrangler types --cwd demo --strict-vars=false --env-file /dev/null",
     "predeploy": "node demo/scripts/predeploy.ts",
     "deploy": "vite build demo && wrangler deploy --cwd demo",
     "e2e": "playwright test -c demo/playwright.config.ts",

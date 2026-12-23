@@ -1,5 +1,6 @@
 import { createHandler, WriterAuthError, type Classifier, type Writer } from "genui-kit/server";
 import { claudeWriter } from "genui-kit/server/claude";
+import { geminiClassifier } from "genui-kit/server/gemini";
 import { typesafeClassifier } from "genui-kit/server/typesafe";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
@@ -8,7 +9,7 @@ import { readVisitor, visitorOf } from "./visitor";
 
 export { DailyCap } from "./daily-cap";
 
-export type Env = Cloudflare.Env & { TYPESAFE_API_KEY?: string; ANTHROPIC_API_KEY?: string };
+export type Env = Cloudflare.Env & { GEMINI_API_KEY?: string; TYPESAFE_API_KEY?: string; ANTHROPIC_API_KEY?: string };
 type Handler = (request: Request) => Promise<Response>;
 
 const ROUTE = "/api/genui";
@@ -34,9 +35,14 @@ const quietly =
       throw textless(error);
     });
 
-function classifier(apiKey: string, model: string): Classifier {
-  const typesafe = typesafeClassifier({ apiKey, ...(model ? { model } : {}) });
-  return { maxOptions: typesafe.maxOptions, classify: quietly((input, ctx) => typesafe.classify(input, ctx)) };
+function classifier({ GEMINI_API_KEY: gemini, TYPESAFE_API_KEY: typesafe, TYPESAFE_DEFAULT_MODEL }: Env): Classifier | null {
+  const model = TYPESAFE_DEFAULT_MODEL.trim();
+  const chosen = gemini
+    ? geminiClassifier({ apiKey: gemini })
+    : typesafe
+      ? typesafeClassifier({ apiKey: typesafe, ...(model ? { model } : {}) })
+      : null;
+  return chosen && { maxOptions: chosen.maxOptions, classify: quietly((input, ctx) => chosen.classify(input, ctx)) };
 }
 
 function writer(apiKey: string): Writer {
@@ -47,11 +53,12 @@ function writer(apiKey: string): Writer {
 function handlerFor(origin: string, env: Env): Handler {
   const known = handlers.get(origin);
   if (known) return known;
-  const { TYPESAFE_API_KEY: typesafe, ANTHROPIC_API_KEY: anthropic } = env;
+  const classify = classifier(env);
+  const { ANTHROPIC_API_KEY: anthropic } = env;
   const bindings = demoBindings({
     identify,
     origins: [origin],
-    ...(typesafe ? { classify: classifier(typesafe, env.TYPESAFE_DEFAULT_MODEL.trim()) } : {}),
+    ...(classify ? { classify } : {}),
     ...(anthropic ? { write: writer(anthropic) } : {}),
   });
   const handler = createHandler(config, { ...bindings, rateLimit: demoRateLimit(env) });
@@ -75,7 +82,7 @@ export default {
   fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname !== ROUTE) return Promise.resolve(Response.json({ error: "not_found" }, { status: 404 }));
-    if (!env.TYPESAFE_API_KEY && !env.ANTHROPIC_API_KEY) return Promise.resolve(Response.json({ error: "cap" }, { status: 429 }));
+    if (!env.GEMINI_API_KEY && !env.TYPESAFE_API_KEY && !env.ANTHROPIC_API_KEY) return Promise.resolve(Response.json({ error: "cap" }, { status: 429 }));
     return answer(request, env, url.origin);
   },
 } satisfies ExportedHandler<Env>;

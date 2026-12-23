@@ -25,6 +25,7 @@ The two palettes below show the same variables in the same order.
 | Role | Variables | Use |
 | --- | --- | --- |
 | Surface | `--bg`, `--surface`, `--surface-2` | Page, editable card, recessed area |
+| Floating surface | `--surface-floating`, `--surface-floating-2`, `--line-floating` | Draft over the page, its recessed areas, its edge |
 | Boundary | `--line`, `--line-2` | Internal separators and outer edges |
 | Text | `--ink`, `--ink-2`, `--ink-3` | Content, supporting labels, metadata |
 | Action | `--accent`, `--on-accent`, `--accent-soft` | Primary fill, its foreground and subtle emphasis |
@@ -76,6 +77,9 @@ The [card frame](../demo/src/screens/card-frame.css) uses a thin border and a li
 Use [`--shadow-floating`](../demo/src/tokens.css) for drafts and suggestions.
 Four layers concentrate the shadow at the card edge and soften it progressively with 2px, 4px, 8px and 16px blurs.
 Negative spread on the outer layers keeps the shadow close to the card.
+A shadow barely shows on a dark page, so a floating draft also takes a lighter surface and a stronger edge.
+When a draft arrives, a neutral light runs once around its edge.
+The light never loops, and it stays off under reduced motion.
 The panel already has a boundary, so its frame drops the border and shadows.
 
 ## Composer

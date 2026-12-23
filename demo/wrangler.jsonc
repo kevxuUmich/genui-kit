@@ -13,7 +13,7 @@
     "TYPESAFE_DEFAULT_MODEL": ""
   },
   "ratelimits": [
-    { "name": "VISITOR_DECIDE", "namespace_id": "4801", "simple": { "limit": 40, "period": 60 } },
+    { "name": "VISITOR_DECIDE", "namespace_id": "4801", "simple": { "limit": 120, "period": 60 } },
     { "name": "IP_DECIDE", "namespace_id": "4802", "simple": { "limit": 120, "period": 60 } },
     { "name": "VISITOR_FILL", "namespace_id": "4803", "simple": { "limit": 10, "period": 60 } },
     { "name": "IP_FILL", "namespace_id": "4804", "simple": { "limit": 30, "period": 60 } },
