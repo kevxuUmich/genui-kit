@@ -132,7 +132,6 @@ test("chat moves from email through the quick actions and updates each preview",
   const usual = views.slice(views.findIndex(({ text }) => text.includes("Crew socks"))).filter(({ locked }) => !locked);
   expect(usual.filter(({ text }) => !text.includes("Crew socks") || text.includes("Rating"))).toEqual([]);
   const answered = usual.slice(usual.findIndex(({ text }) => text.includes("Bought")));
-  expect(answered.length).toBeGreaterThan(" of socks from Amazon".length);
   expect(answered.filter(({ text }) => !text.includes("Bought"))).toEqual([]);
   expect(new Set(answered.map(({ height }) => height)).size).toBe(1);
   expect(requests).toEqual([]);

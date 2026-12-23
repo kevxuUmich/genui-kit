@@ -200,7 +200,8 @@ test("amazon: a space or Enter at the end of the item keeps the product", async 
   const card = page.locator(".amz");
   const item = card.getByLabel("Item");
   await item.focus();
-  await page.keyboard.press("ControlOrMeta+ArrowRight");
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Space");
   await page.keyboard.press("Enter");
   await expect(item).toHaveValue("pair of socks  ");
