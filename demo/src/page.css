@@ -76,7 +76,7 @@ code {
 
 .home .slot {
   grid-row: 1 / 2;
-  inset: calc(100% + 10px) 0 auto;
+  inset: calc(100% + 8px) 0 auto;
   max-height: max(264px, 100dvh - 100% - 144px);
 }
 
@@ -85,8 +85,8 @@ code {
 }
 
 .stage .slot {
-  inset: auto 32px 12px;
-  max-height: calc(100% - 24px);
+  inset: auto 32px 4px;
+  max-height: calc(100% - 16px);
 }
 
 .slot .frame {
