@@ -28,7 +28,10 @@ async function ask(input: ClassifyInput, { apiKey, model, signal }: Asked): Prom
     body: JSON.stringify({ model, input: input.text, questions: { action: { type: "choice", instructions: input.question, criteria } } }),
     signal,
   });
-  if (!response.ok) throw new Error(`Gemini Decisions answered ${String(response.status)}: ${(await response.text()).slice(0, 300)}`);
+  if (!response.ok) {
+    const { status } = response;
+    throw Object.assign(new Error(`Gemini Decisions answered ${String(status)}: ${(await response.text()).slice(0, 300)}`), { status });
+  }
   return probabilitiesOf((await response.json()) as DecisionsBody, input);
 }
 

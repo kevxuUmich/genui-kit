@@ -697,7 +697,7 @@ Its counts are kept per Cloudflare location and are approximate, so these limits
 The caps are Worker variables, and a cap of 0 turns the live path off without a change to code.
 - The provider accounts carry spend limits of their own, where the provider offers one, as the backstop.
 - A message is at most 300 characters, and the route answers only the demo's actions.
-- The two keys, `TYPESAFE_API_KEY` and `ANTHROPIC_API_KEY`, are Worker secrets, and the deploy token is a secret of the repo's CI.
+- The keys, `GEMINI_API_KEY` or `TYPESAFE_API_KEY` to decide (Gemini when both are set) and `ANTHROPIC_API_KEY` to write, are Worker secrets, and the deploy token is a secret of the repo's CI.
 - The scenes replay recordings whether or not the route is live, because they loop; only what a visitor types or picks calls a model.
 
 When the route cannot answer, at a limit, at the cap, on an error or a timeout, the page does what its static build does.
@@ -705,7 +705,7 @@ The cap keeps the page on that path for the rest of the visit; a limit, an error
 The offline matcher decides, dates and times are read by code, and each suggestion replays answers recorded from the real models, labelled as recordings with the model ids and the date.
 A recording keeps the decision and the writer's words, and its dates are read again by code at each visit, so "friday" is always the coming Friday.
 A message a visitor types then fills its parsed fields only, and the visitor fills the rest.
-The line under the composer always says which answered, and that what a visitor types is sent to TypeSafe and Anthropic to decide and fill the card.
+The line under the composer always says which answered, and that what a visitor types is sent to Google or TypeSafe, and to Anthropic, to decide and fill the card.
 The route keeps no text and logs none.
 
 Run locally with keys (`npm run demo`), the same page calls the real models through a dev-server route that mounts `createHandler`; without keys it is the static build.

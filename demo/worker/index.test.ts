@@ -35,7 +35,31 @@ test("a cap of 0, or no keys at all, turns the live path off", async () => {
   expect(provider).not.toHaveBeenCalled();
 });
 
-test("the route logs no text", async () => {
+test("Gemini picks the card ahead of TypeSafe when its key is set, and Claude writes it", async () => {
+  const asked: string[] = [];
+  vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+    const { hostname } = new URL(new Request(input, init).url);
+    asked.push(hostname);
+    return Promise.resolve(hostname === "generativelanguage.googleapis.com"
+      ? Response.json({ answers: { action: { probabilities: { send_email: 0.9, none: 0.1 } } } })
+      : Response.json({ type: "error", error: { type: "invalid_request_error", message: "no" } }, { status: 400 }));
+  });
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const at = origin();
+  const env = envWith({ ...KEYS, GEMINI_API_KEY: "test-key" });
+  const decided = await worker.fetch(post(at, { op: "decide", text: TEXT, timeZone: "UTC" }), env);
+  expect(await decided.json()).toMatchObject({ decision: { action: "send_email", source: "model", model: "gemini-decision-2" } });
+  await (await worker.fetch(post(at, { op: "fill", text: TEXT, action: "send_email", timeZone: "UTC" }), env)).arrayBuffer();
+  expect(new Set(asked)).toEqual(new Set(["generativelanguage.googleapis.com", "api.anthropic.com"]));
+});
+
+test("a Gemini key alone turns the live path on", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ answers: { action: { probabilities: { none: 1 } } } }));
+  const response = await worker.fetch(post(origin(), { op: "decide", text: TEXT, timeZone: "UTC" }), envWith({ GEMINI_API_KEY: "test-key" }));
+  expect(response.status).toBe(200);
+});
+
+test.each([["TypeSafe", KEYS], ["Gemini", { ...KEYS, GEMINI_API_KEY: "test-key" }]])("the route logs no text when %s decides", async (_, keys) => {
   const lines: string[] = [];
   for (const level of ["debug", "error", "info", "log", "warn"] as const) {
     vi.spyOn(console, level).mockImplementation((...values: unknown[]) => {
@@ -49,7 +73,7 @@ test("the route logs no text", async () => {
     return Response.json({ type: "error", error: { type: "invalid_request_error", message: `Cannot read ${body}` } }, { status: 400 });
   });
   const at = origin();
-  const env = envWith(KEYS);
+  const env = envWith(keys);
   await (await worker.fetch(post(at, { op: "decide", text: TEXT, timeZone: "UTC" }), env)).text();
   await (await worker.fetch(post(at, { op: "fill", text: TEXT, action: "send_email", timeZone: "UTC" }), env)).arrayBuffer();
   expect(asked.filter((body) => body.includes(MARK)).length).toBeGreaterThanOrEqual(2);

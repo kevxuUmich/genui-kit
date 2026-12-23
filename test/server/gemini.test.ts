@@ -85,7 +85,7 @@ test("an abort declines, and a timeout throws so the route logs it", async () =>
 test("a refusal, a blocked input or probabilities it did not ask for throw", async () => {
   const classifier = geminiClassifier({ apiKey: "g-test" });
   fetch.mockResolvedValueOnce(answered({ error: { code: 400, message: "API key not valid." } }, 400));
-  await expect(classifier.classify(input, ctx)).rejects.toThrow(/answered 400: .*API key not valid/);
+  await expect(classifier.classify(input, ctx)).rejects.toMatchObject({ status: 400, message: expect.stringMatching(/answered 400: .*API key not valid/u) as string });
   fetch.mockResolvedValueOnce(answered({ answers: {}, prompt_feedback: { block_reason: "safety" } }));
   await expect(classifier.classify(input, ctx)).rejects.toThrow("blocked for safety");
   for (const wrong of [{}, { invented: 0.9, none: 0.1 }, { none: 1.2 }, { none: "0.5" }]) {
