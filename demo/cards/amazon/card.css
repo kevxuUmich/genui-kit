@@ -1,0 +1,244 @@
+.amz {
+  --amz-accent: var(--amazon, #8a5000);
+  --amz-base: var(--surface, white);
+  --amz-field: var(--surface-2, #f6f6f6);
+  --amz-line: var(--line, #ddd);
+  --amz-ink: var(--ink, #181818);
+  --amz-muted: var(--ink-3, #565656);
+  --amz-error: var(--warn, #b42318);
+  display: grid;
+  container: amz / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--amz-line);
+  border-radius: 14px;
+  color: var(--amz-ink);
+  background: var(--amz-base);
+  font: 14px/1.5 var(--sans, system-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.amz-head,
+.amz-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.amz-head,
+.amz-foot,
+.amz-columns,
+.amz-detail {
+  color: var(--amz-muted);
+  font-size: 12px;
+}
+
+.amz-head strong {
+  color: var(--amz-ink);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.amz strong {
+  font-weight: 600;
+}
+
+.amz-item {
+  display: grid;
+  gap: 4px;
+}
+
+.amz-product {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.amz-facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -0.8em;
+  clip-path: inset(0 0 0 0.8em);
+}
+
+.amz-facts > * {
+  position: relative;
+  min-width: 0;
+  padding-left: 0.8em;
+}
+
+.amz-facts > ::before {
+  position: absolute;
+  left: 0;
+  width: 0.8em;
+  color: var(--amz-muted);
+  font-weight: 400;
+  text-align: center;
+  content: "·" / "";
+}
+
+.amz-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+
+.amz-quantity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.amz :is(input:not([type="radio"]), textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: var(--amz-field);
+  font: inherit;
+}
+
+.amz textarea {
+  width: 100%;
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+
+.amz-quantity input {
+  width: 7ch;
+  text-align: right;
+}
+
+.amz :is(input, textarea)::placeholder {
+  color: var(--amz-muted);
+}
+
+.amz :is(:focus-visible, [type="radio"]:focus) {
+  outline: 2px solid var(--amz-accent);
+  outline-offset: 2px;
+}
+
+.amz-options {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) repeat(3, auto);
+  column-gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 20px;
+}
+
+.amz-columns,
+.amz-option {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  text-align: right;
+}
+
+.amz-columns :first-child {
+  grid-column-start: 3;
+}
+
+.amz-option {
+  padding: 10px 0;
+  border-top: 1px solid var(--amz-line);
+  cursor: pointer;
+}
+
+.amz-option input {
+  appearance: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0;
+  border: 1px solid var(--amz-muted);
+  border-radius: 50%;
+  cursor: inherit;
+}
+
+.amz-option input:checked {
+  border: 5px solid var(--amz-accent);
+}
+
+.amz-name {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.amz-tag {
+  color: var(--amz-accent);
+  font-weight: 500;
+}
+
+.amz-empty {
+  margin: 0;
+  color: var(--amz-muted);
+  overflow-wrap: anywhere;
+}
+
+.amz-empty:empty {
+  position: absolute;
+}
+
+.amz-compare {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--amz-accent);
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.amz-error {
+  color: var(--amz-error);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.amz-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--amz-line);
+}
+
+@container amz (max-width: 387px) {
+  .amz-options {
+    grid-template-columns: 16px repeat(3, 1fr);
+  }
+
+  .amz-columns,
+  .amz-option {
+    text-align: left;
+  }
+
+  .amz-columns :first-child {
+    grid-column-start: 2;
+  }
+
+  .amz-name {
+    grid-column: 2 / -1;
+  }
+
+  .amz-name + span {
+    grid-column-start: 2;
+  }
+}
+
+@media (pointer: coarse) {
+  .amz-compare {
+    min-height: 44px;
+  }
+}

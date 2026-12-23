@@ -5,6 +5,7 @@ import type { MailFields } from "../cards/mail/logic";
 import type { CalculatorFields } from "../cards/calculator/logic";
 import type { PaymentFields } from "../cards/venmo/logic";
 import type { TradeFields } from "../cards/robinhood/logic";
+import type { PurchaseFields } from "../cards/amazon/logic";
 import type { MessageFields } from "../cards/message/logic";
 import type { IssueFields } from "../cards/issue/logic";
 import type { TimeOffFields } from "../cards/time-off/logic";
@@ -22,6 +23,7 @@ const fits: Record<string, true> = {
   calculator: true satisfies Fits<CalculatorFields, Actions["calculate"]>,
   venmo: true satisfies Fits<PaymentFields, Actions["send_money"]>,
   robinhood: true satisfies Fits<TradeFields, Actions["trade_stocks"]>,
+  amazon: true satisfies Fits<PurchaseFields, Actions["buy_product"]>,
   mail: true satisfies Fits<MailFields, Actions["send_email"]>,
   message: true satisfies Fits<MessageFields, Actions["post_message"]>,
   event: true satisfies Fits<EventFields, Actions["create_event"]>,

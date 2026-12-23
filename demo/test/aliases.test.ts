@@ -5,6 +5,8 @@ import tsup from "../../tsup.config";
 import root from "../../vitest.config";
 import { SOURCES, viteAliases } from "../aliases";
 import app from "../tsconfig.app.json" with { type: "json" };
+import node from "../tsconfig.node.json" with { type: "json" };
+import worker from "../tsconfig.worker.json" with { type: "json" };
 import vite from "../vite.config";
 
 const specifier = (key: string) => (key === "." ? pkg.name : pkg.name + key.slice(1));
@@ -22,7 +24,7 @@ test("the alias map, Vite and TypeScript agree with package.json's exports", () 
   const entries: Record<string, string> = typeof tsup === "object" && !Array.isArray(tsup) && typeof tsup.entry === "object" && !Array.isArray(tsup.entry) ? tsup.entry : {};
   const exported = Object.entries(pkg.exports).map(([key, entry]) => [specifier(key), entries[entryOf(entry.import.default)]]);
   expect(SOURCES).toEqual(Object.fromEntries(exported));
-  expect(app.compilerOptions.paths).toEqual(Object.fromEntries(Object.entries(SOURCES).map(([name, path]) => [name, [`../${path}`]])));
+  for (const { compilerOptions } of [app, node, worker]) expect(compilerOptions.paths).toEqual(Object.fromEntries(Object.entries(SOURCES).map(([name, path]) => [name, [`../${path}`]])));
   expect(viteAliases.map(({ replacement }) => existsSync(replacement))).toEqual(viteAliases.map(() => true));
   for (const mode of ["production", "static"]) {
     const aliases = vite({ mode, command: "build" }).resolve?.alias;

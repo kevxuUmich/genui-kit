@@ -15,6 +15,22 @@
     "expect": { "side": "Buy", "symbol": "AAPL", "quantity": "100", "unit": "dollars" }
   },
   {
+    "text": "buy a pair of socks from Amazon",
+    "action": "buy_product",
+    "now": "2026-12-16T15:00:00Z",
+    "expect": {
+      "item": "pair of socks",
+      "product": { "id": "crew-socks", "label": "Crew socks, 6 pairs", "detail": "Black cotton", "price": 16.99, "rating": 4.6, "arrives": "2026-12-18" },
+      "quantity": "1"
+    }
+  },
+  {
+    "text": "get a desk lamp from Amazon",
+    "action": "buy_product",
+    "now": "2026-12-16T15:00:00Z",
+    "expect": { "item": "desk lamp", "product": null, "quantity": "1" }
+  },
+  {
     "text": "email maya the q3 deck",
     "action": "send_email",
     "expect": { "to": ["maya-chen"], "attachment": "q3-deck", "subject": "Q3 deck" },

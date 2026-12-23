@@ -1,4 +1,4 @@
-import { reduce, type ComposerState, type JsonObject } from "genui-kit";
+import { reduce, type ComposerState, type JsonObject, type JsonValue } from "genui-kit";
 import { StrictMode, useSyncExternalStore, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { cardView } from "../../../src/react/card-view";
@@ -6,12 +6,12 @@ import config from "../genui.config";
 import { CardFrame, type FrameComposer } from "../screens/CardFrame";
 import { viewFixture } from "../views/fixture";
 import { ViewCard } from "../views/ViewCard";
-import { fill, scenario } from "./scenarios";
+import { answer, fill, scenario } from "./scenarios";
 import "../tokens.css";
 
 declare global {
   interface Window {
-    harness: { fill(patch: JsonObject): void };
+    harness: { fill(patch: JsonObject): void; answer(context: JsonValue): void };
   }
 }
 
@@ -34,6 +34,9 @@ const subscribe = (listener: () => void) => {
 window.harness = {
   fill(patch) {
     publish(fill(state, { ...state.card?.fields, ...patch }));
+  },
+  answer(context) {
+    publish(answer(state, context));
   },
 };
 

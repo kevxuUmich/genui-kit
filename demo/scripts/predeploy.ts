@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 const HOW = {
-  "src/recordings/recordings.json": "record the answers with `npm run build && node --import jiti/register --env-file=.env demo/scripts/record.ts`",
+  "src/recordings/recordings.json": "record the answers with `npm run build && node --import jiti/register --env-file=demo/.dev.vars demo/scripts/record.ts`",
   "src/scenes/pace.json": "type the scenes' messages once at /pace.html under `npm run demo`",
 };
 

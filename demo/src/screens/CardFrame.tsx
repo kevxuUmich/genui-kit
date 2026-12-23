@@ -12,7 +12,7 @@ export type FrameComposer = Pick<Composer, "pick" | "review" | "confirm" | "send
 type FrameProps = { view: CardView; composer: FrameComposer; size: "card" | "panel"; quiet?: boolean; info?: ReactElement | null };
 
 const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/u.test(navigator.userAgent) ? "⌘" : "Ctrl";
-const confirmations = new Map([["send_money", "Simulate payment"], ["trade_stocks", "Simulate order"], ["calculate", "Save result"]]);
+const confirmations = new Map([["send_money", "Simulate payment"], ["trade_stocks", "Simulate order"], ["buy_product", "Simulate order"], ["calculate", "Save result"]]);
 
 function resultOf(result: JsonValue | null): string {
   if (!isJsonObject(result) || result.sent !== false) return "Done.";

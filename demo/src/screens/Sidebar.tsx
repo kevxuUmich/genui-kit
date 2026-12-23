@@ -51,7 +51,7 @@ export function Sidebar({ current, profile, dark, setTheme, onPick, onSettings, 
             <button type="button" key={example.action} title={example.text} onClick={() => { pick(example); }}
               aria-current={!stopped[view] && active[view] === example.action ? "step" : undefined}>
               <ActionIcon action={example.action} />{labelOf(example.action)}
-              {example.action === "send_money" || example.action === "trade_stocks" ? <small>{example.tool}</small> : null}
+              {["send_money", "trade_stocks", "buy_product"].includes(example.action) ? <small>{example.tool}</small> : null}
             </button>
           ))}
         </details>

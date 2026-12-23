@@ -62,6 +62,29 @@ test("after a model answer, an offline answer in the same message changes nothin
   expect(run(s, decided(answer("post_message", 0.95, "offline")))).toBe(s);
 });
 
+test("once the text is rewritten, an offline answer replaces the model's, and one near the old text no longer holds it", () => {
+  const rewritten = "post in team that lunch is here";
+  const offline = decided(answer("post_message", 0.95, "offline"));
+  const s = run(committedTo("send_email"), typed(rewritten), offline);
+  expect(cardOf(s).action).toBe("post_message");
+  const cleared = run(committedTo("send_email"), typed(rewritten), decided(answer("none", 0.95, "offline")));
+  expect(cleared.card).toBeNull();
+  const back = run(s, typed(TEXT), decided(answer("send_email", 0.95, "offline")));
+  expect(cardOf(back).action).toBe("send_email");
+});
+
+test("a replaced message swaps the card on its first answer, while adding or deleting words still needs two", () => {
+  const next = (source: "model" | "offline") => decided(answer("post_message", 0.72, source));
+  const shown = run(initialComposer, typed(TEXT), decided(answer("send_email", 0.95, "offline")));
+  expect(cardOf(run(shown, typed("post in team that lunch is here"), next("offline"))).action).toBe("post_message");
+  expect(cardOf(run(committedTo("send_email"), typed("post in team that lunch is here"), next("model"))).action).toBe("post_message");
+  for (const edited of [`${TEXT} and tell the team it is there`, "email dana"]) {
+    const once = run(shown, typed(edited), next("offline"));
+    expect(cardOf(once).action, edited).toBe("send_email");
+    expect(cardOf(run(once, next("offline"))).action, edited).toBe("post_message");
+  }
+});
+
 test("Enter before the decision opens the card shown, and a different top action is offered, not switched", () => {
   const s = run(ghostOf("send_email", 0.66), typed(`${TEXT} please`), opened("k-1"), decided(sure("post_message", 0.9)));
   expect(s.card).toMatchObject({ action: "send_email", stage: "open", key: "k-1", offer: "post_message" });

@@ -11,6 +11,8 @@ const synthetic: Record<string, Output> = {
   "calculate 18% of 245": {},
   "venmo Alex $35 for dinner": {},
   "buy $100 of Apple on Robinhood": {},
+  "buy a pair of socks from Amazon": {},
+  "get a desk lamp from Amazon": {},
   "email maya the q3 deck": { entities: { to: ["maya"], attachment: ["the q3 deck"] }, texts: { subject: "Q3 Deck" } },
   "email Dana the roadmap": { entities: { to: ["Dana"], attachment: ["the roadmap"] } },
   "email Dana Ortiz and Maya the offsite agenda": { entities: { to: ["Dana Ortiz", "Maya"], attachment: ["offsite agenda"] } },

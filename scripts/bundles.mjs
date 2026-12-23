@@ -48,7 +48,7 @@ export async function bundles() {
   return [
     ...entries,
     size("Demo JavaScript", assets("client", /\.m?js$/u), 175_000),
-    size("Demo CSS", assets("client", /\.css$/u), 16_200),
+    size("Demo CSS", assets("client", /\.css$/u), 16_600),
     size("Worker JavaScript", assets("genui_kit_demo", /\.m?js$/u), 390_000),
   ];
 }

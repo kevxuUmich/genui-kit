@@ -4,6 +4,7 @@ import { fixture as calculator } from "../../cards/calculator/fixture";
 import { calculation } from "../../cards/calculator/logic";
 import { fixture as venmo } from "../../cards/venmo/fixture";
 import { fixture as robinhood } from "../../cards/robinhood/fixture";
+import { fixture as amazon } from "../../cards/amazon/fixture";
 import { accountFor } from "../bindings";
 import { fixture as issue } from "../../cards/issue/fixture";
 import { fixture as mail } from "../../cards/mail/fixture";
@@ -17,6 +18,7 @@ const cards: Record<string, { action: string; fixture: Fixture }> = {
   calculator: { action: "calculate", fixture: calculator },
   venmo: { action: "send_money", fixture: venmo },
   robinhood: { action: "trade_stocks", fixture: robinhood },
+  amazon: { action: "buy_product", fixture: amazon },
   mail: { action: "send_email", fixture: mail },
   message: { action: "post_message", fixture: message },
   event: { action: "create_event", fixture: event },
@@ -32,6 +34,7 @@ const long: Record<string, JsonObject> = {
   calculator: calculation("123456789 × (87654 + 210)"),
   venmo: { recipient: name, amount: "12345.67", note: body },
   robinhood: { side: "Sell", symbol: "MSFT", unit: "shares", quantity: "123456.123456" },
+  amazon: { product: { ...amazon.fields.product, label: title }, quantity: "999" },
   mail: { to: [person], subject: title, body },
   issue: { assignee: person, title, description: body },
   event: { guests: [person], title },
@@ -62,6 +65,12 @@ export function fill(state: ComposerState, fields: JsonObject, ambiguous = false
   return next;
 }
 
+export function answer(state: ComposerState, context: JsonValue): ComposerState {
+  if (!state.card) throw new Error("Open the harness card before answering its context.");
+  const asked = reduce(state, { type: "contextAsked", query: null }, config);
+  return reduce(asked, { type: "contextAnswered", query: null, answer: { account: accountFor(state.card.action), context } }, config);
+}
+
 export function scenario(params: URLSearchParams): ComposerState {
   const key = params.get("card") ?? "mail";
   const card = Object.hasOwn(cards, key) ? cards[key] : undefined;
@@ -72,13 +81,12 @@ export function scenario(params: URLSearchParams): ComposerState {
     { type: "typed", text: action },
     { type: "forced", action },
     { type: "opened", key: "harness" },
-    { type: "contextAsked", query: null },
-    { type: "contextAnswered", query: null, answer: { account: accountFor(action), context: fixture.context ?? null } },
   ];
-  const open = events.reduce((state, event) => reduce(state, event, config), initialComposer);
+  const open = answer(events.reduce((state, event) => reduce(state, event, config), initialComposer), fixture.context ?? null);
   const fields = { ...fixture.fields, ...(variant === "long" ? long[key] : {}) };
   if (variant === "incomplete") delete fields.body;
   if (variant === "ambiguous") delete fields.to;
+  if (variant === "unreadable") fields.product = "crew-socks";
   const state = fill(open, variant === "loading" ? {} : fields, variant === "ambiguous", variant === "loading");
   if (params.get("mode") !== "record" && variant !== "error" && variant !== "uncertain") return state;
   const running = reduce(state, { type: "confirmed" }, config);

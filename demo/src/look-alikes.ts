@@ -7,6 +7,8 @@ import { Payment } from "./screens/Payment";
 import { describe as describePayment } from "../cards/venmo/logic";
 import { Card as Robinhood } from "../cards/robinhood/Card";
 import { describe as describeTrade } from "../cards/robinhood/logic";
+import { Card as Amazon } from "../cards/amazon/Card";
+import { describe as describePurchase } from "../cards/amazon/logic";
 import { Card as Event } from "../cards/event/Card";
 import { describe as describeEvent } from "../cards/event/logic";
 import { Card as Issue } from "../cards/issue/Card";
@@ -29,6 +31,7 @@ export const lookAlikes: Record<string, LookAlike> = {
   calculator_evaluate: lookAlike(Calculator, describeCalculator),
   venmo_pay: lookAlike(Payment, describePayment),
   robinhood_order: lookAlike(Robinhood, describeTrade),
+  amazon_order: lookAlike(Amazon, describePurchase),
   mail_send: lookAlike(Mail, describeMail),
   chat_post_message: lookAlike(Message, describeMessage),
   calendar_create_event: lookAlike(Event, describeEvent),

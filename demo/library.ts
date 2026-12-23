@@ -76,6 +76,7 @@ const cardInfo = {
   calculator: ["Calculator", ".calc", "Edit an arithmetic expression and check the result."],
   venmo: ["Venmo", ".venmo", "Review the recipient, amount and note for a simulated payment."],
   robinhood: ["Robinhood", ".rh", "Check the stock, quantity and order direction before confirming a simulated trade."],
+  amazon: ["Amazon", ".amz", "Approve the usual product at a glance, or compare up to three before confirming a simulated order."],
 } as const satisfies Record<typeof cards[number], readonly [string, string, string]>;
 
 const lookAlikes = cards.map((id) => {
