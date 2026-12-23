@@ -13,4 +13,6 @@
   <g id="more"><path d="M10 3v.4m0 6.4v.4m0 6.4v.4" stroke-width="2.5" /></g>
   <g id="copy"><rect x="7" y="7" width="10" height="11" rx="2" /><path d="M12 6V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></g>
   <g id="info"><circle cx="10" cy="10" r="8" /><path d="M10 9v5M10 6v.1" /></g>
+  <g id="microphone"><rect x="7" y="2" width="6" height="10" rx="3" /><path d="M4 9a6 6 0 0 0 12 0m-6 6v3" /></g>
+  <g id="stop"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor" /></g>
 </svg>

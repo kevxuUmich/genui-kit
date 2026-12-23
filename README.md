@@ -7,14 +7,15 @@ Type `email dana the q3 deck` and the demo drafts an email above the composer.
 It finds **Q3 deck.pdf** and asks which Dana you mean.
 Pick a recipient, edit the message, then review it before sending or pass the draft to the agent.
 
-[Try the demo](#try-the-demo) · [Add it to a React app](#add-it-to-a-react-app) · [Preview tool calls](#preview-tool-calls) · [Evaluate your actions](#evaluate-your-actions)
+[Try the live demo](https://genui-kit-demo.kevinxu1212.workers.dev) · [Run locally](#run-locally) · [Add it to a React app](#add-it-to-a-react-app) · [Preview tool calls](#preview-tool-calls) · [Evaluate your actions](#evaluate-your-actions)
 
 [![Email card with editable recipients, subject, message and Q3 deck attachment](demo/visual/baselines/desktop/mail-card-compose.png)](demo/visual/baselines/desktop/chat-committed.png)
 
-## Try the demo
+## Run locally
 
 Use Node.js 22.22 or newer for this checkout.
-The demo uses sample data and simulates actions, so you can try it without API keys.
+The [hosted demo](https://genui-kit-demo.kevinxu1212.workers.dev) runs entirely in your browser with sample data and simulated actions.
+You can also run it locally without API keys.
 
 ```sh
 git clone https://github.com/kevxuUmich/genui-kit.git
@@ -33,6 +34,9 @@ Open [localhost:5181](http://localhost:5181), click the composer and try one of 
 
 The score beside a suggestion shows how confident the match is.
 Once the card appears, open the info icon next to its title to see the two highest scores, their source and any available timing details.
+
+To build the browser-only version, run `npm run demo:static`.
+The `npm run deploy:static` command builds and publishes just the static files to Cloudflare.
 
 The [design system](docs/design-system.md) shows the demo’s light and dark themes, composer states and cards.
 The React hooks are unstyled, so your app controls the markup and CSS.

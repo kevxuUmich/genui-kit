@@ -225,7 +225,7 @@ code {
 
 .dock {
   flex: none;
-  padding: 4px 32px 18px;
+  padding: 4px 32px 16px;
   max-height: 60%;
 }
 

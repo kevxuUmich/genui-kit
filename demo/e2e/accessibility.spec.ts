@@ -104,14 +104,17 @@ test.describe("WCAG A and AA", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/");
+    const view = page.locator(".view:visible");
     const chat = page.getByRole("region", { name: "A chat assistant" });
     const box = chat.getByRole("textbox", { name: "Message the assistant" });
     await expect(page.getByRole("article", { name: "Reply to Priya Shah" })).toBeVisible();
+    await expect(view).toHaveCSS("opacity", "1");
     await accessible(page);
     await page.getByRole("link", { name: "Chat Assistant" }).click();
     await box.fill("email dana the q3 deck");
     await expect(chat.getByRole("button", { name: "Review" })).toBeVisible();
     await expect(chat.getByRole("button", { name: /^Preview Q3 deck\.pdf/u })).toBeVisible();
+    await expect(view).toHaveCSS("opacity", "1");
     await accessible(page);
     await box.press("Enter");
     const panel = chat.getByRole("complementary", { name: "Preview" });
