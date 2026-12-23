@@ -96,6 +96,18 @@ export default defineConfig(
   },
   { files: TESTS, rules: { "@typescript-eslint/require-await": "off" } },
   {
+    files: ["test/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "CallExpression[callee.object.name='vi'][callee.property.name='mock'][arguments.0.value='@anthropic-ai/sdk']:not([arguments.1.body.type='ImportExpression'])",
+          message: 'Fake the Claude SDK with vi.mock("@anthropic-ai/sdk", () => import("./claude-sdk")). The mutation run shares modules between test files, so a second fake breaks the first.',
+        },
+      ],
+    },
+  },
+  {
     files: ["src/**"],
     ignores: TESTS,
     rules: {
