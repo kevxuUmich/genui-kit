@@ -23,10 +23,10 @@ export function useComposerSession(config: GenuiConfig, { org, user }: Owner) {
   const active = () => live.current?.owner === owner;
   return {
     state, messageId, active,
-    dispatch: (event: ComposerEvent) => {
+    dispatch: (event: ComposerEvent, seen: readonly (keyof ComposerState)[] = []) => {
       const session = live.current;
       if (session?.owner !== owner) return false;
-      if ((event.type === "confirmed" || event.type === "sent") && session.state !== state) return false;
+      if (seen.some((part) => session.state[part] !== state[part])) return false;
       const next = reduce(session.state, event, latest.current.config);
       if (next === session.state) return false;
       session.state = next;
