@@ -1,4 +1,4 @@
-import type { LookAlikeProps } from "genui-kit/react";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import { useId, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactElement } from "react";
 import {
   addDays,

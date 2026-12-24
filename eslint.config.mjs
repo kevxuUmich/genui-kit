@@ -55,8 +55,8 @@ const effects = (where) => ({
 });
 
 const CARD = {
-  regex: "^(?!(react|react-dom|react-dom/client|genui-kit|genui-kit/react|vitest)$)(?!\\./(?:(?!\\.\\./).)*$).*",
-  message: "A card imports only react, genui-kit and its own files, so it copies into an app whole.",
+  regex: "^(?!(react|react-dom|react-dom/client|@kevinxu-cmd/genui-kit|@kevinxu-cmd/genui-kit/react|vitest)$)(?!\\./(?:(?!\\.\\./).)*$).*",
+  message: "A card imports only react, @kevinxu-cmd/genui-kit and its own files, so it copies into an app whole.",
 };
 
 const restrictImports = (name, paths = []) => ["error", { paths, patterns: LAYERS[name] }];

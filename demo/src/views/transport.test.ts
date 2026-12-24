@@ -1,5 +1,5 @@
-import type { ViewLine } from "genui-kit";
-import { TransportError, type ViewTransport } from "genui-kit/react";
+import type { ViewLine } from "@kevinxu-cmd/genui-kit";
+import { TransportError, type ViewTransport } from "@kevinxu-cmd/genui-kit/react";
 import { expect, test, vi } from "vitest";
 import { recordedViews } from "../recordings/views";
 import { localTransport } from "../local-route";

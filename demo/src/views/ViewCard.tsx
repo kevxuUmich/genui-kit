@@ -1,5 +1,5 @@
-import { arrange, type Part } from "genui-kit";
-import type { Generated } from "genui-kit/react";
+import { arrange, type Part } from "@kevinxu-cmd/genui-kit";
+import type { Generated } from "@kevinxu-cmd/genui-kit/react";
 import { useId, type ReactElement } from "react";
 import { Drawing } from "./parts";
 import "../screens/card-frame.css";

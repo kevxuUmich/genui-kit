@@ -1,5 +1,5 @@
-import { normalise } from "genui-kit";
-import type { ClassifyAnswer, Classifier, Writer, WriterInput } from "genui-kit/server";
+import { normalise } from "@kevinxu-cmd/genui-kit";
+import type { ClassifyAnswer, Classifier, Writer, WriterInput } from "@kevinxu-cmd/genui-kit/server";
 import { namedGuests } from "../parse/event";
 import seeded from "./recordings.json" with { type: "json" };
 

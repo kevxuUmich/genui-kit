@@ -1,5 +1,5 @@
-import { createOfflineMatcher, rawState, thresholdsFor, type UiState } from "genui-kit";
-import { validateConfig } from "genui-kit/server";
+import { createOfflineMatcher, rawState, thresholdsFor, type UiState } from "@kevinxu-cmd/genui-kit";
+import { validateConfig } from "@kevinxu-cmd/genui-kit/server";
 import { expect, test } from "vitest";
 import heldOut from "../genui.eval.json" with { type: "json" };
 import { eventQuery } from "../cards/event/logic";

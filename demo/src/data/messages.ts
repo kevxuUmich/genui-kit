@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import type { MessageContext } from "../../cards/message/logic";
 
 type Seed = { author: string; text: string; minutesAgo: number };

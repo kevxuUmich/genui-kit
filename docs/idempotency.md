@@ -25,7 +25,7 @@ For those IDs it ignores older entries because two people could have shared a ke
 | What the binding knows | What to do |
 |---|---|
 | The destination accepted the request | Return a stable JSON receipt such as `{ id }`. |
-| No effect started | Throw `RunNotStartedError` from `genui-kit/server` to permit another attempt. |
+| No effect started | Throw `RunNotStartedError` from `@kevinxu-cmd/genui-kit/server` to permit another attempt. |
 | The destination might have accepted it | Throw an ordinary error. The kit reports `may_have_run` and keeps the outcome. |
 
 A thrown HTTP 408 or 5xx response from the run binding is also uncertain.
@@ -125,7 +125,7 @@ On a [409 response](https://developers.google.com/workspace/calendar/api/guides/
 Google warns that creation-time collision detection is not guaranteed, so use stronger coordination for higher-risk workflows.
 
 ```js
-import { canonicalJson } from "genui-kit";
+import { canonicalJson } from "@kevinxu-cmd/genui-kit";
 
 async function createEvent(calendarId, event, ctx, token) {
   const id = await destinationKey("app/prod/create_event", ctx);
@@ -218,7 +218,7 @@ If a worker dies between them, reconcile with the provider before deciding wheth
 
 ## Test a binding
 
-Use `genui-kit/server/testing` only with an isolated test destination.
+Use `@kevinxu-cmd/genui-kit/server/testing` only with an isolated test destination.
 The probe really invokes your binding and an unsafe binding can produce multiple effects.
 The probe constructs each handler from your config and bindings so the handlers cannot share an SDK cache.
 It submits the same request twice concurrently and replays it through a third fresh handler.
@@ -230,7 +230,7 @@ A counter on the binding itself measures attempts instead of effects.
 This example uses the table and `createIssue` above with a test database and a fixed test identity.
 
 ```js
-import { assertIdempotentRun } from "genui-kit/server/testing";
+import { assertIdempotentRun } from "@kevinxu-cmd/genui-kit/server/testing";
 
 async function checkIssueBinding(db) {
   const key = crypto.randomUUID();

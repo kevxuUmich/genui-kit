@@ -1,4 +1,4 @@
-import type { Draft, ParseContext } from "genui-kit";
+import type { Draft, ParseContext } from "@kevinxu-cmd/genui-kit";
 import { readPurchase } from "../../cards/amazon/logic";
 import { packSize, usualProduct } from "../data/products";
 

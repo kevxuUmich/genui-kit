@@ -1,6 +1,6 @@
-import { createOfflineMatcher, defineConfig, type FieldsOf, type RouteRequest } from "genui-kit";
-import { createHandler, type Bindings } from "genui-kit/server";
-import { assertIdempotentRun } from "genui-kit/server/testing";
+import { createOfflineMatcher, defineConfig, type FieldsOf, type RouteRequest } from "@kevinxu-cmd/genui-kit";
+import { createHandler, type Bindings } from "@kevinxu-cmd/genui-kit/server";
+import { assertIdempotentRun } from "@kevinxu-cmd/genui-kit/server/testing";
 
 export const config = defineConfig({
   question: "What should happen?",

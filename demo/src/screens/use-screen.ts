@@ -1,5 +1,5 @@
-import type { CorrectionStore } from "genui-kit";
-import { useComposer, type Attached, type Composer } from "genui-kit/react";
+import type { CorrectionStore } from "@kevinxu-cmd/genui-kit";
+import { useComposer, type Attached, type Composer } from "@kevinxu-cmd/genui-kit/react";
 import { useImperativeHandle, useState, useSyncExternalStore, type RefObject } from "react";
 import config from "../genui.config";
 import type { SceneId, SceneStep } from "../scenes/script";

@@ -48,14 +48,10 @@ The React hooks are unstyled, so your app controls the markup and CSS.
 ## Add it to a React app
 
 The package requires Node.js 22 or newer and the hooks use React 19.
-It is not on npm yet, so after `npm ci`, build and pack the library from the repository root.
 
 ```sh
-npm run build
-npm pack
+npm install @kevinxu-cmd/genui-kit
 ```
-
-In your app, install the archive that `npm pack` printed, for example `npm install ../genui-kit/genui-kit-0.1.0.tgz`.
 
 For a minimal Next.js example without model credentials, copy the [config](site/examples/genui.config.ts), [route handler](site/examples/route-next.ts) and [composer](site/examples/composer.tsx) into your project root.
 In `app/api/genui/route.ts`, add `export { POST } from "../../../route-next";`.
@@ -70,7 +66,7 @@ For the email example, put the action in `genui.config.ts`.
 The browser and server share this file, so keep credentials and application services on the server.
 
 ```ts
-import { defineConfig } from "genui-kit";
+import { defineConfig } from "@kevinxu-cmd/genui-kit";
 
 export default defineConfig({
   question: "What is the person asking the assistant to do?",
@@ -110,9 +106,9 @@ npm install @typesafe-ai/sdk@~0.7.0 @anthropic-ai/sdk@^1
 ```
 
 ```ts
-import { createHandler } from "genui-kit/server";
-import { claudeGenerator, claudeWriter } from "genui-kit/server/claude";
-import { typesafeClassifier } from "genui-kit/server/typesafe";
+import { createHandler } from "@kevinxu-cmd/genui-kit/server";
+import { claudeGenerator, claudeWriter } from "@kevinxu-cmd/genui-kit/server/claude";
+import { typesafeClassifier } from "@kevinxu-cmd/genui-kit/server/typesafe";
 import config from "./genui.config";
 
 export const genui = createHandler(config, {
@@ -136,7 +132,7 @@ In Next.js, add `export { genui as POST } from "../../../genui.server";` to `app
 In React Router, pass the action’s `request` to `genui(request)` and return the response.
 
 Omit `classify`, `write` and `generate` and their imports to use the offline matcher, parsers and [local drafts](docs/proactive-ui.md) without either SDK.
-You can also supply your own bindings or use `geminiClassifier()` from `genui-kit/server/gemini`, which calls Gemini Decisions over `fetch`.
+You can also supply your own bindings or use `geminiClassifier()` from `@kevinxu-cmd/genui-kit/server/gemini`, which calls Gemini Decisions over `fetch`.
 See [credentials](#credentials) for provider settings.
 
 ### Wire up the composer
@@ -147,7 +143,7 @@ Your component renders the fields, handles ambiguous matches and decides how to 
 ```tsx
 "use client";
 
-import { fetchTransport, useComposer, type Attached } from "genui-kit/react";
+import { fetchTransport, useComposer, type Attached } from "@kevinxu-cmd/genui-kit/react";
 import config from "../genui.config";
 import { EmailCard } from "./email-card";
 
@@ -205,7 +201,7 @@ Some requests have no action, such as “compare the planets by size”.
 The model picks the parts and their content as JSON, and your components draw them.
 
 ```tsx
-import { useComposer, useGenerated } from "genui-kit/react";
+import { useComposer, useGenerated } from "@kevinxu-cmd/genui-kit/react";
 
 const { views, generate, retry } = useGenerated({ transport });
 const composer = useComposer({
@@ -236,7 +232,7 @@ When an agent proposes `mail_send`, `usePreview` matches the tool to `send_email
 Render the same card in approval mode and use `FieldPreview` for unrecognized tools.
 
 ```tsx
-import { FieldPreview, usePreview, type JsonObject } from "genui-kit/react";
+import { FieldPreview, usePreview, type JsonObject } from "@kevinxu-cmd/genui-kit/react";
 
 type Call = { toolName: string; args: JsonObject };
 
@@ -279,7 +275,7 @@ For multiple servers, implement `rateLimit(op, ctx)` with shared storage and ret
 
 Check `card.errorCode` to distinguish a refusal (`did_not_run`) from an uncertain outcome (`may_have_run`).
 Retries reuse `ctx.key`.
-If no effect started, throw `RunNotStartedError` from `genui-kit/server` to allow a retry.
+If no effect started, throw `RunNotStartedError` from `@kevinxu-cmd/genui-kit/server` to allow a retry.
 For an uncertain outcome, the composer locks the fields and sends `checkOnly: true` on the next confirmation.
 Preserve this flag and the response’s `mayHaveRun` value in custom transports.
 The handler returns a stored receipt or calls the read-only `reconcile` binding.

@@ -1,4 +1,4 @@
-import type { LookAlikeProps } from "genui-kit/react";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import { useState, type ReactElement } from "react";
 import { estimate, quantityOf, stocks, type TradeFields } from "./logic";
 import "./card.css";

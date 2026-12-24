@@ -1,4 +1,4 @@
-import type { Attached, Generated, GeneratedViews } from "genui-kit/react";
+import type { Attached, Generated, GeneratedViews } from "@kevinxu-cmd/genui-kit/react";
 import { useImperativeHandle, useRef, useState, type ReactElement, type RefObject } from "react";
 import type { DemoTransport } from "../transport";
 import { latestOf } from "../views/latest";

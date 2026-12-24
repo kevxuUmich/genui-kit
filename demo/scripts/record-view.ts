@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
-import { arrange, checkView } from "genui-kit";
-import { claudeGenerator } from "genui-kit/server/claude";
+import { arrange, checkView } from "@kevinxu-cmd/genui-kit";
+import { claudeGenerator } from "@kevinxu-cmd/genui-kit/server/claude";
 import { dayOf } from "../src/pace/take";
 import type { RecordedView } from "../src/recordings/views";
 import { VIEW_EXAMPLE } from "../src/screens/phrases";

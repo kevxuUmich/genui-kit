@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type Holiday = { date: string; name: string };
 export type Out = { label: string; from: string; to: string };

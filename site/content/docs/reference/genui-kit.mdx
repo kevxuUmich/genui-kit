@@ -1,5 +1,5 @@
 ---
-title: genui-kit
+title: "@kevinxu-cmd/genui-kit"
 description: Pure functions and data shared by the browser and server.
 ---
 
@@ -8,334 +8,334 @@ description: Pure functions and data shared by the browser and server.
 
 ### `defineConfig`
 Keep field names and action ids available to TypeScript when declaring a config.
-<Generated name="api" entry="genui-kit" export="defineConfig" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="defineConfig" />
 ### `GenuiConfig`
 Share the question, fallback, actions and thresholds between the server and composer.
-<Generated name="api" entry="genui-kit" export="GenuiConfig" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GenuiConfig" />
 ### `ActionSpec`
 Describe one action and the functions that parse its draft or request context.
-<Generated name="api" entry="genui-kit" export="ActionSpec" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ActionSpec" />
 ### `FieldSpec`
 Declare how to fill a field and whether the person must supply it.
-<Generated name="api" entry="genui-kit" export="FieldSpec" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FieldSpec" />
 ### `FieldKind`
 Choose between parsing, an entity lookup and drafted text.
-<Generated name="api" entry="genui-kit" export="FieldKind" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FieldKind" />
 ### `FieldsOf`
 Infer a card's field values from its action.
-<Generated name="api" entry="genui-kit" export="FieldsOf" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FieldsOf" />
 ### `Candidate`
 Keep a lookup result's displayed label alongside its id and value.
-<Generated name="api" entry="genui-kit" export="Candidate" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Candidate" />
 ### `ParseContext`
 Interpret dates relative to the request time, time zone and locale.
-<Generated name="api" entry="genui-kit" export="ParseContext" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ParseContext" />
 ### `Draft`
 Provide editable field suggestions and, optionally, a set of named alternatives for the writer to choose from.
 For a meeting, each alternative can supply a start and end time for one available slot.
-<Generated name="api" entry="genui-kit" export="Draft" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Draft" />
 ### `draftFor`
 Run the action's draft function with the current text and parse context.
 The returned fields include only valid values for declared, non-entity fields.
 If the action has no draft function, the result is `undefined`.
-<Generated name="api" entry="genui-kit" export="draftFor" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="draftFor" />
 ### `hasValue`
 Check whether a field has a value before asking for it.
-<Generated name="api" entry="genui-kit" export="hasValue" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="hasValue" />
 ### `validField`
 Check a submitted value against its field definition.
-<Generated name="api" entry="genui-kit" export="validField" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="validField" />
 ### `rankCandidates`
 Order lookup results for a query.
-<Generated name="api" entry="genui-kit" export="rankCandidates" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="rankCandidates" />
 
 ## Decisions
 
 ### `Decision`
 Read the winning action and scores alongside their origin.
-<Generated name="api" entry="genui-kit" export="Decision" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Decision" />
 ### `Source`
 Distinguish a saved correction, a pin, a model answer and an offline match.
-<Generated name="api" entry="genui-kit" export="Source" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Source" />
 ### `createOfflineMatcher`
 Build a matcher from configured example phrases.
-<Generated name="api" entry="genui-kit" export="createOfflineMatcher" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="createOfflineMatcher" />
 ### `matchPin`
 Look for a configured phrase at the beginning of the draft.
-<Generated name="api" entry="genui-kit" export="matchPin" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="matchPin" />
 ### `Thresholds`
 Tune how much evidence the composer needs to change state.
-<Generated name="api" entry="genui-kit" export="Thresholds" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Thresholds" />
 ### `DEFAULT_THRESHOLDS`
 Start with the package defaults before calibrating a model.
-<Generated name="api" entry="genui-kit" export="DEFAULT_THRESHOLDS" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DEFAULT_THRESHOLDS" />
 ### `thresholdsFor`
 Resolve the model or offline settings and any action override.
-<Generated name="api" entry="genui-kit" export="thresholdsFor" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="thresholdsFor" />
 ### `UiState`
 Choose what to show while someone types.
-<Generated name="api" entry="genui-kit" export="UiState" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="UiState" />
 ### `DecideMemory`
 Remember the displayed choice and a possible challenger between replies.
-<Generated name="api" entry="genui-kit" export="DecideMemory" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DecideMemory" />
 ### `initialMemory`
 Begin a message with no selected action.
-<Generated name="api" entry="genui-kit" export="initialMemory" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="initialMemory" />
 ### `rawState`
 Inspect a single decision before applying the previous state.
-<Generated name="api" entry="genui-kit" export="rawState" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="rawState" />
 ### `decide`
 Combine the latest answer with the remembered choice.
-<Generated name="api" entry="genui-kit" export="decide" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="decide" />
 ### `force`
 Keep a person's explicit selection through small edits.
-<Generated name="api" entry="genui-kit" export="force" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="force" />
 ### `promote`
 Accept a ghost suggestion.
-<Generated name="api" entry="genui-kit" export="promote" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="promote" />
 ### `activeAction`
 Read the action for a ghost or committed state.
-<Generated name="api" entry="genui-kit" export="activeAction" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="activeAction" />
 ### `fillTarget`
 Check which action has enough evidence for a fill.
-<Generated name="api" entry="genui-kit" export="fillTarget" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="fillTarget" />
 ### `pinChallenge`
 Offer a choice when a strong model answer disagrees with a pin.
-<Generated name="api" entry="genui-kit" export="pinChallenge" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="pinChallenge" />
 ### `changedSubstantially`
 Decide when a draft has changed enough to release a forced choice.
-<Generated name="api" entry="genui-kit" export="changedSubstantially" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="changedSubstantially" />
 ### `levenshtein`
 Measure the edit distance between two strings.
-<Generated name="api" entry="genui-kit" export="levenshtein" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="levenshtein" />
 
 ## Composer
 
 ### `ComposerState`
 Keep the draft, decisions and cards together.
-<Generated name="api" entry="genui-kit" export="ComposerState" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ComposerState" />
 ### `initialComposer`
 Start a clean composer session.
-<Generated name="api" entry="genui-kit" export="initialComposer" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="initialComposer" />
 ### `ComposerEvent`
 Describe a change from the person or a reply from the route.
-<Generated name="api" entry="genui-kit" export="ComposerEvent" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ComposerEvent" />
 ### `reduce`
 Apply an event to compute the next composer state.
-<Generated name="api" entry="genui-kit" export="reduce" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="reduce" />
 ### `Card`
 Track field edits, picks, context and execution for one action.
-<Generated name="api" entry="genui-kit" export="Card" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Card" />
 ### `Stage`
 Distinguish a suggestion from review, execution and the result.
-<Generated name="api" entry="genui-kit" export="Stage" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Stage" />
 ### `Fill`
 Track which draft produced the current fields and step timings.
-<Generated name="api" entry="genui-kit" export="Fill" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Fill" />
 ### `Choice`
 Present possible matches for an unresolved lookup.
-<Generated name="api" entry="genui-kit" export="Choice" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Choice" />
 ### `missingFields`
 Find fields that still need attention.
-<Generated name="api" entry="genui-kit" export="missingFields" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="missingFields" />
 ### `canConfirm`
 Check the stage, outstanding choices and field values before enabling confirmation.
-<Generated name="api" entry="genui-kit" export="canConfirm" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="canConfirm" />
 ### `fillWanted`
 Determine whether to request fields for the current draft and when.
-<Generated name="api" entry="genui-kit" export="fillWanted" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="fillWanted" />
 ### `contextQueryOf`
 Ask an action for its context query and fall back to null if it fails.
-<Generated name="api" entry="genui-kit" export="contextQueryOf" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="contextQueryOf" />
 ### `attachment`
 Prepare the visible card to travel with a message.
-<Generated name="api" entry="genui-kit" export="attachment" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="attachment" />
 ### `messageEndsOnClear`
 Check whether clearing the text ends the current message.
-<Generated name="api" entry="genui-kit" export="messageEndsOnClear" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="messageEndsOnClear" />
 ### `KeyInfo`
 Describe the key and modifiers for the keyboard handler.
-<Generated name="api" entry="genui-kit" export="KeyInfo" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KeyInfo" />
 ### `KeyIntent`
 Identify the operation associated with a key.
-<Generated name="api" entry="genui-kit" export="KeyIntent" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KeyIntent" />
 ### `keyIntent`
 Interpret a key against the current composer state.
-<Generated name="api" entry="genui-kit" export="keyIntent" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="keyIntent" />
 ### `RunErrorCode`
 Distinguish a known failure from a possibly completed run.
-<Generated name="api" entry="genui-kit" export="RunErrorCode" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RunErrorCode" />
 
 ## Corrections
 
 ### `Correction`
 Remember which action someone picked for a phrase.
-<Generated name="api" entry="genui-kit" export="Correction" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Correction" />
 ### `CorrectionStore`
 Supply persistence and change notifications for corrections.
-<Generated name="api" entry="genui-kit" export="CorrectionStore" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="CorrectionStore" />
 ### `correctable`
 Check whether a phrase is long enough to save.
-<Generated name="api" entry="genui-kit" export="correctable" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="correctable" />
 ### `keepCorrection`
 Replace an earlier choice for the same normalized phrase.
-<Generated name="api" entry="genui-kit" export="keepCorrection" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="keepCorrection" />
 ### `resolveLocal`
 Try the person's saved choice before checking pins.
-<Generated name="api" entry="genui-kit" export="resolveLocal" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="resolveLocal" />
 
 ## Tool previews
 
 ### `PreviewRow`
 Render a tool argument with its label and any previous value.
-<Generated name="api" entry="genui-kit" export="PreviewRow" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="PreviewRow" />
 ### `fieldsFromSchema`
 Order arguments by schema and include extra arguments at the end.
-<Generated name="api" entry="genui-kit" export="fieldsFromSchema" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="fieldsFromSchema" />
 ### `Change`
 Describe a single edited argument.
-<Generated name="api" entry="genui-kit" export="Change" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Change" />
 ### `changesBetween`
 Compare arguments before and after review.
-<Generated name="api" entry="genui-kit" export="changesBetween" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="changesBetween" />
 
 ## Generated views
 
 ### `View`
 Hold a title, the parts under it and a lead with the main point.
-<Generated name="api" entry="genui-kit" export="View" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="View" />
 ### `Part`
 Narrow a part by its kind to pick the component that draws it.
-<Generated name="api" entry="genui-kit" export="Part" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Part" />
 ### `PartKind`
 Map every kind to a component so that a missing one fails the type check.
-<Generated name="api" entry="genui-kit" export="PartKind" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="PartKind" />
 ### `TextPart`
 Show a short passage that no other part can say.
-<Generated name="api" entry="genui-kit" export="TextPart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="TextPart" />
 ### `StatsPart`
 Show headline figures, each with a detail.
-<Generated name="api" entry="genui-kit" export="StatsPart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="StatsPart" />
 ### `BarsPart`
 Compare amounts, each with a low and a high that match when there is one figure, and highlight one row.
-<Generated name="api" entry="genui-kit" export="BarsPart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="BarsPart" />
 ### `SharesPart`
 Split one whole into percents, largest first.
-<Generated name="api" entry="genui-kit" export="SharesPart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="SharesPart" />
 ### `LinePart`
 Plot one or more series over the same labels.
-<Generated name="api" entry="genui-kit" export="LinePart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="LinePart" />
 ### `TablePart`
 List several attributes in rows that match the columns.
-<Generated name="api" entry="genui-kit" export="TablePart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="TablePart" />
 ### `ComparePart`
 Set two or three things against each other, one column each and one fact per row.
-<Generated name="api" entry="genui-kit" export="ComparePart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ComparePart" />
 ### `TimelinePart`
 List dated events in order.
-<Generated name="api" entry="genui-kit" export="TimelinePart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="TimelinePart" />
 ### `StepsPart`
 List what to do in order.
-<Generated name="api" entry="genui-kit" export="StepsPart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="StepsPart" />
 ### `VIEW_LIMITS`
 Read the most rows, columns, points and characters a part may hold.
-<Generated name="api" entry="genui-kit" export="VIEW_LIMITS" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="VIEW_LIMITS" />
 ### `arrange`
 Return the parts as lines of one or two, without repeats.
-<Generated name="api" entry="genui-kit" export="arrange" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="arrange" />
 ### `checkPart`
 Return a clean copy of a valid part or null.
-<Generated name="api" entry="genui-kit" export="checkPart" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="checkPart" />
 ### `checkTitle`
 Return a trimmed title or null when it is blank.
-<Generated name="api" entry="genui-kit" export="checkTitle" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="checkTitle" />
 ### `checkLead`
 Return a trimmed lead or null when it is blank or too long.
-<Generated name="api" entry="genui-kit" export="checkLead" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="checkLead" />
 ### `checkView`
 Return a clean copy of a whole view or null if any part is invalid.
-<Generated name="api" entry="genui-kit" export="checkView" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="checkView" />
 
 ## Route messages
 
 ### `Op`
 Identify the operation on the shared endpoint.
-<Generated name="api" entry="genui-kit" export="Op" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Op" />
 ### `RouteRequest`
 Narrow a request by its operation.
-<Generated name="api" entry="genui-kit" export="RouteRequest" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RouteRequest" />
 ### `RouteError`
 Interpret a rejected request.
-<Generated name="api" entry="genui-kit" export="RouteError" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RouteError" />
 ### `DecideRequest`
 Ask for the action that matches a draft.
-<Generated name="api" entry="genui-kit" export="DecideRequest" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DecideRequest" />
 ### `FillRequest`
 Request fields for an action and draft.
-<Generated name="api" entry="genui-kit" export="FillRequest" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FillRequest" />
 ### `FillLine`
 Read one update from the fill stream.
-<Generated name="api" entry="genui-kit" export="FillLine" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FillLine" />
 ### `StepName`
 Identify the timed work behind a fill.
-<Generated name="api" entry="genui-kit" export="StepName" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="StepName" />
 ### `GenerateRequest`
 Ask for a view and pass the last one when the message may change it.
-<Generated name="api" entry="genui-kit" export="GenerateRequest" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GenerateRequest" />
 ### `ViewLine`
 Read one update from the view stream.
-<Generated name="api" entry="genui-kit" export="ViewLine" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ViewLine" />
 ### `ContextRequest`
 Ask for supporting data for the current fields.
-<Generated name="api" entry="genui-kit" export="ContextRequest" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ContextRequest" />
 ### `ContextAnswer`
 Read the supporting data and selected account.
-<Generated name="api" entry="genui-kit" export="ContextAnswer" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ContextAnswer" />
 ### `Account`
 Identify the account shown for an action.
-<Generated name="api" entry="genui-kit" export="Account" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Account" />
 ### `RunRequest`
 Submit a reviewed action or check an earlier submission.
-<Generated name="api" entry="genui-kit" export="RunRequest" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RunRequest" />
 ### `RunAnswer`
 Read the receipt or inspect the failure before retrying.
-<Generated name="api" entry="genui-kit" export="RunAnswer" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RunAnswer" />
 ### `uncertainRun`
 Represent an execution whose result is unknown.
-<Generated name="api" entry="genui-kit" export="uncertainRun" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="uncertainRun" />
 ### `uncertainStatus`
 Identify HTTP responses that leave execution in doubt.
-<Generated name="api" entry="genui-kit" export="uncertainStatus" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="uncertainStatus" />
 ### `ObserveEvent`
 Report the decision associated with a sent or abandoned draft.
-<Generated name="api" entry="genui-kit" export="ObserveEvent" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ObserveEvent" />
 ### `ObserveRequest`
 Send an observation with the person's time zone.
-<Generated name="api" entry="genui-kit" export="ObserveRequest" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ObserveRequest" />
 
 ## Data helpers
 
 ### `JsonObject`
 Pass named fields across a JSON boundary.
-<Generated name="api" entry="genui-kit" export="JsonObject" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="JsonObject" />
 ### `JsonValue`
 Describe a value that can travel in a request or reply.
-<Generated name="api" entry="genui-kit" export="JsonValue" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="JsonValue" />
 ### `canonicalJson`
 Compare JSON values independently of object key order.
-<Generated name="api" entry="genui-kit" export="canonicalJson" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="canonicalJson" />
 ### `isJsonObject`
 Narrow a value to a JSON object.
-<Generated name="api" entry="genui-kit" export="isJsonObject" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="isJsonObject" />
 ### `normalise`
 Prepare text for matching.
-<Generated name="api" entry="genui-kit" export="normalise" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="normalise" />
 ### `words`
 Split a phrase into normalized words.
-<Generated name="api" entry="genui-kit" export="words" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="words" />
 ### `readNdjson`
 Read successive records from a newline-delimited response.
-<Generated name="api" entry="genui-kit" export="readNdjson" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="readNdjson" />
 ### `LRU`
 Bound a cache by evicting the least recently used entries.
-<Generated name="api" entry="genui-kit" export="LRU" />
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="LRU" />

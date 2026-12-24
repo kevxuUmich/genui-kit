@@ -1,4 +1,4 @@
-import type { LookAlikeProps } from "genui-kit/react";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import type { ReactElement } from "react";
 import { calculate, calculation, type CalculatorFields } from "./logic";
 import "./card.css";

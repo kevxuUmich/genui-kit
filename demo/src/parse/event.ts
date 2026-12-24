@@ -1,4 +1,4 @@
-import { normalise, type Draft, type ParseContext } from "genui-kit";
+import { normalise, type Draft, type ParseContext } from "@kevinxu-cmd/genui-kit";
 import { addDays, atMinutes, clashes, dayOf, firstName, rangeText, weekdayText, weekOf, type Span } from "../../cards/event/logic";
 import { calendarContext } from "../data/calendars";
 import { people } from "../data/people";

@@ -1,5 +1,5 @@
-import { isJsonObject, type JsonObject, type JsonValue } from "genui-kit";
-import { FieldPreview, type CardView, type Composer, type OpenPick } from "genui-kit/react";
+import { isJsonObject, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { FieldPreview, type CardView, type Composer, type OpenPick } from "@kevinxu-cmd/genui-kit/react";
 import { useId, useState, type ReactElement } from "react";
 import { initials } from "../../cards/mail/logic";
 import { lookAlikes } from "../look-alikes";

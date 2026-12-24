@@ -1,5 +1,5 @@
-import type { Classifier } from "genui-kit/server";
-import { typesafeClassifier } from "genui-kit/server/typesafe";
+import type { Classifier } from "@kevinxu-cmd/genui-kit/server";
+import { typesafeClassifier } from "@kevinxu-cmd/genui-kit/server/typesafe";
 
 export function verify() {
   const classifier: Classifier = typesafeClassifier({ apiKey: "" });

@@ -1,4 +1,4 @@
-import type { LookAlikeProps } from "genui-kit/react";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import { useId, useRef, type ReactElement } from "react";
 import { attachmentOf, recipients, textOf, windowTitle, without, type MailContext, type MailFields } from "./logic";
 import { FileChip, Line, People, Text, type FilePreview } from "./parts";

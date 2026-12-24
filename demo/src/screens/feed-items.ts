@@ -1,4 +1,4 @@
-import { isJsonObject, type Change, type JsonObject } from "genui-kit";
+import { isJsonObject, type Change, type JsonObject } from "@kevinxu-cmd/genui-kit";
 import { people } from "../data/people";
 
 export type Approval = { id: string; heading: string; tool: string; action: string; args: JsonObject; was: string | null; note: string | null };

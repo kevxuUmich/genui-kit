@@ -1,5 +1,5 @@
-import type { JsonObject, JsonValue } from "genui-kit";
-import type { LookAlikeProps } from "genui-kit/react";
+import type { JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import type { ComponentType } from "react";
 import { Card as Calculator } from "../cards/calculator/Card";
 import { describe as describeCalculator } from "../cards/calculator/logic";

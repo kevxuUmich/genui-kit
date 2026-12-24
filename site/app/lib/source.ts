@@ -3,7 +3,7 @@ import { z } from "zod";
 import { llms, loader } from "fumadocs-core/source";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { introductionMarkdown } from "./examples";
-import { PACKAGE } from "./site";
+import { NAME } from "./site";
 
 export const docs = defineDocs({
   dir: "content",
@@ -19,7 +19,7 @@ export const docs = defineDocs({
 export const source = loader({
   source: docs.toFumadocsSource(),
   baseUrl: "/",
-  pageTree: { transformers: [{ root: (root) => ({ ...root, name: PACKAGE }) }] },
+  pageTree: { transformers: [{ root: (root) => ({ ...root, name: NAME }) }] },
 });
 
 export const docsLlms = llms(source, {

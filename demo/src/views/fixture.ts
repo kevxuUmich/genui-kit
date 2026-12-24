@@ -1,5 +1,5 @@
-import type { Part, PartKind } from "genui-kit";
-import type { Generated } from "genui-kit/react";
+import type { Part, PartKind } from "@kevinxu-cmd/genui-kit";
+import type { Generated } from "@kevinxu-cmd/genui-kit/react";
 
 export const parts: { [K in PartKind]: Extract<Part, { kind: K }> } = {
   bars: {

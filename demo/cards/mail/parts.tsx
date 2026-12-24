@@ -1,4 +1,4 @@
-import type { Candidate } from "genui-kit";
+import type { Candidate } from "@kevinxu-cmd/genui-kit";
 import { useRef, useState, type KeyboardEvent, type ReactElement, type Ref } from "react";
 import { fileKind, initials, neighbour, toneOf } from "./logic";
 

@@ -1,4 +1,4 @@
-import { TransportError, type ViewTransport } from "genui-kit/react";
+import { TransportError, type ViewTransport } from "@kevinxu-cmd/genui-kit/react";
 
 const codeOf = (error: unknown) => (error instanceof TransportError ? error.code : null);
 const isClosed = (error: unknown): error is TransportError => codeOf(error) === "cap" || codeOf(error) === "unsupported";

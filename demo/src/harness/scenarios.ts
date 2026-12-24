@@ -1,4 +1,4 @@
-import { canConfirm, initialComposer, missingFields, reduce, uncertainRun, type ComposerEvent, type ComposerState, type FillLine, type JsonObject, type JsonValue } from "genui-kit";
+import { canConfirm, initialComposer, missingFields, reduce, uncertainRun, type ComposerEvent, type ComposerState, type FillLine, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import { fixture as event } from "../../cards/event/fixture";
 import { fixture as calculator } from "../../cards/calculator/fixture";
 import { calculation } from "../../cards/calculator/logic";

@@ -1,6 +1,15 @@
 {
-  "name": "genui-kit",
+  "name": "@kevinxu-cmd/genui-kit",
   "version": "0.1.0",
+  "description": "React toolkit that turns chat drafts into editable action cards as you type. Reuse the same cards to review and approve agent tool calls.",
+  "homepage": "https://genuikit.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kevxuUmich/genui-kit.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -18,7 +27,7 @@
     "site"
   ],
   "bin": {
-    "genui": "./dist/cli.js"
+    "genui": "dist/cli.js"
   },
   "exports": {
     ".": {
@@ -94,6 +103,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "prepublishOnly": "npm run build",
     "typecheck": "wrangler types --cwd demo --strict-vars=false --env-file /dev/null --check && tsc --noEmit && tsc -b demo && npm run typecheck -w site",
     "lint": "npm run typegen -w site && eslint .",
     "test": "vitest run",

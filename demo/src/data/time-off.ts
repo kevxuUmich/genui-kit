@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import type { Holiday, Out, TimeOffContext } from "../../cards/time-off/logic";
 import { floatingNow } from "../parse/times";
 import { people } from "./people";

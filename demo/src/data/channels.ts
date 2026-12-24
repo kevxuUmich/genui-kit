@@ -1,4 +1,4 @@
-import type { Candidate } from "genui-kit";
+import type { Candidate } from "@kevinxu-cmd/genui-kit";
 
 const channel = (name: string, about: string): Candidate => ({ id: name, label: `#${name}`, detail: about, value: name });
 

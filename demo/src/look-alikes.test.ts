@@ -1,4 +1,4 @@
-import type { GenuiConfig } from "genui-kit";
+import type { GenuiConfig } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
 import config from "./genui.config";
 import { lookAlikes } from "./look-alikes";

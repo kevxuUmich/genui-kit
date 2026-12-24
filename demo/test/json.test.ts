@@ -1,4 +1,4 @@
-import type { FieldsOf, JsonObject, JsonValue } from "genui-kit";
+import type { FieldsOf, JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
 import type { EventFields } from "../cards/event/logic";
 import type { MailFields } from "../cards/mail/logic";

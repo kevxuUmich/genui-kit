@@ -1,5 +1,5 @@
-import { uncertainRun, type JsonObject, type RunAnswer } from "genui-kit";
-import { runFailure, usePreview, type Transport } from "genui-kit/react";
+import { uncertainRun, type JsonObject, type RunAnswer } from "@kevinxu-cmd/genui-kit";
+import { runFailure, usePreview, type Transport } from "@kevinxu-cmd/genui-kit/react";
 import { useId, useRef, useState, type MouseEvent, type ReactElement, type TransitionEvent } from "react";
 import config from "../genui.config";
 import { lookAlikes } from "../look-alikes";

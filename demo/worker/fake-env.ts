@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import type { Ctx } from "genui-kit/server";
+import type { Ctx } from "@kevinxu-cmd/genui-kit/server";
 import type { Env } from "./index";
 
 export const KEYS = { TYPESAFE_API_KEY: "test-key", ANTHROPIC_API_KEY: "test-key" };

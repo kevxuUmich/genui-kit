@@ -1,6 +1,6 @@
 "use client";
 
-import { fetchTransport, useComposer } from "genui-kit/react";
+import { fetchTransport, useComposer } from "@kevinxu-cmd/genui-kit/react";
 import config from "./genui.config";
 
 const transport = fetchTransport("/api/genui");

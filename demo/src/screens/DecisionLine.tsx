@@ -1,4 +1,4 @@
-import type { DecisionLine as Line } from "genui-kit/react";
+import type { DecisionLine as Line } from "@kevinxu-cmd/genui-kit/react";
 import { useId, type ReactElement } from "react";
 import { recordings } from "../recordings/bindings";
 import { labelOf } from "./fields";

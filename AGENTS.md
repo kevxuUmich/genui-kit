@@ -9,9 +9,9 @@ The package is four layers, one per entry it exports, and lint holds the boundar
 
 | Folder | Ships as | Builds on |
 |---|---|---|
-| `src/core` | `genui-kit` | nothing: pure, runs anywhere |
-| `src/server` | `genui-kit/server` | core |
-| `src/react` | `genui-kit/react` | core |
+| `src/core` | `@kevinxu-cmd/genui-kit` | nothing: pure, runs anywhere |
+| `src/server` | `@kevinxu-cmd/genui-kit/server` | core |
+| `src/react` | `@kevinxu-cmd/genui-kit/react` | core |
 | `src/cli` | the `genui` bin | core, server |
 
 - Every model call goes through the `classify`, `write` and `generate` bindings; only `src/server/typesafe.ts` and `src/server/claude.ts` import a model SDK, and lint holds it.

@@ -27,7 +27,7 @@ The mail card, `demo/cards/mail/`, has no context, so it skips steps 2 and 3.
 ## 1. Copy the folder
 
 Copy the whole folder into the app, next to its other components, and keep its files together.
-It needs `react` and `genui-kit`, and its tests need `vitest`.
+It needs `react` and `@kevinxu-cmd/genui-kit`, and its tests need `vitest`.
 
 ## 2. Declare the card's context type beside the app's context binding
 
@@ -137,8 +137,8 @@ It returns an empty string for typing, which a screen reader already echoes.
 
 | Where | Exports |
 |---|---|
-| `genui-kit` | `Candidate`, `FieldsOf`, `JsonObject`, `JsonValue` |
-| `genui-kit/react` | `FieldPreview`, `LookAlikeProps`, `useComposer` |
+| `@kevinxu-cmd/genui-kit` | `Candidate`, `FieldsOf`, `JsonObject`, `JsonValue` |
+| `@kevinxu-cmd/genui-kit/react` | `FieldPreview`, `LookAlikeProps`, `useComposer` |
 | `demo/cards/<kind>/logic.ts` | `describe` |
 | `demo/cards/<kind>/Card.tsx` | `Card` |
 | `demo/cards/<kind>/fixture.ts` | `fixture` |

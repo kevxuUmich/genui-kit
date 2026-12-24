@@ -1,4 +1,4 @@
-import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type Column = { id: string; label: string };
 export type BoardIssue = { id: string; title: string; status: string; priority: string | null; assignee: string | null };

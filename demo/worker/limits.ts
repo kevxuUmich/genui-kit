@@ -1,5 +1,5 @@
-import type { Op, RouteError } from "genui-kit";
-import type { Ctx } from "genui-kit/server";
+import type { Op, RouteError } from "@kevinxu-cmd/genui-kit";
+import type { Ctx } from "@kevinxu-cmd/genui-kit/server";
 import type { Env } from "./index";
 
 type Limit = [RateLimit, "visitor" | "address"];

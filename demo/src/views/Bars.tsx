@@ -1,4 +1,4 @@
-import type { BarsPart } from "genui-kit";
+import type { BarsPart } from "@kevinxu-cmd/genui-kit";
 import type { CSSProperties, ReactElement } from "react";
 import { Chart, said } from "./Chart";
 

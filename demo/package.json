@@ -7,7 +7,7 @@
     "@anthropic-ai/sdk": "1.16.0",
     "@typesafe-ai/sdk": "0.7.0",
     "chrono-node": "2.10.3",
-    "genui-kit": "file:..",
+    "@kevinxu-cmd/genui-kit": "file:..",
     "react": "19.2.9",
     "react-dom": "19.2.9"
   },

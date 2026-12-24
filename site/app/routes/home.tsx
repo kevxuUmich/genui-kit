@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { examples } from "@/lib/examples";
 import { useMDXComponents } from "@/components/mdx";
 import { Reader } from "@/components/reader";
-import { DEMO_URL, NPM, PACKAGE, REPO } from "@/lib/site";
+import { DEMO_URL, NAME, NPM, PACKAGE, REPO } from "@/lib/site";
 import { docs, source } from "@/lib/source";
 import type { Route } from "./+types/home";
 
@@ -84,7 +84,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <Reader tree={pageTree} title={page.title} description={page.description} toc={toc}
       markdownUrl="/llms.mdx/index.md" githubUrl={`${REPO}/blob/main/site/content/index.mdx`}>
-      <title>{PACKAGE}</title>
+      <title>{NAME}</title>
       <meta name="description" content={page.description} />
       <Mdx components={useMDXComponents({ Install, Pathways, Examples: () => <Actions actions={actions} /> })} />
       <footer className="mt-14 flex flex-wrap gap-5 border-t py-6 text-sm">

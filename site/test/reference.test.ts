@@ -5,13 +5,13 @@ import { apiOf } from "../generate/api";
 import { readUsage } from "../generate/values";
 
 const PAGES: Record<string, string> = {
-  "genui-kit": "genui-kit",
-  "genui-kit/server": "server",
-  "genui-kit/server/testing": "server",
-  "genui-kit/server/typesafe": "server",
-  "genui-kit/server/gemini": "server",
-  "genui-kit/server/claude": "server",
-  "genui-kit/react": "react",
+  "@kevinxu-cmd/genui-kit": "genui-kit",
+  "@kevinxu-cmd/genui-kit/server": "server",
+  "@kevinxu-cmd/genui-kit/server/testing": "server",
+  "@kevinxu-cmd/genui-kit/server/typesafe": "server",
+  "@kevinxu-cmd/genui-kit/server/gemini": "server",
+  "@kevinxu-cmd/genui-kit/server/claude": "server",
+  "@kevinxu-cmd/genui-kit/react": "react",
 };
 const page = (name: string) => readFileSync(new URL(`../content/docs/reference/${name}.mdx`, import.meta.url), "utf8");
 
@@ -32,7 +32,7 @@ test("every flag in the CLI's usage is explained on the CLI page", async () => {
 });
 
 test("every op the route answers has a section on the protocol page", () => {
-  const op = apiOf("genui-kit").find(({ name }) => name === "Op")?.declaration ?? "";
+  const op = apiOf("@kevinxu-cmd/genui-kit").find(({ name }) => name === "Op")?.declaration ?? "";
   const ops = [...op.matchAll(/"(\w+)"/gu)].map(([, name]) => name ?? "");
   expect(ops).toEqual(["decide", "fill", "context", "run", "observe", "generate"]);
   expect(ops.filter((name) => !page("protocol").includes(`## \`${name}\``))).toEqual([]);

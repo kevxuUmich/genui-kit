@@ -1,5 +1,5 @@
-import type { Writer } from "genui-kit/server";
-import { claudeWriter } from "genui-kit/server/claude";
+import type { Writer } from "@kevinxu-cmd/genui-kit/server";
+import { claudeWriter } from "@kevinxu-cmd/genui-kit/server/claude";
 
 export function verify() {
   const writer: Writer = claudeWriter({ apiKey: "" });

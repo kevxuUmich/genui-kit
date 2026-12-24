@@ -1,5 +1,5 @@
-import type { Classifier } from "genui-kit/server";
-import { geminiClassifier } from "genui-kit/server/gemini";
+import type { Classifier } from "@kevinxu-cmd/genui-kit/server";
+import { geminiClassifier } from "@kevinxu-cmd/genui-kit/server/gemini";
 
 export function verify() {
   const classifier: Classifier = geminiClassifier({ apiKey: "" });

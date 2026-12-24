@@ -1,4 +1,4 @@
-import type { Classifier, Writer } from "genui-kit/server";
+import type { Classifier, Writer } from "@kevinxu-cmd/genui-kit/server";
 import { expect, test } from "vitest";
 import { record } from "./record";
 

@@ -1,5 +1,5 @@
-import { arrange, checkLead, checkPart, type BarsPart, type Part, type StatsPart, type View } from "genui-kit";
-import { claudeGenerator } from "genui-kit/server/claude";
+import { arrange, checkLead, checkPart, type BarsPart, type Part, type StatsPart, type View } from "@kevinxu-cmd/genui-kit";
+import { claudeGenerator } from "@kevinxu-cmd/genui-kit/server/claude";
 import { recordedViews } from "../src/recordings/views";
 
 type Ask = { ask: string; wanted: boolean; previous?: View };

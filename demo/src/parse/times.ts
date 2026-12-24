@@ -1,5 +1,5 @@
 import * as chrono from "chrono-node";
-import type { ParseContext } from "genui-kit";
+import type { ParseContext } from "@kevinxu-cmd/genui-kit";
 import type { Span } from "../../cards/event/logic";
 
 export type Timing = { times: Span | null; subject: string; now: string; minutes: number; timed: boolean };

@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "genui-kit";
+import type { JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type PaymentFields = { recipient?: JsonValue; amount?: JsonValue; note?: JsonValue };
 

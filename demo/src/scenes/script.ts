@@ -1,4 +1,4 @@
-import type { JsonObject } from "genui-kit";
+import type { JsonObject } from "@kevinxu-cmd/genui-kit";
 import { calculation } from "../../cards/calculator/logic.ts";
 import { EXAMPLES, type Example } from "../screens/phrases.ts";
 import { characters } from "./player.ts";

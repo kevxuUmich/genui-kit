@@ -1,4 +1,4 @@
-import type { Composer as Kit } from "genui-kit/react";
+import type { Composer as Kit } from "@kevinxu-cmd/genui-kit/react";
 import { useState, type ReactElement, type RefObject } from "react";
 import { ActionIcon } from "./ActionIcon";
 import { DecisionLine } from "./DecisionLine";

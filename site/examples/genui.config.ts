@@ -1,4 +1,4 @@
-import { defineConfig } from "genui-kit";
+import { defineConfig } from "@kevinxu-cmd/genui-kit";
 
 export default defineConfig({
   question: "What does the person want to do?",

@@ -1,4 +1,4 @@
-import { normalise } from "genui-kit";
+import { normalise } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
 import config from "../genui.config";
 import { recordings } from "../recordings/bindings";
