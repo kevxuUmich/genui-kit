@@ -7,14 +7,14 @@ Type `email dana the q3 deck` and the demo drafts an email above the composer.
 It finds **Q3 deck.pdf** and asks which Dana you mean.
 Pick a recipient, edit the message, then review it before sending or pass the draft to the agent.
 
-[Try the live demo](https://genui-kit-demo.kevinxu1212.workers.dev) · [Read the docs](https://genui-kit-site.kevinxu1212.workers.dev) · [Run locally](#run-locally) · [Add it to a React app](#add-it-to-a-react-app) · [Preview tool calls](#preview-tool-calls) · [Evaluate your actions](#evaluate-your-actions)
+[Try the live demo](https://demo.genuikit.dev) · [Read the docs](https://genuikit.dev) · [Run locally](#run-locally) · [Add it to a React app](#add-it-to-a-react-app) · [Preview tool calls](#preview-tool-calls) · [Evaluate your actions](#evaluate-your-actions)
 
 [![Email card with editable recipients, subject, message and Q3 deck attachment](demo/visual/baselines/desktop/mail-card-compose.png)](demo/visual/baselines/desktop/chat-committed.png)
 
 ## Run locally
 
 Use Node.js 22.22 or newer for this checkout.
-The [hosted demo](https://genui-kit-demo.kevinxu1212.workers.dev) runs entirely in your browser with sample data and simulated actions.
+The [hosted demo](https://demo.genuikit.dev) runs entirely in your browser with sample data and simulated actions.
 You can also run it locally without API keys.
 
 ```sh

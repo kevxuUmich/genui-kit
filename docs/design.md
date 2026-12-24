@@ -757,7 +757,7 @@ A hosted route, chosen, fills whatever a visitor types, at the speed the design 
 
 ### Where it lives
 
-- `demo/` in the repo, built with Vite and React against the package in the workspace, and deployed by the repo's CI as one Worker, on a workers.dev address until a domain is chosen.
+- `demo/` in the repo, built with Vite and React against the package in the workspace, and deployed by the repo's CI as one Worker, at `demo.genuikit.dev`.
 - It is the repo's one example, so it is also what "clone to running" is measured on.
 The README shows the route in Next and in React Router, in a few lines each.
 
