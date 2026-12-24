@@ -1,4 +1,4 @@
-import type { Candidate } from "genui-kit";
+import type { Candidate } from "@kevinxu-cmd/genui-kit";
 
 const file = (id: string, name: string, folder: string): Candidate => ({ id, label: name, detail: folder, value: id });
 

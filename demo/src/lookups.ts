@@ -1,4 +1,4 @@
-import { words, type Candidate } from "genui-kit";
+import { words, type Candidate } from "@kevinxu-cmd/genui-kit";
 import { channels } from "./data/channels";
 import { files } from "./data/files";
 import { people } from "./data/people";

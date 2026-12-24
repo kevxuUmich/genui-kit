@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { Mark } from "../../../demo/src/screens/Symbol";
-import { AREAS, PACKAGE, REPO } from "@/lib/site";
+import { AREAS, NAME, REPO } from "@/lib/site";
 
 export function Areas({ className }: { className: string }) {
   const { pathname } = useLocation();
@@ -36,7 +36,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
   return (
     <header id="nd-nav" className="sticky top-0 z-30 flex items-center border-b bg-fd-background px-4 md:px-5">
       {children}
-      <Link to="/" className="brand" aria-label={`${PACKAGE} home`}>
+      <Link to="/" className="brand" aria-label={`${NAME} home`}>
         <Mark />
       </Link>
       <Areas className="ml-7 hidden items-center gap-6 md:flex" />

@@ -1,4 +1,4 @@
-import { useGenerated, type ViewTransport } from "genui-kit/react";
+import { useGenerated, type ViewTransport } from "@kevinxu-cmd/genui-kit/react";
 import { portraitFor } from "./portraits";
 import { useRef, type CSSProperties, type ReactElement } from "react";
 import { PauseControl } from "./scenes/PauseControl";

@@ -1,4 +1,4 @@
-import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type MailFields = { to?: Candidate[]; attachment?: Candidate | null; subject?: string; body?: string };
 export type MailContext = null;

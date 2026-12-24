@@ -99,7 +99,7 @@ For developers putting genui-kit in an app, and anyone learning how the product 
 - **Get started:** Quickstart (five minutes from install to the first card), Tour the demo (how to use the product: Agent Home, Chat Assistant, the five actions, the keys, the decision line, settings), When to use genui-kit.
 - **Concepts:** How it works, The agent system (decide, fill, approve: who does what), The decision (the System One model, thresholds, the offline matcher, pins), The fill (the writer, lookups, field kinds), Cards and look-alikes, The composer's states, Corrections, Limits and trust.
 - **Guides:** Add an action, Add a look-alike, Mount the route (Next.js, React Router, Cloudflare Workers), Bring your own models, Tune with `genui eval`, Retry an action safely.
-- **Reference:** `genui-kit`, `genui-kit/server` (with the bindings entries), `genui-kit/react`, the CLI, and the protocol (every request and reply).
+- **Reference:** `@kevinxu-cmd/genui-kit`, `@kevinxu-cmd/genui-kit/server` (with the bindings entries), `@kevinxu-cmd/genui-kit/react`, the CLI, and the protocol (every request and reply).
 
 Sources: the README's sections and `docs/design.md`, adapted.
 Add a look-alike is `docs/add-a-look-alike.md` and Retry an action safely is `docs/idempotency.md`, each rendered from its file (see "Pages rendered from their files").
@@ -138,7 +138,7 @@ The library says so on every look-alike page, since it explains why the cards ca
 A React route with Fumadocs' home layout, which is the header without a sidebar.
 The sections are:
 
-1. **Hero, stacked:** a centred headline, the subhead, Get started (to Docs › Quickstart), Try the demo (to the live demo), and `npm install genui-kit` with a copy button.
+1. **Hero, stacked:** a centred headline, the subhead, Get started (to Docs › Quickstart), Try the demo (to the live demo), and `npm install @kevinxu-cmd/genui-kit` with a copy button.
    Below it, the whole demo workspace, live, full width, with Agent Home and Chat Assistant switchable, playing the demo's scenes.
 2. **Works with:** TypeSafe Jev, Gemini Decisions or offline to decide; Claude to fill; Next.js, React Router and Cloudflare Workers to run in.
    Each links to its guide.
@@ -252,7 +252,6 @@ Until then the README does not change, because npm and GitHub show it.
 - The site is at `genuikit.dev`, and Try the demo links to the live demo at `demo.genuikit.dev`.
 - `www.genuikit.dev` and the first workers.dev addresses redirect there from `redirects/`, which is deployed by hand with `npx wrangler deploy --cwd redirects/site` and `--cwd redirects/demo`.
 - The domain, the credentials and the deploy itself are the maintainer's.
-- The site does not deploy before the package is on npm under the name it shows: on 2026-12-18 `genui-kit` is unpublished on npm, and `docs/design.md` still calls the name open.
 
 ## Verification
 

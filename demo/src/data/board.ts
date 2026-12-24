@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import { COLUMNS, type BoardContext, type BoardIssue } from "../../cards/issue/logic";
 
 const issue = (id: string, title: string, status: string, priority: string | null, assignee: string | null): BoardIssue => ({ id, title, status, priority, assignee });

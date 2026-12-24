@@ -1,11 +1,11 @@
 import { Link } from "react-router";
 import { Areas, SiteHeader } from "@/components/navigation";
-import { PACKAGE } from "@/lib/site";
+import { NAME } from "@/lib/site";
 
 export default function NotFound() {
   return (
     <>
-      <title>{`Not found · ${PACKAGE}`}</title>
+      <title>{`Not found · ${NAME}`}</title>
       <SiteHeader />
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-14 text-center">
         <span className="text-fd-muted-foreground">404</span>

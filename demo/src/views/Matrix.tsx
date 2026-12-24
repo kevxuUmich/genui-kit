@@ -1,4 +1,4 @@
-import type { ComparePart } from "genui-kit";
+import type { ComparePart } from "@kevinxu-cmd/genui-kit";
 import type { CSSProperties, ReactElement } from "react";
 import "./matrix.css";
 

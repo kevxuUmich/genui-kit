@@ -16,7 +16,7 @@ test("each export reads as its declaration: a function's signature, a type's own
 });
 
 test("the server entry exports createHandler as a function", () => {
-  const handler = apiOf("genui-kit/server").find(({ name }) => name === "createHandler");
+  const handler = apiOf("@kevinxu-cmd/genui-kit/server").find(({ name }) => name === "createHandler");
   expect(handler?.kind).toBe("function");
   expect(handler?.declaration).toMatch(/^function createHandler\(/u);
 });

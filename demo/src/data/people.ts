@@ -1,4 +1,4 @@
-import type { Candidate } from "genui-kit";
+import type { Candidate } from "@kevinxu-cmd/genui-kit";
 
 const person = (id: string, name: string, email: string): Candidate => ({ id, label: name, detail: email, value: email });
 

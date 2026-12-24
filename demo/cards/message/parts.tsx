@@ -1,5 +1,5 @@
-import type { Candidate } from "genui-kit";
-import type { LookAlikeProps } from "genui-kit/react";
+import type { Candidate } from "@kevinxu-cmd/genui-kit";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import { useState, type ReactElement } from "react";
 import { channelOf, contextFor, initials, membersText, messageOf, postLabel, toneOf, type MessageContext, type MessageFields } from "./logic";
 

@@ -1,4 +1,4 @@
-import type { LinePart } from "genui-kit";
+import type { LinePart } from "@kevinxu-cmd/genui-kit";
 import { useState, type PointerEvent, type ReactElement } from "react";
 import { Chart, said } from "./Chart";
 import { scaleOf } from "./scale";

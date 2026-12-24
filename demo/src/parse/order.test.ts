@@ -1,4 +1,4 @@
-import { words } from "genui-kit";
+import { words } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
 import { EXAMPLES } from "../screens/phrases";
 import { purchaseContext } from "../data/products";

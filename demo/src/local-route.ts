@@ -1,5 +1,5 @@
-import { fetchTransport, type Transport, type ViewTransport } from "genui-kit/react";
-import { createHandler } from "genui-kit/server";
+import { fetchTransport, type Transport, type ViewTransport } from "@kevinxu-cmd/genui-kit/react";
+import { createHandler } from "@kevinxu-cmd/genui-kit/server";
 import { demoBindings } from "./bindings";
 import config from "./genui.config";
 import { recordedClassifier, recordedWriter, recordings } from "./recordings/bindings";

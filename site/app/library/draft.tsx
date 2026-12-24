@@ -1,4 +1,4 @@
-import { reduce, type ComposerEvent } from "genui-kit";
+import { reduce, type ComposerEvent } from "@kevinxu-cmd/genui-kit";
 import { useState } from "react";
 import { cardView } from "../../../src/react/card-view";
 import config from "../../../demo/src/genui.config";

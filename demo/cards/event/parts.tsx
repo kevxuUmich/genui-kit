@@ -1,4 +1,4 @@
-import type { LookAlikeProps } from "genui-kit/react";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import { useId, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactElement } from "react";
 import {
   T0,

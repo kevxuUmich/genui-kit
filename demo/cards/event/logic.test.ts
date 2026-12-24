@@ -1,4 +1,4 @@
-import type { Candidate } from "genui-kit";
+import type { Candidate } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
 import {
   T0,

@@ -21,7 +21,7 @@ test("the introduction has a complete Markdown copy and a working mobile menu", 
   const copy = await request.get("/llms.mdx/index.md");
   expect(copy.ok()).toBe(true);
   const text = await copy.text();
-  expect(text).toContain("npm install genui-kit");
+  expect(text).toContain("npm install @kevinxu-cmd/genui-kit");
   expect(text).toContain("mail_send");
   expect(text).not.toMatch(/<(?:Install|Pathways|Examples)/u);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -50,6 +50,6 @@ test("the install command stays on one line when the tablet sidebar appears", as
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/", { waitUntil: "networkidle" });
   const command = page.getByRole("link", { name: /Quickstart.*Build your first card/u }).locator("code");
-  await expect(command).toHaveText("npm install genui-kit");
+  await expect(command).toHaveText("npm install @kevinxu-cmd/genui-kit");
   expect(await command.evaluate((element) => element.scrollHeight)).toBeLessThanOrEqual(24);
 });

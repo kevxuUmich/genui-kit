@@ -1,7 +1,7 @@
-import { createHandler, WriterAuthError, type Classifier, type Generator, type Writer } from "genui-kit/server";
-import { claudeGenerator, claudeWriter } from "genui-kit/server/claude";
-import { geminiClassifier } from "genui-kit/server/gemini";
-import { typesafeClassifier } from "genui-kit/server/typesafe";
+import { createHandler, WriterAuthError, type Classifier, type Generator, type Writer } from "@kevinxu-cmd/genui-kit/server";
+import { claudeGenerator, claudeWriter } from "@kevinxu-cmd/genui-kit/server/claude";
+import { geminiClassifier } from "@kevinxu-cmd/genui-kit/server/gemini";
+import { typesafeClassifier } from "@kevinxu-cmd/genui-kit/server/typesafe";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
 import { demoRateLimit } from "./limits";

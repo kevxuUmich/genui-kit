@@ -1,5 +1,5 @@
 import "./validation";
-import { fetchTransport } from "genui-kit/react";
+import { fetchTransport } from "@kevinxu-cmd/genui-kit/react";
 import { localTransport } from "./local-route";
 import { sceneTransport } from "./scenes/use-scene";
 import { demoTransport } from "./transport";

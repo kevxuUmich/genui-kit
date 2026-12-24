@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import { addDays, weekOf, YOU, type Busy, type EventContext, type Person } from "../../cards/event/logic";
 import { people } from "./people";
 

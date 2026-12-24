@@ -1,5 +1,5 @@
-import type { Decision } from "genui-kit";
-import { TransportError, type Transport } from "genui-kit/react";
+import type { Decision } from "@kevinxu-cmd/genui-kit";
+import { TransportError, type Transport } from "@kevinxu-cmd/genui-kit/react";
 import { expect, test, vi } from "vitest";
 import { demoTransport } from "../transport";
 import { watched } from "./watch";

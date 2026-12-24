@@ -1,4 +1,4 @@
-import type { JsonObject } from "genui-kit";
+import type { JsonObject } from "@kevinxu-cmd/genui-kit";
 import type { ReactElement } from "react";
 import { dateNumber, dayOf, minutesOf, minutesRange, spanOf } from "../../cards/event/logic";
 import { calendarContext } from "../data/calendars";

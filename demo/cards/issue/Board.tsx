@@ -1,4 +1,4 @@
-import type { LookAlikeProps } from "genui-kit/react";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import { useId, useRef, type KeyboardEvent, type ReactElement } from "react";
 import { columnsOf, initials, labelOf, moveColumn, moveWithin, othersIn, toneOf, type BoardContext, type BoardIssue, type Column, type IssueFields, type Place } from "./logic";
 import { useBoardDrag } from "./use-board-drag";

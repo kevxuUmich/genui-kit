@@ -1,4 +1,4 @@
-import { isJsonObject, words, type JsonValue } from "genui-kit";
+import { isJsonObject, words, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import type { Product, PurchaseContext } from "../../cards/amazon/logic";
 import { floatingNow } from "../parse/times";
 

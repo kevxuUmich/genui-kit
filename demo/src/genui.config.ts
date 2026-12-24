@@ -1,4 +1,4 @@
-import { defineConfig } from "genui-kit";
+import { defineConfig } from "@kevinxu-cmd/genui-kit";
 import { readCalculation } from "../cards/calculator/logic";
 import { readPayment } from "../cards/venmo/logic";
 import { readTrade, stocks } from "../cards/robinhood/logic";

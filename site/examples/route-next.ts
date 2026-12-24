@@ -1,4 +1,4 @@
-import { createHandler } from "genui-kit/server";
+import { createHandler } from "@kevinxu-cmd/genui-kit/server";
 import config from "./genui.config";
 
 export const POST = createHandler(config, {

@@ -1,4 +1,4 @@
-import { isJsonObject, type GenuiConfig, type JsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type GenuiConfig, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import config from "../genui.config";
 
 export const ACTIONS: GenuiConfig["actions"] = config.actions;

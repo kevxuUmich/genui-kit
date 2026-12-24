@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { defineConfig } from "genui-kit";
-import { fetchTransport, useComposer, type Composer } from "genui-kit/react";
+import { defineConfig } from "@kevinxu-cmd/genui-kit";
+import { fetchTransport, useComposer, type Composer } from "@kevinxu-cmd/genui-kit/react";
 
 const config = defineConfig({ question: "What should happen?", none: "No action", actions: {} });
 

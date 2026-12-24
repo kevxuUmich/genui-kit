@@ -75,7 +75,7 @@ function decided(state: ComposerState, text: string, decision: Decision, config:
   const memory = decide(replaced(state, text, t) ? initialMemory : state.memory, decision, text, t);
   const next: ComposerState = { ...state, decision, last: decision, memory, local, modelText, decidedText: text };
   if (next.card && next.card.stage !== "shown") return offerFrom(next, next.card, rawState(decision, t));
-  return reconcile(next.card ? withCard(next, { ...next.card, offer: null }) : next);
+  return reconcile(next.card?.offer ? withCard(next, { ...next.card, offer: null }) : next);
 }
 
 function forced(state: ComposerState, event: Extract<ComposerEvent, { type: "forced" }>, config: GenuiConfig): ComposerState {

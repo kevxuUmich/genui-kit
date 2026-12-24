@@ -1,4 +1,4 @@
-import type { LookAlikeProps } from "genui-kit/react";
+import type { LookAlikeProps } from "@kevinxu-cmd/genui-kit/react";
 import type { ReactElement } from "react";
 import { Card } from "../../cards/venmo/Card";
 import type { PaymentFields } from "../../cards/venmo/logic";

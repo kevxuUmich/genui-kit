@@ -1,5 +1,5 @@
-import { normalise, type View } from "genui-kit";
-import type { Generator } from "genui-kit/server";
+import { normalise, type View } from "@kevinxu-cmd/genui-kit";
+import type { Generator } from "@kevinxu-cmd/genui-kit/server";
 import recorded from "./views.json" with { type: "json" };
 
 export type RecordedView = { asked: string[]; model: string; recordedAt: string; view: View };

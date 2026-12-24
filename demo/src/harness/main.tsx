@@ -1,4 +1,4 @@
-import { reduce, type ComposerState, type JsonObject, type JsonValue } from "genui-kit";
+import { reduce, type ComposerState, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 import { StrictMode, useSyncExternalStore, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { cardView } from "../../../src/react/card-view";

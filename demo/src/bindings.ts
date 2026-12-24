@@ -1,5 +1,5 @@
-import type { Account, JsonObject } from "genui-kit";
-import type { Bindings, Classifier, Generator, Identity, Writer } from "genui-kit/server";
+import type { Account, JsonObject } from "@kevinxu-cmd/genui-kit";
+import type { Bindings, Classifier, Generator, Identity, Writer } from "@kevinxu-cmd/genui-kit/server";
 import { calendarContext } from "./data/calendars";
 import { channelContext } from "./data/messages";
 import { boardContext } from "./data/board";

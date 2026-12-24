@@ -117,7 +117,7 @@ function open(c: Ctx): void {
 
 async function confirm(c: Ctx): Promise<void> {
   const card = live(c.view);
-  if (!card?.key || !c.dispatch({ type: "confirmed" })) return;
+  if (!card?.key || !c.dispatch({ type: "confirmed" }, ["text", "card"])) return;
   const text = card.text ?? c.state.text;
   c.decider.cancel();
   if (card.chosenBy === "person") remember(c, text, card.action);
@@ -136,9 +136,9 @@ async function confirm(c: Ctx): Promise<void> {
 }
 
 function submit(c: Ctx, attach: boolean): void {
-  if (!c.dispatch({ type: "sent" })) return;
   const { state, options } = c;
   const attached = attach ? attachment(c.view) : null;
+  if (!c.dispatch({ type: "sent" }, attached ? ["text", "card"] : ["text"])) return;
   if (attached?.chosenBy === "person") remember(c, state.text, attached.action);
   c.decider.cancel();
   if (options.shadow) {

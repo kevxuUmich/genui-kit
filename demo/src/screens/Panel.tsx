@@ -1,4 +1,4 @@
-import type { CardView } from "genui-kit/react";
+import type { CardView } from "@kevinxu-cmd/genui-kit/react";
 import type { ReactElement } from "react";
 import { CardFrame, type FrameComposer } from "./CardFrame";
 import { Session } from "./Details";

@@ -1,5 +1,5 @@
-import type { Attached } from "genui-kit/react";
-import type { JsonObject } from "genui-kit";
+import type { Attached } from "@kevinxu-cmd/genui-kit/react";
+import type { JsonObject } from "@kevinxu-cmd/genui-kit";
 import type { ReactElement } from "react";
 import { labelOf, summary, toolOf } from "./fields";
 

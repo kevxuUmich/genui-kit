@@ -1,10 +1,10 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { normalise, type GenuiConfig } from "genui-kit";
-import { createHandler, type ClassifyAnswer, type Classifier, type Writer, type WriterInput } from "genui-kit/server";
-import { claudeWriter } from "genui-kit/server/claude";
-import { geminiClassifier } from "genui-kit/server/gemini";
-import { typesafeClassifier } from "genui-kit/server/typesafe";
+import { normalise, type GenuiConfig } from "@kevinxu-cmd/genui-kit";
+import { createHandler, type ClassifyAnswer, type Classifier, type Writer, type WriterInput } from "@kevinxu-cmd/genui-kit/server";
+import { claudeWriter } from "@kevinxu-cmd/genui-kit/server/claude";
+import { geminiClassifier } from "@kevinxu-cmd/genui-kit/server/gemini";
+import { typesafeClassifier } from "@kevinxu-cmd/genui-kit/server/typesafe";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
 import { dayOf } from "../src/pace/take";

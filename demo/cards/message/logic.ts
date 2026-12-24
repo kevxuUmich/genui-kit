@@ -1,4 +1,4 @@
-import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type MessageFields = { channel?: Candidate; message?: string };
 export type Recent = { author: string; text: string; at: string };

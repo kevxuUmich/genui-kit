@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import type { Writer } from "genui-kit/server";
+import type { Writer } from "@kevinxu-cmd/genui-kit/server";
 import { expect, test } from "vitest";
 import { readFillCases, runFill } from "../../src/cli/fill-eval";
 import cases from "../genui.fill.json" with { type: "json" };

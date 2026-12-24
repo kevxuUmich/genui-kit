@@ -1,4 +1,4 @@
-import type { FillLine } from "genui-kit";
+import type { FillLine } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
 import { localRoute } from "../local-route";
 import recordings from "./recordings.json" with { type: "json" };

@@ -1,5 +1,5 @@
 import * as chrono from "chrono-node";
-import type { ParseContext } from "genui-kit";
+import type { ParseContext } from "@kevinxu-cmd/genui-kit";
 import { floatingNow } from "./times";
 
 export type Range = { from?: string; to?: string };

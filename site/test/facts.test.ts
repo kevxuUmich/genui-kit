@@ -23,7 +23,7 @@ test("the decision page explains every threshold it generates", async () => {
 });
 
 test("the composer's states page explains every stage", () => {
-  const stage = apiOf("genui-kit").find(({ name }) => name === "Stage")?.declaration ?? "";
+  const stage = apiOf("@kevinxu-cmd/genui-kit").find(({ name }) => name === "Stage")?.declaration ?? "";
   const stages = [...stage.matchAll(/"(\w+)"/gu)].map(([, name]) => name ?? "");
   expect(stages.length).toBeGreaterThan(2);
   expect(stages.filter((name) => !concept("composer-states").includes(`\`${name}\``))).toEqual([]);

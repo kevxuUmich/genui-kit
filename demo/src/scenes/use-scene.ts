@@ -1,4 +1,4 @@
-import type { Composer } from "genui-kit/react";
+import type { Composer } from "@kevinxu-cmd/genui-kit/react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { localTransport } from "../local-route";
 import type { DemoTransport } from "../transport";

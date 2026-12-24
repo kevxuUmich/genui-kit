@@ -1,4 +1,4 @@
-import type { Part, PartKind, StatsPart, StepsPart, TablePart, TextPart, TimelinePart } from "genui-kit";
+import type { Part, PartKind, StatsPart, StepsPart, TablePart, TextPart, TimelinePart } from "@kevinxu-cmd/genui-kit";
 import type { ComponentType, ReactElement } from "react";
 import { Bars } from "./Bars";
 import { Grid } from "./Grid";

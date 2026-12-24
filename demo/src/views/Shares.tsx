@@ -1,4 +1,4 @@
-import type { SharesPart } from "genui-kit";
+import type { SharesPart } from "@kevinxu-cmd/genui-kit";
 import type { ReactElement } from "react";
 import { Chart, said } from "./Chart";
 

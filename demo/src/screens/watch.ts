@@ -1,5 +1,5 @@
-import type { JsonObject } from "genui-kit";
-import type { Transport } from "genui-kit/react";
+import type { JsonObject } from "@kevinxu-cmd/genui-kit";
+import type { Transport } from "@kevinxu-cmd/genui-kit/react";
 import type { DemoTransport } from "../transport";
 
 export type Path = "live" | "local";

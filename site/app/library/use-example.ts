@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { Composer } from "genui-kit/react";
+import type { Composer } from "@kevinxu-cmd/genui-kit/react";
 import { EXAMPLES } from "../../../demo/src/screens/phrases";
 import { sceneTransport } from "../../../demo/src/scenes/use-scene";
 import type { DemoTransport } from "../../../demo/src/transport";

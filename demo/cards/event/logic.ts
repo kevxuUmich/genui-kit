@@ -1,4 +1,4 @@
-import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type EventTime = { dateTime: string; timeZone: string; suggested?: true };
 export type Span = { start: EventTime; end: EventTime };

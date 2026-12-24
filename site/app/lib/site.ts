@@ -1,5 +1,6 @@
 import { name } from "../../../package.json";
 
+export const NAME = "genui-kit";
 export const PACKAGE: string = name;
 export const REPO = "https://github.com/kevxuUmich/genui-kit";
 export const DEMO_URL = "https://demo.genuikit.dev";

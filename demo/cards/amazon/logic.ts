@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonObject, type JsonValue } from "genui-kit";
+import { isJsonObject, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type Product = { id: string; label: string; detail: string; price: number; rating: number; arrives: string };
 export type PurchaseFields = { item?: JsonValue; product?: JsonValue; quantity?: JsonValue };

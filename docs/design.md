@@ -1,7 +1,7 @@
 # genui-kit: generative UI decided by a System One model
 
 Status: approved, 2026-12-15.
-Working name `genui-kit`; the name is open.
+Published on npm as `@kevinxu-cmd/genui-kit`.
 Written to be read cold: the sources and what was checked are near the end, and the calls made in this revision are listed last.
 
 ## Intent
@@ -155,12 +155,12 @@ One npm package with subpath exports, so an app installs one thing:
 
 | Import | Holds | Runs in |
 |---|---|---|
-| `genui-kit` | `defineConfig`, types, the offline matcher, pin matching, the state machine, `fieldsFromSchema` | anywhere |
-| `genui-kit/server` | `createHandler(config, bindings)`: one Web `Request` in, a `Response` out, for every step; config validation | the app's server |
-| `genui-kit/server/typesafe` | `typesafeClassifier()`, the default `classify` binding | the app's server |
-| `genui-kit/server/gemini` | `geminiClassifier()`, a `classify` binding over Google's Gemini Decisions API, with no SDK | the app's server |
-| `genui-kit/server/claude` | `claudeWriter()`, the default `write` binding, and `claudeGenerator()`, the default `generate` binding | the app's server |
-| `genui-kit/react` | `useComposer`, `useGenerated`, `usePreview(toolName, args)`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
+| `@kevinxu-cmd/genui-kit` | `defineConfig`, types, the offline matcher, pin matching, the state machine, `fieldsFromSchema` | anywhere |
+| `@kevinxu-cmd/genui-kit/server` | `createHandler(config, bindings)`: one Web `Request` in, a `Response` out, for every step; config validation | the app's server |
+| `@kevinxu-cmd/genui-kit/server/typesafe` | `typesafeClassifier()`, the default `classify` binding | the app's server |
+| `@kevinxu-cmd/genui-kit/server/gemini` | `geminiClassifier()`, a `classify` binding over Google's Gemini Decisions API, with no SDK | the app's server |
+| `@kevinxu-cmd/genui-kit/server/claude` | `claudeWriter()`, the default `write` binding, and `claudeGenerator()`, the default `generate` binding | the app's server |
+| `@kevinxu-cmd/genui-kit/react` | `useComposer`, `useGenerated`, `usePreview(toolName, args)`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
 | `genui` (bin) | `genui eval` | the developer's terminal and CI |
 
 The two defaults are the only files that import a model SDK, so an app with a model gateway of its own passes its own bindings and never installs either SDK.
@@ -188,9 +188,9 @@ Anything that needs a credential, the app's database or the app's session is a *
 
 ```ts
 // the app's route, e.g. app/api/genui/route.ts
-import { createHandler } from "genui-kit/server";
-import { typesafeClassifier } from "genui-kit/server/typesafe";
-import { claudeWriter } from "genui-kit/server/claude";
+import { createHandler } from "@kevinxu-cmd/genui-kit/server";
+import { typesafeClassifier } from "@kevinxu-cmd/genui-kit/server/typesafe";
+import { claudeWriter } from "@kevinxu-cmd/genui-kit/server/claude";
 import config from "../genui.config";
 
 export const POST = createHandler(config, {
@@ -245,7 +245,7 @@ The default allows a fixed number of each op a minute per person, in memory, and
 
 ```ts
 // genui.config.ts
-import { defineConfig } from "genui-kit";
+import { defineConfig } from "@kevinxu-cmd/genui-kit";
 
 export default defineConfig({
   question: "What is the person asking the assistant to do?",
@@ -587,7 +587,7 @@ The demo's hosted route holds its two keys as Worker secrets (see Models on the 
 - `test/` in vitest, and `demo/`, the demo page and its route, which is also the repo's one example.
 - `demo/cards/`, one folder per look-alike.
 Each holds the card's logic as pure functions with their tests, such as snapping a drag to 15 minutes, finding clashes, counting the work days a range uses less its holidays, and moving an issue between columns, under a thin React component and the card's styles.
-A folder imports only `genui-kit` and its own files, which lint holds, so it copies into an app whole.
+A folder imports only `@kevinxu-cmd/genui-kit` and its own files, which lint holds, so it copies into an app whole.
 - `docs/add-a-look-alike.md`, the guide an adopter follows to add one, written before the cards and checked against them.
 If a step in it means untangling a card from the rest of the demo, the card is wrong, not the guide.
 - MIT, with Shapeshift's copyright notice kept on the files ported from it (`decide.ts`, `useIntent.ts`, `lru.ts`).

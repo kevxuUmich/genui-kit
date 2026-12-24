@@ -1,5 +1,5 @@
-import { LRU, type FillLine } from "genui-kit";
-import { TransportError, type Transport, type TransportOptions } from "genui-kit/react";
+import { LRU, type FillLine } from "@kevinxu-cmd/genui-kit";
+import { TransportError, type Transport, type TransportOptions } from "@kevinxu-cmd/genui-kit/react";
 
 export const LIVE_WAIT_MS = 4000;
 

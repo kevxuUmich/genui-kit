@@ -11,7 +11,7 @@ Use this to check the interaction without calling a model.
 
 ## Choose a classifier
 
-Pass `typesafeClassifier()` from `genui-kit/server/typesafe` for TypeSafe Jev or `geminiClassifier()` from `genui-kit/server/gemini` for Gemini Decisions.
+Pass `typesafeClassifier()` from `@kevinxu-cmd/genui-kit/server/typesafe` for TypeSafe Jev or `geminiClassifier()` from `@kevinxu-cmd/genui-kit/server/gemini` for Gemini Decisions.
 The Gemini binding uses fetch directly.
 Keep credentials on the server.
 
@@ -20,7 +20,7 @@ A score that reliably picks the right card for one model can be too low for anot
 
 ## Add a writer
 
-Pass `claudeWriter()` from `genui-kit/server/claude` as `write` to draft text.
+Pass `claudeWriter()` from `@kevinxu-cmd/genui-kit/server/claude` as `write` to draft text.
 Keep directory searches in the app's lookup bindings so that the results respect the person's permissions.
 
 ## Add a view builder

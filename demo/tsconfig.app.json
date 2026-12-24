@@ -4,13 +4,13 @@
     "tsBuildInfoFile": "./node_modules/.tmp/app.tsbuildinfo",
     "types": ["vite/client"],
     "paths": {
-      "genui-kit": ["../src/core/index.ts"],
-      "genui-kit/server": ["../src/server/index.ts"],
-      "genui-kit/server/testing": ["../src/server/testing.ts"],
-      "genui-kit/server/typesafe": ["../src/server/typesafe.ts"],
-      "genui-kit/server/gemini": ["../src/server/gemini.ts"],
-      "genui-kit/server/claude": ["../src/server/claude.ts"],
-      "genui-kit/react": ["../src/react/index.ts"]
+      "@kevinxu-cmd/genui-kit": ["../src/core/index.ts"],
+      "@kevinxu-cmd/genui-kit/server": ["../src/server/index.ts"],
+      "@kevinxu-cmd/genui-kit/server/testing": ["../src/server/testing.ts"],
+      "@kevinxu-cmd/genui-kit/server/typesafe": ["../src/server/typesafe.ts"],
+      "@kevinxu-cmd/genui-kit/server/gemini": ["../src/server/gemini.ts"],
+      "@kevinxu-cmd/genui-kit/server/claude": ["../src/server/claude.ts"],
+      "@kevinxu-cmd/genui-kit/react": ["../src/react/index.ts"]
     }
   },
   "include": ["src", "cards", "test"],

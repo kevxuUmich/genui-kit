@@ -1,5 +1,5 @@
-import type { Decision, FillLine } from "genui-kit";
-import { TransportError, type Transport } from "genui-kit/react";
+import type { Decision, FillLine } from "@kevinxu-cmd/genui-kit";
+import { TransportError, type Transport } from "@kevinxu-cmd/genui-kit/react";
 import { expect, test, vi } from "vitest";
 import { LIVE_WAIT_MS, demoTransport } from "./transport";
 
