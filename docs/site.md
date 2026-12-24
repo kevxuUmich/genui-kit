@@ -249,7 +249,8 @@ Until then the README does not change, because npm and GitHub show it.
 
 - The static build goes to Cloudflare as its own project, beside the demo's Worker, which stays as it is.
   CI runs a dry-run deploy, as it does for the demo.
-- The live demo's address is a build-time setting that Try the demo links to.
+- The site is at `genuikit.dev`, and Try the demo links to the live demo at `demo.genuikit.dev`.
+- `www.genuikit.dev` and the first workers.dev addresses redirect there from `redirects/`, which is deployed by hand with `npx wrangler deploy --cwd redirects/site` and `--cwd redirects/demo`.
 - The domain, the credentials and the deploy itself are the maintainer's.
 - The site does not deploy before the package is on npm under the name it shows: on 2026-12-18 `genui-kit` is unpublished on npm, and `docs/design.md` still calls the name open.
 

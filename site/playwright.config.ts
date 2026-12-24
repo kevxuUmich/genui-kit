@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: {
     command: `npm run site:build && wrangler dev --cwd site --port ${String(port)} --ip 127.0.0.1`,
     cwd: fileURLToPath(new URL("..", import.meta.url)),
-    env: { WRANGLER_SEND_METRICS: "false", VITE_DEMO_URL: "" },
+    env: { WRANGLER_SEND_METRICS: "false" },
     url: SITE,
     timeout: 300_000,
     reuseExistingServer: false,

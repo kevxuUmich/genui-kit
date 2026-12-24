@@ -70,7 +70,7 @@ function Actions({ actions }: { actions: Route.ComponentProps["loaderData"]["act
           <dt>Fields</dt><dd>{action.fields.join(" · ")}</dd>
         </dl>
       </div>}
-      {DEMO_URL && <a className="inline-flex items-center gap-1 p-3 underline" href={DEMO_URL}>Try the demo <ArrowTopRightIcon /></a>}
+      <a className="inline-flex items-center gap-1 p-3 underline" href={DEMO_URL}>Try the demo <ArrowTopRightIcon /></a>
     </div>
   );
 }

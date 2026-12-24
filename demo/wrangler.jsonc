@@ -1,8 +1,9 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
-  "name": "genui-kit-demo",
+  "name": "genuikit-demo",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-11-15",
+  "routes": [{ "pattern": "demo.genuikit.dev", "custom_domain": true }],
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "run_worker_first": ["/api/*"]

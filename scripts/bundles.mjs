@@ -40,6 +40,7 @@ function assets(folder, pattern) {
 
 export async function bundles() {
   if (existsSync(join(root, "demo/dist/client/harness.html"))) throw new Error("Build the production demo without GENUI_HARNESS before measuring.");
+  const worker = JSON.parse(readFileSync(join(root, "demo/wrangler.jsonc"), "utf8"));
   const size = (name, chunks, limit) => ({ name, actual: totalGzip(chunks), limit, unit: "gzip bytes" });
   const entries = await Promise.all(Object.entries(pkg.exports).map(async ([name, entry]) => {
     const label = name === "." ? pkg.name : pkg.name + name.slice(1);
@@ -49,6 +50,6 @@ export async function bundles() {
     ...entries,
     size("Demo JavaScript", assets("client", /\.m?js$/u), 178_000),
     size("Demo CSS", assets("client", /\.css$/u), 17_300),
-    size("Worker JavaScript", assets("genui_kit_demo", /\.m?js$/u), 390_000),
+    size("Worker JavaScript", assets(worker.name.replaceAll("-", "_"), /\.m?js$/u), 390_000),
   ];
 }
