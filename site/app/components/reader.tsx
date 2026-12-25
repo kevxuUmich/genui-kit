@@ -1,6 +1,6 @@
 import type { Root } from "fumadocs-core/page-tree";
 import type { TOCItemType } from "fumadocs-core/toc";
-import { useTreeContext } from "fumadocs-ui/contexts/tree";
+import { useTreeContext, useTreePath } from "fumadocs-ui/contexts/tree";
 import { DocsLayout } from "fumadocs-ui/layouts/notebook";
 import { DocsBody, DocsPage, DocsTitle, MarkdownCopyButton, ViewOptionsPopover } from "fumadocs-ui/layouts/notebook/page";
 import type { ReactNode } from "react";
@@ -8,12 +8,12 @@ import { useLocation } from "react-router";
 import { Areas, Header } from "./navigation";
 
 function Category() {
-  const { pathname } = useLocation();
   const { root } = useTreeContext();
+  const page = useTreePath().at(-1);
   let name = root.name;
   for (const item of root.children) {
     if (item.type === "separator") name = item.name;
-    if (item.type === "page" && item.url === pathname) break;
+    if (item === page) break;
   }
   return <div className="category">{name}</div>;
 }

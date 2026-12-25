@@ -38,3 +38,20 @@ test("no page logs an error or asks another origin for anything", async ({ page,
   for (const path of ["/", ...builtPages()]) await page.goto(path, { waitUntil: "networkidle" });
   expect(problems).toEqual([]);
 });
+
+test("a page opened directly names the section the sidebar lists it under", async ({ page }) => {
+  const sections = {
+    "/": "Get started",
+    "/docs": "Get started",
+    "/docs/concepts/cards": "Concepts",
+    "/docs/route": "Guides",
+    "/docs/reference/server": "Reference",
+    "/design-system": "Design system",
+    "/design-system/look-alikes/mail": "Look-alikes",
+    "/governance/rules/layers": "Rules",
+  };
+  for (const [path, section] of Object.entries(sections)) {
+    await page.goto(path);
+    await expect(page.locator(".category"), path).toHaveText(section);
+  }
+});
