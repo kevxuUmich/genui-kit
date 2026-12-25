@@ -11,6 +11,7 @@ import "./tokens.css";
 import "./screens/composer.css";
 import "./screens/feed.css";
 import "./screens/limits.css";
+import "./screens/record.css";
 import "./page.css";
 import "./workspace.css";
 import "./sidebar.css";

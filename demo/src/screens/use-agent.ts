@@ -3,9 +3,9 @@ import { useAllowances } from "@kevinxu-cmd/genui-kit/react";
 import { useState } from "react";
 import { callAsAgent, localTransport } from "../local-route";
 import { today, zone } from "./Agenda";
-import { approvals, reorderOf, type Approval } from "./feed-items";
+import { approvals, doneTitle, reorderOf, type Approval } from "./feed-items";
 import { grantedText, reasonText, spendText, spentText } from "./limits";
-import { metaOf, withUndo, type Entry, type Undo } from "./Record";
+import { withUndo, type Entry, type Undo } from "./Record";
 
 type Done = Entry & { id: number };
 export type Waiting = Approval & { leaving?: boolean };
@@ -15,9 +15,9 @@ const HOLD = { action: "create_event", key: "focus-hold" };
 const hold: Done = {
   id: 0,
   kind: "alone",
+  action: HOLD.action,
   title: "Held 4 to 5 PM for focus time",
-  detail: "Nobody approved this. It is private and can be undone.",
-  meta: metaOf(HOLD.action),
+  detail: "Done without asking you, because it only affects you.",
   run: HOLD,
   undo: "ready",
 };
@@ -26,9 +26,9 @@ const sending = () => ({ signal: new AbortController().signal, messageId: crypto
 
 const reordered = (status: AllowanceStatus | undefined, key: string): Entry => ({
   kind: "alone",
-  title: next.heading.replace("Reorder", "Reordered"),
-  detail: `Nobody approved this. It ran inside your limit${status ? `: ${spentText(status)}` : ""}.`,
-  meta: metaOf(next.action),
+  action: next.action,
+  title: doneTitle(next.heading),
+  detail: `Done without asking you, within your limit${status ? `: ${spentText(status)}` : ""}.`,
   amount: spendText(next.reasons),
   run: { action: next.action, key },
 });

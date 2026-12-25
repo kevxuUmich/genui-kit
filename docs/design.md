@@ -731,7 +731,7 @@ Another is a reorder of socks, which offers a limit, and the third is a reply to
 The person confirms the move, and it leaves the feed.
 Then they type "tell the team standup moved to 10:30" in the composer, and the channel-message card fills and runs.
 A section below lists what the agent can do alone, with a control that simulates its next reorder and a way to take each limit back.
-A focus hold has already run alone, and its receipt says nobody approved it and offers Undo.
+A focus hold has already run alone, and its receipt says it was done without asking and offers Undo.
 
 ```
 +--------+-----------------------------------+-------------------+
@@ -789,7 +789,7 @@ The event, in the chat assistant, with the card and the panel showing the same e
 
 ### What is drawn, and how
 
-- A quiet line under the composer explains each decision.
+- A quiet line next to the composer explains each decision, above it in Chat Assistant, where the card appears too.
 That line gives the action, its probability, the margin and the source, live or offline, and opens into the fill's steps and their timings.
 - The composer, chat messages and main card content use 14px text.
 The workspace base stays at 13px for supporting text and controls.
@@ -826,7 +826,7 @@ The cap keeps the page on that path for the rest of the visit; a limit, an error
 The offline matcher decides, dates and times are read by code, and each suggestion replays answers recorded from the real models, labelled as recordings with the model ids and the date.
 A recording keeps the decision, its scores in whole percents, and the writer's words, and its dates are read again by code at each visit, so "friday" is always the coming Friday.
 A message a visitor types then fills its parsed fields only, and the visitor fills the rest.
-The line under the composer always says which answered, and that what a visitor types is sent to Google or TypeSafe, and to Anthropic, to decide and fill the card.
+The line next to the composer always says which answered, and that what a visitor types is sent to Google or TypeSafe, and to Anthropic, to decide and fill the card.
 The route keeps no text and logs none.
 
 Run locally with keys (`npm run demo`), the same page calls the real models through a dev-server route that mounts `createHandler`; without keys it is the static build.
@@ -945,7 +945,7 @@ These calls were made in it, and were agreed on 2026-12-15:
 11. **An agent's call can be edited** in its preview, runs with the edits, and its result tells the agent what changed.
 12. **The demo's look-alikes are code to copy**, a folder each, their logic in pure functions under a thin component, with the guide to adding one written before them.
 13. **The demo runs live through a hosted route**: one Cloudflare Worker, limits per visitor and per IP address, and a daily cap that holds the models' cost to $0.50 a day, falling back to the offline matcher and recordings.
-14. **Five actions to try**: an email, a message, an event, time off and an issue, each with a suggestion under the composer.
+14. **Five actions to try**: an email, a message, an event, time off and an issue, each with a suggestion next to the composer.
 
 Decided on 2026-12-24, and built:
 

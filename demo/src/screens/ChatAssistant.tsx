@@ -113,13 +113,15 @@ function ChatBody({ transport, drawn, pick, open, loop }: Props & { loop: Loop }
               ) : null}
             </div>
           </div>
-          <div className="slot"><DraftCard composer={composer} path={path} quiet={quiet} /></div>
+          <div className="slot">
+            <SuggestionRow composer={composer} path={path} />
+            <DraftCard composer={composer} path={path} quiet={quiet} />
+          </div>
         </div>
         <div className="dock">
           <div className="gk">
             <ComposerBox composer={composer} field={field} label="Message the assistant" placeholder="Reply" hand={hand} onTake={onTake} />
-            {!composer.line || composer.card ? <span className="pv-note">This demo uses sample data. Actions are simulated.</span> : null}
-            <SuggestionRow composer={composer} path={path} />
+            <p className="pv-note">This demo uses sample data. Actions are simulated.</p>
             <Status composer={composer} quiet={quiet} />
           </div>
         </div>

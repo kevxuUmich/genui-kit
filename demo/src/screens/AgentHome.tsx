@@ -7,6 +7,7 @@ import { ViewCard } from "../views/ViewCard";
 import { ComposerBox, DraftCard, SuggestionRow, Status, ToolHint } from "./Composer";
 import { Feed } from "./Feed";
 import { Alone } from "./Alone";
+import { InfoTip } from "./InfoTip";
 import { RecordLine, ranEntry, sentEntry } from "./Record";
 import { useAgent } from "./use-agent";
 import { useLoop, type Loop } from "../scenes/use-scene";
@@ -76,7 +77,10 @@ function HomeBody({ transport, drawn, pick, loop, name, onContinue }: Props & { 
           }} />
           <Alone agent={agent} heading={limits} />
           <section id="done" className="done" aria-labelledby={doneId}>
-            <h3 id={doneId} className="feed-h">Done today <span>{count}</span></h3>
+            <div className="feed-head">
+              <h3 id={doneId} className="feed-h">Done today <span>{count}</span></h3>
+              <InfoTip label="About this list">This demo uses sample data. Nothing was really sent, booked or bought.</InfoTip>
+            </div>
             {done.length > 0 ? (
               <ol className="recs" aria-labelledby={doneId}>
                 {done.map((entry) => <RecordLine key={entry.id} entry={entry} {...(entry.kind === "alone" && { onUndo: () => { void agent.undo(entry); } })} />)}

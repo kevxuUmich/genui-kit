@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { eventEffects } from "../../cards/event/logic";
-import { approvals, changedText, titleOf, workday } from "./feed-items";
+import { approvals, changedText, doneTitle, titleOf, workday } from "./feed-items";
 
 test("the move lands on today, or on Monday at a weekend", () => {
   expect(workday(new Date(2026, 11, 16, 9))).toBe("2026-12-16");
@@ -15,6 +15,12 @@ test("what the person changed reads as one sentence, the time once for its start
   expect(changedText([change("body")])).toBe("You changed the message.");
   expect(changedText([change("start"), change("end")])).toBe("You changed the time.");
   expect(changedText([change("to"), change("subject"), change("body")])).toBe("You changed the recipients, the subject and the message.");
+  expect(changedText([change("start"), change("end")], " and approved it")).toBe("You changed the time and approved it.");
+});
+
+test("a finished approval is named in the past tense, and any other title is left alone", () => {
+  expect(approvals(new Date(2026, 11, 16, 9), "America/New_York").map(({ heading }) => doneTitle(heading))).toEqual(["Moved Standup to 10:30", "Reordered Crew socks, 6 pairs", "Replied to Priya Shah"]);
+  expect(doneTitle("Send an email")).toBe("Send an email");
 });
 
 test("the reorder stops on the store's price, and the move names the guests its card shows", () => {

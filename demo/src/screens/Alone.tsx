@@ -1,5 +1,6 @@
 import { useId, type ReactElement, type RefObject } from "react";
 import { ActionIcon } from "./ActionIcon";
+import { InfoTip } from "./InfoTip";
 import { eachText, limitName, usedText } from "./limits";
 import type { Agent } from "./use-agent";
 
@@ -8,7 +9,10 @@ export function Alone({ agent, heading }: { agent: Agent; heading: RefObject<HTM
   const { list, said, busy, takeBack, reorder } = agent;
   return (
     <section id="alone" className="alone" aria-labelledby={id}>
-      <h3 id={id} ref={heading} className="feed-h" tabIndex={-1}>What your agent can do alone <span>{list.length}</span></h3>
+      <div className="feed-head">
+        <h3 id={id} ref={heading} className="feed-h" tabIndex={-1}>What your agent can do alone{list.length > 0 ? <> <span>{list.length}</span></> : null}</h3>
+        <InfoTip label="When your agent acts alone">Your agent acts alone when something only affects you and you can undo it. It asks you about everything else, unless you set a limit.</InfoTip>
+      </div>
       {list.length > 0 ? (
         <ul className="recs" aria-labelledby={id}>
           {list.map((status) => {
@@ -16,7 +20,7 @@ export function Alone({ agent, heading }: { agent: Agent; heading: RefObject<HTM
             const name = limitName(allowance);
             return (
               <li key={allowance.id} className="rec">
-                <span className="rec-tool" data-tool={allowance.action} aria-hidden="true"><ActionIcon action={allowance.action} /></span>
+                <span className="frame-icon" data-tool={allowance.action} aria-hidden="true"><ActionIcon action={allowance.action} /></span>
                 <span className="rec-t">
                   <b>{name}</b>
                   <span className="rec-d">{eachText(allowance)}</span>
@@ -30,7 +34,7 @@ export function Alone({ agent, heading }: { agent: Agent; heading: RefObject<HTM
             );
           })}
         </ul>
-      ) : <p className="feed-none">Only what is private and can be undone. Everything else waits for you.</p>}
+      ) : null}
       <div className="alone-next">
         <button type="button" className="btn" data-kind="outline" aria-disabled={busy} onClick={busy ? undefined : () => { void reorder(); }}>Simulate the next reorder</button>
         <p role="status">{said}</p>

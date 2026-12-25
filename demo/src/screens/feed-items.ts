@@ -61,9 +61,12 @@ export function approvals(now: Date, timeZone: string): Approval[] {
   ];
 }
 
-export function changedText(changes: Change[]): string | null {
+const PAST = new Map([["Move", "Moved"], ["Reorder", "Reordered"], ["Reply", "Replied"]]);
+export const doneTitle = (title: string): string => title.replace(/^\w+/u, (verb) => PAST.get(verb) ?? verb);
+
+export function changedText(changes: Change[], then = ""): string | null {
   const nouns = [...new Set(changes.map((change) => NOUNS[change.field] ?? change.field))];
-  return nouns.length === 0 ? null : `You changed ${listText(nouns)}.`;
+  return nouns.length === 0 ? null : `You changed ${listText(nouns)}${then}.`;
 }
 
 export function titleOf(approval: Approval, fields: JsonObject): string {

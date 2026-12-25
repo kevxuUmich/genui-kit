@@ -108,7 +108,7 @@ test.describe("WCAG A and AA", () => {
     await expect(choices.getByRole("button")).toHaveCount(2);
     const gap = await choices.evaluate((node) => {
       const composer = node.closest(".chat")?.querySelector(".composer");
-      return node.getBoundingClientRect().top - (composer?.getBoundingClientRect().bottom ?? -Infinity);
+      return (composer?.getBoundingClientRect().top ?? Infinity) - node.getBoundingClientRect().bottom;
     });
     expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThan(32);
@@ -131,7 +131,7 @@ test.describe("WCAG A and AA", () => {
       await page.getByRole("button", { name: "Simulate the next reorder" }).click();
       await expect(page.locator("#done")).toContainText("$16.99 of $60 used");
       await page.locator("#done").getByRole("button", { name: "Undo Held 4 to 5 PM for focus time" }).click();
-      await expect(page.locator("#done")).toContainText("you undid it");
+      await expect(page.locator("#done")).toContainText("Removed from your calendar.");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       await accessible(page);
     });

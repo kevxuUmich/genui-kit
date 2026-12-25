@@ -5,11 +5,11 @@ import { flushSync } from "react-dom";
 import config from "../genui.config";
 import { lookAlikes } from "../look-alikes";
 import { FrameHeading } from "./CardFrame";
-import { changedText, titleOf } from "./feed-items";
+import { changedText, doneTitle, titleOf } from "./feed-items";
 import { defined, toolOf } from "./fields";
 import { LimitForm } from "./LimitForm";
 import { offerText, reasonText, spendText } from "./limits";
-import { receipts, type Entry } from "./Record";
+import type { Entry } from "./Record";
 import type { Waiting } from "./use-agent";
 
 export type How = "keyboard" | "pointer" | null;
@@ -19,7 +19,7 @@ type Run = ReturnType<typeof useRun>;
 
 const howOf = (event: MouseEvent<HTMLButtonElement>): How => (!event.isTrusted ? null : event.detail === 0 ? "keyboard" : "pointer");
 
-function useRun({ item, transport, onDone }: Props, { props: { fields }, account, changes }: Preview<JsonObject>, reasons: Reason[]) {
+function useRun({ item, transport, onDone }: Props, { props: { fields }, changes }: Preview<JsonObject>, reasons: Reason[]) {
   const [busy, setBusy] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
   const [failure, setFailure] = useState<Extract<RunAnswer, { ok: false }> | null>(null);
@@ -30,8 +30,8 @@ function useRun({ item, transport, onDone }: Props, { props: { fields }, account
     const request = { action: item.action, fields, key, text: item.heading, ...check };
     const answer = await transport.run(request, { signal: new AbortController().signal, messageId: key, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).catch(runFailure);
     if (answer.ok) {
-      const meta = receipts.get(item.action) ?? `${item.tool}${account ? ` as ${account.label}` : ""} · nothing was sent`;
-      onDone({ entry: { kind: "ran", title: titleOf(item, fields), detail: changedText(changes), meta, amount: spendText(reasons) }, how, fields, limit });
+      const detail = changedText(changes, " and approved it") ?? "You approved this.";
+      onDone({ entry: { kind: "ran", action: item.action, title: doneTitle(titleOf(item, fields)), detail, amount: spendText(reasons) }, how, fields, limit });
       return;
     }
     setBusy(false);
@@ -83,7 +83,8 @@ export function ApprovalCard(props: Props): ReactElement {
     preview.props.set(patch);
   };
   const ask = (how: How) => {
-    onDone({ entry: { kind: "sent", title: "Sent to the agent", detail: item.heading, meta: changed ?? "The card as the agent drafted it" }, how });
+    const detail = changedText(preview.changes, " and sent it back to the agent") ?? "Sent back to the agent.";
+    onDone({ entry: { kind: "sent", action: item.action, title: titleOf(item, fields), detail }, how });
   };
   const ended = (event: TransitionEvent<HTMLElement>) => {
     if (event.target === event.currentTarget && event.propertyName === "grid-template-rows") onGone();

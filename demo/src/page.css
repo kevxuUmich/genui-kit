@@ -85,8 +85,13 @@ code {
 }
 
 .stage .slot {
-  inset: auto 32px 4px;
+  inset: auto 32px 8px;
   max-height: calc(100% - 16px);
+}
+
+.stage .gk-row {
+  background: var(--bg);
+  box-shadow: 0 0 6px 10px var(--bg);
 }
 
 .slot .frame {
@@ -114,7 +119,7 @@ code {
   display: flex;
   width: 100%;
   flex-direction: column-reverse;
-  padding: var(--thread-top) 32px 12px;
+  padding: var(--thread-top) 32px 52px;
   margin-top: calc(-1 * var(--header-height));
   scroll-padding-top: var(--thread-top);
 }
@@ -152,7 +157,10 @@ code {
 }
 
 .recs {
-  gap: 8px;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
 .said, .recs {
@@ -183,54 +191,23 @@ code {
   color: var(--ink-3);
 }
 
-.rec {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 10px 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-.rec-ic {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 14%, transparent);
-  border-radius: 50%;
-}
-
-.rec[data-kind="sent"] .rec-ic {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.rec-t {
-  display: grid;
-  min-width: 0;
-}
-
-.rec-d {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.rec small {
-  color: var(--ink-3);
-}
-
 .dock {
+  position: relative;
+  z-index: 3;
   flex: none;
-  padding: 4px 32px 16px;
+  padding: 4px 32px 12px;
   max-height: 60%;
+}
+
+.dock > .gk {
+  grid-template-rows: auto;
+  gap: 8px;
+}
+
+.dock .pv-note {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
 }
 
 .panel {

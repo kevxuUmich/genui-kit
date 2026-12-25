@@ -26,6 +26,20 @@
   font-weight: 500;
 }
 
+.feed-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.feed-head .feed-h {
+  margin: 0;
+}
+
+.feed-head .gk-why {
+  margin-block: -5px;
+}
+
 .brief {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));

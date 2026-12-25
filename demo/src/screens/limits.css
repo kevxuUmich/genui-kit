@@ -100,21 +100,17 @@
   color: var(--ink-2);
 }
 
-.rec-tool {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-}
-
 .rec > .rec-t {
-  flex: 1;
+  flex: 1 1 140px;
 }
 
 .rec > .btn {
   flex: none;
-  align-self: center;
+  margin-left: auto;
+}
+
+.rec > .btn[aria-disabled="true"] {
+  padding-inline: 0;
 }
 
 :is(.rec, .frame-foot) > .btn[aria-disabled="true"] {
@@ -127,15 +123,6 @@
 .rec-amount {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-}
-
-.rec[data-kind="alone"] .rec-ic {
-  color: var(--ink-2);
-  background: var(--accent-soft);
-}
-
-.rec[data-kind="alone"] .rec-d {
-  display: block;
 }
 
 @container frame (max-width: 460px) {
@@ -155,24 +142,6 @@
 
   .dc .offer ~ .btn {
     grid-column: auto;
-  }
-}
-
-@media (max-width: 480px) {
-  .rec:has(> .btn) {
-    flex-wrap: wrap;
-  }
-
-  .rec:has(> .btn) > .rec-t {
-    flex-basis: calc(100% - 32px);
-  }
-
-  .rec > .btn {
-    margin-left: 32px;
-  }
-
-  .rec > .btn[aria-disabled="true"] {
-    padding-inline: 0;
   }
 }
 

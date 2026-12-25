@@ -11,7 +11,6 @@ const next = (page: Page) => alone(page).getByRole("button", { name: "Simulate t
 test("a reorder is allowed, runs alone, stops at the total and stops again once the limit is taken back", async ({ page }) => {
   await page.goto("/");
   await expect(order(page)).toContainText("Stopped because it spends $16.99.");
-  await expect(alone(page)).toContainText("Only what is private and can be undone.");
   await order(page).getByRole("button", { name: "Let the agent reorder these" }).click();
   await order(page).getByRole("button", { name: "Confirm and allow" }).click();
   await expect(order(page)).toHaveCount(0);
@@ -20,11 +19,11 @@ test("a reorder is allowed, runs alone, stops at the total and stops again once 
   const limit = alone(page).getByRole("listitem");
   await expect(limit).toContainText("Up to $20 each");
   await expect(limit).toContainText("$0 of $60 used · 0 of 10 times · last 30 days");
-  await expect(receipts(page).last()).not.toContainText("Nobody approved this");
+  await expect(receipts(page).last()).toContainText("Reordered Crew socks, 6 pairsYou approved this.$16.99");
 
   for (const used of ["$16.99", "$33.98", "$50.97"]) {
     await next(page).click();
-    await expect(receipts(page).last()).toContainText(`Nobody approved this. It ran inside your limit: ${used} of $60 used.`);
+    await expect(receipts(page).last()).toContainText(`Done without asking you, within your limit: ${used} of $60 used.`);
     await expect(limit).toContainText(`${used} of $60 used`);
   }
   await expect(order(page)).toHaveCount(0);
@@ -32,7 +31,7 @@ test("a reorder is allowed, runs alone, stops at the total and stops again once 
   await next(page).click();
   await expect(order(page)).toContainText("Stopped because it would pass your $60 limit.");
   await expect(alone(page).getByRole("status")).toHaveText("Stopped because it would pass your $60 limit. It needs your decision.");
-  await expect(receipts(page).filter({ hasText: "It ran inside your limit" })).toHaveCount(3);
+  await expect(receipts(page).filter({ hasText: "Done without asking you, within your limit" })).toHaveCount(3);
 
   await order(page).getByRole("button", { name: "Let the agent reorder these" }).click();
   await order(page).getByLabel("Up to, in total").fill("40");
@@ -46,7 +45,7 @@ test("a reorder is allowed, runs alone, stops at the total and stops again once 
   await next(page).click();
   await expect(order(page)).toHaveCount(1);
   await expect(order(page)).toContainText("Stopped because it spends $16.99.");
-  await expect(receipts(page).filter({ hasText: "It ran inside your limit" })).toHaveCount(3);
+  await expect(receipts(page).filter({ hasText: "Done without asking you, within your limit" })).toHaveCount(3);
 });
 
 test("the limit form works from the keyboard, explains a bad number and gives focus back on Cancel", async ({ page }) => {
@@ -91,13 +90,29 @@ test("a reply can be limited to its one recipient, and the move offers no limit"
 test("the focus hold says why it ran alone, and Undo takes it off the agenda", async ({ page }) => {
   await page.goto("/");
   const hold = receipts(page).filter({ hasText: "Held 4 to 5 PM for focus time" });
-  await expect(hold).toContainText("Nobody approved this. It is private and can be undone.");
+  await expect(hold).toContainText("Done without asking you, because it only affects you.");
   await expect(page.locator(".agenda")).toContainText("Focus time");
   await hold.getByRole("button", { name: "Undo Held 4 to 5 PM for focus time" }).click();
-  await expect(hold.getByRole("status")).toHaveText("Nobody approved this, and you undid it.");
+  await expect(hold.getByRole("status")).toHaveText("Removed from your calendar.");
   await expect(hold.getByRole("button", { name: /^Undone/u })).toBeDisabled();
   await expect(page.locator(".agenda")).not.toContainText("Focus time");
   await expect(page.getByRole("heading", { name: "Done today 0" })).toBeVisible();
+});
+
+test("the rule for acting alone waits behind an info icon, by mouse and by keyboard", async ({ page }) => {
+  await page.goto("/");
+  const why = alone(page).getByRole("button", { name: "When your agent acts alone" });
+  const tip = alone(page).getByRole("tooltip");
+  await expect(tip).toBeHidden();
+  await why.hover();
+  await expect(tip).toHaveText("Your agent acts alone when something only affects you and you can undo it. It asks you about everything else, unless you set a limit.");
+  await page.mouse.move(0, 0);
+  await expect(tip).toBeHidden();
+  await alone(page).getByRole("heading").focus();
+  await tabTo(page, "button", "When your agent acts alone");
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
 });
 
 test("a private event runs on one Enter and can be undone, while a trade always waits for a decision", async ({ page }) => {
@@ -110,7 +125,7 @@ test("a private event runs on one Enter and can be undone, while a trade always 
   await box.press("Enter");
   await event.getByRole("button", { name: "Undo Create an event" }).click();
   await expect(event).toContainText("Undone.");
-  await expect(receipts(page).filter({ hasText: "Create an event" })).toContainText("Undone · calendar_create_event");
+  await expect(receipts(page).filter({ hasText: "Create an event" })).toContainText("Undone");
 
   await box.fill("buy $100 of Apple on Robinhood");
   const trade = page.getByRole("region", { name: "Trade stocks" });

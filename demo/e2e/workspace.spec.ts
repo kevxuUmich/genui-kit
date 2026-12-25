@@ -32,6 +32,19 @@ test("the switch stays centered in the viewport and clear of the toolbar control
   await check();
 });
 
+for (const width of [1440, 1728]) {
+  test(`the greeting lines up with its column at ${String(width)}px, sidebar open or collapsed`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const left = (selector: string) => page.locator(`#home ${selector}`).evaluate((element) => element.getBoundingClientRect().left);
+    const drift = async () => Math.abs(await left(".hm > h2") - await left(".hm .composer"));
+    await expect.poll(drift).toBeLessThan(1);
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect(page.getByRole("navigation", { name: "Sidebar" })).toBeHidden();
+    await expect.poll(drift).toBeLessThan(1);
+  });
+}
+
 test("sidebar dropdowns and scene controls keep their horizontal padding", async ({ page }) => {
   await page.goto("/");
   const check = async (count: number) => {
