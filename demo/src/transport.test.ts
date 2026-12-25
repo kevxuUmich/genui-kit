@@ -1,5 +1,5 @@
 import type { Decision, FillLine } from "@kevinxu-cmd/genui-kit";
-import { TransportError, type Transport } from "@kevinxu-cmd/genui-kit/react";
+import { TransportError, type AllowanceTransport, type Transport } from "@kevinxu-cmd/genui-kit/react";
 import { expect, test, vi } from "vitest";
 import { LIVE_WAIT_MS, demoTransport } from "./transport";
 
@@ -25,6 +25,7 @@ function fake(source: Decision["source"], fillLine: FillLine) {
     context: vi.fn<Transport["context"]>(() => Promise.resolve({ context: null, account: null })),
     run: vi.fn<Transport["run"]>(() => Promise.resolve({ ok: true, result: source })),
     observe: vi.fn<Transport["observe"]>(() => Promise.resolve()),
+    undo: vi.fn<AllowanceTransport["undo"]>(() => Promise.resolve({ ok: true })),
   };
 }
 
@@ -148,4 +149,30 @@ test("a canceled decision and fill cannot switch a message to local when the pro
   expect(transport.pathOf("draft")).toBe("live");
   expect(local.decide).not.toHaveBeenCalled();
   expect(local.fill).not.toHaveBeenCalled();
+});
+
+test("undo stays on the page, even for a run that went live", async () => {
+  const live = fake("model", LIVE);
+  const local = fake("offline", LOCAL);
+  const t = demoTransport(live, local);
+  const options = { signal, messageId: "m1", timeZone: "UTC" };
+  await t.run({ key: "submitted-key", text: "hold an hour", action: "create_event", fields: {} }, options);
+  expect(live.run).toHaveBeenCalledTimes(1);
+  await expect(t.undo({ action: "create_event", key: "submitted-key" }, options)).resolves.toEqual({ ok: true });
+  expect(local.undo).toHaveBeenCalledWith({ action: "create_event", key: "submitted-key" }, options);
+  expect(live.undo).not.toHaveBeenCalled();
+});
+
+test("a calculation is decided and filled in the browser, so it costs no model call", async () => {
+  const live = fake("model", LIVE);
+  const local = fake("offline", LOCAL);
+  const t = demoTransport(live, local);
+  expect(await decide(t, "245", "m1")).toBe("offline");
+  expect(await decide(t, "245 * 3", "m1")).toBe("pin");
+  const filled: FillLine[] = [];
+  for await (const item of t.fill({ text: "245 * 3", action: "calculate" }, { signal, messageId: "m1", timeZone: "UTC" })) filled.push(item);
+  expect(filled).toEqual([LOCAL]);
+  expect(live.decide).not.toHaveBeenCalled();
+  expect(live.fill).not.toHaveBeenCalled();
+  expect(await decide(t, "245 people for lunch", "m1")).toBe("model");
 });

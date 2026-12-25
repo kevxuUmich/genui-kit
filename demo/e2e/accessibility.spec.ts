@@ -108,12 +108,34 @@ test.describe("WCAG A and AA", () => {
     await expect(choices.getByRole("button")).toHaveCount(2);
     const gap = await choices.evaluate((node) => {
       const composer = node.closest(".chat")?.querySelector(".composer");
-      return node.getBoundingClientRect().top - (composer?.getBoundingClientRect().bottom ?? -Infinity);
+      return (composer?.getBoundingClientRect().top ?? Infinity) - node.getBoundingClientRect().bottom;
     });
     expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThan(32);
     await accessible(page);
   });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`a limit from its form to its receipts in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 320, height: 900 });
+      await page.goto("/");
+      const order = page.getByRole("article", { name: "Reorder Crew socks, 6 pairs" });
+      await order.getByRole("button", { name: "Let the agent reorder these" }).click();
+      await order.getByLabel("Up to, in total").fill("5");
+      await expect(order.getByRole("status").filter({ hasText: "The total has to be" })).toBeVisible();
+      await expect(page.locator(".view:visible")).toHaveCSS("opacity", "1");
+      await accessible(page);
+      await order.getByLabel("Up to, in total").fill("60");
+      await order.getByRole("button", { name: "Confirm and allow" }).click();
+      await page.getByRole("button", { name: "Simulate the next reorder" }).click();
+      await expect(page.locator("#done")).toContainText("$16.99 of $60 used");
+      await page.locator("#done").getByRole("button", { name: "Undo Held 4 to 5 PM for focus time" }).click();
+      await expect(page.locator("#done")).toContainText("Removed from your calendar.");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      await accessible(page);
+    });
+  }
 
   test("the chat, the card and preview together, and the agent's approval feed", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });

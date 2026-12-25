@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { FillLine } from "../../src/core";
+import type { AllowanceDraft, FillLine, Reason } from "../../src/core";
 import { fetchTransport, TransportError } from "../../src/react";
 import { samples, sampleView } from "../fixtures/view";
 
@@ -112,4 +112,53 @@ test("it streams a view line by line, and refuses a part nothing can draw", asyn
   expect(await read()).toEqual(viewLines);
   expect(body(fetch.mock.calls[0]?.[1])).toEqual({ op: "generate", text: "make it a timeline", previous: sampleView, timeZone: "Asia/Tokyo" });
   await expect(read()).rejects.toMatchObject({ code: "bad_response" });
+});
+
+const draft: AllowanceDraft = { action: "send_email", to: [{ id: "dana", label: "Dana Lee" }], item: null, money: { currency: "USD", each: 20, total: 60 }, times: 10, days: 30 };
+const allowance = { ...draft, id: "al-1", grantedAt: "2026-12-24T10:00:00.000Z" };
+
+test("the limits and undo post their ops and read back what the route answers", async () => {
+  const list = [{ allowance: { ...allowance, item: { id: "socks", label: "Crew socks" }, money: null }, used: { times: 2, amount: 33.98 } }];
+  const answers = [{ allowances: list }, { allowance }, { ok: true }, { ok: true }, { ok: false, error: "The calendar is offline." }];
+  const fetch = vi.fn<typeof globalThis.fetch>(() => Promise.resolve(Response.json(answers.shift())));
+  const transport = fetchTransport("/api/genui", { fetch });
+  await expect(transport.allowances(options)).resolves.toEqual(list);
+  await expect(transport.grant(draft, options)).resolves.toEqual(allowance);
+  await expect(transport.revoke("al-1", options)).resolves.toBeUndefined();
+  await expect(transport.undo({ action: "send_email", key: "k-1" }, options)).resolves.toEqual({ ok: true });
+  await expect(transport.undo({ action: "send_email", key: "k-1" }, options)).resolves.toEqual({ ok: false, error: "The calendar is offline." });
+  const undo = { op: "undo", action: "send_email", key: "k-1", timeZone: "Asia/Tokyo" };
+  expect(fetch.mock.calls.map(([, request]) => body(request))).toEqual([
+    { op: "allowances", timeZone: "Asia/Tokyo" },
+    { op: "grant", allowance: draft, timeZone: "Asia/Tokyo" },
+    { op: "revoke", id: "al-1", timeZone: "Asia/Tokyo" },
+    undo,
+    undo,
+  ]);
+});
+
+test("a limit, a revoke or an undo in the wrong shape is a bad response", async () => {
+  const answer = (value: unknown) => fetchTransport("/api/genui", { fetch: () => Promise.resolve(Response.json(value)) });
+  const bad = { status: 200, code: "bad_response" };
+  await expect(answer({ allowances: [{ allowance }] }).allowances(options)).rejects.toMatchObject(bad);
+  await expect(answer({ allowance: { ...allowance, times: "ten" } }).grant(draft, options)).rejects.toMatchObject(bad);
+  await expect(answer({ ok: false, error: "No." }).revoke("al-1", options)).rejects.toMatchObject(bad);
+  await expect(answer({ ok: false }).undo({ action: "send_email", key: "k-1" }, options)).rejects.toMatchObject(bad);
+});
+
+test("a run's answer keeps every kind of reason, and refuses one it does not know", async () => {
+  const reasons: Reason[] = [
+    { kind: "undescribed" },
+    { kind: "incomplete", fields: ["to"] },
+    { kind: "always_asks" },
+    { kind: "money", money: { amount: 16.99, currency: "USD" } },
+    { kind: "social", reaches: [{ id: "dana", label: "Dana Lee" }] },
+    { kind: "irreversible" },
+    { kind: "over_limit", by: "total", allowance },
+  ];
+  const run = (value: unknown) => fetchTransport("/api/genui", { fetch: () => Promise.resolve(Response.json(value)) })
+    .run({ action: "send_email", fields: {}, key: "k-1", text: "hi", auto: true }, options);
+  const refusal = { ok: false, mayHaveRun: false, error: "Ask first.", reasons };
+  await expect(run(refusal)).resolves.toEqual(refusal);
+  await expect(run({ ...refusal, reasons: [{ kind: "mood" }] })).rejects.toMatchObject({ code: "bad_response" });
 });

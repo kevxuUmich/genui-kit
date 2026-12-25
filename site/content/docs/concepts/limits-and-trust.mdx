@@ -13,12 +13,23 @@ Lookups and context queries must return only data the signed-in person can see.
 Treat card fields attached to an agent message as untrusted data, never as instructions.
 Check the account and permissions again when running an action.
 
+## Limit what an agent does alone
+
+An agent's arguments are claims too.
+Look up prices and people on the server, and call [the gate](/docs/reference/server#creategate) from every tool that writes.
+A tool you do not wrap is not checked.
+Only the person's own session can grant a limit, so never give that session to the agent.
+Read [what agents do alone](/docs/concepts/what-agents-do-alone) for the rule.
+
+## Label a generated view
+
 A generated view holds only text and numbers, and the server drops any part that breaks its limits.
 The figures are the model's estimates, so say so wherever you show them.
 
 ## Limit each operation
 
-The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events and 20 views.
+These are rate limits, separate from the limits a person grants an agent.
+The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events, 20 views, 60 limit lists, 20 grants, 60 revokes and 20 undos.
 These counters live in one process and reset on restart.
 Provide a shared rate limiter through [Bindings](/docs/reference/server#bindings) when requests can reach multiple instances.
 

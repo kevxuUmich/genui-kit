@@ -117,7 +117,7 @@ function candidate(o: Options, field: string, label: string) {
 function ready(act: Act, o: Options): boolean {
   const card = o.composer.card;
   if (act.type === "key") return card?.stage === "shown";
-  if (act.type === "edit") return card?.stage === "open" && !card.filling;
+  if (act.type === "edit") return card !== null && (card.stage === "open" || card.runsAlone) && !card.filling;
   if (act.type === "pick") return card?.stage === "open" && candidate(o, act.field, act.label) !== undefined;
   if (act.type === "confirm") return card?.stage === "open" && card.canConfirm && !card.filling;
   if (act.type === "approve") return approveButton(o, act.item) !== null;

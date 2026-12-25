@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
+import type { Effects, JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type TradeFields = { side?: JsonValue; symbol?: JsonValue; quantity?: JsonValue; unit?: JsonValue };
 
@@ -22,6 +22,13 @@ export function estimate(fields: TradeFields): string {
   if (!stock || typeof quantity !== "string" || typeof unit !== "string" || !quantityOf(quantity, unit)) return "";
   if (unit === "shares") return `$${(Number(quantity) * stock.price).toFixed(2)}`;
   return (Number(quantity) / stock.price).toLocaleString("en-US", { maximumFractionDigits: 6 });
+}
+
+export function tradeEffects({ symbol, unit, quantity }: JsonObject): Effects {
+  const stock = stocks.find((one) => one.symbol === symbol);
+  if (!stock || typeof unit !== "string" || typeof quantity !== "string" || quantityOf(quantity, unit) === null) throw new Error("The order cannot be read.");
+  const amount = Number(quantity) * (unit === "shares" ? stock.price : 1);
+  return { money: { amount: Math.round(amount * 100) / 100, currency: "USD" }, item: { id: stock.symbol, label: stock.name } };
 }
 
 const counts = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];

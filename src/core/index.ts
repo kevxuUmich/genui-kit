@@ -30,22 +30,31 @@ export { normalise, words } from "./normalise";
 export { readNdjson } from "./ndjson";
 export { createOfflineMatcher } from "./offline";
 export { matchPin } from "./pins";
+export { checkAllowance, checkEffects, covers, draftAllowance, effectsOf, fits, invalidFields, judge, usedOf } from "./policy";
+export type { Allowance, AllowanceDraft, AllowanceStatus, Effects, Money, Party, Question, Reason, Use, Used, Verdict } from "./policy";
 export type {
   Account,
+  AllowancesAnswer,
+  AllowancesRequest,
   ContextAnswer,
   ContextRequest,
   DecideRequest,
   FillLine,
   FillRequest,
   GenerateRequest,
+  GrantAnswer,
+  GrantRequest,
   ObserveEvent,
   ObserveRequest,
   Op,
+  RevokeRequest,
   RouteError,
   RouteRequest,
   RunAnswer,
   RunRequest,
   StepName,
+  UndoAnswer,
+  UndoRequest,
   ViewLine,
 } from "./protocol";
 export { uncertainRun, uncertainStatus } from "./protocol";

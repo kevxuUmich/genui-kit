@@ -1,4 +1,5 @@
 import type { JsonObject, JsonValue } from "./json";
+import type { Effects } from "./policy";
 
 export type FieldKind = "parsed" | "entity" | "text";
 export type FieldSpec = { label: string; kind: FieldKind; lookup?: string; many?: boolean; required?: boolean };
@@ -19,6 +20,9 @@ export type ActionSpec = {
   draft?: (text: string, ctx: ParseContext) => Draft;
   contextQuery?: (fields: JsonObject) => JsonValue | null;
   commitAt?: number;
+  effects?: (fields: JsonObject) => Effects;
+  undo?: "binding" | "not_needed";
+  alwaysAsk?: boolean;
 };
 export type Thresholds = {
   inputBelow: number;

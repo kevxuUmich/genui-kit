@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { estimate, readTrade } from "./logic";
+import { estimate, readTrade, tradeEffects } from "./logic";
 
 test("orders use sample prices and preserve the requested unit", () => {
   const buy = readTrade("buy $100 of Apple on Robinhood");
@@ -20,4 +20,11 @@ test("incomplete and ambiguous orders leave the relevant fields empty", () => {
   expect(readTrade("sell 2 or 3 shares of NVDA").quantity).toBeNull();
   expect(readTrade("buy $50 shares of Apple").quantity).toBeNull();
   expect(readTrade("buy twenty two shares of Apple").quantity).toBeNull();
+});
+
+test("a trade moves its value in dollars, whichever unit it is in", () => {
+  const item = { id: "TSLA", label: "Tesla" };
+  expect(tradeEffects({ side: "Sell", symbol: "TSLA", unit: "shares", quantity: "2.5" })).toEqual({ money: { amount: 621.25, currency: "USD" }, item });
+  expect(tradeEffects({ side: "Buy", symbol: "TSLA", unit: "dollars", quantity: "100" })).toEqual({ money: { amount: 100, currency: "USD" }, item });
+  expect(() => tradeEffects({ side: "Buy", symbol: "XYZ", unit: "shares", quantity: "1" })).toThrow("cannot be read");
 });

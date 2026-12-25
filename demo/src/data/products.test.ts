@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { packSize, purchaseContext, usualProduct } from "./products";
+import { packSize, purchaseContext, storeEffects, usualProduct } from "./products";
 
 const NOW = new Date("2026-12-16T15:00:00Z");
 const ids = (item: string) => purchaseContext({ item }, NOW, "UTC")?.products.map(({ id }) => id);
@@ -63,4 +63,10 @@ test("a query that is not an item is answered with nothing", () => {
 
 test("a request typed whole into Item still finds the options", () => {
   expect(ids("show me different socks")).toEqual(["crew-socks", "wool-socks", "ankle-socks"]);
+});
+
+test("the store prices an order by the product's id, whatever price the fields claim", () => {
+  const product = { ...usualProduct("socks", NOW, "UTC"), label: "Free socks", price: 0.01 };
+  expect(storeEffects({ product, quantity: "2" }, NOW, "UTC")).toEqual({ item: { id: "crew-socks", label: "Crew socks, 6 pairs" }, money: { amount: 33.98, currency: "USD" } });
+  expect(() => storeEffects({ product: { ...product, id: "gold-socks" }, quantity: "2" }, NOW, "UTC")).toThrow("does not sell");
 });

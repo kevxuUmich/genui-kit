@@ -7,6 +7,7 @@ import {
   clashes,
   contextFor,
   describe,
+  eventEffects,
   eventQuery,
   isEventTime,
   keyMove,
@@ -181,4 +182,9 @@ test("a click on the timeline starts the event at the 15-minute slot under it, k
   const hours = { from: T0, to: T1 };
   expect(placed(span("12:00", "13:00"), 14 * 60 + 40, FRI, hours)).toEqual(span("14:30", "15:30"));
   expect(placed(span("12:00", "13:00"), 16 * 60 + 50, "2026-12-15", hours)).toEqual(span("16:00", "17:00", "2026-12-15"));
+});
+
+test("an event reaches its guests, and nobody when it has none", () => {
+  expect(eventEffects({ guests: [sam] })).toEqual({ reaches: [{ id: "sam-rivera", label: "Sam Rivera" }] });
+  expect(eventEffects({ title: "Focus time" })).toEqual({ reaches: [] });
 });

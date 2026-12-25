@@ -2,12 +2,14 @@ import type { GenuiConfig, RouteRequest } from "../core";
 import type { Bindings, Ctx, Identity } from "./bindings";
 import { logFailure, routeError } from "./errors";
 import { guard } from "./guard";
+import { createAllowances } from "./ops/allowances";
 import { createContext } from "./ops/context";
 import { createDecide } from "./ops/decide";
 import { createFill } from "./ops/fill";
 import { createGenerate } from "./ops/generate";
 import { createObserve } from "./ops/observe";
 import { createRun } from "./ops/run";
+import { createUndo } from "./ops/undo";
 import { defaultRateLimit } from "./rate-limit";
 import { requestSchema } from "./schemas";
 import { validateConfig } from "./validate";
@@ -30,7 +32,7 @@ function contextFor(request: Request, who: Identity, route: RouteRequest, header
     user: who.user,
     timeZone: route.timeZone,
     now,
-    key: route.op === "run" ? route.key : "",
+    key: "key" in route ? route.key : "",
     setHeader: (name, value) => { headers.set(name, value); },
   };
 }
@@ -46,17 +48,16 @@ function failure(error: unknown, op: string): Response {
   return routeError(500, "server");
 }
 
-export function createHandler(config: GenuiConfig, bindings: Bindings): (request: Request) => Promise<Response> {
-  validateConfig(config, bindings);
-  const schema = requestSchema(config, bindings.maxText ?? DEFAULT_MAX_TEXT);
-  const fallbackLimit = defaultRateLimit();
+function createAnswer(config: GenuiConfig, bindings: Bindings): (route: RouteRequest, ctx: Ctx) => Promise<Response> {
   const decide = createDecide(config, bindings.classify);
   const observe = createObserve(bindings);
   const fill = createFill(config, bindings);
   const context = createContext(bindings);
   const run = createRun(config, bindings);
   const generate = createGenerate(bindings.generate);
-  const answer = async (route: RouteRequest, ctx: Ctx): Promise<Response> => {
+  const allowances = createAllowances(config, bindings.allowances);
+  const undo = createUndo(bindings);
+  return async (route, ctx) => {
     switch (route.op) {
       case "decide":
         return decide(route, ctx);
@@ -70,8 +71,21 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
         return observe(route, ctx);
       case "generate":
         return generate(route, ctx);
+      case "allowances":
+      case "grant":
+      case "revoke":
+        return allowances(route, ctx);
+      case "undo":
+        return undo(route, ctx);
     }
   };
+}
+
+export function createHandler(config: GenuiConfig, bindings: Bindings): (request: Request) => Promise<Response> {
+  validateConfig(config, bindings);
+  const schema = requestSchema(config, bindings.maxText ?? DEFAULT_MAX_TEXT);
+  const fallbackLimit = defaultRateLimit();
+  const answer = createAnswer(config, bindings);
   return async (request) => {
     let op = "guard";
     try {

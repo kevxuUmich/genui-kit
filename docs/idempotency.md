@@ -53,7 +53,35 @@ A missing row, an HTTP 404, a timeout or an unavailable lookup can all mean `unk
 If no lookup is configured and the handler lacks a receipt, check the destination manually.
 Dismissing the card and starting again creates a new submission.
 
+## Retry an agent's call
+
+`createGate` runs an agent's call with the key it is given, and passes it to `run` as `ctx.key`.
+Use the tool call's own id, and send the same one on every retry.
+A key has 8 to 64 characters.
+
+The gate and the handler each remember keys on their own.
+When a call stops, the person's confirm runs it through the handler.
+Give the agent that result, and do not call the gate again for the same call.
+Submit the confirmed run with the key the gate was given.
+If something does call the gate again, only a destination write keyed by `ctx.key` prevents a second effect.
+
+A run inside a limit is counted before it starts, so two agents at once cannot pass the limit.
+
+| What happened to the run | Does it count against the limit |
+|---|---|
+| It succeeded | Yes, once for each key |
+| It may have run | Yes, until a lookup answers `not_run` |
+| It did not run | No, the gate calls `release` |
+| It was undone | Yes |
+
+The `undo` binding receives the key of the run it undoes.
+Store the key with the effect, find the effect by it, and check the person as you would for a retry.
+Make a second undo of the same key succeed without doing anything, because the first reply can be lost too.
+If the action cannot be put back any more, throw, and the answer tells the person to check.
+
 ## Keep conversation records consistent
+
+A run through the gate has no message, so its entry has an empty `text`.
 
 If `record` throws, the successful result is still returned.
 A matching retry on the same handler tries to save the original entry again, including its original timestamp.

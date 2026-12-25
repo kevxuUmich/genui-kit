@@ -7,7 +7,7 @@
   margin-inline: auto;
 }
 
-.feed, .done, .made {
+.feed, .alone, .done, .made {
   isolation: isolate;
   margin-top: 24px;
 }
@@ -24,6 +24,20 @@
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 500;
+}
+
+.feed-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.feed-head .feed-h {
+  margin: 0;
+}
+
+.feed-head .gk-why {
+  margin-block: -5px;
 }
 
 .brief {
@@ -84,7 +98,7 @@
   justify-content: flex-end;
 }
 
-.frame-foot p {
+.dc .frame-foot > p {
   flex: 1 0 min(100%, 286px);
   grid-column: 1 / -1;
   margin: 0;

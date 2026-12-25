@@ -1,0 +1,156 @@
+.dc .frame-foot > p:has(~ :is(.offer, .limit)) {
+  flex-basis: 100%;
+}
+
+.offer {
+  margin-right: auto;
+}
+
+.limit {
+  flex: 1 0 100%;
+  grid-column: 1 / -1;
+}
+
+.limit-title {
+  margin: 4px 0 12px;
+  font-weight: 500;
+}
+
+.limit-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.limit-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.limit-label, .limit-box, .limit-problem {
+  font-size: 13px;
+}
+
+.limit-label {
+  color: var(--ink-2);
+}
+
+.limit-box {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 36px;
+  padding-inline: 10px;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.limit-box:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+.limit-box:has([aria-invalid="true"]) {
+  border-color: var(--warn);
+}
+
+.limit-box input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.limit-problem {
+  margin: 0;
+  color: var(--warn);
+}
+
+.limit-problem:not(:empty) {
+  margin-top: 8px;
+}
+
+.limit-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.alone-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.alone-next p {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.rec > .rec-t {
+  flex: 1 1 140px;
+}
+
+.rec > .btn {
+  flex: none;
+  margin-left: auto;
+}
+
+.rec > .btn[aria-disabled="true"] {
+  padding-inline: 0;
+}
+
+:is(.rec, .frame-foot) > .btn[aria-disabled="true"] {
+  color: var(--ink-3);
+  pointer-events: none;
+  background: none;
+  border-color: transparent;
+}
+
+.rec-amount {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+@container frame (max-width: 460px) {
+  .limit-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .limit-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .offer {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+
+  .dc .offer ~ .btn {
+    grid-column: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .limit-box {
+    height: 44px;
+  }
+
+  .limit-box input {
+    font-size: 16px;
+  }
+}

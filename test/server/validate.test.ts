@@ -7,6 +7,7 @@ const base = (actions: Record<string, ActionSpec>): GenuiConfig => ({ question: 
 const act = (criterion: string, extra: Partial<ActionSpec> = {}): ActionSpec => ({
   label: criterion, criterion, examples: [], fields: {}, ...extra,
 });
+const none = () => ({});
 const manyActions = Object.fromEntries(Array.from({ length: 255 }, (_, i) => [`action_${String(i)}`, act(`criterion ${String(i)}`)]));
 
 const problemCases: [string, GenuiConfig, Parameters<typeof validateConfig>[1], string][] = [
@@ -37,6 +38,12 @@ const problemCases: [string, GenuiConfig, Parameters<typeof validateConfig>[1], 
     {},
     '"create_event" has a contextQuery and no context binding.',
   ],
+  ["an undo with no binding", base({ a: act("A", { effects: none, undo: "binding" }) }), {}, '"a" says undo: "binding" and has no undo binding.'],
+  ["an undo with no effects", base({ a: act("A", { undo: "binding" }) }), undefined, '"a" has an undo and no effects, so it always asks.'],
+  ["an effects binding with no effects", base({ a: act("A") }), { effects: { a: none } }, '"a" has an effects binding and no effects in the config.'],
+  ["an effects binding for an unknown action", base({ a: act("A") }), { effects: { b: none } }, 'The effects binding "b" names no action.'],
+  ["an undo binding for an unknown action", base({ a: act("A") }), { undo: { toString: none } }, 'The undo binding "toString" names no action.'],
+  ["an undo that is neither kind", base({ a: act("A", { undo: "yes" as "binding" }) }), undefined, "actions.a.undo"],
 ];
 
 test.each(problemCases)("%s", (_name, cfg, bindings, problem) => {
@@ -52,6 +59,12 @@ test("every problem is reported at once", () => {
 
 test("without bindings, only the config's own rules are checked", () => {
   expect(() => { validateConfig(config); }).not.toThrow();
+});
+
+test("an action that is described, undone and always asked about is accepted", () => {
+  const cfg = base({ a: act("A", { effects: none, undo: "binding", alwaysAsk: true }), b: act("B", { effects: none, undo: "not_needed" }) });
+  expect(() => { validateConfig(cfg); }).not.toThrow();
+  expect(() => { validateConfig(cfg, { effects: { a: none }, undo: { a: none } }); }).not.toThrow();
 });
 
 test("a config whose shape is wrong says where", () => {

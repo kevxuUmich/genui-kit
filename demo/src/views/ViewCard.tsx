@@ -9,7 +9,7 @@ type Props = { view: Generated; asked?: boolean; onRetry: () => void; onContinue
 
 const FAILED = new Map([
   ["unsupported", "Sent to the agent. Building a view needs the live version of this demo, but the infectious diseases example works here."],
-  ["cap", "Sent to the agent. The demo has built all the views it can today."],
+  ["cap", "Hey, it's Kevin. This demo runs on my own API key, and it has reached the limit I set for today. Try again tomorrow, or pick one of the quick actions, which still work."],
   ["limit", "That was a lot of requests at once. Wait a minute, then try again."],
 ]);
 const FINAL = new Set(["unsupported", "cap"]);

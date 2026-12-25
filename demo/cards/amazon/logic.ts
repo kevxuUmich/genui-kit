@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { isJsonObject, type Effects, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type Product = { id: string; label: string; detail: string; price: number; rating: number; arrives: string };
 export type PurchaseFields = { item?: JsonValue; product?: JsonValue; quantity?: JsonValue };
@@ -103,6 +103,13 @@ export function factList(product: Product, context: PurchaseContext | null): str
 
 export function totalOf(product: Product | null, quantity: JsonValue | undefined): string {
   return product && typeof quantity === "string" && quantityOf(quantity) ? dollars(product.price * Number(quantity)) : "-";
+}
+
+export function purchaseEffects(fields: JsonObject): Effects {
+  const product = productOf(fields);
+  const { quantity } = fields;
+  if (!product || typeof quantity !== "string" || quantityOf(quantity) === null) throw new Error("The order cannot be read.");
+  return { item: { id: product.id, label: product.label }, money: { amount: Math.round(product.price * Number(quantity) * 100) / 100, currency: "USD" } };
 }
 
 const counts = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];

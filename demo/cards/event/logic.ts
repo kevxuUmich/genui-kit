@@ -1,4 +1,4 @@
-import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { isJsonObject, type Candidate, type Effects, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type EventTime = { dateTime: string; timeZone: string; suggested?: true };
 export type Span = { start: EventTime; end: EventTime };
@@ -124,6 +124,8 @@ export function eventQuery(fields: JsonObject): JsonValue | null {
   if (!isEventTime(start)) return null;
   return { week: weekOf(dayOf(start)), timeZone: start.timeZone, guests: guestsOf(fields).map((guest) => guest.id) };
 }
+
+export const eventEffects = (fields: JsonObject): Effects => ({ reaches: guestsOf(fields).map(({ id, label }) => ({ id, label })) });
 
 function isBusy(value: JsonValue): boolean {
   return isJsonObject(value) && typeof value.day === "string" && typeof value.start === "number" && typeof value.end === "number" && (value.title === null || typeof value.title === "string");

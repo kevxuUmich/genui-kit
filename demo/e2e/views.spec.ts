@@ -122,7 +122,7 @@ test("once the day's views are used up, the example still opens and any other re
   await page.goto("/");
   await homeBox(page).fill("compare the planets by size");
   await homeBox(page).press("Enter");
-  await expect(home(page).getByRole("article", { name: "compare the planets by size" })).toContainText("all the views it can today");
+  await expect(home(page).getByRole("article", { name: "compare the planets by size" })).toContainText("it has reached the limit I set for today");
   await home(page).getByRole("button", { name: "Examples" }).click();
   await page.getByRole("button", { name: ASK }).click();
   await expect(homeBox(page)).toHaveValue(ASK);
@@ -142,6 +142,8 @@ test("a view without a headline is headed by its title", async ({ page }) => {
 
 const places = async (page: Page, view: string) => {
   await page.goto(`/harness.html?view=${view}&asked`);
+  await page.getByRole("article").waitFor();
+  await page.evaluate(() => document.fonts.ready);
   const card = await page.getByRole("article").boundingBox();
   const tops = await page.locator(".vw-from, .vw-part").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().y));
   return tops.slice(0, 2).map((top) => top - (card?.y ?? 0));

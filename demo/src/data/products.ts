@@ -1,5 +1,5 @@
-import { isJsonObject, words, type JsonValue } from "@kevinxu-cmd/genui-kit";
-import type { Product, PurchaseContext } from "../../cards/amazon/logic";
+import { isJsonObject, words, type Effects, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { purchaseEffects, type Product, type PurchaseContext } from "../../cards/amazon/logic";
 import { floatingNow } from "../parse/times";
 
 const packSizes = { socks: 6, "AA batteries battery": 24, "phone chargers": 1, "desk lamps": 1 };
@@ -60,6 +60,13 @@ export function purchaseContext(query: JsonValue, now: Date, timeZone: string): 
     usual: last ? { id: last.id, boughtOn: dayOf(date, -last.daysAgo), price: last.price } : null,
     products: listings.filter((listing) => matches(item, listing)).map((listing) => listed(listing, date)),
   };
+}
+
+export function storeEffects(fields: JsonObject, now: Date, timeZone: string): Effects {
+  const { product } = fields;
+  const listing = listings.find(({ id }) => isJsonObject(product) && product.id === id);
+  if (!listing) throw new Error("The store does not sell this product.");
+  return purchaseEffects({ ...fields, product: listed(listing, today(now, timeZone)) });
 }
 
 export function packSize(item: string): number | null {

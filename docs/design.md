@@ -1,4 +1,4 @@
-# genui-kit: generative UI decided by a System One model
+# genui-kit: an operator's interface for working with agents
 
 Status: approved, 2026-12-15.
 Published on npm as `@kevinxu-cmd/genui-kit`.
@@ -12,6 +12,7 @@ So a person reads and types to learn what the agent is about to do, and to tell 
 Ian Lapham put it as "Our UIs are not scaling with agent capabilities at all" (x.com/ianlapham/status/2126190821351280875, November 2026).
 
 genui-kit is one piece of an answer: a template package any app can adopt, so that what a person types, or what an agent is about to do, shows up as UI they can act on rather than text they have to read.
+The aim is an operator's interface: one card, changing form as the moment needs, through which a person directs agents and keeps control of every significant decision, while agents earn the freedom to handle the rest.
 It works in two places:
 
 1. **The composer.** While the person types, a card for the action they are asking for appears above the composer.
@@ -19,6 +20,7 @@ Enter opens it ready to confirm, and its fields fill in as it opens: dates and t
 One confirm runs the action directly, with no agent turn; one key sends the message to the agent instead, with the action suggested.
 2. **A tool call.** When an agent is about to act through a tool (send an email, post a message, create an event), the person sees what the action will look like in that tool before it runs.
 So they can tell how the agent's action is the same as, or different from, doing it in the tool themselves, and change it the way they would in the tool.
+An action that is private and reversible, or inside a limit the person granted, runs without asking and leaves a receipt (see When an action needs the person).
 
 In both places, the card for a core action looks like the product it acts in, and is edited the way that product edits: drag the event to a free slot, sweep across other dates, move the issue to another column.
 It shows what is around the action too, such as both people's busy times or the rest of the board, because that is what the person judges it by.
@@ -78,7 +80,9 @@ The decision runs in the app's own server code.
 - Shapeshift's extra signal questions (tone, urgency, and so on) and its 19 consumer cards.
 - Learning across people.
 A person's corrections apply to that person only.
-- In v1: a model choosing among candidates, a model checking the finished card, and actions that run without a confirm (see v1).
+- In v1: a model choosing among candidates, and a model checking the finished card (see v1).
+- Running the agent's tools for the app.
+The app calls the gate from its own tool code, so a tool the app does not wrap is not checked.
 
 ## Anti-goals
 
@@ -86,7 +90,13 @@ A person's corrections apply to that person only.
 A card that jumps between two actions on every keystroke is worse than no card.
 - A pin that overrides what the person plainly asked for.
 A pin is a strong prior, not a verdict, and the person's own pick always wins.
-- A write the person did not see first, whichever path makes it: the card or the agent.
+- A significant write the person neither saw first nor allowed with a limit, whichever path makes it: the card or the agent (see When an action needs the person).
+- A model deciding that an action is not significant, or widening what may run alone.
+- A limit created or raised by anything other than the person's own signed-in request.
+- An "always allow" with no ceiling.
+Every limit has a count and a window, and a money limit has a cap for each action and a total.
+- A check that lives only in the browser.
+- A receipt that hides that nobody approved it.
 - An edit the person made being undone by the fill, or lost on its way to the tool.
 - One person's data reaching another.
 Every cache and store is keyed by the org and the person, and what is around an action shows only what that person may see.
@@ -137,7 +147,8 @@ How the demo runs its models is in its own section (see Models on the page).
 No model chooses among candidates and no model checks the card: the person picks, and the confirm click is the check.
 - **Context:** a binding per action that answers what is around it, asked again when the action's context query changes.
 - **Enter** on a committed card opens it, and **Confirm** runs it once every required field has a value.
-Every action confirms.
+A private, reversible action skips the confirm and runs on Enter, once every field has arrived.
+- **Limits:** a person can let an agent do a significant action alone, up to a ceiling, and take that back (see When an action needs the person).
 - **Edits:** a drag, a pick or a move in a look-alike is the person's own edit, kept from the fill and carried to the tool.
 - **The agent path** attaches the action as a suggestion, never as an instruction to act.
 An agent's call can be edited in its preview, runs with the edits, and its result tells the agent what changed.
@@ -145,7 +156,8 @@ An agent's call can be edited in its preview, runs with the edits, and its resul
 - **Previews** include `FieldPreview` for every tool and editable cards for nine demo actions.
 - **Calibration:** thresholds per model id, from the online eval and a shadow run in the app before any card is shown.
 
-Later, each gated on the report's numbers: a model ranking or choosing among candidates, a model check of the finished card, actions that run on Enter without a confirm, corrections stored by the app on every device, and pins a person sets for themselves.
+Later, each gated on the report's numbers: a model ranking or choosing among candidates, a model check of the finished card, corrections stored by the app on every device, and pins a person sets for themselves.
+Next: comparing evidence from several sources on one card, and ending an approval when a source changes.
 
 ## Design
 
@@ -155,12 +167,12 @@ One npm package with subpath exports, so an app installs one thing:
 
 | Import | Holds | Runs in |
 |---|---|---|
-| `@kevinxu-cmd/genui-kit` | `defineConfig`, types, the offline matcher, pin matching, the state machine, `fieldsFromSchema` | anywhere |
-| `@kevinxu-cmd/genui-kit/server` | `createHandler(config, bindings)`: one Web `Request` in, a `Response` out, for every step; config validation | the app's server |
+| `@kevinxu-cmd/genui-kit` | `defineConfig`, types, the offline matcher, pin matching, the state machine, `fieldsFromSchema`, and `judge`, the rule for what may run alone | anywhere |
+| `@kevinxu-cmd/genui-kit/server` | `createHandler(config, bindings)`: one Web `Request` in, a `Response` out, for every step; `createGate(config, bindings)`, which the app's agent tools call; `memoryAllowances()`; config validation | the app's server |
 | `@kevinxu-cmd/genui-kit/server/typesafe` | `typesafeClassifier()`, the default `classify` binding | the app's server |
 | `@kevinxu-cmd/genui-kit/server/gemini` | `geminiClassifier()`, a `classify` binding over Google's Gemini Decisions API, with no SDK | the app's server |
 | `@kevinxu-cmd/genui-kit/server/claude` | `claudeWriter()`, the default `write` binding, and `claudeGenerator()`, the default `generate` binding | the app's server |
-| `@kevinxu-cmd/genui-kit/react` | `useComposer`, `useGenerated`, `usePreview(toolName, args)`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
+| `@kevinxu-cmd/genui-kit/react` | `useComposer`, `useGenerated`, `usePreview(toolName, args)`, `useAllowances`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
 | `genui` (bin) | `genui eval` | the developer's terminal and CI |
 
 The two defaults are the only files that import a model SDK, so an app with a model gateway of its own passes its own bindings and never installs either SDK.
@@ -175,6 +187,11 @@ It is answered as newline-delimited JSON: one line per step with the fields it s
 - `{ "op": "context", "action", "query" }` when an action's context query changes, answered with one JSON result.
 - `{ "op": "run", "action", "fields", "key" }` on confirm, where `key` is the card's idempotency key, answered with the action's result.
 - `{ "op": "generate", "text", "previous" }` when a message is sent with no card, answered as newline-delimited JSON: the title, each part as it closes, then a last line with `done`, `none` or `cut`.
+- `{ "op": "allowances" }`, `{ "op": "grant", "allowance" }` and `{ "op": "revoke", "id" }` list, grant and take back the person's limits.
+- `{ "op": "undo", "action", "key" }` undoes a run, through the action's `undo` binding.
+
+A `run` that carries `"auto": true` means no person confirmed it.
+The server judges it with no limits, and answers with the reasons when it should ask.
 
 Every request also carries `"timeZone"`, the person's IANA time zone, which the composer sends and the route checks, so every binding reads dates as the person means them.
 
@@ -228,6 +245,10 @@ The query comes from the browser, so the binding treats it the way a lookup trea
 - `account` names the account the action will act as, which the card shows.
 Where a connection belongs to an org rather than the person, that is the org's account.
 - `observe` receives the shadow run's events, which carry no text (see Calibrating, and the shadow run).
+- `effects` looks up what an action really costs and who it really reaches, and overrides the config's own `effects`.
+- `undo` puts back what a run did, from the run's key.
+- `allowances` stores the person's limits and counts what has been used.
+`reserve` checks a limit and adds one use in a single atomic step.
 
 ### Guarding the route
 
@@ -300,6 +321,9 @@ An `entity` field with `many: true` holds several values, and the `run` binding 
 - `contextQuery` is a pure function from the fields to the query the action's `context` binding answers, or null until the fields it needs are there.
 It names only what the context depends on, such as the week and the guests, so a drag inside the week does not change it.
 - `tool` is the exact name the app's agent calls the tool by, which is what previews are registered under.
+- `effects(fields)` says what the action costs and who it reaches, and an action without it always asks.
+`undo` is `"binding"` when the app supplies an undo, or `"not_needed"` when the action changes nothing.
+`alwaysAsk` keeps an action with the person whatever they grant.
 - `defineConfig` returns its argument typed and validates nothing, so validation never reaches the browser bundle.
 `createHandler` and `genui eval` validate it with zod, and throw on any of these:
 two actions with the same criterion;
@@ -414,6 +438,9 @@ Review, a button in the card, does the same for a pointer or a touch screen.
 The text stays in the composer until the card is confirmed or sent.
 Fields keep arriving, and Confirm is enabled when every required field has a value and no pick is open.
 Enter again, or a click, confirms: `{ op: "run" }` calls the action's `run` binding, the card shows the result, and `record` writes it into the conversation.
+- **Enter on a private, reversible action** runs it once every field has arrived, and the card shows a receipt with Undo.
+Review always opens the card and never runs it.
+An edit after Enter cancels running alone, and the card waits for a confirm.
 - If Enter comes before the decision for the exact text has arrived, the card opens for the action it shows.
 If the decision then puts another action on top, the card offers it as a chip beside the first.
 - **Send to the agent instead**, a button in the card and Mod+Enter, sends the message to the agent with `{ action, fields, chosenBy }` attached.
@@ -425,13 +452,70 @@ It is a suggestion and not a forced tool call, because the agent may need to loo
 - An open popover in the composer (mentions, commands) takes a key first, an Enter that commits IME composition never reaches the card, and Tab promotes a ghost to the card.
 A key that a look-alike uses to edit, such as an arrow on a focused event, belongs to the look-alike while it has focus.
 
-**The agent path keeps the confirm.**
-It never makes the agent more likely to write unseen than it is without genui-kit: what it attaches is a suggestion, and its fields are untrusted data.
-When the agent calls a tool, its preview shows with the agent's arguments, and a write runs only after the person confirms that preview.
+**The agent path keeps the person in charge.**
+What the composer attaches to a message is a suggestion, and its fields are untrusted data.
+When the agent calls a tool, the app passes the call to the gate, `createGate`, before anything runs.
+The gate runs the call when it is private and reversible or inside a limit the person granted, and the app shows a receipt.
+Otherwise it answers `ask` with its reasons, and nothing runs until the person confirms.
+The app streams that answer to the browser and shows the call with `usePreview`.
 The person can change the call in its preview first, the way they would in the tool.
-It then runs with their changes, and the tool's result carries `changes`, each field's value before and after, so the agent's next turn works from what ran rather than from what it proposed.
-An app whose agent runs tool calls without a pause needs one before this holds: the call is streamed to the browser as an event, shown with `usePreview`, and run when the person confirms.
-Until it has one, its previews arrive after the write, and its agent should propose rather than act, for instance by saving a draft.
+It then runs through the route with their changes, never through the gate a second time, and the tool's result carries `changes`, each field's value before and after, so the agent's next turn works from what ran rather than from what it proposed.
+A tool the app does not wrap with the gate is not checked.
+Until an app wraps its tools, its previews arrive after the write, and its agent should propose rather than act, for instance by saving a draft.
+
+### When an action needs the person
+
+Decided on 2026-12-24, and built.
+The contract is in [the agent limits design](https://github.com/kevxuUmich/genui-kit/blob/main/docs/superpowers/specs/2026-12-24-agent-limits-design.md).
+
+The person keeps every significant decision, and agents act alone on what is clear and reversible.
+An action is significant when it has monetary or social implications.
+
+| The action is | What happens |
+|---|---|
+| Missing or invalid in any field | It asks, and names the field |
+| Not described by the app | It asks |
+| Marked `alwaysAsk` by the app | It asks, and no limit can cover it |
+| Reversible, with no money and nobody else involved | It runs, with a receipt and Undo |
+| Inside a limit the person granted | It runs, with a receipt that names the limit |
+| Anything else | It asks, and says why |
+
+- **Monetary** means the action spends, moves or commits money.
+- **Social** means it reaches someone other than the person, or changes something they see or rely on.
+- **Clear** means the request names the action and every required field has one value.
+- **Reversible** means the app supplies an undo that puts things back, not only that the tool can delete, or the action changes nothing.
+- **The app's code decides, from the action and its fields.**
+An event with no guests affects only the person, and adding a guest makes it significant.
+An action the app has not described needs the person.
+- **The server applies the same rule when the action runs**, on both paths, because a check in the browser alone can be skipped.
+The gate checks every call it is given.
+A `run` the person did not confirm says so, and the server judges it again.
+- **What the agent writes is a claim.**
+The `effects` binding looks up the price and the people from the ids in the fields, and overrides what the config reads from them.
+- **A failed lookup asks.**
+Nothing runs because reading the effects or the limits broke.
+A private, reversible action never reads the limits, so it still runs when their store is down.
+
+The card is the one place for all of this.
+It says why the action stopped, and it offers a narrow limit that would cover the call, such as letting an agent reorder one kind of socks for up to $20 each and $60 in total.
+
+- Limits cover agents only.
+A significant action the person typed still confirms, because that confirm is their decision.
+- A limit names one action, who it may reach, the item it is for, a count and a window of days counted back from now.
+A money limit also has a cap for each action and a total.
+- `reserve` counts a use before the action runs, in one atomic step, so two agents at once cannot both take the last of a limit.
+A key counts once however often it is tried.
+A run that never started is released, one that may have run stays counted, and so does one that was undone.
+- Granting goes through the route, behind the origin check and the person's session.
+The gate cannot grant.
+- A limit for the same action, item and people replaces the last one and starts its count again, so two totals never add up.
+- The person can take a limit back at any time.
+
+A granted limit is an `Allowance` in code, because `limit` already means a rate limit there.
+
+By these meanings, two of the nine demo actions can run alone: the calculator, and an event with no guests, which has an undo.
+Payments, trades and orders involve money, and a trade always asks.
+Emails, messages, time off and issues on the team's board reach other people.
 
 ### Views when no card fits
 
@@ -455,7 +539,7 @@ That wait adds about 0.6s at the median before the first line appears.
 - Nothing is looked up, so the app labels every figure as an estimate, and the model is told never to name a source.
 Figures can differ between two builds of the same request.
 - A view does not act.
-Sending, paying and booking stay with cards and their confirm step.
+Sending, paying and booking stay with cards and the agent's tools.
 
 ### Corrections
 
@@ -527,6 +611,7 @@ Calendar drafts show the week as soon as the event card appears, so the person c
 Other actions keep the previous panel until review.
 
 **At an agent's approval pause**, `usePreview(toolName, args)` returns the same props for the agent's arguments, with their own context, plus `changes`: each field the person changed, before and after, which the app returns with the tool's result.
+It also returns `reasons`, why the call stopped, and `offer`, a narrow limit that would cover it.
 
 ### The eval
 
@@ -564,7 +649,7 @@ What would break this seam: a look-alike that reads anything other than its prop
 - **Models.** Every decision-model call goes through the `classify` binding and every writer call through `write`.
 Each has a default in its own file, and only those two files import a model SDK, which lint holds.
 Swapping Haiku 5.5 for another fast model, or TypeSafe for another System One provider, is a change to a binding, nowhere else.
-- **Acting.** The package never calls a tool or reads an app's data itself; `lookup`, `context`, `run`, `record` and `account` are the app's bindings.
+- **Acting.** The package never calls a tool or reads an app's data itself; `lookup`, `context`, `run`, `record`, `account`, `effects`, `undo` and `allowances` are the app's bindings.
 What would break this seam: tool code, or an app's credentials, inside the package.
 
 ### Credentials
@@ -640,10 +725,13 @@ The person picks Dana Lee and confirms, and the thread records that it was sent.
 
 **Agent Home** shows a greeting, a composer, pending decisions, the workday agenda and completed tasks.
 On wider screens the right panel shows activity, the current completion count, sample connections and available tools.
-Its scene: two items in the feed need a decision, and each is already a card.
-One is a meeting moved to 10:30, shown in the event look-alike as before and after, where it could be dragged elsewhere; the other is a reply to Priya Shah, drafted in the mail look-alike.
+Its scene: three items in the feed need a decision, and each is already a card that says why it stopped.
+One is a meeting moved to 10:30, shown in the event look-alike as before and after, where it could be dragged elsewhere.
+Another is a reorder of socks, which offers a limit, and the third is a reply to Priya Shah, drafted in the mail look-alike.
 The person confirms the move, and it leaves the feed.
 Then they type "tell the team standup moved to 10:30" in the composer, and the channel-message card fills and runs.
+A section below lists what the agent can do alone, with a control that simulates its next reorder and a way to take each limit back.
+A focus hold has already run alone, and its receipt says it was done without asking and offers Undo.
 
 ```
 +--------+-----------------------------------+-------------------+
@@ -654,10 +742,13 @@ Then they type "tell the team standup moved to 10:30" in the composer, and the c
 |        |  | #team  Standup is at 10:30 |   |  ====  =====      |
 |        |  |    Send to agent [Confirm] |   |  ====  =====      |
 |        |  +----------------------------+   |                   |
-|        |  Needs a decision  2              |                   |
+|        |  Needs a decision  3              |                   |
 |        |  +- Move standup to 10:30 ----+   |                   |
 |        |  | [calendar 10:00 -> 10:30]  |   |                   |
 |        |  |       Ask agent  [Confirm] |   |                   |
+|        |  +- Reorder socks ------------+   |                   |
+|        |  | Stopped: it spends $16.99  |   |                   |
+|        |  | [Let the agent] [Confirm]  |   |                   |
 |        |  +- Reply to Priya -----------+   |                   |
 |        |  | [mail look-alike, drafted] |   |                   |
 |        |  |       Ask agent  [Confirm] |   |                   |
@@ -698,7 +789,7 @@ The event, in the chat assistant, with the card and the panel showing the same e
 
 ### What is drawn, and how
 
-- A quiet line under the composer explains each decision.
+- A quiet line next to the composer explains each decision, above it in Chat Assistant, where the card appears too.
 That line gives the action, its probability, the margin and the source, live or offline, and opens into the fill's steps and their timings.
 - The composer, chat messages and main card content use 14px text.
 The workspace base stays at 13px for supporting text and controls.
@@ -735,10 +826,13 @@ The cap keeps the page on that path for the rest of the visit; a limit, an error
 The offline matcher decides, dates and times are read by code, and each suggestion replays answers recorded from the real models, labelled as recordings with the model ids and the date.
 A recording keeps the decision, its scores in whole percents, and the writer's words, and its dates are read again by code at each visit, so "friday" is always the coming Friday.
 A message a visitor types then fills its parsed fields only, and the visitor fills the rest.
-The line under the composer always says which answered, and that what a visitor types is sent to Google or TypeSafe, and to Anthropic, to decide and fill the card.
+The line next to the composer always says which answered, and that what a visitor types is sent to Google or TypeSafe, and to Anthropic, to decide and fill the card.
 The route keeps no text and logs none.
 
 Run locally with keys (`npm run demo`), the same page calls the real models through a dev-server route that mounts `createHandler`; without keys it is the static build.
+
+Arithmetic is decided and filled in the browser, with no model call: a number alone suggests the calculator, and a math sign opens it.
+A number that could be a date, such as `12/25`, only suggests it.
 
 A message with no card builds a view, under its own cap of 300 a day.
 At the cap the page replays the one recorded view and says why it cannot build another.
@@ -772,7 +866,8 @@ A candidate source may need a connection of its own, since contacts often live a
 - **The composer**: `useComposer`, with the composer's popovers and IME keeping their keys.
 - **Previews**: the tool schemas served to the browser if it does not have them, and look-alikes registered by the exact names the agent calls.
 A look-alike is the app's own calendar or board, or a card copied from `demo/cards` and restyled, as `docs/add-a-look-alike.md` walks through.
-- **An approval pause** before the agent runs a write, if the agent does not have one, which runs the call with the person's edits and returns `changes` with its result.
+- **The gate** around each of the agent's tools that write, and an approval pause for the calls it stops, which runs the call with the person's edits and returns `changes` with its result.
+- **Limits**, if agents may act alone: `effects` for each action, an `undo` for each one that can be put back, and a store whose `reserve` is atomic.
 - **A shadow run** before any card is shown, to set the model's thresholds from the app's own traffic.
 - **Node 22 or newer** on the server.
 - **Styling**: the parts styled with the app's own tokens, under its own lint.
@@ -853,4 +948,12 @@ These calls were made in it, and were agreed on 2026-12-15:
 11. **An agent's call can be edited** in its preview, runs with the edits, and its result tells the agent what changed.
 12. **The demo's look-alikes are code to copy**, a folder each, their logic in pure functions under a thin component, with the guide to adding one written before them.
 13. **The demo runs live through a hosted route**: one Cloudflare Worker, limits per visitor and per IP address, and a daily cap that holds the models' cost to $0.50 a day, falling back to the offline matcher and recordings.
-14. **Five actions to try**: an email, a message, an event, time off and an issue, each with a suggestion under the composer.
+14. **Five actions to try**: an email, a message, an event, time off and an issue, each with a suggestion next to the composer.
+
+Decided on 2026-12-24, and built:
+
+15. **Clear, reversible actions run without a confirm**, unless they have monetary or social implications, which narrows call 3 (see When an action needs the person).
+16. **A person can grant a limit** on the card, inside which an agent handles a significant action alone.
+17. **Code decides what is significant**, from effects the app describes, and the meanings of monetary, social, clear and reversible are the ones under When an action needs the person.
+18. **The kit decides and the app stores.**
+The gate and the rule are in the package, and the app wraps its tools and keeps the limits.

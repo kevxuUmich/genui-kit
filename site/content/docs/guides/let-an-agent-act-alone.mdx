@@ -1,0 +1,304 @@
+---
+title: Let an agent act alone
+description: Check every agent tool call, ask when it matters and let a person set limits.
+---
+
+Read [what agents do alone](/docs/concepts/what-agents-do-alone) first for the rule this guide puts in place.
+The example is an agent that reorders products and holds focus time on a calendar.
+
+## Describe what each action does
+
+Add `effects` to the action in your config.
+It says what the action costs, who it reaches and which item it is for.
+
+```ts title="genui.config.ts"
+reorder: {
+  label: "Reorder a product",
+  criterion: "Ordering a product this person has bought before",
+  examples: ["reorder the crew socks"],
+  tool: "shop_reorder",
+  fields: {
+    productId: { label: "Product", kind: "parsed", required: true },
+    name: { label: "Name", kind: "parsed", required: true },
+    price: { label: "Price", kind: "parsed", required: true },
+  },
+  effects: (fields) => {
+    const { productId, name, price } = fields as { productId: string; name: string; price: number };
+    return { item: { id: productId, label: name }, money: { amount: price, currency: "USD" } };
+  },
+},
+hold_focus_time: {
+  label: "Hold focus time",
+  criterion: "Blocking time on the person's own calendar with no guests",
+  examples: ["hold 2 to 3 for focus time"],
+  tool: "calendar_hold",
+  fields: {
+    start: { label: "Starts", kind: "parsed", required: true },
+    end: { label: "Ends", kind: "parsed", required: true },
+  },
+  effects: () => ({}),
+  undo: "binding",
+},
+```
+
+- Return `{}` when the action costs nothing and reaches nobody.
+- List everyone the action reaches in `reaches`, each with a stable id.
+- Return an `item` when there is one.
+  A limit granted without an item covers only calls that name no item.
+- Give `money` in the currency's main unit with its three-letter ISO code.
+  A money limit covers only calls that report a price in the same currency.
+- Set `undo` to `"binding"` when your app can put things back, or to `"not_needed"` when the action changes nothing.
+- Set `alwaysAsk: true` on an action that no limit should ever cover.
+
+When a description is missing or unclear, the action stops and asks.
+Leave out a key that does not apply, because `{ money: undefined }` counts as unclear.
+So does a misspelled key, or an id or label that is blank or over 200 characters.
+This also means you can describe one action at a time.
+
+## Look up the price and the people
+
+The agent writes the arguments, so a price or a recipient in them is only a claim.
+An agent that reports a $400 order as $4 would fit a $20 limit.
+Add an `effects` binding that looks up the real values from the ids.
+It overrides the config's version on the server.
+The config still needs its own `effects`, because the browser reads it to explain why a card stopped and to offer a limit.
+
+```ts title="genui.server.ts"
+import { createGate, createHandler, memoryAllowances, type Bindings } from "@kevinxu-cmd/genui-kit/server";
+import config from "./genui.config";
+
+const bindings: Bindings = {
+  identify: (request) => sessionOf(request),
+  origins: ["https://app.example.com"],
+  effects: {
+    reorder: async ({ productId }, ctx) => {
+      const product = await findProduct(ctx, String(productId));
+      await saveQuote(ctx, product);
+      return { item: { id: product.id, label: product.name }, money: { amount: product.price, currency: "USD" } };
+    },
+  },
+  run: {
+    reorder: async ({ productId }, ctx) => placeOrder(ctx, String(productId), await quoteFor(ctx, String(productId))),
+    hold_focus_time: (fields, ctx) => holdTime(ctx, fields),
+  },
+  undo: {
+    hold_focus_time: (key, ctx) => removeHold(ctx, key),
+  },
+  allowances: memoryAllowances(),
+};
+
+export const genui = createHandler(config, bindings);
+export const gate = createGate(config, bindings);
+```
+
+If the lookup fails, the action asks.
+
+**Never charge more than the price the action was judged on.**
+The price can change between the `effects` lookup and the run.
+Here `saveQuote` stores the product's price under `ctx.key`, which is the same in both bindings, and `quoteFor` reads it back.
+If the price has gone up since, `placeOrder` throws `RunNotStartedError` before it charges anything.
+A call the gate never saw has no quote, so hold that one to the price on the card the person confirmed.
+
+## Wrap the agent's tools
+
+Call the gate from each tool before the tool does anything.
+The gate checks the call, and runs it through your `run` binding when it may run alone.
+
+```ts title="agent-tools.ts"
+import type { JsonObject } from "@kevinxu-cmd/genui-kit";
+import type { GateAnswer, Identity } from "@kevinxu-cmd/genui-kit/server";
+import { gate } from "./genui.server";
+
+type ToolEvent = { toolName: string; args: JsonObject; callId: string; answer: GateAnswer };
+type Turn = { who: Identity; request: Request; timeZone: string; send: (event: ToolEvent) => void };
+
+export async function callTool(toolName: string, args: JsonObject, callId: string, turn: Turn) {
+  const { who, request, timeZone, send } = turn;
+  const answer = await gate({ tool: toolName, args, key: callId, who, request, timeZone });
+  send({ toolName, args, callId, answer });
+  if (answer.status === "ran") return answer.result;
+  if (answer.status === "ask") return "Waiting for the person to decide.";
+  if (answer.status === "refused") return "This person may not do that.";
+  return answer.mayHaveRun ? "This may have run. Do not try again." : "This did not run.";
+}
+```
+
+- Take `who` from your own session, never from the agent's arguments.
+- Give a `key` of 8 to 64 characters, such as the tool call's id, and keep it the same when the call is retried.
+  A call then counts once, and your `run` binding can [recognize the retry](/docs/guides/retry-an-action).
+- Stop at `ask`.
+  The person's confirm runs the action, so do not call the gate again for that call.
+- Show a receipt for `ran`.
+  Say that it ran alone, name the limit in `answer.allowance` if there is one, and offer Undo when `answer.undo` is true.
+
+**A tool you do not wrap is not checked.**
+The kit cannot see a tool that calls your services directly, so wrap every tool that writes.
+
+## Ask the person
+
+Send the `ask` answer to the browser and show the call with `usePreview`.
+Pass the gate's `reasons` so the card can say why it stopped.
+
+```tsx title="approval.tsx"
+import type { Change, Reason, RunAnswer } from "@kevinxu-cmd/genui-kit";
+import { runFailure, usePreview, type JsonObject, type useAllowances } from "@kevinxu-cmd/genui-kit/react";
+
+type Call = { toolName: string; args: JsonObject; callId: string; text: string; reasons: Reason[] };
+type Props = { call: Call; grant: ReturnType<typeof useAllowances>["grant"]; onAnswer: (answer: RunAnswer, changes: Change[]) => void };
+
+export function Approval({ call, grant, onAnswer }: Props) {
+  const { callId, text } = call;
+  const { action, props, changes, reasons, offer } = usePreview(call.toolName, call.args, { config, transport, reasons: call.reasons });
+  if (action === null) return null;
+  const confirm = async () => {
+    const { signal } = new AbortController();
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+    const request = { action, fields: props.fields, key: callId, text };
+    onAnswer(await transport.run(request, { signal, messageId: callId, timeZone }).catch(runFailure), changes);
+  };
+  return (
+    <section>
+      <OrderCard {...props} size="card" />
+      <p>{sentenceFor(reasons)}</p>
+      {offer && <button onClick={() => void grant(offer)}>Let the agent do this</button>}
+      <button onClick={() => void confirm()}>Confirm</button>
+    </section>
+  );
+}
+```
+
+- Each reason has a `kind`, such as `money`, `social` or `over_limit`, with the details for a sentence.
+  The list is empty when your `allowed` binding failed, so keep a sentence for that too.
+- The card draws the agent's arguments, which are still claims.
+  The gate's reasons carry the price and the people your server looked up, so show those beside the card.
+- `offer` is a narrow limit that would cover this call, or null when no limit could.
+  Until the person edits the call, it takes the price and the people from the gate's reasons, not from the agent.
+  It rounds the price up to the next 5, and allows three times that in total.
+  Let the person change the numbers before they grant it.
+- Granting a limit does not run the call in front of the person, so they still confirm it.
+- `text` is the message that led to the call, and it cannot be empty.
+
+**The confirm runs the action through the route, not through the gate.**
+Give the agent the answer from that run, with the person's `changes`.
+If the answer has `mayHaveRun`, [check the earlier submission](/docs/guides/retry-an-action) before anyone tries again.
+Do not call the gate again for the same call.
+The route and the gate remember keys separately, so the gate would not know that the action already ran.
+Only your own write can stop a second order then, so confirm with the key the gate was given and make `run` [idempotent on `ctx.key`](/docs/guides/retry-an-action).
+
+## Store the limits
+
+`memoryAllowances()` is for one process, so use it for a demo or a test.
+A second server would not see its limits, and a restart forgets what was used.
+For anything else, write an `AllowanceStore` over your database.
+
+`reserve` must be one atomic step in your database.
+Suppose a limit has $20 left and two agents each want to spend $17.
+If each one reads the total, sees room and then writes, both run and the limit is passed.
+So it has to check and count together, with no other call in between.
+
+Here a row lock does that.
+The second agent waits at `FOR UPDATE` until the first commits, then reads a total that includes it.
+
+```sql
+CREATE TABLE allowances (
+  org_id text NOT NULL,
+  user_id text NOT NULL,
+  id text NOT NULL,
+  allowance jsonb NOT NULL,
+  PRIMARY KEY (org_id, user_id, id)
+);
+
+CREATE TABLE allowance_uses (
+  org_id text NOT NULL,
+  user_id text NOT NULL,
+  request_key text NOT NULL,
+  allowance_id text NOT NULL,
+  amount numeric NOT NULL,
+  used_at timestamptz NOT NULL,
+  PRIMARY KEY (org_id, user_id, allowance_id, request_key)
+);
+```
+
+Run these queries in one PostgreSQL transaction, on one connection, at the default Read Committed level.
+
+```sql
+BEGIN;
+
+SELECT allowance FROM allowances
+WHERE org_id = $1 AND user_id = $2 AND id = $3
+FOR UPDATE;
+
+SELECT count(*)::int AS times, coalesce(sum(amount), 0)::float8 AS amount
+FROM allowance_uses
+WHERE org_id = $1 AND user_id = $2 AND allowance_id = $3
+  AND request_key <> $4 AND used_at > $5;
+
+INSERT INTO allowance_uses (org_id, user_id, allowance_id, request_key, amount, used_at)
+VALUES ($1, $2, $3, $4, $6, $7)
+ON CONFLICT (org_id, user_id, allowance_id, request_key) DO UPDATE
+SET amount = greatest(allowance_uses.amount, excluded.amount), used_at = excluded.used_at;
+
+COMMIT;
+```
+
+1. If the first query finds no row, the person took the limit back.
+   Roll back and return `"gone"`.
+2. Pass the stored allowance, the second query's totals and `use.amount` to [`fits`](/docs/reference/genui-kit#fits).
+   `$5` is `allowance.days` before `use.at`, and `$7` is `use.at`.
+   If the answer is not `"held"`, roll back and return it.
+3. Insert the use, commit and return `"held"`.
+
+A retry carries the same key, so the totals leave its earlier use out and the insert updates that row.
+A call therefore counts once, and a retry at a higher price is checked again.
+
+`list` returns each limit with the same two totals, this time counting every key.
+`release` returns a use, by deleting the rows with that key.
+The gate calls it only when the action did not run.
+
+A private, reversible action never reads this store, so it still runs when the store is down.
+Anything else asks when the store fails.
+
+## Undo a run
+
+The `undo` binding receives the key the action ran with.
+Save that key with what `run` creates, so `undo` can find it.
+Make `undo` safe to call twice, and check that the signed-in person owns the row.
+
+The composer calls it for its own card.
+For a receipt from the gate, call `transport.undo({ action: answer.action, key: answer.key }, options)`.
+
+Undoing a run does not give back what it used.
+
+## Show every limit
+
+`useAllowances` lists the person's limits, and lets them grant one or take it back.
+
+```tsx title="limits.tsx"
+import { fetchTransport, useAllowances } from "@kevinxu-cmd/genui-kit/react";
+
+const transport = fetchTransport("/api/genui");
+
+export function Limits() {
+  const { list, ready, revoke } = useAllowances({ transport });
+  if (!ready) return null;
+  return (
+    <ul>
+      {list.map(({ allowance, used }) => (
+        <li key={allowance.id}>
+          {allowance.item?.label ?? allowance.action}: {used.times} of {allowance.times} times in {allowance.days} days
+          <button onClick={() => void revoke(allowance.id)}>Take back</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Put this list where the person can always reach it.
+
+## Keep the agent out of the person's session
+
+**Never give the agent the person's session cookie or token.**
+That session can grant limits, so an agent holding it could raise its own.
+The gate has no way to grant, so run the agent on your server and let it reach your app only through the gate.
+A browser agent that acts inside the person's signed-in tab holds that session too.

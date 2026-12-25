@@ -42,7 +42,9 @@ window.harness = {
 
 const composer: FrameComposer = {
   pick(field, candidate, query) { publish(reduce(state, { type: "picked", field, candidate, query }, config)); },
+  act: () => undefined,
   review: () => undefined,
+  undo: () => undefined,
   confirm: () => undefined,
   sendToAgent: () => undefined,
   dismiss: () => undefined,

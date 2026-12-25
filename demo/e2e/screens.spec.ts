@@ -90,6 +90,32 @@ for (const [width, height] of [[1440, 800], [320, 568]] as const) {
   }
 }
 
+for (const width of [1440, 390]) {
+  test(`at ${String(width)}px the chat suggests above its composer, where the card opens, and the composer stays put`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/#chat");
+    await page.locator(".view:not([hidden])").evaluate(async (view) => { await Promise.all(view.getAnimations().map(({ finished }) => finished)); });
+    const box = chat(page).getByRole("textbox", { name: "Message the assistant" });
+    const edges = (selector: string) => chat(page).locator(selector).evaluate((element) => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return { top: Math.round(top), bottom: Math.round(bottom) };
+    });
+    const composer = await edges(".composer");
+    expect((await edges(".pv-note")).top - composer.bottom).toBe(8);
+
+    await box.fill("email dana");
+    await expect(chat(page).locator(".gk-row")).toBeVisible();
+    await expect.poll(async () => composer.top - (await edges(".gk-row")).bottom).toBe(12);
+    expect(await edges(".composer")).toEqual(composer);
+
+    await box.fill("email dana the q3 deck");
+    await expect(card(page)).toBeVisible();
+    await expect(chat(page).locator(".gk-row")).toHaveCount(0);
+    await expect.poll(async () => composer.top - (await edges('.frame[data-size="card"]')).bottom).toBe(12);
+    expect(await edges(".composer")).toEqual(composer);
+  });
+}
+
 test.describe("where the panel fits", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
@@ -128,11 +154,12 @@ test.describe("where the panel fits", () => {
     await expect(card(page).getByRole("group", { name: "Day" }).getByRole("button", { pressed: true })).toHaveText("Mon 21");
     await expect(panel(page).locator(".ev-week-day")).toHaveCount(7);
     await expect(panel(page)).toContainText("9 – 10 AM");
-    await expect(card(page).getByRole("button", { name: "Review" })).toBeVisible();
+    await expect(card(page).getByRole("button", { name: "Create an event", exact: true })).toBeVisible();
     await box.fill("schedule a meeting with Sam");
     await expect(title).toHaveValue("Meeting with Sam");
     await expect(panel(page)).toContainText("11 AM – 12 PM");
     await expect(card(page)).toContainText("Sam Rivera");
+    await expect(card(page).getByRole("button", { name: "Review" })).toBeVisible();
     await title.fill("Hiring sync");
     await box.fill("schedule a meeting with Sam tomorrow at 3");
     await expect(panel(page)).toContainText("3 – 4 PM");
@@ -184,18 +211,20 @@ test("the feed: the moved meeting confirms and leaves, and the reply runs with t
   const move = feed.getByRole("article", { name: "Move Standup to 10:30" });
   const reply = feed.getByRole("article", { name: "Reply to Priya Shah" });
   const done = home(page).getByRole("list", { name: "Done today" });
-  await expect(feed.getByRole("article")).toHaveCount(2);
+  await expect(feed.getByRole("article")).toHaveCount(3);
+  await expect(move).toContainText("Was 10:00 – 10:15. Stopped because it notifies Maya Chen and Priya Shah.");
+  await expect(reply).toContainText("Stopped because it reaches Priya Shah.");
 
   await move.getByRole("button", { name: "Confirm" }).click();
   await expect(move).toHaveCount(0);
-  await expect(feed.getByRole("article")).toHaveCount(1);
-  await expect(done).toContainText("Move Standup to 10:30");
+  await expect(feed.getByRole("article")).toHaveCount(2);
+  await expect(done).toContainText("Moved Standup to 10:30You approved this.");
 
   await reply.getByLabel("Message body", { exact: true }).fill("Thanks, Priya. The checklist comes Wednesday.");
   await reply.getByRole("button", { name: "Confirm" }).click();
   await expect(reply).toHaveCount(0);
-  const sent = done.getByRole("listitem").filter({ hasText: "Reply to Priya Shah" });
-  await expect(sent).toContainText("You changed the message.");
+  const sent = done.getByRole("listitem").filter({ hasText: "Replied to Priya Shah" });
+  await expect(sent).toContainText("You changed the message and approved it.");
 });
 
 test("the agent home's composer fills its card under it and runs it", async ({ page }) => {

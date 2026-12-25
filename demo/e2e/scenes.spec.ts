@@ -147,12 +147,12 @@ test("home approves the move, posts the message and rotates to Calculator", asyn
   await watchEnding(page, ".app.home");
   const done = home.getByRole("list", { name: "Done today" });
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0, { timeout: 8000 });
-  await expect(done).toContainText("Move Standup to 10:30");
+  await expect(done).toContainText("Moved Standup to 10:30");
   await expect(home.getByRole("region", { name: "Post a message" })).toBeVisible({ timeout: 12_000 });
   await expect(done).toContainText(recordings.answers["tell the team standup moved to 10:30"].texts.message, { timeout: 12_000 });
   await fadesOut(page);
   await expect(home.locator(".app[data-again]")).toHaveCount(1);
-  await expect(done).toHaveCount(0);
+  await expect(done.getByRole("listitem")).toHaveText([/Held 4 to 5 PM for focus time/u]);
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toBeVisible();
   await expect(homeBox(page)).toHaveValue("calculate 18% of 245");
   await expect(home.getByRole("region", { name: "Calculator" }).getByLabel("Result")).toHaveText("289.1");
@@ -230,7 +230,7 @@ test.describe("under reduced motion", () => {
     await expect(homeBox(page)).toHaveValue(HOME);
     await expect(home.getByRole("region", { name: "Post a message" }).getByRole("button", { name: "Post a message", exact: true })).toBeEnabled();
     await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toHaveCount(0);
-    await expect(home.getByRole("list", { name: "Done today" })).toContainText("Move Standup to 10:30");
+    await expect(home.getByRole("list", { name: "Done today" })).toContainText("Moved Standup to 10:30");
     await expect(page.getByRole("button", { name: /the scenes/u })).toHaveCount(0);
     await page.getByRole("link", { name: "Chat Assistant" }).click();
     await chatBox(page).click();

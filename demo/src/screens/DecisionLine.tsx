@@ -1,9 +1,9 @@
 import type { DecisionLine as Line } from "@kevinxu-cmd/genui-kit/react";
-import { useId, type ReactElement } from "react";
+import type { ReactElement } from "react";
+import { ARITHMETIC } from "../../cards/calculator/logic";
 import { recordings } from "../recordings/bindings";
 import { labelOf } from "./fields";
-import { SymbolIcon } from "./Symbol";
-import { useDecisionTip } from "./use-decision-tip";
+import { InfoTip } from "./InfoTip";
 import type { Path } from "./watch";
 
 type Props = { line: Line; path: Path; inCard?: boolean };
@@ -13,6 +13,7 @@ const percent = (value: number) => `${score(value)}%`;
 const actionName = (action: string) => action === "none" ? "No action" : labelOf(action);
 
 function sourceOf(line: Line, path: Path): string {
+  if (line.model === ARITHMETIC) return "A number suggests the calculator, and a math sign opens it. No model was asked.";
   if (line.source === "offline") return "The offline matcher compared your text with example requests.";
   if (line.source === "user") return "You chose this action for a similar request before.";
   if (line.source === "pin") return "Your request matched a phrase assigned to this action.";
@@ -58,30 +59,17 @@ function Breakdown({ line, path }: Props): ReactElement {
 }
 
 export function DecisionLine({ line, path, inCard = false }: Props): ReactElement {
-  const id = useId();
-  const summary = `${actionName(line.action)}, ${percent(line.p1)} confidence, ${score(line.margin)} point lead`;
-  const { button, tip, open, show, leave, cancel, toggle, changed } = useDecisionTip();
+  if (inCard) return <InfoTip label="Decision details"><Breakdown line={line} path={path} /></InfoTip>;
+  const [confidence, lead] = [percent(line.p1), score(line.margin)];
   return (
-    <div className={inCard ? "gk-info" : "gk-line"} onPointerLeave={leave} onPointerEnter={cancel}>
-      <button ref={button} className="gk-why" type="button" aria-expanded={open} aria-describedby={open ? id : undefined}
-        aria-label={inCard ? "Decision details" : `Decision details, ${summary}`} popoverTarget={id}
-        onPointerEnter={(event) => { if (event.pointerType === "mouse") show(); }}
-        onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) show(); }}
-        onBlur={() => { tip.current?.hidePopover(); }}
-        onClick={(event) => { event.preventDefault(); toggle(); }}>
-        {!inCard && (
-          <>
-            <span className="gk-match">{line.stale ? "Previous match" : actionName(line.action)}</span>
-            <span className="gk-confidence">{percent(line.p1)}<span> confidence</span></span>
-            <span className="gk-lead">{score(line.margin)} pt lead</span>
-          </>
-        )}
-        <SymbolIcon name="info" />
-      </button>
-      <div ref={tip} id={id} role="tooltip" className="gk-tip" popover="auto"
-        onBeforeToggle={(event) => { changed(event.newState === "open"); }}>
-        <Breakdown line={line} path={path} />
-      </div>
-    </div>
+    <InfoTip className="gk-line" label={`Decision details, ${actionName(line.action)}, ${confidence} confidence, ${lead} point lead`} trigger={(
+      <>
+        <span className="gk-match">{line.stale ? "Previous match" : actionName(line.action)}</span>
+        <span className="gk-confidence">{confidence}<span> confidence</span></span>
+        <span className="gk-lead">{lead} pt lead</span>
+      </>
+    )}>
+      <Breakdown line={line} path={path} />
+    </InfoTip>
   );
 }

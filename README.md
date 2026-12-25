@@ -2,12 +2,13 @@
 
 **Turn a chat draft into an editable action card as the user types.**
 Reuse the same React component when an agent asks for approval to call a tool.
+Let the agent act alone when an action is private and easy to undo, or inside a limit the person granted.
 
 Type `email dana the q3 deck` and the demo drafts an email above the composer.
 It finds **Q3 deck.pdf** and asks which Dana you mean.
 Pick a recipient, edit the message, then review it before sending or pass the draft to the agent.
 
-[Try the live demo](https://demo.genuikit.dev) · [Read the docs](https://genuikit.dev) · [Run locally](#run-locally) · [Add it to a React app](#add-it-to-a-react-app) · [Preview tool calls](#preview-tool-calls) · [Evaluate your actions](#evaluate-your-actions)
+[Try the live demo](https://demo.genuikit.dev) · [Read the docs](https://genuikit.dev) · [Run locally](#run-locally) · [Add it to a React app](#add-it-to-a-react-app) · [Preview tool calls](#preview-tool-calls) · [Let an agent act alone](#let-an-agent-act-alone) · [Evaluate your actions](#evaluate-your-actions)
 
 [![Email card with editable recipients, subject, message and Q3 deck attachment](demo/visual/baselines/desktop/mail-card-compose.png)](demo/visual/baselines/desktop/chat-committed.png)
 
@@ -176,9 +177,10 @@ export function Composer({ who, onSend }: Props) {
 | `input` | The message alone | Enter sends the message. |
 | `ghost` | One suggestion | Tab accepts it. |
 | `choose` | Two plausible actions | Escape dismisses the choice. |
-| `committed` | An editable card | Enter opens review, then Enter confirms when `card.canConfirm` is true. |
+| `committed` | An editable card | Enter opens review, then Enter confirms when `card.canConfirm` is true. A private, reversible action runs on the first Enter, once its fields arrive. |
 
-Use `force`, `review`, `confirm`, `dismiss` and `sendToAgent` for buttons.
+Use `force`, `review`, `confirm`, `act`, `undo`, `dismiss` and `sendToAgent` for buttons.
+`act` does what Enter does, and `review` always opens the card without running it.
 The demo’s [card frame](demo/src/screens/CardFrame.tsx) renders `card.missing`, `card.error` and `card.picks` alongside the [email fields](demo/cards/mail/Card.tsx).
 Pass `composer.pick(choice.field, candidate, choice.query)` to resolve just the selected match.
 Changing the prompt preserves manual edits while replacing generated values.
@@ -243,10 +245,54 @@ function Approval({ call, schema }: { call: Call; schema: JsonObject }) {
 }
 ```
 
-Your app handles approval and execution.
+Your app shows the approval and runs the call once the person confirms.
 Use `preview.props.fields` for the edited arguments and `preview.changes` to report edits with the result.
 Pass `ran: true` for a read-only record.
 See [how to build a card](docs/add-a-look-alike.md) for the shared `LookAlikeProps` interface and the `compose`, `approve` and `record` modes.
+
+## Let an agent act alone
+
+An agent can do some actions without asking.
+Describe what each one does in the config.
+
+```ts
+effects: (fields) => ({ reaches: guestsOf(fields) }),
+undo: "binding",
+```
+
+`effects` says what the action spends and who it reaches, and `undo` says it can be put back.
+An action that costs nothing, reaches nobody else and can be undone runs without asking.
+An action with no `effects` always asks.
+Anything else asks too, unless the person granted a limit that covers it, such as one kind of socks for up to $20 each and $60 in total.
+Set `alwaysAsk: true` to keep an action with the person whatever they grant.
+
+Then call the gate from each of the agent's tools.
+
+```ts
+import { createGate } from "@kevinxu-cmd/genui-kit/server";
+
+const gate = createGate(config, bindings);
+const answer = await gate({ tool: "calendar_create_event", args, key: callId, who, request, timeZone });
+```
+
+`answer.status` is `ran`, `ask`, `refused` or `failed`.
+On `ask`, send `answer.reasons` to the browser and pass them to `usePreview`, which also returns `offer`, a narrow limit that would cover the call.
+When the person confirms, the action runs through the route.
+Give the agent that result, and do not call the gate again for the same call.
+`useAllowances({ transport })` grants a limit, lists them all and takes one back.
+
+Three bindings support this.
+
+- `effects` looks up the real price and people on the server, because the agent writes the arguments.
+- `undo` puts back what a run did, from its key.
+- `allowances` stores the limits.
+  `memoryAllowances()` works for one process only.
+
+The route answers limit requests with 501 when there is no store, and undo requests with 501 when the action has no `undo` binding.
+
+The kit does not check a tool you leave unwrapped.
+Never give the agent the person's session, because that session can grant limits.
+The [guide](https://genuikit.dev/docs/guides/let-an-agent-act-alone) covers each step, including a database store that holds when two agents act at once.
 
 ## Server limits and permissions
 
@@ -261,7 +307,7 @@ Restrict `lookup` and `context` results to records the user may see.
 The handler validates submitted fields against the config.
 Check permissions again in `run` before acting on them.
 
-The per-user limits per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events and 20 views.
+The per-user limits per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events, 20 views, 60 limit lists, 20 grants, 60 revokes and 20 undos.
 These counters reset on restart and apply to one process.
 For multiple servers, implement `rateLimit(op, ctx)` with shared storage and return a refusal response such as 429 or `null` to proceed.
 

@@ -9,6 +9,7 @@ const names: Record<string, string> = { "÷": "Divide", "×": "Multiply", "−":
 export function Card({ fields, mode, size, set }: LookAlikeProps<CalculatorFields, null>): ReactElement {
   const expression = typeof fields.expression === "string" ? fields.expression : "";
   const result = calculate(expression);
+  const soFar = result ?? calculate(expression.replace(/[\s(+\-−*×/÷]+$/u, ""));
   const locked = mode === "record";
   const change = (next: string) => { set(calculation(next)); };
   const press = (key: string) => {
@@ -24,8 +25,8 @@ export function Card({ fields, mode, size, set }: LookAlikeProps<CalculatorField
           onKeyDown={(event) => { if (!locked && event.key === "Enter" && result !== null) press("="); }} />
         {!locked ? <button type="button" aria-label="Backspace" onClick={() => { change(expression.trimEnd().slice(0, -1)); }}>⌫</button> : null}
       </div>
-      <output aria-label="Result" className="calc-result" data-long={String(result).length > 12} data-invalid={expression !== "" && result === null}>
-        {result ?? (expression ? "Check the expression" : "0")}
+      <output aria-label="Result" className="calc-result" data-long={String(soFar).length > 12} data-invalid={expression !== "" && soFar === null}>
+        {soFar ?? (expression ? "Check the expression" : "0")}
       </output>
       {!locked ? (
         <div className="calc-keys">

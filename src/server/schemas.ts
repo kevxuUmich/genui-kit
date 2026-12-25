@@ -40,6 +40,17 @@ const validTimeZone = (zone: string) => {
 };
 
 export const timeZone = z.string().max(64).refine(validTimeZone);
+export const runKey = z.string().min(8).max(64);
+
+const party = z.strictObject({ id: z.string(), label: z.string() });
+const allowance = z.strictObject({
+  action: z.string(),
+  to: z.array(party),
+  item: party.nullable(),
+  money: z.strictObject({ currency: z.string(), each: z.number(), total: z.number() }).nullable(),
+  times: z.number(),
+  days: z.number(),
+});
 
 export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<RouteRequest> {
   const text = z.string().min(1).max(maxText);
@@ -57,8 +68,12 @@ export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<R
     z.strictObject({ op: z.literal("decide"), text, timeZone }),
     z.strictObject({ op: z.literal("fill"), text, action, timeZone }),
     z.strictObject({ op: z.literal("context"), action, query: jsonValue, timeZone }),
-    z.strictObject({ op: z.literal("run"), action, fields: z.record(z.string(), jsonValue), key: z.string().min(8).max(64), text, timeZone, checkOnly: z.literal(true).optional() }),
+    z.strictObject({ op: z.literal("run"), action, fields: z.record(z.string(), jsonValue), key: runKey, text, timeZone, checkOnly: z.literal(true).optional(), auto: z.literal(true).optional() }),
     z.strictObject({ op: z.literal("observe"), event, timeZone }),
     z.strictObject({ op: z.literal("generate"), text, previous: view.optional(), timeZone }),
+    z.strictObject({ op: z.literal("allowances"), timeZone }),
+    z.strictObject({ op: z.literal("grant"), allowance, timeZone }),
+    z.strictObject({ op: z.literal("revoke"), id: z.string().min(1).max(200), timeZone }),
+    z.strictObject({ op: z.literal("undo"), action, key: runKey, timeZone }),
   ]);
 }

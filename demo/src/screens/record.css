@@ -1,0 +1,53 @@
+.rec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.recs > .rec {
+  background: none;
+  border-width: 0;
+  border-radius: 0;
+}
+
+.recs > .rec + .rec {
+  border-top-width: 1px;
+}
+
+.rec[data-undo="undone"] b {
+  font-weight: 400;
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.rec-t {
+  display: grid;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+.rec-t b, .rec-d {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rec-d {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.rec-d[role="status"] {
+  display: block;
+}
+
+.rec small {
+  color: var(--ink-3);
+}

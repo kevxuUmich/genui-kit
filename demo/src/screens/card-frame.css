@@ -102,6 +102,10 @@
     grid-row: 1 / 3;
   }
 
+  .frame-head:not(:has(.frame-account)) .frame-name {
+    grid-row: 1 / 3;
+  }
+
   .frame-account {
     grid-column: 2 / -1;
     margin-left: 0;

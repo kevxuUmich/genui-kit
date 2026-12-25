@@ -9,6 +9,8 @@ import { usePreviewPage } from "@/library/use-preview-page";
 import "../../../demo/src/tokens.css";
 import "../../../demo/src/screens/composer.css";
 import "../../../demo/src/screens/feed.css";
+import "../../../demo/src/screens/limits.css";
+import "../../../demo/src/screens/record.css";
 import "../../../demo/src/page.css";
 import "../../../demo/src/workspace.css";
 import "../../../demo/src/sidebar.css";

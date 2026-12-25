@@ -22,7 +22,7 @@ const GUESTS: Record<string, Slot[]> = {
   "sam-rivera": [slot(1, at(9, 30), at(11)), slot(2, at(12), at(13)), slot(2, at(15, 30), at(16, 30)), slot(3, at(9), at(10)), slot(3, at(11, 30), at(12, 30)), slot(4, at(10), at(11, 30)), slot(5, at(9, 30), at(11)), slot(5, at(13, 30), at(14, 30))],
   "dana-lee": [slot(1, at(10), at(11, 30)), slot(2, at(9), at(10, 30)), slot(3, at(13), at(14)), slot(4, at(11, 30), at(12, 30)), slot(4, at(15), at(16)), slot(5, at(10), at(11))],
   "dana-ortiz": [slot(1, at(14), at(15, 30)), slot(2, at(10), at(11)), slot(3, at(10, 30), at(12)), slot(4, at(9), at(10)), slot(5, at(12), at(13))],
-  "maya-chen": [slot(1, at(13), at(13, 30)), slot(2, at(14), at(15)), slot(3, at(10), at(11, 30)), slot(4, at(13), at(14)), slot(5, at(11), at(12))],
+  "maya-chen": [slot(1, at(13), at(13, 30)), slot(2, at(14), at(15)), slot(3, at(11), at(12, 30)), slot(4, at(13), at(14)), slot(5, at(11), at(12))],
   "priya-shah": [slot(1, at(11, 30), at(13)), slot(2, at(15), at(16, 30)), slot(3, at(9), at(10, 30)), slot(4, at(12), at(13)), slot(5, at(15), at(16))],
 };
 

@@ -14,6 +14,7 @@ Provide the config, session, transport and message handler.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="ComposerOptions" />
 ### `Composer`
 Read the draft and call the handlers returned by the hook.
+`act` does what Enter does, and `review` always opens the card without running it.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="Composer" />
 ### `ComposerKey`
 Forward the keyboard event from the text input.
@@ -23,6 +24,7 @@ Pass the selected action and fields to the conversation.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="Attached" />
 ### `CardView`
 Render the current card and its review controls.
+`reasons` says why it waits for a confirm, `runsAlone` says it will not, and `undo` tracks the undo.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="CardView" />
 ### `DecisionLine`
 Explain the current choice with scores and timings.
@@ -56,6 +58,8 @@ Draw the request, its finished parts and how building ended.
 
 ### `usePreview`
 Match a tool call to an action and track edits to its arguments.
+Pass the gate's `reasons` to show them until the person edits the call.
+Read `offer` for a narrow limit that would cover it.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="usePreview" />
 ### `PreviewOptions`
 Provide the transport and indicate whether the tool has run.
@@ -72,6 +76,17 @@ Supply the arguments and rendering options for the fallback.
 ### `FieldPreviewPart`
 Identify a part of the field preview for styling.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="FieldPreviewPart" />
+
+## Agent limits
+
+### `useAllowances`
+List the person's limits, grant one or take one back.
+Keep the transport the same between renders, because a new one loads the list again.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="useAllowances" />
+### `AllowanceTransport`
+Implement these operations to support limits and undo in a custom transport.
+`fetchTransport` already does.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="AllowanceTransport" />
 
 ## Transport and storage
 

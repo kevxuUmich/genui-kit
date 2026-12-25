@@ -54,17 +54,17 @@ const primitives = [
 ];
 
 const components = [
-  part("components", "composer", "Composer", "Type a request, choose an example or accept a suggestion with Tab. Enter opens the draft for review.", screen("Composer"), "ComposerBox", ".composer", ["screens/composer"], ["input", "ghost", "choose", "committed", "open"]),
+  part("components", "composer", "Composer", "Type a request, choose an example or accept a suggestion with Tab. Enter opens the draft for review, or runs it at once when it is private and can be undone.", screen("Composer"), "ComposerBox", ".composer", ["screens/composer"], ["input", "ghost", "choose", "committed", "open"]),
   part("components", "suggestions", "Suggestions", "Browse example prompts or search by action, tool or phrase. Picking an example fills the composer.", screen("Suggestions"), "Suggestions", ".examples, .brand .icon-btn", ["sidebar"], ["examples", "search"]),
   part("components", "decision-line", "Decision line", "Compare the top two matches alongside the suggestion. Open the info icon on a draft to see the source and timing of each step.", screen("DecisionLine"), "DecisionLine", ".gk-line, .gk-info", ["screens/composer", "screens/decision"], ["ghost", "choose", "committed", "open"]),
   part("components", "card-frame", "Card frame", "The frame names the action and account, asks for missing information and holds the confirmation controls.", screen("CardFrame"), "CardFrame", ".frame", ["screens/card-frame", "screens/frame-actions"]),
   part("components", "panel", "Panel", "Chat Assistant gives the open draft a second, wider editing surface. With no draft, the panel lists session activity.", screen("Panel"), "Panel", ".panel", ["page", "details"], ["draft", "session"], [chat]),
-  part("components", "feed", "Feed", "Review proposed tool calls, change a field and confirm or ask the agent. The agenda reflects changes to the meeting.", screen("Feed"), "Feed", ".feed", ["screens/feed"], [], [home]),
+  part("components", "feed", "Feed", "See why the agent stopped, change a field, then confirm, ask the agent or let it do this alone within a limit.", screen("Feed"), "Feed", ".feed", ["screens/feed", "screens/limits"], [], [home]),
   part("components", "agenda", "Agenda", "The agenda puts proposed changes beside the day's meetings so a conflict is visible before confirmation.", screen("Agenda"), "Agenda", ".agenda", ["screens/feed"], [], [home]),
   part("components", "sidebar", "Sidebar", "Navigate between views, search actions and prefill a task from the quick actions list.", screen("Sidebar"), "Sidebar", ".rail", ["sidebar", "workspace"], ["expanded", "collapsed"]),
   part("components", "details", "Details", "Pip's activity, connected accounts and available tools share a compact side panel.", screen("Details"), "AgentSide", ".side", ["details"], ["empty", "active"], [home]),
   part("components", "view", "View", "A request with no card builds a view from charts, tables and text. The request stays on screen while the parts arrive.", "src/views/ViewCard.tsx", "ViewCard", ".vw", ["views/views", "screens/card-frame"], ["charts", "lists", "building", "cut", "none"]),
-  part("components", "record", "Record", "A completed task and a message passed to the agent leave distinct records in the same thread.", screen("Record"), "RecordLine", ".rec", ["page"], ["ran", "sent"]),
+  part("components", "record", "Record", "A completed task and a message passed to the agent leave distinct records in the same thread.", screen("Record"), "RecordLine", ".rec", ["page", "screens/limits"], ["ran", "sent"]),
 ];
 
 const cardInfo = {

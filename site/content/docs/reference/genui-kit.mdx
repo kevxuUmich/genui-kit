@@ -199,6 +199,79 @@ Describe a single edited argument.
 Compare arguments before and after review.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="changesBetween" />
 
+## Agent limits
+
+### `Effects`
+Say what an action spends, who it reaches and which item it is for.
+Leave out what does not apply, and return `{}` for an action that is private and free.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Effects" />
+### `Money`
+Give an amount in the currency's main unit with its three-letter ISO code, such as `{ amount: 16.99, currency: "USD" }`.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Money" />
+### `Party`
+Name a person or an item by a stable id and the label the card shows.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Party" />
+### `judge`
+Decide whether an action may run alone.
+The browser and the server call this same function.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="judge" />
+### `Question`
+Give `judge` the action, its fields, its effects and the limits the person granted.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Question" />
+### `Verdict`
+Read whether the action runs, and the limit it runs under, or the reasons it asks.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Verdict" />
+### `Reason`
+Explain why an action stopped.
+Each kind carries what the card needs to say it.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Reason" />
+### `Allowance`
+Hold a limit the person granted.
+The code says allowance because `limit` already means a rate limit.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Allowance" />
+### `AllowanceDraft`
+Describe a limit before it is granted.
+The server adds the id and the time.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="AllowanceDraft" />
+### `AllowanceStatus`
+Pair a limit with what has been used inside its window.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="AllowanceStatus" />
+### `Use`
+Record one run that counts against a limit.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Use" />
+### `Used`
+Total the runs and the money inside the window.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Used" />
+### `draftAllowance`
+Offer a narrow limit for one call.
+It rounds the price up to the next 5, sets the total to three times that, and allows 10 runs in 30 days.
+It returns null when no limit is needed or none could help.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="draftAllowance" />
+### `checkAllowance`
+Check a limit before saving it.
+It returns a clean copy, or null when the action cannot have a limit or a number is out of range.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="checkAllowance" />
+### `covers`
+Check whether a limit applies to an action, its people, its item and its price.
+It does not look at what has been used.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="covers" />
+### `usedOf`
+Add up the uses of a limit inside its window, counting back from the time you pass.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="usedOf" />
+### `fits`
+Check one more run against the count and the total.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="fits" />
+### `effectsOf`
+Run the action's `effects` function and check the result.
+It returns null when the function is missing, throws or returns something malformed, and a null result always asks.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="effectsOf" />
+### `checkEffects`
+Return the effects when they are well formed, or null.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="checkEffects" />
+### `invalidFields`
+List the fields that are missing, invalid or not in the action.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="invalidFields" />
+
 ## Generated views
 
 ### `View`
@@ -306,6 +379,27 @@ Represent an execution whose result is unknown.
 ### `uncertainStatus`
 Identify HTTP responses that leave execution in doubt.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="uncertainStatus" />
+### `AllowancesRequest`
+Ask for the person's limits.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="AllowancesRequest" />
+### `AllowancesAnswer`
+Read each limit with what has been used.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="AllowancesAnswer" />
+### `GrantRequest`
+Grant a limit in the person's own session.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GrantRequest" />
+### `GrantAnswer`
+Read the saved limit with its id.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GrantAnswer" />
+### `RevokeRequest`
+Take a limit back by its id.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RevokeRequest" />
+### `UndoRequest`
+Undo a run by its action and key.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="UndoRequest" />
+### `UndoAnswer`
+Read whether the undo worked.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="UndoAnswer" />
 ### `ObserveEvent`
 Report the decision associated with a sent or abandoned draft.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ObserveEvent" />

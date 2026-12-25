@@ -32,6 +32,19 @@ test("the switch stays centered in the viewport and clear of the toolbar control
   await check();
 });
 
+for (const width of [1440, 1728]) {
+  test(`the greeting lines up with its column at ${String(width)}px, sidebar open or collapsed`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const left = (selector: string) => page.locator(`#home ${selector}`).evaluate((element) => element.getBoundingClientRect().left);
+    const drift = async () => Math.abs(await left(".hm > h2") - await left(".hm .composer"));
+    await expect.poll(drift).toBeLessThan(1);
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect(page.getByRole("navigation", { name: "Sidebar" })).toBeHidden();
+    await expect.poll(drift).toBeLessThan(1);
+  });
+}
+
 test("sidebar dropdowns and scene controls keep their horizontal padding", async ({ page }) => {
   await page.goto("/");
   const check = async (count: number) => {
@@ -255,7 +268,7 @@ test("activity shows local calendar days and counts on hover and with the keyboa
   await days.nth(6).hover();
   await expect(tooltip).toHaveText("Sat, Jul 4, 2026 · 0 tasks completed");
   await days.last().hover();
-  await expect(tooltip).toHaveText("Sun, Dec 20, 2026 · 0 tasks completed");
+  await expect(tooltip).toHaveText("Sun, Dec 20, 2026 · 1 task completed");
   await page.mouse.move(0, 0);
   await expect(tooltip).toBeHidden();
   await grid.focus();
@@ -269,16 +282,16 @@ test("the agenda follows the approved time and task search opens the selected pr
   await page.goto("/");
   const days = page.locator(".activity i");
   await expect(days).toHaveCount(25 * 7 + 1 + await page.evaluate(() => new Date().getDay()));
-  await expect(days.last()).toHaveAttribute("data-level", "0");
+  await expect(days.last()).toHaveAttribute("data-level", "1");
   await page.getByRole("button", { name: "Move Standup to 10:30" }).click();
   const move = page.getByRole("article", { name: "Move Standup to 10:30" });
   await expect(move).toBeFocused();
   await move.getByRole("button", { name: "Confirm" }).click();
   await expect(page.locator(".agenda")).toContainText("10:30");
-  await expect(page.getByRole("complementary", { name: "Agent details" })).toContainText("1 task done");
-  await expect(days.last()).toHaveAttribute("data-level", "1");
+  await expect(page.getByRole("complementary", { name: "Agent details" })).toContainText("2 tasks done");
+  await expect(days.last()).toHaveAttribute("data-level", "2");
   await days.last().hover();
-  await expect(page.getByRole("tooltip")).toContainText("1 task completed");
+  await expect(page.getByRole("tooltip")).toContainText("2 tasks completed");
   await page.getByRole("button", { name: "Search actions" }).click();
   const search = page.getByRole("searchbox", { name: "Search actions" });
   await search.fill("calendar");

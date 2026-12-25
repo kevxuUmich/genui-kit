@@ -1,6 +1,6 @@
 import type { Candidate } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
-import { attachmentOf, describe, fileKind, initials, neighbour, recipients, toneOf, windowTitle } from "./logic";
+import { attachmentOf, describe, fileKind, initials, mailEffects, neighbour, recipients, toneOf, windowTitle } from "./logic";
 
 const person = (id: string, label: string): Candidate => ({ id, label, detail: `${id}@company.example`, value: `${id}@company.example` });
 const danaLee = person("dana-lee", "Dana Lee");
@@ -66,4 +66,8 @@ test("the compose window is titled by what it writes", () => {
   expect(windowTitle({ subject: "Re: Launch checklist" })).toBe("Reply");
   expect(windowTitle({ subject: "Q3 deck" })).toBe("New message");
   expect(windowTitle({})).toBe("New message");
+});
+
+test("an email reaches the address it goes to, whatever id the recipient claims", () => {
+  expect(mailEffects({ to: [danaLee, { ...sam, id: "dana-lee" }] })).toEqual({ reaches: [{ id: "dana-lee@company.example", label: "Dana Lee" }, { id: "sam-rivera@company.example", label: "Sam Rivera" }] });
 });

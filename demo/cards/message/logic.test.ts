@@ -1,6 +1,6 @@
 import type { Candidate } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
-import { channelQuery, contextFor, dayOf, describe, initials, membersText, postLabel, timeOf, type MessageContext } from "./logic";
+import { channelQuery, contextFor, dayOf, describe, initials, membersText, messageEffects, postLabel, timeOf, type MessageContext } from "./logic";
 
 const channel = (name: string): Candidate => ({ id: name, label: `#${name}`, detail: "", value: name });
 const team = channel("team");
@@ -51,4 +51,8 @@ test("the day a channel's recent messages fall on reads as a date divider", () =
 test("the new post is named by where it goes", () => {
   expect(postLabel({ channel: team })).toBe("Message #team");
   expect(postLabel({})).toBe("New message");
+});
+
+test("a message reaches its channel", () => {
+  expect(messageEffects({ channel: team })).toEqual({ reaches: [{ id: "team", label: "#team" }] });
 });

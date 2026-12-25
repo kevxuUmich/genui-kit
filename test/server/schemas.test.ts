@@ -59,6 +59,10 @@ test("every request names a real time zone", () => {
     { op: "context", action: "send_email", query: null },
     { op: "run", action: "send_email", fields: {}, key: "k-12345678", text: "hi" },
     { op: "observe", event },
+    { op: "allowances" },
+    { op: "grant", allowance: { action: "send_email", to: [], item: null, money: null, times: 1, days: 1 } },
+    { op: "revoke", id: "a-1" },
+    { op: "undo", action: "send_email", key: "k-12345678" },
   ];
   for (const body of bodies) {
     expect(schema.safeParse({ ...body, timeZone: "Asia/Tokyo" }).success, body.op).toBe(true);

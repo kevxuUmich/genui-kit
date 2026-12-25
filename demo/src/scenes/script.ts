@@ -40,9 +40,8 @@ export const HOME_SCENE: SceneStep[] = [
   { type: "wait", ms: 3400 },
 ];
 
-function review(action: Example["action"]): SceneStep[] {
+function review(action: Exclude<Example["action"], "calculate">): SceneStep[] {
   switch (action) {
-    case "calculate": return [{ type: "edit", fields: calculation("245 + 18% × 245") }];
     case "send_money": return [{ type: "edit", fields: { note: "Friday dinner" } }];
     case "trade_stocks": return [{ type: "edit", fields: { unit: "shares", quantity: "0.5" } }];
     case "buy_product": return [{ type: "edit", fields: { quantity: "2" } }];
@@ -53,14 +52,21 @@ function review(action: Example["action"]): SceneStep[] {
 }
 
 function quickAction(example: Example): SceneStep[] {
-  return [
+  const { action } = example;
+  const ask: SceneStep[] = [
     { type: "wait", ms: 500 },
     { type: "select", example },
     { type: "type", text: example.text, pace: "quick" },
     { type: "wait", ms: 1300 },
+  ];
+  if (action === "calculate") {
+    return [...ask, { type: "edit", fields: calculation("245 + 18% × 245") }, { type: "wait", ms: 1800 }, { type: "key", key: "Enter" }, { type: "wait", ms: 2400 }];
+  }
+  return [
+    ...ask,
     { type: "key", key: "Enter" },
     { type: "wait", ms: 1600 },
-    ...review(example.action),
+    ...review(action),
     { type: "wait", ms: 1800 },
     { type: "confirm" },
     { type: "wait", ms: 2400 },

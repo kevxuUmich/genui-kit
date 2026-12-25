@@ -7,15 +7,41 @@ test("the calculator evaluates typed expressions and keypad input before saving 
   const card = page.getByRole("region", { name: "Calculator" });
   const result = card.getByLabel("Result", { exact: true });
   await expect(result).toHaveText("44.1");
-  await card.getByRole("button", { name: "Review" }).click();
   const save = card.getByRole("button", { name: "Save result" });
+  await expect(save).toBeEnabled();
   await card.getByLabel("Expression").fill("1 / 0");
+  await card.getByRole("button", { name: "Review" }).click();
+  await expect(card).toContainText("Still to fill: Result");
   await expect(save).toBeDisabled();
+  await expect(page.locator("#done")).not.toContainText("Calculation saved");
   for (const name of ["Clear", "8", "Multiply", "7"]) await card.getByRole("button", { name, exact: true }).click();
   await expect(result).toHaveText("56");
   await save.click();
   await expect(page.locator("#done")).toContainText("Result: 56");
 });
+
+for (const [hash, name] of [["", "Ask the agent"], ["#chat", "Message the assistant"]] as const) {
+  test(`in "${name}" a number suggests the calculator, a math sign opens it, and Enter saves the answer`, async ({ page }) => {
+    await page.goto(`/${hash}`);
+    const screen = page.locator(hash === "" ? "#home" : "#chat");
+    const box = screen.getByRole("textbox", { name });
+    const card = screen.getByRole("region", { name: "Calculator" });
+    const result = card.getByLabel("Result", { exact: true });
+    await box.pressSequentially("245");
+    await expect(screen.locator(".pill[data-ghost]")).toContainText("Calculator");
+    await expect(card).toHaveCount(0);
+    await box.pressSequentially(" *");
+    await expect(result).toHaveText("245");
+    await expect(card).not.toContainText("Check the expression");
+    await expect(card.getByRole("button", { name: "Save result" })).toHaveCount(0);
+    await box.pressSequentially(" 3");
+    await expect(result).toHaveText("735");
+    await box.press("Enter");
+    await expect(screen).toContainText("Expression: 245 * 3 · Result: 735");
+    await box.fill("245 people for lunch");
+    await expect(card).toHaveCount(0);
+  });
+}
 
 test("Venmo opens from mobile navigation and requires a positive amount", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 });

@@ -16,22 +16,26 @@ import {
   type Decision,
   type GenuiConfig,
   type JsonObject,
+  type KeyInfo,
+  type KeyIntent,
   type RunAnswer,
   type UiState,
 } from "../core";
+import { readyAlone } from "../core/composer/view";
 import { cardView, lineOf, type CardView, type DecisionLine } from "./card-view";
 import { newId } from "./id";
 import { localCorrections } from "./local-store";
-import { runFailure, type OnError, type Transport } from "./transport";
+import { runFailure, type AllowanceTransport, type OnError, type Transport } from "./transport";
 import { useCardContext } from "./use-card-context";
 import { useComposerSession } from "./use-composer-session";
 import { useDecide, type Decider } from "./use-decide";
 import { useFill } from "./use-fill";
+import { useRunAlone } from "./use-run-alone";
 
 export type Attached = { action: string; fields: JsonObject; chosenBy: "person" | "app" };
 export type ComposerOptions = {
   config: GenuiConfig;
-  transport: Transport;
+  transport: Transport & Partial<Pick<AllowanceTransport, "undo">>;
   who: { org: string; user: string };
   corrections?: CorrectionStore;
   shadow?: boolean;
@@ -56,8 +60,10 @@ export type Composer = {
   card: CardView | null;
   line: DecisionLine | null;
   onKeyDown: (event: ComposerKey, popover?: boolean) => void;
+  act: () => void;
   review: () => void;
   confirm: () => void;
+  undo: () => void;
   sendToAgent: () => void;
   dismiss: () => void;
   force: (action: string) => void;
@@ -66,6 +72,7 @@ export type Composer = {
 
 type Ctx = ReturnType<typeof useComposerSession> & {
   view: ComposerState;
+  alone: boolean;
   options: ComposerOptions;
   decider: Decider;
   store: CorrectionStore;
@@ -74,6 +81,7 @@ type Ctx = ReturnType<typeof useComposerSession> & {
 };
 
 const INPUT: UiState = { kind: "input" };
+const ENTER: KeyInfo = { key: "Enter", mod: false, shift: false, composing: false, popover: false };
 const live = (view: ComposerState) => (view.dismissed || !view.card || view.card.stage === "running" || view.card.stage === "done" ? null : view.card);
 
 function remember(c: Ctx, text: string, action: string): void {
@@ -91,7 +99,7 @@ function remember(c: Ctx, text: string, action: string): void {
 function observe(c: Ctx, decision: Decision, outcome: "sent" | "left"): void {
   const { action, probabilities, source, model } = decision;
   const event = { messageId: c.messageId, action, probabilities, source, model, outcome };
-  c.options.transport.observe(event, { signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone }).catch((error: unknown) => {
+  c.options.transport.observe(event, sending(c)).catch((error: unknown) => {
     if (c.active()) c.options.onError?.("observe", error);
   });
 }
@@ -107,32 +115,50 @@ function typeText(c: Ctx, text: string): void {
   c.decider.type(text);
 }
 
-function open(c: Ctx): void {
-  if (live(c.view)?.stage !== "shown") return;
-  const event: ComposerEvent = { type: "opened", key: newId() };
+function open(c: Ctx, alone: boolean): void {
+  const card = live(c.view);
+  if (card?.stage !== "shown") return;
+  const event: ComposerEvent = { type: "opened", key: newId(), alone: alone ? card.action : undefined };
   c.dispatch(event);
   const wanted = fillWanted(reduce(c.state, event, c.options.config), c.options.config);
   if (wanted?.now) c.dispatch({ type: "fillStarted", text: wanted.text, action: wanted.action });
 }
 
-async function confirm(c: Ctx): Promise<void> {
+const sending = (c: Ctx) => ({ signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone });
+
+async function confirm(c: Ctx, auto?: true): Promise<void> {
   const card = live(c.view);
   if (!card?.key || !c.dispatch({ type: "confirmed" }, ["text", "card"])) return;
   const text = card.text ?? c.state.text;
   c.decider.cancel();
   if (card.chosenBy === "person") remember(c, text, card.action);
   const check = card.errorCode === "may_have_run" ? { checkOnly: true as const } : {};
-  const request = { action: card.action, fields: card.fields, key: card.key, text, ...check };
-  const options = { signal: new AbortController().signal, messageId: c.messageId, timeZone: c.timeZone };
+  const request = { action: card.action, fields: card.fields, key: card.key, text, ...check, ...(auto && { auto }) };
   let answer: RunAnswer;
   try {
-    answer = await c.options.transport.run(request, options);
+    answer = await c.options.transport.run(request, sending(c));
   } catch (error) {
     answer = runFailure(error);
     if (c.active()) c.options.onError?.("run", error);
   }
   c.dispatch({ type: "ran", answer });
   if (answer.ok) c.newMessage();
+}
+
+async function undo(c: Ctx): Promise<void> {
+  const { card } = c.view;
+  const { transport, onError } = c.options;
+  if (!card?.key || !transport.undo || !c.dispatch({ type: "undoing" })) return;
+  const { action, key } = card;
+  let ok = false;
+  try {
+    const answer = await transport.undo({ action, key }, sending(c));
+    if (!answer.ok) throw new Error(answer.error);
+    ok = true;
+  } catch (error) {
+    if (c.active()) onError?.("undo", error);
+  }
+  c.dispatch({ type: "undid", key, ok });
 }
 
 function submit(c: Ctx, attach: boolean): void {
@@ -151,16 +177,20 @@ function submit(c: Ctx, attach: boolean): void {
   c.newMessage();
 }
 
+function perform(c: Ctx, intent: KeyIntent | null): void {
+  if (intent === "open") open(c, c.alone);
+  if (intent === "confirm") void confirm(c);
+  if (intent === "send" || intent === "sendToAgent") submit(c, intent === "sendToAgent");
+  if (intent === "dismiss") c.dispatch({ type: "dismissed" });
+  if (intent === "promote") c.dispatch({ type: "promoted" });
+}
+
 function keyDown(c: Ctx, event: ComposerKey, popover = false): void {
   const composing = event.isComposing === true || event.nativeEvent?.isComposing === true || event.keyCode === 229;
   const info = { key: event.key, mod: event.metaKey || event.ctrlKey, shift: event.shiftKey, composing, popover };
   const intent = keyIntent(info, c.view, c.options.config);
   if (intent !== null || (info.key === "Enter" && !info.shift && !composing && !popover)) event.preventDefault();
-  if (intent === "open") open(c);
-  if (intent === "confirm") void confirm(c);
-  if (intent === "send" || intent === "sendToAgent") submit(c, intent === "sendToAgent");
-  if (intent === "dismiss") c.dispatch({ type: "dismissed" });
-  if (intent === "promote") c.dispatch({ type: "promoted" });
+  perform(c, intent);
 }
 
 function sendToAgent(c: Ctx): void {
@@ -185,8 +215,10 @@ function handlers(current: () => Ctx): Omit<Composer, "text" | "ui" | "card" | "
   return {
     setText: handle(typeText),
     onKeyDown: handle(keyDown),
-    review: handle(open),
+    act: handle((ctx) => { perform(ctx, keyIntent(ENTER, ctx.view, ctx.options.config)); }),
+    review: handle((ctx) => { open(ctx, false); }),
     confirm: handle((ctx) => { void confirm(ctx); }),
+    undo: handle((ctx) => { void undo(ctx); }),
     sendToAgent: handle(sendToAgent),
     dismiss: handle((ctx) => { ctx.dispatch({ type: "dismissed" }); }),
     force: handle(force),
@@ -223,11 +255,15 @@ export function useComposer(options: ComposerOptions): Composer {
   }, [pending, spec, state.text, timeZone]);
   const preview = card && draft ? { ...card, fields: { ...draft, ...card.fields } } : card;
   useCardContext(preview, spec, transport, dispatch, messageId, timeZone, options.onError);
+  const canUndo = transport.undo !== undefined;
+  const shown = card ? cardView(card, config, dispatch, preview?.fields, canUndo) : null;
+  const ctx = (): Ctx => ({ ...session, view, alone: shown?.runsAlone === true, options, decider, store, timeZone, lastKey });
+  useRunAlone(readyAlone(view, config, canUndo), () => { void confirm(ctx(), true); });
   return {
     text: state.text,
     ui: view.dismissed ? INPUT : view.memory.ui,
-    card: card ? cardView(card, config, dispatch, preview?.fields) : null,
+    card: shown,
     line: shadow ? null : lineOf(state),
-    ...handlers(() => ({ ...session, view, options, decider, store, timeZone, lastKey })),
+    ...handlers(ctx),
   };
 }

@@ -1,4 +1,4 @@
-import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { isJsonObject, type Candidate, type Effects, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type MailFields = { to?: Candidate[]; attachment?: Candidate | null; subject?: string; body?: string };
 export type MailContext = null;
@@ -14,6 +14,10 @@ export const recipients = (fields: JsonObject): Candidate[] => {
   const to = fields.to;
   return Array.isArray(to) ? to.filter(isCandidate) : [];
 };
+
+export const mailEffects = (fields: JsonObject): Effects => ({
+  reaches: recipients(fields).map(({ id, label, value }) => ({ id: typeof value === "string" ? value : id, label })),
+});
 
 export const attachmentOf = (fields: JsonObject): Candidate | null => (isCandidate(fields.attachment) ? fields.attachment : null);
 

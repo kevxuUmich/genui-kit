@@ -2,7 +2,7 @@ import type { Op } from "../../src/core";
 import { defaultRateLimit } from "../../src/server/rate-limit";
 import { testCtx } from "./request";
 
-export const NAMED: Record<Op, string> = { decide: "decides", fill: "fills", context: "context answers", run: "runs", observe: "observe events", generate: "views" };
+export const NAMED: Record<Op, string> = { decide: "decides", fill: "fills", context: "context answers", run: "runs", observe: "observe events", generate: "views", allowances: "limit lists", grant: "grants", revoke: "revokes", undo: "undos" };
 
 export async function limitOf(op: Op): Promise<number> {
   const limit = defaultRateLimit();

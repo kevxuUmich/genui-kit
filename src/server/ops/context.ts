@@ -2,6 +2,7 @@ import type { ContextAnswer, ContextRequest, JsonValue } from "../../core";
 import type { Bindings, Ctx } from "../bindings";
 import { json, logFailure } from "../errors";
 import { ANSWER_MS, clockOf, createMemo } from "../memo";
+import { own } from "../own";
 import { accountOf } from "./account";
 
 export function createContext(bindings: Bindings) {
@@ -9,7 +10,7 @@ export function createContext(bindings: Bindings) {
 
   async function contextOf(request: ContextRequest, ctx: Ctx): Promise<JsonValue | null> {
     const { action, query } = request;
-    const bound = bindings.context && Object.hasOwn(bindings.context, action) ? bindings.context[action] : undefined;
+    const bound = own(bindings.context, action);
     if (query === null || !bound) return null;
     try {
       return await memo([ctx.org, ctx.user, action, query], ctx.signal, () => bound(query, ctx));

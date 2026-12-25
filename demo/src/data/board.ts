@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { isJsonObject, type JsonValue, type Party } from "@kevinxu-cmd/genui-kit";
 import { COLUMNS, type BoardContext, type BoardIssue } from "../../cards/issue/logic";
 
 const issue = (id: string, title: string, status: string, priority: string | null, assignee: string | null): BoardIssue => ({ id, title, status, priority, assignee });
@@ -17,6 +17,8 @@ const board: BoardContext = {
   ],
   nextId: "ENG-142",
 };
+
+export const teamBoard: Party = { id: "ENG", label: "the team's board" };
 
 export function boardContext(query: JsonValue): BoardContext | null {
   return isJsonObject(query) && query.board === "ENG" ? board : null;

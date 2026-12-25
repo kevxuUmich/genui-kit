@@ -80,9 +80,9 @@ test.each(["chat", "home"] as const)("%s plays every quick action once before re
   expect(sceneAt(id, EXAMPLES.length)).toBe(opening);
   const actions = EXAMPLES.map((_, round) => {
     const beats = timeline(sceneAt(id, round), pace as Pace);
-    expect(beats.some(({ act }) => act.type === "confirm")).toBe(true);
-    if (!round) return id === "chat" ? "send_email" : "post_message";
     const selection = beats.map(({ act }) => act).find((act) => act.type === "select");
+    expect(beats.findLast(({ act }) => act.type !== "wait")?.act.type).toBe(selection?.example.action === "calculate" ? "key" : "confirm");
+    if (!round) return id === "chat" ? "send_email" : "post_message";
     const typing = beats.filter(({ act }) => act.type === "char");
     expect(typing.map(({ act }) => act.type === "char" ? act.text : "").join("")).toBe(selection?.example.text);
     expect(typing.at(-1)?.at).toBeGreaterThan(typing[0]?.at ?? 0);

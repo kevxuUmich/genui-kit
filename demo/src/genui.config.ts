@@ -1,12 +1,15 @@
 import { defineConfig } from "@kevinxu-cmd/genui-kit";
 import { readCalculation } from "../cards/calculator/logic";
-import { readPayment } from "../cards/venmo/logic";
-import { readTrade, stocks } from "../cards/robinhood/logic";
-import { purchaseQuery } from "../cards/amazon/logic";
-import { eventQuery } from "../cards/event/logic";
-import { channelQuery } from "../cards/message/logic";
+import { paymentEffects, readPayment } from "../cards/venmo/logic";
+import { readTrade, stocks, tradeEffects } from "../cards/robinhood/logic";
+import { purchaseEffects, purchaseQuery } from "../cards/amazon/logic";
+import { eventEffects, eventQuery } from "../cards/event/logic";
+import { mailEffects } from "../cards/mail/logic";
+import { channelQuery, messageEffects } from "../cards/message/logic";
 import { boardQuery } from "../cards/issue/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
+import { teamBoard } from "./data/board";
+import { manager } from "./data/people";
 import { draftOrder, readOrder } from "./parse/order";
 import { readIssue } from "./parse/issue";
 import { readRange } from "./parse/range";
@@ -23,6 +26,8 @@ export default defineConfig({
       examples: ["calculate", "compute", "multiply", "divide", "what is 20 percent of 50", "what is 15% of 60"],
       pins: ["calculator"],
       tool: "calculator_evaluate",
+      effects: () => ({}),
+      undo: "not_needed",
       fields: {
         expression: { label: "Expression", kind: "parsed", required: true },
         result: { label: "Result", kind: "parsed", required: true },
@@ -35,6 +40,7 @@ export default defineConfig({
       examples: ["venmo", "pay", "send money to alex", "transfer money", "send a payment"],
       pins: ["send money"],
       tool: "venmo_pay",
+      effects: paymentEffects,
       fields: {
         recipient: { label: "Recipient", kind: "parsed", required: true },
         amount: { label: "Amount ($)", kind: "parsed", required: true },
@@ -55,6 +61,8 @@ export default defineConfig({
       ],
       pins: ["trade stocks"],
       tool: "robinhood_order",
+      effects: tradeEffects,
+      alwaysAsk: true,
       fields: {
         side: { label: "Buy or sell", kind: "parsed", required: true },
         symbol: { label: "Stock", kind: "parsed", required: true },
@@ -68,6 +76,7 @@ export default defineConfig({
       criterion: "Ordering a physical product from the Amazon store, only when Amazon is named",
       examples: ["buy something from amazon", "order something from amazon", "get something from amazon", "purchase something from amazon"],
       tool: "amazon_order",
+      effects: purchaseEffects,
       fields: {
         item: { label: "Item", kind: "parsed", required: true },
         product: { label: "Product", kind: "parsed", required: true },
@@ -91,6 +100,7 @@ export default defineConfig({
       ],
       pins: ["send an email"],
       tool: "mail_send",
+      effects: mailEffects,
       fields: {
         to: { label: "To", kind: "entity", lookup: "contact", many: true, required: true },
         attachment: { label: "Attachment", kind: "entity", lookup: "file" },
@@ -112,6 +122,7 @@ export default defineConfig({
       ],
       pins: ["post a message"],
       tool: "chat_post_message",
+      effects: messageEffects,
       contextQuery: channelQuery,
       fields: {
         channel: { label: "Channel", kind: "entity", lookup: "channel", required: true },
@@ -132,6 +143,8 @@ export default defineConfig({
       ],
       pins: ["create an event"],
       tool: "calendar_create_event",
+      effects: eventEffects,
+      undo: "binding",
       fields: {
         title: { label: "Title", kind: "text", required: true },
         start: { label: "Starts", kind: "parsed", required: true },
@@ -155,6 +168,7 @@ export default defineConfig({
       ],
       pins: ["request time off"],
       tool: "hr_request_time_off",
+      effects: () => ({ reaches: [manager] }),
       fields: {
         from: { label: "From", kind: "parsed", required: true },
         to: { label: "To", kind: "parsed", required: true },
@@ -178,6 +192,7 @@ export default defineConfig({
       ],
       pins: ["create an issue"],
       tool: "tracker_create_issue",
+      effects: () => ({ reaches: [teamBoard] }),
       fields: {
         title: { label: "Title", kind: "text", required: true },
         description: { label: "Description", kind: "text" },

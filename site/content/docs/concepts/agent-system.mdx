@@ -16,6 +16,11 @@ Suppose the agent calls `mail_send`.
 The email action names that tool in its config, so the app can show the arguments in the same email card used for a draft.
 Check the recipients, subject and body there before approving.
 
+Not every call has to stop.
+A call that is private and easy to undo can run alone, and so can one inside a limit the person granted.
+Either way the app shows a receipt.
+Read [what agents do alone](/docs/concepts/what-agents-do-alone) for the rule.
+
 Keep the tool name identical on both sides.
 A different name breaks the connection between the call and the card.
 
@@ -25,15 +30,19 @@ A preview helps someone catch a wrong recipient.
 Only the app can check whether the signed-in person may send from that account.
 Apply that check when executing the tool as well as when running a [confirmed draft](/docs/concepts/how-it-works).
 
+Call [the gate](/docs/reference/server#creategate) from each tool, so the server decides whether the call runs or asks.
+The kit does not check a tool that skips the gate.
+
 ## Who does what
 
 | Participant | Responsibility |
 | --- | --- |
-| Person | Write the request, correct the details and approve the action. |
+| Person | Write the request, correct the details, approve what matters and set limits for the rest. |
 | Decision model | Choose a configured action or leave the message alone. |
 | Writer | Extract search phrases and draft text. |
 | App lookups | Resolve a phrase to records this person can see. |
-| App | Draw the card, check permission and execute a confirmed action. |
+| App | Draw the card, check permission and execute the action. |
+| Gate | Run an agent's call that may run alone, and stop any other with its reasons. |
 | Agent | Propose a tool call when the conversation calls for one. |
 
 Use [usePreview](/docs/reference/react#usepreview) to connect the agent's arguments to the review UI.
