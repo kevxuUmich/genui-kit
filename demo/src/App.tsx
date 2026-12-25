@@ -60,7 +60,7 @@ export function App({ transport, viewer, start }: Props): ReactElement {
         <p className="sheet" id="about" popover="auto">
           {import.meta.env.MODE === "static" ? "Your text stays in this browser." : "When live, what you type goes to Google or TypeSafe, and to Anthropic."}
           {" "}People and files are samples. Confirming runs a simulation.
-          <br /><br />Enter reviews or confirms. Esc dismisses a card. Use Ctrl or ⌘ with Enter to send to the agent.
+          <br /><br />Enter reviews or confirms, and runs at once what is private and can be undone. Esc dismisses a card. Use Ctrl or ⌘ with Enter to send to the agent.
         </p>
       </header>
       <main>

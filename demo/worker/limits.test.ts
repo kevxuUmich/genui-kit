@@ -41,3 +41,11 @@ test("a view is held to the same limits as a fill", async () => {
     expect(await answer?.json(), binding).toEqual({ error: "limit" });
   }
 });
+
+test("limits and undo share the visitor's general limit and spend none of the day's model calls", async () => {
+  for (const op of ["allowances", "grant", "revoke", "undo"] as const) {
+    expect(await demoRateLimit(envWith({ CAP_DECIDE: "0", CAP_FILL: "0", CAP_GENERATE: "0" }))(op, ctxFor("visitor")), op).toBeNull();
+    const answer = await demoRateLimit(envWith({ VISITOR_OTHER: limiterAllowing(0) }))(op, ctxFor("visitor"));
+    expect(await answer?.json(), op).toEqual({ error: "limit" });
+  }
+});

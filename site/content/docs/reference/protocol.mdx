@@ -38,6 +38,8 @@ Use the returned context and account when drawing the card.
 ## `run`
 
 Reuse the same key when checking an uncertain run.
+Send `auto: true` when no person confirmed the run.
+The server then judges it with no limits, and answers with `reasons` when it should ask.
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RunRequest" />
 
@@ -61,3 +63,40 @@ The title comes first, followed by each part as it is finished.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GenerateRequest" />
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ViewLine" />
+
+
+## `allowances`
+
+List the signed-in person's limits with what has been used.
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="AllowancesRequest" />
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="AllowancesAnswer" />
+
+
+## `grant`
+
+Grant a limit from the person's own session.
+The server checks the draft, then adds the id and the time.
+A limit for the same action, item and people replaces the last one, and its count starts again.
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GrantRequest" />
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GrantAnswer" />
+
+
+## `revoke`
+
+Take a limit back.
+The answer is `{ ok: true }`.
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RevokeRequest" />
+
+
+## `undo`
+
+Undo a run by the key it ran with.
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="UndoRequest" />
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="UndoAnswer" />

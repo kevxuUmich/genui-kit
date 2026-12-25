@@ -2,10 +2,11 @@ export default {
   testRunner: "vitest",
   vitest: { configFile: "vitest.mutation.config.ts" },
   mutate: [
-    "src/core/{decide,fields,json,thresholds}.ts",
+    "src/core/{decide,fields,json,policy,thresholds}.ts",
     "src/core/composer/{card,keys,reduce,view}.ts",
     "src/react/{local-store,use-composer-session,use-corrections,use-decide,use-fill}.ts",
-    "src/server/ops/run.ts",
+    "src/server/{gate,memory-allowances,permit}.ts",
+    "src/server/ops/{allowances,run}.ts",
   ],
   concurrency: 2,
   timeoutMS: 10_000,

@@ -34,6 +34,6 @@ test("every flag in the CLI's usage is explained on the CLI page", async () => {
 test("every op the route answers has a section on the protocol page", () => {
   const op = apiOf("@kevinxu-cmd/genui-kit").find(({ name }) => name === "Op")?.declaration ?? "";
   const ops = [...op.matchAll(/"(\w+)"/gu)].map(([, name]) => name ?? "");
-  expect(ops).toEqual(["decide", "fill", "context", "run", "observe", "generate"]);
+  expect(ops).toEqual(["decide", "fill", "context", "run", "observe", "generate", "allowances", "grant", "revoke", "undo"]);
   expect(ops.filter((name) => !page("protocol").includes(`## \`${name}\``))).toEqual([]);
 });

@@ -1,20 +1,21 @@
-import { isJsonObject, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { isJsonObject, type JsonObject } from "@kevinxu-cmd/genui-kit";
 import { FieldPreview, type CardView, type Composer, type OpenPick } from "@kevinxu-cmd/genui-kit/react";
 import { useId, useState, type ReactElement } from "react";
 import { initials } from "../../cards/mail/logic";
 import { lookAlikes } from "../look-alikes";
 import { ActionIcon } from "./ActionIcon";
-import { receipts } from "./Record";
+import { receipts, UndoButton } from "./Record";
 import { ACTIONS, defined, fieldLabel, labelOf, schemaOf, shown, toolOf } from "./fields";
 import "./card-frame.css";
 
-export type FrameComposer = Pick<Composer, "pick" | "review" | "confirm" | "sendToAgent" | "dismiss" | "force">;
+export type FrameComposer = Pick<Composer, "pick" | "act" | "review" | "undo" | "confirm" | "sendToAgent" | "dismiss" | "force">;
 type FrameProps = { view: CardView; composer: FrameComposer; size: "card" | "panel"; quiet?: boolean; info?: ReactElement | null };
 
 const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/u.test(navigator.userAgent) ? "⌘" : "Ctrl";
 const confirmations = new Map([["send_money", "Simulate payment"], ["trade_stocks", "Simulate order"], ["buy_product", "Simulate order"], ["calculate", "Save result"]]);
 
-function resultOf(result: JsonValue | null): string {
+function resultOf({ result, undo }: CardView): string {
+  if (undo === "undone") return "Undone.";
   if (!isJsonObject(result) || result.sent !== false) return "Done.";
   const receipt = typeof result.action === "string" ? receipts.get(result.action) : undefined;
   return receipt ?? "Nothing was sent, because no app stands behind this page.";
@@ -48,10 +49,11 @@ export function CardFrame({ view, composer, size, info, quiet = false }: FramePr
         {view.picks.map((pick) => <PickGroup key={JSON.stringify([pick.field, pick.query])} action={view.action} pick={pick} composer={composer} />)}
         {size === "card" && open && missing.length > 0 ? <p className="frame-note">Still to fill: {missing.map((field) => fieldLabel(view.action, field)).join(", ")}</p> : null}
         {view.error ? <p className="frame-note frame-error" role="alert">{view.error}</p> : null}
-        {size === "card" && view.stage === "done" ? <p className="frame-note">{resultOf(view.result)}</p> : null}
+        {size === "card" && view.stage === "done" && view.undo !== "undone" ? <p className="frame-note">{resultOf(view)}</p> : null}
+        {size === "card" && view.undo === "failed" ? <p className="frame-note frame-error" role="alert">The undo may not have finished. Check before you try again.</p> : null}
       </div>
       {size === "card" ? <Actions view={view} composer={composer} open={open} /> : null}
-      <p className="sr" aria-live="polite">{quiet ? "" : view.stage === "done" ? resultOf(view.result) : said}</p>
+      <p className="sr" aria-live="polite">{quiet ? "" : view.stage === "done" ? resultOf(view) : said}</p>
     </Frame>
   );
 }
@@ -108,6 +110,7 @@ function PickGroup({ action, pick, composer }: { action: string; pick: OpenPick;
 
 function Actions({ view, composer, open }: { view: CardView; composer: FrameComposer; open: boolean }): ReactElement {
   const uncertain = view.errorCode === "may_have_run";
+  const confirmation = confirmations.get(view.action) ?? view.label;
   return (
     <div className="frame-foot">
       {view.stage === "running" ? null : (
@@ -117,10 +120,11 @@ function Actions({ view, composer, open }: { view: CardView; composer: FrameComp
         <button type="button" className="btn" data-kind="outline" onClick={composer.sendToAgent}>Send to agent <kbd aria-hidden="true">{MOD} ⏎</kbd></button>
       )}
       {view.stage === "shown" ? (
-        <button type="button" className="btn" data-kind="primary" onClick={composer.review}>Review <kbd aria-hidden="true">⏎</kbd></button>
+        <button type="button" className="btn" data-kind="primary" onClick={view.runsAlone ? composer.act : composer.review}>{view.runsAlone ? confirmation : "Review"} <kbd aria-hidden="true">⏎</kbd></button>
       ) : null}
+      {view.stage === "done" ? <UndoButton state={view.undo} what={view.label} onUndo={composer.undo} /> : null}
       {open ? (
-        <button type="button" className="btn" data-kind="primary" disabled={!view.canConfirm} onClick={composer.confirm}>{uncertain ? "Check status" : confirmations.get(view.action) ?? view.label} <kbd aria-hidden="true">⏎</kbd></button>
+        <button type="button" className="btn" data-kind="primary" disabled={!view.canConfirm} onClick={composer.confirm}>{uncertain ? "Check status" : confirmation} <kbd aria-hidden="true">⏎</kbd></button>
       ) : null}
     </div>
   );

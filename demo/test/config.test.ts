@@ -16,7 +16,7 @@ const SUGGESTIONS = EXAMPLES.map(({ text, action }) => [text, action] as const);
 test("the config validates with the demo's bindings", () => {
   const bindings = demoBindings({ identify: () => null, origins: () => true });
   expect(() => {
-    validateConfig(config, { lookup: bindings.lookup ?? {}, context: bindings.context ?? {}, classify: { maxOptions: 255 } });
+    validateConfig(config, { lookup: bindings.lookup ?? {}, context: bindings.context ?? {}, effects: bindings.effects ?? {}, undo: bindings.undo ?? {}, classify: { maxOptions: 255 } });
   }).not.toThrow();
 });
 

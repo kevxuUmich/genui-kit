@@ -86,6 +86,7 @@ function bindingsFor(config: GenuiConfig, each: FillCase, writer: Writer): Bindi
     write: writer,
     lookup: Object.fromEntries([...lookups].map((name) => [name, (query: string) => Promise.resolve(search(each.candidates[name] ?? [], query))])),
     context: Object.fromEntries(specs.filter(([, spec]) => spec.contextQuery !== undefined).map(([id]) => [id, () => Promise.resolve(null)])),
+    undo: Object.fromEntries(specs.filter(([, spec]) => spec.undo === "binding").map(([id]) => [id, () => Promise.resolve()])),
     run: {},
     rateLimit: () => Promise.resolve(null),
   };

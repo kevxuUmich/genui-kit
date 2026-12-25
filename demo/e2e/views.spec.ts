@@ -142,6 +142,8 @@ test("a view without a headline is headed by its title", async ({ page }) => {
 
 const places = async (page: Page, view: string) => {
   await page.goto(`/harness.html?view=${view}&asked`);
+  await page.getByRole("article").waitFor();
+  await page.evaluate(() => document.fonts.ready);
   const card = await page.getByRole("article").boundingBox();
   const tops = await page.locator(".vw-from, .vw-part").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().y));
   return tops.slice(0, 2).map((top) => top - (card?.y ?? 0));

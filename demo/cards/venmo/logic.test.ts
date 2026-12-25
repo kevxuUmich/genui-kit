@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { dollars, readPayment } from "./logic";
+import { dollars, paymentEffects, readPayment } from "./logic";
 
 test("payments accept the recipient on either side of the amount", () => {
   expect(readPayment("venmo Alex $35 for dinner")).toEqual({ recipient: "Alex", amount: "35", note: "dinner" });
@@ -11,4 +11,9 @@ test("payments accept the recipient on either side of the amount", () => {
 
 test.each(["0", "-5", "4.001", "1e6", "abc", ""])("rejects invalid payments of %s", (value) => {
   expect(dollars(value)).toBeNull();
+});
+
+test("a payment spends its amount and reaches the recipient, and one that cannot be read is not described", () => {
+  expect(paymentEffects({ recipient: "Alex", amount: "35.5" })).toEqual({ money: { amount: 35.5, currency: "USD" }, reaches: [{ id: "Alex", label: "Alex" }] });
+  for (const amount of ["-5", "abc", 35, null]) expect(() => paymentEffects({ recipient: "Alex", amount }), String(amount)).toThrow("cannot be read");
 });

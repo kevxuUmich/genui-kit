@@ -6,7 +6,9 @@ import { latestOf } from "../views/latest";
 import { ViewCard } from "../views/ViewCard";
 import { ComposerBox, DraftCard, SuggestionRow, Status, ToolHint } from "./Composer";
 import { Feed } from "./Feed";
-import { RecordLine, ranEntry, sentEntry, type Entry } from "./Record";
+import { Alone } from "./Alone";
+import { RecordLine, ranEntry, sentEntry } from "./Record";
+import { useAgent } from "./use-agent";
 import { useLoop, type Loop } from "../scenes/use-scene";
 import { usePlayedScreen, type PickExample } from "./use-screen";
 import type { Ran } from "./watch";
@@ -31,13 +33,13 @@ function greeting(name: string): string {
 
 function HomeBody({ transport, drawn, pick, loop, name, onContinue }: Props & { loop: Loop }): ReactElement {
   const doneId = useId();
-  const [done, setDone] = useState<(Entry & { id: number })[]>([]);
+  const agent = useAgent();
+  const { done, add } = agent;
+  const count = done.filter(({ undo }) => undo !== "undone").length;
   const [asked, setAsked] = useState<string[]>([]);
-  const add = (entry: Entry) => {
-    setDone((list) => [...list, { ...entry, id: list.length }]);
-  };
   const on = {
-    ran: ({ action, fields }: Ran) => { add(ranEntry(action, fields)); },
+    ran: ({ action, fields, key }: Ran) => { add(ranEntry(action, fields, key)); },
+    undone: (key: string) => { agent.mark(key, "undone"); },
     sent: (text: string, attached: Attached | null) => {
       add(sentEntry(text, attached));
       if (attached) return;
@@ -47,6 +49,7 @@ function HomeBody({ transport, drawn, pick, loop, name, onContinue }: Props & { 
   };
   const frame = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const limits = useRef<HTMLHeadingElement>(null);
   const { composer, path, quiet, stop, hand, onTake } = usePlayedScreen(transport, on, { field, pick, id: "home", steps: loop.steps, opening: ".composer", frame, onEnd: loop.end });
   return (
     <div className="app home" ref={frame} data-again={loop.round > 0 ? "" : undefined} data-ending={loop.ending && quiet ? "" : undefined} onPointerDownCapture={stop} onFocusCapture={stop}>
@@ -67,18 +70,22 @@ function HomeBody({ transport, drawn, pick, loop, name, onContinue }: Props & { 
               ))}
             </section>
           ) : null}
-          <Feed transport={localTransport} onDone={add} />
+          <Feed transport={localTransport} agent={agent} onAllow={(limit, how) => {
+            void agent.allow(limit);
+            if (how) limits.current?.focus({ focusVisible: how === "keyboard" });
+          }} />
+          <Alone agent={agent} heading={limits} />
           <section id="done" className="done" aria-labelledby={doneId}>
-            <h3 id={doneId} className="feed-h">Done today <span>{done.length}</span></h3>
+            <h3 id={doneId} className="feed-h">Done today <span>{count}</span></h3>
             {done.length > 0 ? (
               <ol className="recs" aria-labelledby={doneId}>
-                {done.map((entry) => <RecordLine key={entry.id} entry={entry} />)}
+                {done.map((entry) => <RecordLine key={entry.id} entry={entry} {...(entry.kind === "alone" && { onUndo: () => { void agent.undo(entry); } })} />)}
               </ol>
             ) : <p className="feed-none">No completed tasks yet.</p>}
           </section>
         </div>
       </div>
-      <AgentSide count={done.length} />
+      <AgentSide count={count} />
     </div>
   );
 }

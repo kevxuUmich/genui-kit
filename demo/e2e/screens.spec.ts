@@ -128,11 +128,12 @@ test.describe("where the panel fits", () => {
     await expect(card(page).getByRole("group", { name: "Day" }).getByRole("button", { pressed: true })).toHaveText("Mon 21");
     await expect(panel(page).locator(".ev-week-day")).toHaveCount(7);
     await expect(panel(page)).toContainText("9 – 10 AM");
-    await expect(card(page).getByRole("button", { name: "Review" })).toBeVisible();
+    await expect(card(page).getByRole("button", { name: "Create an event", exact: true })).toBeVisible();
     await box.fill("schedule a meeting with Sam");
     await expect(title).toHaveValue("Meeting with Sam");
     await expect(panel(page)).toContainText("11 AM – 12 PM");
     await expect(card(page)).toContainText("Sam Rivera");
+    await expect(card(page).getByRole("button", { name: "Review" })).toBeVisible();
     await title.fill("Hiring sync");
     await box.fill("schedule a meeting with Sam tomorrow at 3");
     await expect(panel(page)).toContainText("3 – 4 PM");
@@ -184,11 +185,13 @@ test("the feed: the moved meeting confirms and leaves, and the reply runs with t
   const move = feed.getByRole("article", { name: "Move Standup to 10:30" });
   const reply = feed.getByRole("article", { name: "Reply to Priya Shah" });
   const done = home(page).getByRole("list", { name: "Done today" });
-  await expect(feed.getByRole("article")).toHaveCount(2);
+  await expect(feed.getByRole("article")).toHaveCount(3);
+  await expect(move).toContainText("Was 10:00 – 10:15. Stopped because it notifies Maya Chen and Priya Shah.");
+  await expect(reply).toContainText("Stopped because it reaches Priya Shah.");
 
   await move.getByRole("button", { name: "Confirm" }).click();
   await expect(move).toHaveCount(0);
-  await expect(feed.getByRole("article")).toHaveCount(1);
+  await expect(feed.getByRole("article")).toHaveCount(2);
   await expect(done).toContainText("Move Standup to 10:30");
 
   await reply.getByLabel("Message body", { exact: true }).fill("Thanks, Priya. The checklist comes Wednesday.");

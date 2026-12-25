@@ -7,10 +7,13 @@ test("the calculator evaluates typed expressions and keypad input before saving 
   const card = page.getByRole("region", { name: "Calculator" });
   const result = card.getByLabel("Result", { exact: true });
   await expect(result).toHaveText("44.1");
-  await card.getByRole("button", { name: "Review" }).click();
   const save = card.getByRole("button", { name: "Save result" });
+  await expect(save).toBeEnabled();
   await card.getByLabel("Expression").fill("1 / 0");
+  await card.getByRole("button", { name: "Review" }).click();
+  await expect(card).toContainText("Still to fill: Result");
   await expect(save).toBeDisabled();
+  await expect(page.locator("#done")).not.toContainText("Calculation saved");
   for (const name of ["Clear", "8", "Multiply", "7"]) await card.getByRole("button", { name, exact: true }).click();
   await expect(result).toHaveText("56");
   await save.click();

@@ -1,12 +1,13 @@
 import { LRU, type FillLine } from "@kevinxu-cmd/genui-kit";
-import { TransportError, type Transport, type TransportOptions } from "@kevinxu-cmd/genui-kit/react";
+import { TransportError, type AllowanceTransport, type Transport, type TransportOptions } from "@kevinxu-cmd/genui-kit/react";
 
 export const LIVE_WAIT_MS = 4000;
 
 type Path = "live" | "local";
 type FillRequest = Parameters<Transport["fill"]>[0];
 type Options = { wait?: (ms: number) => AbortSignal };
-export type DemoTransport = Transport & { pathOf(messageId: string): Path; subscribe(listener: () => void): () => void };
+type Undoing = Pick<AllowanceTransport, "undo">;
+export type DemoTransport = Transport & Undoing & { pathOf(messageId: string): Path; subscribe(listener: () => void): () => void };
 
 const LAPSED = Symbol("lapsed");
 
@@ -57,7 +58,7 @@ function routeRuns(live: Transport, local: Transport, pathOf: (id: string) => Pa
   };
 }
 
-export function demoTransport(live: Transport, local: Transport, { wait = (ms) => AbortSignal.timeout(ms) }: Options = {}): DemoTransport {
+export function demoTransport(live: Transport, local: Transport & Undoing, { wait = (ms) => AbortSignal.timeout(ms) }: Options = {}): DemoTransport {
   let capped = false;
   const gone = new Set<string>();
   const listeners = new Set<() => void>();
@@ -109,6 +110,7 @@ export function demoTransport(live: Transport, local: Transport, { wait = (ms) =
     context: (request, o) => attempt(o, (from, p) => from.context(request, p)),
     run: routeRuns(live, local, pathOf, wait),
     observe: (event, o) => attempt(o, (from, p) => from.observe(event, p)),
+    undo: (request, o) => local.undo(request, o),
     pathOf,
     subscribe(listener) {
       listeners.add(listener);

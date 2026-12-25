@@ -1,9 +1,9 @@
 import type { Account, JsonObject } from "@kevinxu-cmd/genui-kit";
-import type { Bindings, Classifier, Generator, Identity, Writer } from "@kevinxu-cmd/genui-kit/server";
+import type { AllowanceStore, Bindings, Classifier, Generator, Identity, Writer } from "@kevinxu-cmd/genui-kit/server";
 import { calendarContext } from "./data/calendars";
 import { channelContext } from "./data/messages";
 import { boardContext } from "./data/board";
-import { purchaseContext } from "./data/products";
+import { purchaseContext, storeEffects } from "./data/products";
 import { timeOffContext } from "./data/time-off";
 import config from "./genui.config";
 import { lookups } from "./lookups";
@@ -14,6 +14,7 @@ type DemoOptions = {
   classify?: Classifier;
   write?: Writer;
   generate?: Generator;
+  allowances?: AllowanceStore;
 };
 
 const MAX_TEXT = 300;
@@ -24,7 +25,7 @@ const wouldRun = (action: string, tool: string) => (fields: JsonObject) => Promi
 
 const run = Object.fromEntries(Object.entries(config.actions).map(([action, spec]) => [action, wouldRun(action, spec.tool)]));
 
-export function demoBindings({ identify, origins, classify, write, generate }: DemoOptions): Bindings {
+export function demoBindings({ identify, origins, classify, write, generate, allowances }: DemoOptions): Bindings {
   return {
     identify,
     origins,
@@ -38,10 +39,13 @@ export function demoBindings({ identify, origins, classify, write, generate }: D
       create_issue: (query) => Promise.resolve(boardContext(query)),
     },
     run,
+    effects: { buy_product: (fields, ctx) => Promise.resolve(storeEffects(fields, ctx.now, ctx.timeZone)) },
+    undo: { create_event: () => Promise.resolve() },
     record: () => Promise.resolve(),
     account: (action) => Promise.resolve(accountFor(action)),
     ...(classify ? { classify } : {}),
     ...(write ? { write } : {}),
     ...(generate ? { generate } : {}),
+    ...(allowances ? { allowances } : {}),
   };
 }

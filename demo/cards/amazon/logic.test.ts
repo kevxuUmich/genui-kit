@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { fixture } from "./fixture";
-import { contextFor, dayText, describe, emptyText, factList, optionsFor, productOf, purchaseQuery, quantityOf, readPurchase, tagsOf, totalOf, unreadableProduct, type Product } from "./logic";
+import { contextFor, dayText, describe, emptyText, factList, optionsFor, productOf, purchaseEffects, purchaseQuery, quantityOf, readPurchase, tagsOf, totalOf, unreadableProduct, type Product } from "./logic";
 
 const { context } = fixture;
 const [crew, wool, ankle] = context.products as [Product, Product, Product];
@@ -146,4 +146,9 @@ test("an edit reads out the new total, a cleared product or an unusable quantity
   expect(describe({ item: "desk l", product: null }, { product: null, quantity: "1" })).toBe("");
   expect(describe({ item: "pair of socks " }, { product: crew, quantity: "1" })).toBe("");
   expect(describe({ quantity: null }, { product: crew, quantity: "1" })).toBe("Enter a whole number from 1 to 999.");
+});
+
+test("an order spends the price times the quantity, on that product", () => {
+  expect(purchaseEffects({ product: crew, quantity: "3" })).toEqual({ item: { id: "crew-socks", label: "Crew socks, 6 pairs" }, money: { amount: 50.97, currency: "USD" } });
+  for (const fields of [{ product: "crew-socks", quantity: "1" }, { product: crew, quantity: "1.5" }, { product: crew }]) expect(() => purchaseEffects(fields)).toThrow("cannot be read");
 });

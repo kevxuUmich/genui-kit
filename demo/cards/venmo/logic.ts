@@ -1,4 +1,4 @@
-import type { JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
+import type { Effects, JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type PaymentFields = { recipient?: JsonValue; amount?: JsonValue; note?: JsonValue };
 
@@ -16,6 +16,11 @@ export function readPayment(text: string): PaymentFields {
   const recipient = head.replace(amount?.[0] ?? "", "").replace(/^(?:please\s+)?(?:venmo|pay|send)(?:\s+money)?\b/iu, "")
     .trim().replace(/^to\s+/iu, "").trim();
   return { recipient: /^@?\p{L}[\p{L}\d ._'-]*$/u.test(recipient) && !/^to$/iu.test(recipient) ? recipient : "", amount: dollars(value), note };
+}
+
+export function paymentEffects({ recipient, amount }: JsonObject): Effects {
+  if (typeof recipient !== "string" || typeof amount !== "string" || dollars(amount) === null) throw new Error("The payment cannot be read.");
+  return { money: { amount: Number(amount), currency: "USD" }, reaches: [{ id: recipient, label: recipient }] };
 }
 
 export function describe(patch: JsonObject): string {

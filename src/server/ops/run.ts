@@ -1,18 +1,23 @@
-import { canonicalJson, LRU, uncertainRun, uncertainStatus, type Account, type GenuiConfig, type RunAnswer, type RunRequest } from "../../core";
+import { canonicalJson, LRU, uncertainRun, uncertainStatus, type Account, type Allowance, type GenuiConfig, type RunAnswer, type RunRequest } from "../../core";
 import type { Bindings, Ctx, RecordEntry } from "../bindings";
 import { json, logFailure, routeError, RunNotStartedError } from "../errors";
+import { own } from "../own";
+import { permitAlone, type Permit } from "../permit";
 import { fieldsSchema, jsonValue } from "../schemas";
 import { accountOf } from "./account";
 
-const DID_NOT_RUN = "The action did not run.";
+export const DID_NOT_RUN = "The action did not run.";
+const NEEDS_CONFIRM = "This action needs a person to confirm it.";
 type Outcome = { answer: RunAnswer; repair?: RecordEntry } | { response: Response; uncertain: boolean };
-type Entry = { fingerprint: string; pending: Promise<Outcome> };
-type Receipt = { fingerprint: string; outcome: Outcome };
+export type Settled = { outcome: Outcome; under: Allowance | null };
+type Entry = { fingerprint: string; pending: Promise<Settled> };
+type Receipt = Settled & { fingerprint: string };
 type Act = Bindings["run"][string];
 type Lookup = NonNullable<Bindings["reconcile"]>[string];
+type Job = { bindings: Bindings; request: RunRequest; ctx: Ctx; run: Act; permit: () => Promise<Permit> };
 
 const succeeded = (outcome: Outcome) => "answer" in outcome && outcome.answer.ok;
-const uncertain = (outcome: Outcome) => "answer" in outcome ? !outcome.answer.ok && outcome.answer.mayHaveRun === true : outcome.uncertain;
+export const uncertain = (outcome: Outcome) => "answer" in outcome ? !outcome.answer.ok && outcome.answer.mayHaveRun === true : outcome.uncertain;
 const reply = (outcome: Outcome) => "response" in outcome ? outcome.response.clone() : json(200, outcome.answer);
 const conflict = (): Outcome => ({ response: routeError(409, "key_conflict"), uncertain: true });
 
@@ -77,38 +82,67 @@ async function attempt(bindings: Bindings, request: RunRequest, ctx: Ctx, run: A
   return outcome;
 }
 
-function resolveRun(bindings: Bindings, request: RunRequest, ctx: Ctx, run: Act, prior?: Outcome): Promise<Outcome> {
-  if (prior && "answer" in prior && prior.repair) return record(bindings, prior.repair, ctx);
-  if (prior && succeeded(prior)) return Promise.resolve(prior);
-  if (!prior && !request.checkOnly) return attempt(bindings, request, ctx, run);
-  const lookups = bindings.reconcile;
-  const lookup = lookups && Object.hasOwn(lookups, request.action) ? lookups[request.action] : undefined;
-  if (!lookup) return Promise.resolve(prior ?? { answer: uncertainRun });
-  return attempt(bindings, request, ctx, run, lookup);
+async function release(bindings: Bindings, key: string, ctx: Ctx): Promise<void> {
+  try {
+    await bindings.allowances?.release(key, ctx);
+  } catch (error) {
+    logFailure("the allowances binding", error);
+  }
 }
 
-export function createRun(config: GenuiConfig, bindings: Bindings) {
+async function tried({ bindings, request, ctx, run }: Job, under: Allowance | null, lookup?: Lookup): Promise<Settled> {
+  const outcome = await attempt(bindings, request, ctx, run, lookup);
+  if (under && !succeeded(outcome) && !uncertain(outcome)) await release(bindings, request.key, ctx);
+  return { outcome, under };
+}
+
+async function resolveRun(job: Job, prior?: Settled): Promise<Settled> {
+  const { bindings, request, ctx, permit } = job;
+  if (prior && "answer" in prior.outcome && prior.outcome.repair) return { ...prior, outcome: await record(bindings, prior.outcome.repair, ctx) };
+  if (prior && succeeded(prior.outcome)) return prior;
+  if (!prior && !request.checkOnly) {
+    const permitted = await permit();
+    if (permitted.act === "run") return tried(job, permitted.under);
+    return { outcome: { answer: { ok: false, mayHaveRun: false, error: NEEDS_CONFIRM, reasons: permitted.reasons } }, under: null };
+  }
+  const lookup = own(bindings.reconcile, request.action);
+  if (!lookup) return prior ?? { outcome: { answer: uncertainRun }, under: null };
+  return tried(job, prior?.under ?? null, lookup);
+}
+
+export function createRunner(config: GenuiConfig, bindings: Bindings) {
   const running = new Map<string, Entry>();
   const settled = new LRU<string, Receipt>(1000);
   const schemas = new Map(Object.entries(config.actions).map(([id, spec]) => [id, fieldsSchema(spec)]));
-  return async (request: RunRequest, ctx: Ctx): Promise<Response> => {
-    if (bindings.allowed && !(await bindings.allowed(request.action, ctx))) return routeError(403, "forbidden");
-    const run = Object.hasOwn(bindings.run, request.action) ? bindings.run[request.action] : undefined;
-    if (!run || !schemas.get(request.action)?.safeParse(request.fields).success) return routeError(400, "bad_request");
+  return async (request: RunRequest, ctx: Ctx, permit: Job["permit"]): Promise<Settled> => {
+    const run = own(bindings.run, request.action);
+    if (!run || !schemas.get(request.action)?.safeParse(request.fields).success) {
+      return { outcome: { response: routeError(400, "bad_request"), uncertain: false }, under: null };
+    }
     const id = canonicalJson([ctx.org, ctx.user, request.key]);
     const fingerprint = canonicalJson([request.action, request.text, request.fields]);
     const entry = running.get(id) ?? settled.get(id);
-    if (entry && entry.fingerprint !== fingerprint) return routeError(409, "key_conflict");
-    if (entry && "pending" in entry) return reply(await entry.pending);
-    const pending = resolveRun(bindings, request, ctx, run, entry?.outcome);
+    if (entry && entry.fingerprint !== fingerprint) return { outcome: conflict(), under: null };
+    if (entry && "pending" in entry) return entry.pending;
+    const pending = resolveRun({ bindings, request, ctx, run, permit }, entry);
     running.set(id, { fingerprint, pending });
     try {
-      const outcome = await pending;
-      if (succeeded(outcome) || uncertain(outcome)) settled.set(id, { fingerprint, outcome });
+      const { outcome, under } = await pending;
+      if (succeeded(outcome) || uncertain(outcome)) settled.set(id, { fingerprint, outcome, under });
       else settled.delete(id);
-      return reply(outcome);
+      return { outcome, under };
     } finally {
       running.delete(id);
     }
+  };
+}
+
+export function createRun(config: GenuiConfig, bindings: Bindings) {
+  const runner = createRunner(config, bindings);
+  return async (request: RunRequest, ctx: Ctx): Promise<Response> => {
+    if (bindings.allowed && !(await bindings.allowed(request.action, ctx))) return routeError(403, "forbidden");
+    const call = { spec: own(config.actions, request.action), request, ctx };
+    const permit = async (): Promise<Permit> => request.auto ? permitAlone(bindings, call) : { act: "run", under: null };
+    return reply((await runner(request, ctx, permit)).outcome);
   };
 }

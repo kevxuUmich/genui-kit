@@ -1,4 +1,4 @@
-import type { Account, Candidate, JsonObject, JsonValue, ObserveEvent, Op, View } from "../core";
+import type { Account, Allowance, AllowanceStatus, Candidate, Effects, JsonObject, JsonValue, ObserveEvent, Op, Use, View } from "../core";
 
 export type Identity = { org: string; user: string };
 export type Ctx = {
@@ -30,6 +30,13 @@ export type Generator = (input: GenerateInput, ctx: Ctx) => AsyncIterable<Genera
 export type Reconciliation = { status: "succeeded"; result: JsonValue } | { status: "not_run" } | { status: "unknown" };
 export type RecordEntry = { action: string; text: string; fields: JsonObject; result: JsonValue; at: string };
 export type RunLogLine = { org: string; user: string; action: string; account: string | null; key: string; ok: boolean };
+export type AllowanceStore = {
+  list(ctx: Ctx): Promise<AllowanceStatus[]>;
+  save(allowance: Allowance, ctx: Ctx): Promise<void>;
+  remove(id: string, ctx: Ctx): Promise<void>;
+  reserve(use: Use, ctx: Ctx): Promise<"held" | "total" | "times" | "gone">;
+  release(key: string, ctx: Ctx): Promise<void>;
+};
 export type Bindings = {
   identify(request: Request): Identity | null | Promise<Identity | null>;
   origins: string[] | ((origin: string | null) => boolean);
@@ -42,6 +49,9 @@ export type Bindings = {
   context?: Record<string, (query: JsonValue, ctx: Ctx) => Promise<JsonValue>>;
   run: Record<string, (fields: JsonObject, ctx: Ctx) => Promise<JsonValue>>;
   reconcile?: Record<string, (fields: JsonObject, ctx: Ctx) => Promise<Reconciliation>>;
+  effects?: Record<string, (fields: JsonObject, ctx: Ctx) => Promise<Effects>>;
+  undo?: Record<string, (key: string, ctx: Ctx) => Promise<void>>;
+  allowances?: AllowanceStore;
   record?(entry: RecordEntry, ctx: Ctx): Promise<void>;
   account?(action: string, ctx: Ctx): Promise<Account | null>;
   allowed?(action: string, ctx: Ctx): Promise<boolean>;

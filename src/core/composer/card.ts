@@ -22,18 +22,23 @@ export function newCard(action: string, chosenBy: Card["chosenBy"]): Card {
     errorCode: null,
     chosenBy,
     offer: null,
+    alone: false,
+    refused: null,
+    undo: "none",
   };
 }
+
+const edited = (card: Card): Card => ({ ...card, alone: false, refused: card.refused && [] });
 
 export function invalidateFill(card: Card): Card {
   const fields = Object.fromEntries(Object.entries(card.fields).filter(([name]) => card.mine.includes(name)));
   const picks = card.picks.filter((choice) => choice.chosen !== null);
   const fill = card.fill ? { ...card.fill, status: "stale" as const, set: [] } : null;
-  return { ...card, fields, picks, fill };
+  return { ...card, refused: card.refused && [], fields, picks, fill };
 }
 
 export const shelved = (card: Card): Card => ({
-  ...invalidateFill(card), stage: "shown", key: null, text: null, fill: null, offer: null, result: null, error: null, errorCode: null,
+  ...invalidateFill(card), stage: "shown", key: null, text: null, fill: null, offer: null, alone: false, result: null, error: null, errorCode: null,
 });
 
 export function missingFields(card: Card, config: GenuiConfig): string[] {
@@ -107,7 +112,7 @@ export function setFields(card: Card, patch: JsonObject, spec: ActionSpec): Card
   const names = Object.keys(patch).filter((name) => Object.hasOwn(spec.fields, name));
   if (names.length === 0) return card;
   const fields = { ...card.fields, ...Object.fromEntries(names.map((name) => [name, patch[name] ?? null])) };
-  return { ...card, fields, mine: [...new Set([...card.mine, ...names])], picks: card.picks.filter((choice) => !names.includes(choice.field)) };
+  return { ...edited(card), fields, mine: [...new Set([...card.mine, ...names])], picks: card.picks.filter((choice) => !names.includes(choice.field)) };
 }
 
 export function pick(card: Card, event: Extract<ComposerEvent, { type: "picked" }>, spec: ActionSpec): Card {
@@ -124,5 +129,5 @@ export function pick(card: Card, event: Extract<ComposerEvent, { type: "picked" 
   const { choice, chosen } = match;
   const value = field.many === true ? appendOnce(card.fields[name], chosen) : chosen;
   const picks = card.picks.map((one) => (one === choice ? { ...one, chosen } : one));
-  return { ...card, fields: { ...card.fields, [name]: value }, picks };
+  return { ...edited(card), fields: { ...card.fields, [name]: value }, picks };
 }

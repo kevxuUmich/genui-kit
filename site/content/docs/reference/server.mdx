@@ -91,6 +91,31 @@ Save the message and result to the conversation.
 Track the account, key and outcome without logging the draft.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="RunLogLine" />
 
+## Agent limits
+
+### `createGate`
+Build one gate from the same config and bindings as the route, and call it from each of the agent's tools before the tool does anything.
+It runs the action or says why not, and it cannot grant a limit.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="createGate" />
+### `Gate`
+Pass the gate to the code that runs your agent's tools.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="Gate" />
+### `GateCall`
+Give the tool's name and arguments, a key that stays the same when the call is retried, and the person the agent works for.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="GateCall" />
+### `GateAnswer`
+Handle all four answers.
+`ran` carries the result, `ask` the reasons to show the person, `refused` means this person may not do it, and `failed` says whether it may have run.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="GateAnswer" />
+### `AllowanceStore`
+Keep the person's limits in your database.
+Make `reserve` one atomic step, as [the guide](/docs/guides/let-an-agent-act-alone#store-the-limits) shows.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="AllowanceStore" />
+### `memoryAllowances`
+Keep limits in memory for a demo or a test.
+It works for one process, and a restart forgets every limit and every use.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="memoryAllowances" />
+
 ## @kevinxu-cmd/genui-kit/server/typesafe
 
 ### `typesafeClassifier`

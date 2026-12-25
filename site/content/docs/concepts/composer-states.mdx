@@ -18,9 +18,24 @@ A committed action shows a card for review.
   Press Enter to review it.
 - `open` lets you edit fields and resolve picks.
   Press Enter in the composer to confirm when the fields are ready.
+  A [private, reversible action](/docs/concepts/what-agents-do-alone) skips this step, as described below.
 - `running` waits for the result and blocks a second confirmation.
 - `done` displays the result.
 - `failed` shows the error.
   If the action may have run, the next confirmation checks its status.
+
+## When an action runs without a confirm
+
+`card.runsAlone` is true when Enter will run the action without a second press.
+After Enter, the card stays open until every field has arrived and then runs.
+Editing a field or the message during that wait cancels this, and the card waits for a confirm.
+The Review button always opens the card and never runs it.
+
+The server checks the rule again.
+If it disagrees, nothing runs, and the card opens with the server's `card.reasons`.
+
+`card.undo` starts at `none` and becomes `ready` once an action with an undo has run.
+It then moves through `undoing` to `undone` or `failed`, and a failed undo can be tried again.
+A custom transport needs an `undo` method, and without one these actions wait for a confirm.
 
 See [keyIntent](/docs/reference/genui-kit#keyintent) for keyboard handling and [retry an action safely](/docs/guides/retry-an-action) for uncertain results.

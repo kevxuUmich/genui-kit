@@ -1,6 +1,6 @@
 ---
 title: How it works
-description: Follow a draft from the first pause to a confirmed action.
+description: Follow a draft from the first pause to a finished action.
 ---
 
 ## Type
@@ -29,6 +29,10 @@ Check the address and attachment before pressing Enter again to confirm.
 The [server route](/docs/reference/server#createhandler) validates the fields and hands them to the app's run binding.
 The app checks permission to send from the selected account.
 
-An [agent tool call](/docs/concepts/agent-system) can also bring up this same card for review.
+An email reaches someone else, so it always waits for that second Enter.
+A private action that can be undone, such as a calendar hold with no guests, runs on the first Enter once its fields have arrived.
+The card then shows a receipt with Undo.
+
+An [agent tool call](/docs/concepts/agent-system) can also bring up this same card for review, or [run alone](/docs/concepts/what-agents-do-alone) when it is safe to.
 
 The [composer hook](/docs/reference/react#usecomposer) connects the input to this flow.

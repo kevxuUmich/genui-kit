@@ -20,13 +20,23 @@ export function Draft({ id, state, size }: Props) {
   }
   if (notice || !draft.card) return <div className="cluster">{notice || "Draft dismissed"}<button type="button" className="btn" data-kind="outline"
     onClick={() => { note(""); update(scenario(new URLSearchParams(sample ?? { card }))); }}>Restore draft</button></div>;
-  const view = cardView(draft.card, config, dispatch);
+  const key = draft.card.key ?? "";
+  const view = cardView(draft.card, config, dispatch, undefined, true);
+  const confirm = () => {
+    dispatch({ type: "confirmed" });
+    dispatch({ type: "ran", answer: { ok: true, result: { sent: false } } });
+  };
   const composer: FrameComposer = {
     pick: (field, candidate, query) => { dispatch({ type: "picked", field, candidate, query }); },
     review: () => { dispatch({ type: "opened", key: "review" }); },
-    confirm: () => {
-      dispatch({ type: "confirmed" });
-      dispatch({ type: "ran", answer: { ok: true, result: { sent: false } } });
+    act: () => {
+      dispatch({ type: "opened", key: "review" });
+      confirm();
+    },
+    confirm,
+    undo: () => {
+      dispatch({ type: "undoing" });
+      dispatch({ type: "undid", key, ok: true });
     },
     dismiss: () => { note("Draft dismissed"); },
     sendToAgent: () => { note("Handed off in this preview"); },

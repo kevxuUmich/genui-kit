@@ -152,7 +152,7 @@ test("home approves the move, posts the message and rotates to Calculator", asyn
   await expect(done).toContainText(recordings.answers["tell the team standup moved to 10:30"].texts.message, { timeout: 12_000 });
   await fadesOut(page);
   await expect(home.locator(".app[data-again]")).toHaveCount(1);
-  await expect(done).toHaveCount(0);
+  await expect(done.getByRole("listitem")).toHaveText([/Held 4 to 5 PM for focus time/u]);
   await expect(home.getByRole("article", { name: "Move Standup to 10:30" })).toBeVisible();
   await expect(homeBox(page)).toHaveValue("calculate 18% of 245");
   await expect(home.getByRole("region", { name: "Calculator" }).getByLabel("Result")).toHaveText("289.1");

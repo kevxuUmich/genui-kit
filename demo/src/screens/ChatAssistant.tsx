@@ -7,7 +7,7 @@ import { ActionIcon } from "./ActionIcon";
 import { ComposerBox, DraftCard, SuggestionRow, Status } from "./Composer";
 import { labelOf } from "./fields";
 import { Panel } from "./Panel";
-import { RecordLine, ranEntry, type Entry } from "./Record";
+import { RecordLine, ranEntry, withUndo, type Entry } from "./Record";
 import { useLoop, type Loop } from "../scenes/use-scene";
 import { usePlayedScreen, type PickExample } from "./use-screen";
 import { useWide } from "./use-wide";
@@ -76,7 +76,8 @@ function ChatBody({ transport, drawn, pick, open, loop }: Props & { loop: Loop }
   const asked = thread.flatMap((item) => (item.kind === "view" ? [item.view] : []));
   const show = (view: string, text: string) => { setThread((list) => [...list, { kind: "view", view, text, id: list.length }]); };
   const on = {
-    ran: ({ action, fields }: Ran) => { setThread((list) => [...list, { kind: "record", action, entry: ranEntry(action, fields), id: list.length }]); },
+    ran: ({ action, fields, key }: Ran) => { setThread((list) => [...list, { kind: "record", action, entry: ranEntry(action, fields, key), id: list.length }]); },
+    undone: (key: string) => { setThread((list) => list.map((item) => (item.kind === "record" ? { ...item, entry: withUndo(item.entry, key, "undone") } : item))); },
     sent: (text: string, attached: Attached | null) => {
       if (attached) setThread((list) => [...list, { kind: "message", text, attached, id: list.length }]);
       else show(drawn.generate(text, latestOf(drawn.views, asked)), text);
@@ -92,7 +93,7 @@ function ChatBody({ transport, drawn, pick, open, loop }: Props & { loop: Loop }
   });
   const wide = useWide();
   const stage = composer.card?.stage;
-  const planning = stage === "shown" && composer.card?.action === "create_event";
+  const planning = stage === "shown" && (composer.card?.action === "create_event" || composer.card?.runsAlone);
   const held = planning || stage === "open" || stage === "failed" ? composer.card : null;
   return (
     <div className="app chat" ref={frame} data-again={loop.round > 0 ? "" : undefined} data-ending={loop.ending && quiet ? "" : undefined} onPointerDownCapture={stop} onFocusCapture={stop}>

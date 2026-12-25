@@ -13,6 +13,7 @@ import { Avatar } from "../../../demo/src/screens/Settings";
 import { Sidebar } from "../../../demo/src/screens/Sidebar";
 import { RecordLine, ranEntry, sentEntry } from "../../../demo/src/screens/Record";
 import { EXAMPLES, type Pickable } from "../../../demo/src/screens/phrases";
+import { useAgent } from "../../../demo/src/screens/use-agent";
 import { useScreen } from "../../../demo/src/screens/use-screen";
 import { viewFixture } from "../../../demo/src/views/fixture";
 import { ViewCard } from "../../../demo/src/views/ViewCard";
@@ -25,6 +26,7 @@ function ComposerSample({ state, id }: { state: string; id: string }) {
   const [result, setResult] = useState("");
   const { composer, path } = useScreen(sampleTransport, {
     ran: ({ action }) => { setResult(`${action} completed locally`); },
+    undone: () => { setResult("Undone"); },
     sent: (message) => { setResult(`Sent to the sample agent: ${message}`); },
   });
   useExample(composer, state);
@@ -69,6 +71,11 @@ function ViewSample({ state }: { state: string }) {
   return <ViewCard view={viewFixture(name)} asked onRetry={() => { show("charts"); }} />;
 }
 
+function FeedSample() {
+  const agent = useAgent();
+  return <Feed transport={sceneTransport} agent={agent} onAllow={(limit) => { void agent.allow(limit); }} />;
+}
+
 export function Sample({ item, state, size }: { item: Entry; state: string; size: "card" | "panel" }) {
   const { id, group } = item;
   if (group === "foundations") return <Foundation id={id} />;
@@ -78,12 +85,12 @@ export function Sample({ item, state, size }: { item: Entry; state: string; size
   if (id === "agent-mark") return <div className="cluster"><AgentMark /></div>;
   if (id === "avatars") return <div className="cluster"><Avatar name={state === "profile" ? "Dana" : ""} /></div>;
   if (id === "buttons") return <Buttons disabled={state === "disabled"} />;
-  if (id === "agenda") return <Agenda moved={null} />;
+  if (id === "agenda") return <Agenda moved={null} held={false} />;
   if (id === "details") return <AgentSide count={state === "active" ? 3 : 0} />;
-  if (id === "feed") return <Feed transport={sceneTransport} onDone={() => undefined} />;
+  if (id === "feed") return <FeedSample />;
   if (id === "view") return <ViewSample key={state} state={state} />;
   if (id === "sidebar") return <Navigation state={state} />;
-  if (id === "record") return <ol className="recs"><RecordLine entry={state === "sent" ? sentEntry(EXAMPLES[0].text, null) : ranEntry("send_email", { subject: "Q3 deck" })} /></ol>;
+  if (id === "record") return <ol className="recs"><RecordLine entry={state === "sent" ? sentEntry(EXAMPLES[0].text, null) : ranEntry("send_email", { subject: "Q3 deck" }, "sample")} /></ol>;
   if (["composer", "suggestions", "decision-line", "pills"].includes(id)) return <ComposerSample state={state} id={id} />;
   return <Draft id={id} size={size} state={state} />;
 }

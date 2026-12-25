@@ -1,0 +1,79 @@
+---
+title: What agents do alone
+description: When an action runs without asking, and how a person changes that.
+---
+
+## The rule
+
+An action runs without asking when it is private and easy to undo.
+An action that spends money, reaches someone else or cannot be undone stops and asks the person.
+A person can grant a limit that lets the agent do one such action alone, up to a ceiling they set.
+
+| The action | What happens |
+| --- | --- |
+| Has a missing or invalid field | It asks and names the field. |
+| Has no `effects` in the config | It asks. |
+| Is marked `alwaysAsk` | It asks, and no limit can cover it. |
+| Can be undone, costs nothing and involves nobody else | It runs and leaves a receipt with Undo. |
+| Fits a limit the person granted | It runs and leaves a receipt that names the limit. |
+| Is anything else | It asks and says why. |
+
+Code decides this, never a model.
+The [`judge`](/docs/reference/genui-kit#judge) function holds the whole rule.
+The browser uses it to explain, and the server uses it to decide.
+
+An action you have not described always asks, so adding limits to an app changes nothing until you describe an action.
+
+## Money
+
+An action involves money when it spends, moves or commits it.
+Ordering socks, paying a friend and placing a trade all count.
+Reading a price does not.
+
+## Other people
+
+An action is social when it reaches someone other than the person, or changes something they see or rely on.
+Sending an email is social.
+So is moving a meeting that has guests.
+A calendar hold with no guests is private, and adding one guest makes it social.
+
+## Undo
+
+An action is reversible when your app can put things back, or when the action changes nothing.
+A calculation changes nothing.
+A focus hold can be deleted.
+A sent email cannot be unsent, even if you can delete your own copy.
+
+## Limits
+
+A person grants a limit from the card of an action that stopped.
+It names one action, who it may reach, the item it is for, how many times it may run and over how many days.
+A limit on money also has a cap for each run and a total.
+
+For example, an agent may reorder one kind of socks for up to $20 each, $60 in total and 10 times every 30 days.
+A reorder at $16.99 runs alone.
+One at $24 asks, and so does one that would take the total past $60.
+A different item asks too, whatever it costs.
+
+Granting a limit for the same thing again replaces the last one and starts its count again.
+Two limits for the same thing never add up.
+
+The window counts back from now.
+A 30-day limit looks at the last 30 days, not at the calendar month.
+
+Limits cover agents only.
+When a person types a significant action, they still confirm it, because that confirm is their decision.
+A private, reversible action they type runs when they press Enter.
+
+In the code a limit is called an [`Allowance`](/docs/reference/genui-kit#allowance), because `limit` already means a [rate limit](/docs/concepts/limits-and-trust#limit-each-operation) there.
+
+## Take a limit back
+
+A person can take back any limit at any time, and the agent's next call asks again.
+Taking a limit back does not undo what already ran.
+Undoing a run does not give back what it used, so an agent cannot spend the same limit twice.
+
+Only the person can grant a limit, through their own signed-in request.
+The agent can ask, and it can never grant.
+
+Follow [Let an agent act alone](/docs/guides/let-an-agent-act-alone) to add this to an app.

@@ -6,6 +6,8 @@ type ValidationBindings = {
   classify?: { maxOptions: number };
   lookup?: Record<string, unknown>;
   context?: Record<string, unknown>;
+  effects?: Record<string, unknown>;
+  undo?: Record<string, unknown>;
 };
 
 const fn = z.custom<(...args: never[]) => unknown>((value) => typeof value === "function");
@@ -40,6 +42,9 @@ const action = z.strictObject({
   draft: fn.optional(),
   contextQuery: fn.optional(),
   commitAt: probability.optional(),
+  effects: fn.optional(),
+  undo: z.enum(["binding", "not_needed"]).optional(),
+  alwaysAsk: z.boolean().optional(),
 });
 const shape = z.strictObject({
   question: z.string().min(1),
@@ -74,6 +79,7 @@ function ownRules(config: GenuiConfig): string[] {
       actions.flatMap(([id, spec]): [string, string][] => (spec.tool === undefined ? [] : [[spec.tool, id]])),
       (tool, a, b) => `Tool "${tool}" is claimed by "${a}" and "${b}".`,
     ),
+    ...actions.filter(([, spec]) => spec.undo === "binding" && !spec.effects).map(([id]) => `"${id}" has an undo and no effects, so it always asks.`),
     ...(Object.hasOwn(config.actions, "none") ? ['No action can be named "none".'] : []),
   ];
 }
@@ -91,9 +97,17 @@ function bindingRules(config: GenuiConfig, bindings: ValidationBindings): string
         problems.push(`Field "${name}" of "${id}" looks up "${f.lookup}", which has no lookup binding.`);
       }
     }
+    if (spec.undo === "binding" && !Object.hasOwn(bindings.undo ?? {}, id)) problems.push(`"${id}" says undo: "binding" and has no undo binding.`);
     if (spec.contextQuery && !Object.hasOwn(bindings.context ?? {}, id)) problems.push(`"${id}" has a contextQuery and no context binding.`);
   }
-  return problems;
+  return [...problems, ...boundRules(config, bindings)];
+}
+
+function boundRules(config: GenuiConfig, bindings: ValidationBindings): string[] {
+  const unknown = (kind: "effects" | "undo") =>
+    Object.keys(bindings[kind] ?? {}).filter((id) => !Object.hasOwn(config.actions, id)).map((id) => `The ${kind} binding "${id}" names no action.`);
+  const undescribed = Object.keys(bindings.effects ?? {}).filter((id) => Object.hasOwn(config.actions, id) && !config.actions[id]?.effects);
+  return [...unknown("effects"), ...unknown("undo"), ...undescribed.map((id) => `"${id}" has an effects binding and no effects in the config.`)];
 }
 
 export function validateConfig(config: GenuiConfig, bindings?: ValidationBindings): void {

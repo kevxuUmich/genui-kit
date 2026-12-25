@@ -90,3 +90,11 @@ test("a view that fails is logged without a word of the request", async () => {
   expect(log).toHaveBeenCalled();
   expect(log.mock.calls.flat().map(shown).join(" ")).not.toContain(MARK);
 });
+
+test("the hosted route keeps no limits, so it can never let an agent act alone under one", async () => {
+  const at = origin();
+  for (const request of [{ op: "allowances" }, { op: "revoke", id: "limit-1" }]) {
+    const response = await worker.fetch(post(at, { ...request, timeZone: "UTC" }), envWith(KEYS));
+    expect(response.status, request.op).toBe(501);
+  }
+});

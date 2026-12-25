@@ -1,5 +1,6 @@
 import { initialMemory, type DecideMemory } from "../decide";
 import type { JsonObject, JsonValue } from "../json";
+import type { Reason } from "../policy";
 import type { Account, ContextAnswer, FillLine, RunAnswer, StepName } from "../protocol";
 import type { Candidate, Decision, Source } from "../types";
 
@@ -24,6 +25,9 @@ export type Card = {
   errorCode: RunErrorCode | null;
   chosenBy: "person" | "app";
   offer: string | null;
+  alone: boolean;
+  refused: Reason[] | null;
+  undo: "none" | "ready" | "undoing" | "undone" | "failed";
 };
 export type ComposerState = {
   text: string;
@@ -42,7 +46,7 @@ export type ComposerEvent =
   | { type: "decided"; text: string; decision: Decision }
   | { type: "forced"; action: string; key?: string }
   | { type: "promoted" }
-  | { type: "opened"; key: string }
+  | { type: "opened"; key: string; alone?: string | undefined }
   | { type: "fillStarted"; text: string; action: string }
   | { type: "fillLine"; text: string; action: string; line: FillLine }
   | { type: "fillCut"; text: string; action: string }
@@ -53,6 +57,8 @@ export type ComposerEvent =
   | { type: "picked"; field: string; candidate: Candidate; query?: string | undefined }
   | { type: "confirmed" }
   | { type: "ran"; answer: RunAnswer; mayHaveRun?: boolean }
+  | { type: "undoing" }
+  | { type: "undid"; key: string; ok: boolean }
   | { type: "sent" }
   | { type: "dismissed" };
 

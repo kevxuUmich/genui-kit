@@ -1,4 +1,5 @@
-import { canConfirm, missingFields, type Account, type Candidate, type Card, type ComposerEvent, type ComposerState, type GenuiConfig, type JsonObject, type JsonValue, type RunErrorCode, type Source, type Stage, type StepName } from "../core";
+import { canConfirm, missingFields, type Account, type Candidate, type Card, type ComposerEvent, type ComposerState, type GenuiConfig, type JsonObject, type JsonValue, type Reason, type RunErrorCode, type Source, type Stage, type StepName } from "../core";
+import { reasonsToAsk, runsAlone } from "../core/composer/view";
 import type { LookAlikeProps } from "./look-alike";
 
 export type OpenPick = { field: string; query: string; candidates: Candidate[] };
@@ -16,6 +17,9 @@ export type CardView = {
   result: JsonValue | null;
   error: string | null;
   errorCode: RunErrorCode | null;
+  reasons: Reason[];
+  runsAlone: boolean;
+  undo: Card["undo"];
 };
 export type DecisionLine = {
   action: string;
@@ -30,7 +34,9 @@ export type DecisionLine = {
 export const present = (patch: Partial<JsonObject>): JsonObject =>
   Object.fromEntries(Object.entries(patch).filter((entry): entry is [string, JsonValue] => entry[1] !== undefined));
 
-export function cardView(card: Card, config: GenuiConfig, dispatch: (event: ComposerEvent) => void, fields = card.fields): CardView {
+export function cardView(card: Card, config: GenuiConfig, dispatch: (event: ComposerEvent) => void, fields = card.fields, canUndo = false): CardView {
+  const judged = { ...card, fields };
+  const reasons = card.refused?.length ? card.refused : reasonsToAsk(judged, config, canUndo);
   return {
     action: card.action,
     label: config.actions[card.action]?.label ?? card.action,
@@ -50,6 +56,9 @@ export function cardView(card: Card, config: GenuiConfig, dispatch: (event: Comp
     result: card.result,
     error: card.error,
     errorCode: card.errorCode,
+    reasons: card.stage === "done" ? [] : reasons,
+    runsAlone: runsAlone(judged, config, canUndo),
+    undo: canUndo ? card.undo : "none",
   };
 }
 

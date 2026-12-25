@@ -6,7 +6,7 @@ import { createHandler, type Bindings } from "../../src/server";
 import { config } from "../fixtures/config";
 import { bindings, ORIGIN } from "../server/request";
 import { deferred } from "../schedule";
-import { dana, key, renderComposer } from "./fakes";
+import { dana, described, key, renderComposer } from "./fakes";
 
 const sam = { ...dana, id: "sam", label: "Sam", value: "sam@example.com" };
 const deck = { ...dana, id: "deck", label: "Q3 deck", value: "deck" };
@@ -140,4 +140,37 @@ test("after a restart the composer checks an uncertain receipt without resubmitt
   await waitFor(() => { expect(result.current.card).toMatchObject({ stage: "done", result: "original receipt" }); });
   expect(sent).toHaveLength(1);
   expect(lookup.mock.calls[0]?.[1].key).toEqual(lookup.mock.calls[1]?.[1].key);
+});
+
+test("a private hold runs on Enter through the real route, can be undone, and stops when the server knows better", async () => {
+  const run = vi.fn<Bindings["run"][string]>(async () => "event-1");
+  const undo = vi.fn<NonNullable<Bindings["undo"]>[string]>(async () => undefined);
+  const effects = vi.fn<NonNullable<Bindings["effects"]>[string]>().mockResolvedValueOnce({}).mockResolvedValue({ reaches: [{ id: "dana", label: "Dana Lee" }] });
+  const times = () => ({ start: "2026-12-25T14:00", end: "2026-12-25T15:00" });
+  const event = { ...config.actions.create_event, ...described.actions["create_event"], parse: times };
+  const timed = { ...described, actions: { ...described.actions, create_event: event } };
+  const handler = createHandler(timed, bindings({
+    origins: (origin) => origin === null,
+    write: { texts: async () => ({ title: "Focus time" }), entities: async () => ({}) },
+    run: { create_event: run },
+    undo: { create_event: undo },
+    effects: { create_event: effects },
+  }));
+  const { result } = renderComposer(fetchTransport(ORIGIN, { fetch: async (input, init) => handler(new Request(input, init)) }), { config: timed });
+  const hold = () => {
+    act(() => { result.current.setText("focus time friday"); });
+    act(() => { result.current.force("create_event"); });
+    act(() => { result.current.onKeyDown(key("Enter")); });
+  };
+  hold();
+  await waitFor(() => { expect(result.current.card).toMatchObject({ stage: "done", undo: "ready" }); });
+  act(() => { result.current.undo(); });
+  await waitFor(() => { expect(result.current.card?.undo).toBe("undone"); });
+  expect(undo.mock.calls[0]?.[0]).toBe(run.mock.calls[0]?.[1].key);
+  hold();
+  await waitFor(() => { expect(result.current.card).toMatchObject({ stage: "open", canConfirm: true, reasons: [{ kind: "social" }] }); });
+  expect(run).toHaveBeenCalledOnce();
+  act(() => { result.current.onKeyDown(key("Enter")); });
+  await waitFor(() => { expect(result.current.card?.stage).toBe("done"); });
+  expect(run).toHaveBeenCalledTimes(2);
 });

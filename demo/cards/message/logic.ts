@@ -1,4 +1,4 @@
-import { isJsonObject, type Candidate, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
+import { isJsonObject, type Candidate, type Effects, type JsonObject, type JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type MessageFields = { channel?: Candidate; message?: string };
 export type Recent = { author: string; text: string; at: string };
@@ -17,6 +17,11 @@ export const messageOf = (fields: JsonObject): string => (typeof fields.message 
 export function channelQuery(fields: JsonObject): JsonValue | null {
   const channel = channelOf(fields);
   return channel ? { channel: channel.id } : null;
+}
+
+export function messageEffects(fields: JsonObject): Effects {
+  const channel = channelOf(fields);
+  return { reaches: channel ? [{ id: channel.id, label: channel.label }] : [] };
 }
 
 const isRecent = (value: JsonValue): value is Recent =>

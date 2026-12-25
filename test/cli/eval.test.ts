@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readArgs } from "../../src/cli/args";
@@ -247,6 +247,18 @@ test("a lookup with only filler words cannot select the only contact", async () 
   };
   const write: Writer = { entities: async () => ({ to: ["the"] }), texts: async () => ({}) };
   expect(await runEval({ config: CONFIG, online: false, minMargin: MIN, fill: file("fill.json", [item]) }, { write, out })).toBe(0);
+});
+
+test("a config whose action can be undone runs its fill cases without an app's undo binding", async () => {
+  const undoable = file("undoable.ts", `
+    import { config } from ${JSON.stringify(CONFIG)};
+    const effects = () => ({});
+    export default { ...config, actions: { ...config.actions, send_email: { ...config.actions.send_email, effects, undo: "binding" } } };
+  `);
+  const fill = file("fill.json", [{ text: "email the", action: "send_email", expect: { to: null } }]);
+  const write: Writer = { entities: async () => ({}), texts: async () => ({}) };
+  const cases = join(dirname(CONFIG), "genui.eval.json");
+  expect(await runEval({ config: undoable, cases, online: false, minMargin: MIN, fill }, { write, out })).toBe(0);
 });
 
 test("an invalid fill suite is rejected before any online decision calls", async () => {

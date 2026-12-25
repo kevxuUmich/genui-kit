@@ -1,8 +1,8 @@
 import * as z from "zod/mini";
-import { checkPart, readNdjson, uncertainRun, uncertainStatus, type ContextAnswer, type Decision, type FillLine, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer, type RunRequest, type View, type ViewLine } from "../core";
+import { checkPart, readNdjson, uncertainRun, uncertainStatus, type Allowance, type AllowanceDraft, type AllowanceStatus, type ContextAnswer, type Decision, type FillLine, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer, type RunRequest, type UndoAnswer, type View, type ViewLine } from "../core";
 
 export type TransportOptions = { signal: AbortSignal; messageId: string; timeZone: string };
-export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections" | "generate";
+export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections" | "generate" | "allowances" | "grant" | "revoke" | "undo";
 export type OnError = (op: ErrorOp, error: unknown) => void;
 export type Transport = {
   decide(text: string, o: TransportOptions): Promise<Decision>;
@@ -14,6 +14,12 @@ export type Transport = {
 
 export type ViewRequest = { text: string; previous?: View };
 export type ViewTransport = { generate(request: ViewRequest, o: TransportOptions): AsyncIterable<ViewLine> };
+export type AllowanceTransport = {
+  allowances(o: TransportOptions): Promise<AllowanceStatus[]>;
+  grant(allowance: AllowanceDraft, o: TransportOptions): Promise<Allowance>;
+  revoke(id: string, o: TransportOptions): Promise<void>;
+  undo(request: { action: string; key: string }, o: TransportOptions): Promise<UndoAnswer>;
+};
 
 export class TransportError extends Error {
   readonly status: number;
@@ -43,8 +49,34 @@ const decided = z.object({
     confidence: z.optional(z.number()),
   }),
 });
-const contextAnswer = z.object({ context: json, account: z.nullable(z.object({ id: z.string(), label: z.string() })) });
-const runAnswer = z.discriminatedUnion("ok", [z.object({ ok: z.literal(true), result: json }), z.object({ ok: z.literal(false), error: z.string(), mayHaveRun: z.optional(z.boolean()) })]);
+const party = z.object({ id: z.string(), label: z.string() });
+const contextAnswer = z.object({ context: json, account: z.nullable(party) });
+const allowance = z.object({
+  id: z.string(),
+  grantedAt: z.string(),
+  action: z.string(),
+  to: z.array(party),
+  item: z.nullable(party),
+  money: z.nullable(z.object({ currency: z.string(), each: z.number(), total: z.number() })),
+  times: z.number(),
+  days: z.number(),
+});
+const reason = z.discriminatedUnion("kind", [
+  z.object({ kind: z.enum(["undescribed", "always_asks", "irreversible"]) }),
+  z.object({ kind: z.literal("incomplete"), fields: z.array(z.string()) }),
+  z.object({ kind: z.literal("money"), money: z.object({ amount: z.number(), currency: z.string() }) }),
+  z.object({ kind: z.literal("social"), reaches: z.array(party) }),
+  z.object({ kind: z.literal("over_limit"), by: z.enum(["each", "total", "times"]), allowance }),
+]);
+const failed = { ok: z.literal(false), error: z.string() };
+const runAnswer = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), result: json }),
+  z.object({ ...failed, mayHaveRun: z.optional(z.boolean()), reasons: z.optional(z.array(reason)) }),
+]);
+const allowancesAnswer = z.object({ allowances: z.array(z.object({ allowance, used: z.object({ times: z.number(), amount: z.number() }) })) });
+const grantAnswer = z.object({ allowance });
+const okAnswer = z.object({ ok: z.literal(true) });
+const undoAnswer = z.discriminatedUnion("ok", [okAnswer, z.object(failed)]);
 const fillLine = z.discriminatedUnion("step", [
   z.object({ step: z.literal("parse"), fields, ms: z.number() }),
   z.object({ step: z.literal("entities"), queries: z.record(z.string(), z.array(z.string())), ms: z.number() }),
@@ -90,7 +122,7 @@ async function* linesOf<T>(response: Response, schema: z.ZodMiniType): AsyncGene
   }
 }
 
-export function fetchTransport(url: string, options: { fetch?: typeof fetch; headers?: Record<string, string> } = {}): Transport & ViewTransport {
+export function fetchTransport(url: string, options: { fetch?: typeof fetch; headers?: Record<string, string> } = {}): Transport & ViewTransport & AllowanceTransport {
   const send = options.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   async function post(request: RouteRequest, signal: AbortSignal): Promise<Response> {
     const headers = { ...options.headers, "Content-Type": "application/json" };
@@ -111,5 +143,11 @@ export function fetchTransport(url: string, options: { fetch?: typeof fetch; hea
     observe: async (event, o) => {
       await post({ op: "observe", event, timeZone: o.timeZone }, o.signal);
     },
+    allowances: async (o) => (await answerOf(await post({ op: "allowances", timeZone: o.timeZone }, o.signal), allowancesAnswer)).allowances,
+    grant: async (draft, o) => (await answerOf(await post({ op: "grant", allowance: draft, timeZone: o.timeZone }, o.signal), grantAnswer)).allowance,
+    revoke: async (id, o) => {
+      await answerOf(await post({ op: "revoke", id, timeZone: o.timeZone }, o.signal), okAnswer);
+    },
+    undo: async (request, o) => answerOf(await post({ op: "undo", ...request, timeZone: o.timeZone }, o.signal), undoAnswer),
   };
 }
