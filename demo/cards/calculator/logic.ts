@@ -1,6 +1,13 @@
-import type { JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
+import type { Decision, JsonObject, JsonValue } from "@kevinxu-cmd/genui-kit";
 
 export type CalculatorFields = { expression?: JsonValue; result?: JsonValue };
+
+export const ARITHMETIC = "arithmetic";
+const MATH = /^[\d\s.,()+\-−*×/÷%]+$/u;
+const SIGNED = /\d[\s.)]*[+\-−*×/÷%]/u;
+const NUMBERS_IN_A_ROW = /\d\)?\s+\(?\d/u;
+const NUMBER = /^[+\-−]?\$?\.?\d[\d.,]*$/u;
+const COULD_BE_A_DATE = /^(?:[0-2]?\d|3[01])\/(?:(?:[0-2]?\d|3[01])(?:\/\d{0,4})?)?$/u;
 
 function evaluate(tokens: string[]): number {
   let index = 0;
@@ -52,13 +59,27 @@ export function calculation(expression: string): CalculatorFields {
   return { expression, result: calculate(expression) };
 }
 
-export function readCalculation(text: string): CalculatorFields {
-  const expression = text.trim().replace(/^(?:open the )?(?:calculate|calculator|compute|what(?:'s| is))\s*:?\s*/iu, "")
+function expressionIn(text: string): string {
+  return text.trim().replace(/^(?:open the )?(?:calculate|calculator|compute|what(?:'s| is))\s*:?\s*/iu, "")
     .replace(/^multiply (.+) by (.+)$/iu, "$1 × $2").replace(/^divide (.+) by (.+)$/iu, "$1 ÷ $2")
     .replace(/\s*\bpercent\b/giu, "%")
     .replace(/[?=]$/u, "").replaceAll("$", "").replace(/%\s+of\s+/giu, "% × ")
+    .replace(/(\d),(?=\d{3}(?!\d))/gu, "$1").replace(/([\d)%])\s*x\s*(?=[\d(.]|$)/giu, "$1 × ")
     .replace(/\btimes\b/giu, "×").replace(/\bdivided by\b/giu, "÷").trim();
-  return calculation(expression);
+}
+
+export function readCalculation(text: string): CalculatorFields {
+  return calculation(expressionIn(text));
+}
+
+const spotted = (source: Decision["source"], odds: number): Decision =>
+  ({ action: "calculate", probabilities: { calculate: odds, none: 1 - odds }, source, model: ARITHMETIC });
+
+export function spotCalculation(text: string): Decision | null {
+  const said = text.trim();
+  if (NUMBER.test(said) || COULD_BE_A_DATE.test(said)) return spotted("offline", 0.55);
+  const expression = expressionIn(said);
+  return MATH.test(expression) && SIGNED.test(expression) && !NUMBERS_IN_A_ROW.test(expression) ? spotted("pin", 0.95) : null;
 }
 
 export function describe(patch: JsonObject): string {

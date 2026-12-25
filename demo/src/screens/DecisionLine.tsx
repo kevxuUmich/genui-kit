@@ -1,5 +1,6 @@
 import type { DecisionLine as Line } from "@kevinxu-cmd/genui-kit/react";
 import type { ReactElement } from "react";
+import { ARITHMETIC } from "../../cards/calculator/logic";
 import { recordings } from "../recordings/bindings";
 import { labelOf } from "./fields";
 import { InfoTip } from "./InfoTip";
@@ -12,6 +13,7 @@ const percent = (value: number) => `${score(value)}%`;
 const actionName = (action: string) => action === "none" ? "No action" : labelOf(action);
 
 function sourceOf(line: Line, path: Path): string {
+  if (line.model === ARITHMETIC) return "A number suggests the calculator, and a math sign opens it. No model was asked.";
   if (line.source === "offline") return "The offline matcher compared your text with example requests.";
   if (line.source === "user") return "You chose this action for a similar request before.";
   if (line.source === "pin") return "Your request matched a phrase assigned to this action.";

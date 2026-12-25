@@ -831,6 +831,9 @@ The route keeps no text and logs none.
 
 Run locally with keys (`npm run demo`), the same page calls the real models through a dev-server route that mounts `createHandler`; without keys it is the static build.
 
+Arithmetic is decided and filled in the browser, with no model call: a number alone suggests the calculator, and a math sign opens it.
+A number that could be a date, such as `12/25`, only suggests it.
+
 A message with no card builds a view, under its own cap of 300 a day.
 At the cap the page replays the one recorded view and says why it cannot build another.
 

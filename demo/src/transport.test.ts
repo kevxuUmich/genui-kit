@@ -162,3 +162,17 @@ test("undo stays on the page, even for a run that went live", async () => {
   expect(local.undo).toHaveBeenCalledWith({ action: "create_event", key: "submitted-key" }, options);
   expect(live.undo).not.toHaveBeenCalled();
 });
+
+test("a calculation is decided and filled in the browser, so it costs no model call", async () => {
+  const live = fake("model", LIVE);
+  const local = fake("offline", LOCAL);
+  const t = demoTransport(live, local);
+  expect(await decide(t, "245", "m1")).toBe("offline");
+  expect(await decide(t, "245 * 3", "m1")).toBe("pin");
+  const filled: FillLine[] = [];
+  for await (const item of t.fill({ text: "245 * 3", action: "calculate" }, { signal, messageId: "m1", timeZone: "UTC" })) filled.push(item);
+  expect(filled).toEqual([LOCAL]);
+  expect(live.decide).not.toHaveBeenCalled();
+  expect(live.fill).not.toHaveBeenCalled();
+  expect(await decide(t, "245 people for lunch", "m1")).toBe("model");
+});
