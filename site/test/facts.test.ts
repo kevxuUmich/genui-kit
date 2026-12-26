@@ -5,7 +5,8 @@ import { limitOf, NAMED } from "../../test/server/limits";
 import { apiOf } from "../generate/api";
 import { readThresholds } from "../generate/values";
 
-const concept = (name: string) => readFileSync(new URL(`../content/docs/concepts/${name}.mdx`, import.meta.url), "utf8");
+const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const concept = (name: string) => read(`site/content/docs/concepts/${name}.mdx`);
 
 test("the Limits page states each op's default limit, as the route keeps it", async () => {
   for (const op of Object.keys(NAMED) as Op[]) expect(concept("limits-and-trust"), op).toContain(`${String(await limitOf(op))} ${NAMED[op]}`);
@@ -34,4 +35,17 @@ test("the corrections page states the fewest words a correction needs and how ma
   const kept = Array.from({ length: 250 }, (_, i) => i).reduce<Parameters<typeof keepCorrection>[0]>((list, i) => keepCorrection(list, `fix number ${String(i)}`, "send_email", i), []).length;
   expect(concept("corrections")).toContain(`${String(fewest)} words`);
   expect(concept("corrections")).toContain(String(kept));
+});
+
+test("the server page explains every binding createHandler takes", () => {
+  const block = /export type Bindings = \{([\s\S]*?)\n\};/u.exec(read("src/server/bindings.ts"))?.[1] ?? "";
+  const names = [...block.matchAll(/^ {2}(\w+)\??[(:]/gmu)].map(([, name]) => name ?? "");
+  const page = read("site/content/docs/reference/server.mdx");
+  expect(names.length).toBeGreaterThan(10);
+  expect(names.filter((name) => !page.includes(`| \`${name}\` |`))).toEqual([]);
+});
+
+test("the verification guide states the package size limit the check enforces", () => {
+  const limit = Number(/archiveLimit = ([\d_]+)/u.exec(read("scripts/check-package.mjs"))?.[1]?.replaceAll("_", ""));
+  expect(read("docs/verification.md")).toContain(`npm archive at ${limit.toLocaleString("en-US")} bytes`);
 });

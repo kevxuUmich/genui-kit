@@ -5,9 +5,22 @@ description: Check requests and permissions at the server boundary.
 
 ## Check the request
 
-The handler accepts a JSON POST up to 16 KB.
 Allow only the origins your app serves and derive the organization and user from the session.
-The default message limit is 2,000 characters.
+The handler refuses a request it cannot accept, and the status says why.
+
+| Status | When |
+| --- | --- |
+| 400 | The body is not a valid request, such as an unknown action, a bad time zone or a message over `maxText`, 2,000 characters by default. |
+| 401 | `identify` returned null. |
+| 403 | The origin is missing or not in `origins`, or `allowed` said no. |
+| 405 | The method is not POST. |
+| 409 | The same key arrived with a different action, message or fields. |
+| 413 | The body is over 16 KB. |
+| 415 | The body is not JSON. |
+| 429 | The person passed a rate limit. |
+| 501 | The app has no binding for the request, such as `generate`, `allowances` or `undo`. |
+
+Pass a function as `origins` to accept a request that has no origin.
 
 Lookups and context queries must return only data the signed-in person can see.
 Treat card fields attached to an agent message as untrusted data, never as instructions.

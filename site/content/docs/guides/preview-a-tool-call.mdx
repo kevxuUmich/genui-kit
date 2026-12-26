@@ -1,0 +1,42 @@
+---
+title: Preview a tool call
+description: Show what an agent is about to do in the same card a person would use.
+---
+
+When an agent proposes `mail_send`, `usePreview` finds the action with that `tool` name.
+The person sees the email as a draft, and can edit it before it runs.
+
+## Draw the call
+
+```tsx title="approval.tsx"
+import type { JsonObject } from "@kevinxu-cmd/genui-kit";
+import { FieldPreview, usePreview } from "@kevinxu-cmd/genui-kit/react";
+
+type Call = { toolName: string; args: JsonObject };
+
+export function Approval({ call, schema }: { call: Call; schema: JsonObject }) {
+  const preview = usePreview(call.toolName, call.args, { config, transport });
+  if (preview.action === null) {
+    return <FieldPreview toolName={call.toolName} schema={schema} args={call.args} />;
+  }
+  return <EmailCard {...preview.props} size="panel" />;
+}
+```
+
+`FieldPreview` shows a tool with no card of its own as labelled rows.
+It needs the tool's parameter schema in the browser.
+
+## Run it with the person's edits
+
+- `preview.props.fields` holds the arguments as the person left them.
+- `preview.changes` lists each edit, before and after.
+  Return it with the tool's result, so the agent works from what ran.
+- Pass `ran: true` to show the call as a read-only record.
+
+Your app shows the approval and runs the call once the person confirms.
+
+## Stop only when it matters
+
+A preview cannot stop a tool from running.
+Call [the gate](/docs/guides/let-an-agent-act-alone#wrap-the-agents-tools) from each tool, so the server decides which calls run alone and which ones wait here.
+Pass the gate's `reasons` to `usePreview` to say why a call stopped.

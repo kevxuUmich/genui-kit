@@ -1,0 +1,55 @@
+---
+title: Evaluate your actions
+description: Check that each phrase lands on the right action before people see it.
+---
+
+A small change to an action's wording can move another action's answers.
+`genui eval` runs phrases your config has never seen and shows where each one lands.
+
+## Write held-out phrases
+
+Put them in `genui.eval.json` beside the config.
+
+```json title="genui.eval.json"
+[
+  { "text": "email the deck to dana", "expect": "send_email" },
+  { "text": "did dana get the deck?", "expect": "none" }
+]
+```
+
+Include questions and negations with `"none"` to catch unwanted suggestions.
+Do not repeat the config's examples or pins, because the command already runs those.
+
+## Run it
+
+```sh
+npx genui eval
+npx genui eval --online
+npx genui eval --online --provider gemini
+```
+
+- Offline, it checks the top answer and needs no key, so run it in CI.
+- With `--online`, it asks TypeSafe or Gemini and also checks the margin over the runner-up.
+  This calls a paid model, so run it by hand after you change an action's id or `criterion`.
+
+A thin margin passes today and becomes the wrong answer after the next change.
+Make the two actions' wording more different before you touch a threshold.
+
+## Set thresholds for a model
+
+The online run prints the lowest `commitAt` that keeps every held-out phrase off the wrong card.
+Scores differ between models, so set `thresholds.models` for the model you measured.
+[The decision](/docs/concepts/the-decision) explains each threshold.
+
+Before you show cards to people, [run in shadow](/docs/guides/wire-up-the-composer#try-it-before-anyone-sees-it) on real messages.
+
+## Check the fill
+
+```sh
+npx genui eval --fill genui.fill.json
+```
+
+This calls the writer and compares each field with what you expected.
+The demo's [fill cases](https://github.com/kevxuUmich/genui-kit/blob/main/demo/genui.fill.json) cover ids, ambiguous names and relative dates.
+
+[The CLI reference](/docs/reference/cli) lists every option and exit code.

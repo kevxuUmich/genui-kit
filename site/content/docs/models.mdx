@@ -17,6 +17,7 @@ Keep credentials on the server.
 
 Compare decisions on the same set of phrases when changing models.
 A score that reliably picks the right card for one model can be too low for another.
+[Evaluate your actions](/docs/guides/evaluate-your-actions) with each one.
 
 ## Add a writer
 
@@ -26,7 +27,21 @@ Keep directory searches in the app's lookup bindings so that the results respect
 ## Add a view builder
 
 Pass `claudeGenerator()` from the same entry as `generate` to build a view when no card fits.
-Without it the route answers 501 and the message is sent as it is.
+Without it the route answers 501 and no view is built.
+[Build a view when no card fits](/docs/guides/build-a-view) shows the browser side.
+
+## Set the credentials
+
+Install only the SDKs you use, and keep every key on the server.
+
+| Binding | Reads | Without it |
+| --- | --- | --- |
+| `typesafeClassifier()` | `TYPESAFE_API_KEY` | The offline matcher decides. |
+| `geminiClassifier()` | `GEMINI_API_KEY` | The offline matcher decides. |
+| `claudeWriter()` | `ANTHROPIC_API_KEY`, or `ant auth login` on your own machine | The person fills in names and text. |
+| `claudeGenerator()` | The same as `claudeWriter()` | No view is built. |
+
+`TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` replace the TypeSafe SDK's defaults.
 
 ## Use your own gateway
 
