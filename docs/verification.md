@@ -1,6 +1,6 @@
 # Verifying a checkout
 
-Use Node 22 and run `npm ci` at the repository root.
+Use Node 22, version 22.22 or newer, and run `npm ci` at the repository root.
 The checks below use local sample data and run without model credentials.
 The first install, browser download and Docker image pull need network access.
 
@@ -78,7 +78,7 @@ Use the timing checks to detect the loss of that shortcut.
 
 ## Size and speed
 
-The package check caps the actual compressed npm archive at 128,000 bytes.
+The package check caps the actual compressed npm archive at 162,000 bytes.
 `scripts/bundles.mjs` bundles each ESM export separately with esbuild, leaving optional peers external, then measures gzip bytes.
 It also sums independently gzipped files for the production demo's JavaScript, CSS and Worker.
 An export with no budget, a missing asset group or a test harness in the production build fails the check.

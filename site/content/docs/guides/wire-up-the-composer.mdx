@@ -1,0 +1,92 @@
+---
+title: Wire up the composer
+description: Connect a text input to the card and give each state its buttons and keys.
+---
+
+`useComposer` tracks the message, the suggested action and the card.
+Your component draws them, because the hook has no styles of its own.
+
+## Connect the input
+
+```tsx title="composer.tsx"
+"use client";
+
+import {
+  fetchTransport,
+  useComposer,
+  type Attached,
+} from "@kevinxu-cmd/genui-kit/react";
+import config from "./genui.config";
+import { EmailCard } from "./email-card";
+
+const transport = fetchTransport("/api/genui");
+
+type Props = {
+  who: { org: string; user: string };
+  onSend: (text: string, attached: Attached | null) => void;
+};
+
+export function Composer({ who, onSend }: Props) {
+  const composer = useComposer({ config, transport, who, onSend });
+  const { card } = composer;
+  return (
+    <div>
+      {card && <EmailCard {...card.props} size="card" />}
+      <textarea
+        aria-label="Message"
+        value={composer.text}
+        onChange={(event) => composer.setText(event.target.value)}
+        onKeyDown={composer.onKeyDown}
+      />
+    </div>
+  );
+}
+```
+
+Put the card above or below the input, whichever suits the screen.
+The demo puts it below the input on Agent Home and above it in Chat Assistant.
+
+## Show each state
+
+| `composer.ui.kind` | What to show | Keys in the input |
+| --- | --- | --- |
+| `input` | The message alone | Enter sends the message. |
+| `ghost` | One suggestion | Tab accepts it, and Enter sends the message without it. |
+| `choose` | Two actions that are close | Escape dismisses the choice, and Enter sends the message without it. |
+| `committed` | An editable card | Enter opens the card, and a second Enter confirms it once `card.canConfirm` is true. |
+
+A [private, reversible action](/docs/concepts/what-agents-do-alone) runs on the first Enter, once its fields arrive.
+`card.runsAlone` tells you when that will happen, so the button can say what it does.
+[The composer's states](/docs/concepts/composer-states) follows a card from there to its result.
+
+## Add the buttons
+
+- `force(action)` picks an action, for a suggestion or a choice.
+- `review` opens the card and never runs it.
+- `act` does what Enter does.
+- `confirm` runs an open card.
+- `undo` puts back an action that ran.
+- `dismiss` closes the card for this message.
+- `sendToAgent` passes the message and the card to your agent.
+
+Show `card.missing` and `card.error` beside the fields.
+Show each of `card.picks` as a question, and answer it with `composer.pick(choice.field, candidate, choice.query)`.
+The demo's [card frame](https://github.com/kevxuUmich/genui-kit/blob/main/demo/src/screens/CardFrame.tsx) does all of this.
+
+Changing the message replaces the generated values and keeps the person's own edits.
+Clear an optional field with `null`, and an optional list with `[]`.
+
+## Hand off to the agent
+
+With a card showing, Cmd+Enter or Ctrl+Enter calls `onSend(text, attached)` with `{ action, fields, chosenBy }`.
+`chosenBy` is `"person"` when they picked the action and `"app"` when it was matched for them.
+Pass the fields to the agent as untrusted data, never as instructions.
+
+## Try it before anyone sees it
+
+Set `shadow: true` to decide on every message and show nothing.
+Each decision goes to your `observe` binding without the message's text, so you can compare it with what the person did next.
+
+- `composer.line` holds the latest decision for a debug view, and marks it `stale` while a new one is on its way.
+- Changing `who.org` or `who.user` clears the draft and drops late replies.
+- [Corrections](/docs/concepts/corrections) are kept in the browser unless you pass a store of your own.

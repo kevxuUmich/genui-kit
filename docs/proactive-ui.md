@@ -18,7 +18,7 @@ Use this instruction when designing an action or prompting an agent that prepare
 > If no safe option fits, leave that part open and surface the missing decision.
 > Never invent identities, permissions, amounts, or commitments.
 > As the message changes, revise only the parts the person has not edited.
-> Wait for confirmation before taking action.
+> Wait for confirmation before an action that spends money, reaches someone else or cannot be undone.
 
 ## Example progression
 
@@ -44,7 +44,9 @@ Keep related fields together so moving a meeting also moves its end.
 4. Show the relevant view immediately.
 For a meeting, use the person's local time and check the coming two weeks for free weekday slots unless they specify a date.
 Show the proposed time alongside the calendar so a person can change it without rewriting the prompt.
-5. Test incomplete requests, refinements, manual overrides, unavailable options and the no-model path.
+5. Say what the action spends and who it reaches with `effects`, and whether it can be put back with `undo`.
+An action without `effects` always waits for the person.
+6. Test incomplete requests, refinements, manual overrides, unavailable options and the no-model path.
 Verify that a late answer cannot change a newer draft or run the action.
 
 The [event draft](../demo/src/parse/event.ts) builds the calendar choices.

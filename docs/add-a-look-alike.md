@@ -94,7 +94,7 @@ const lookAlike = lookAlikes[tool];
 return lookAlike ? <lookAlike.Card {...card.props} size="card" /> : <FieldPreview toolName={card.label} schema={schema} args={card.props.fields} />;
 ```
 
-`CardFrame` in `demo/src/screens/CardFrame.tsx` is the demo's version: it adds the card's label, the account, the chips for open picks, Review, Confirm, Send to agent and Dismiss, the result, and one polite live region that reads out `describe` for each edit.
+`CardFrame` in `demo/src/screens/CardFrame.tsx` is the demo's version: it adds the card's label, the account, the chips for open picks, Review, Confirm, Undo, Send to agent and Dismiss, the result, and one polite live region that reads out `describe` for each edit.
 
 ## 5. Restyle card.css with the app's tokens
 

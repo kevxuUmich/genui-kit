@@ -9,7 +9,7 @@ It serves two readers.
 The first is a visitor or developer learning genui-kit and putting it in an app.
 The second is the maintainer, and the coding agents working with them, building the UI: they need to see every component, see where each is used, and edit quickly.
 
-Today the README is one long page, `docs/design.md` is an 800-line internal design doc, nothing shows the components, and the governance lives in config files a visitor never opens.
+Before the site, the README was one long page, `docs/design.md` was an 800-line internal design doc, nothing showed the components, and the governance lived in config files a visitor never opened.
 
 Scalability is the goal throughout: clear organization, categories a newcomer understands, and anything reachable in under three clicks.
 
@@ -96,9 +96,9 @@ Fumadocs' root folders, which give each folder its own sidebar, are the expected
 
 For developers putting genui-kit in an app, and anyone learning how the product works.
 
-- **Get started:** Quickstart (five minutes from install to the first card), Tour the demo (how to use the product: Agent Home, Chat Assistant, the five actions, the keys, the decision line, settings), When to use genui-kit.
+- **Get started:** Quickstart (five minutes from install to the first card), Tour the demo (how to use the product: Agent Home, Chat Assistant, the nine actions, the keys, the decision line, settings), When to use genui-kit.
 - **Concepts:** How it works, The agent system (decide, fill, approve: who does what), What agents do alone (the rule, and the limits a person grants), The decision (the System One model, thresholds, the offline matcher, pins), The fill (the writer, lookups, field kinds), Cards and look-alikes, The composer's states, Corrections, Limits and trust.
-- **Guides:** Add an action, Add a look-alike, Let an agent act alone, Mount the route (Next.js, React Router, Cloudflare Workers), Bring your own models, Tune with `genui eval`, Retry an action safely.
+- **Guides:** Add an action, Wire up the composer, Add a look-alike, Preview a tool call, Let an agent act alone, Retry an action safely, Build a view when no card fits, Evaluate your actions, Mount the route (Next.js, React Router, Cloudflare Workers), Bring your own models.
 - **Reference:** `@kevinxu-cmd/genui-kit`, `@kevinxu-cmd/genui-kit/server` (with the bindings entries), `@kevinxu-cmd/genui-kit/react`, the CLI, and the protocol (every request and reply).
 
 Sources: the README's sections and `docs/design.md`, adapted.
@@ -242,8 +242,10 @@ A document the repo already keeps is shown on the site from the file itself, who
 
 ## The README
 
-Once the site is deployed, the README becomes the pitch, the install, the short quickstart and links into the site, and the checks in `test/readme.test.ts`, every `createHandler` option and the route's limits, move to tests over the site's reference pages.
-Until then the README does not change, because npm and GitHub show it.
+The README is the pitch, the install, the short quickstart and links into the site, so each detail is written once.
+`test/readme.test.ts` holds every link in it to a page or a file that exists.
+The facts it used to state, every `createHandler` option and the route's limits, are on the site and held to the code by `site/test/facts.test.ts`.
+npm shows the README of the last published version, so a change to it reaches npm with the next release.
 
 ## Deploy
 
@@ -282,7 +284,7 @@ These are choices the maintainer has not made; each is cheap to change before th
 - A component's uses show each screen in the state that brings the component up, through a second demo seam that hands a screen a scene; landing section 4 uses the same seam.
 - `AGENTS.md`, `docs/design.md`, `docs/verification.md`, `docs/add-a-look-alike.md` and `docs/idempotency.md` are rendered on the site from their files, whole, and stay where they are.
 - So the agreed sitemap's "Screenshots and accessibility" becomes "Verify a checkout", because `docs/verification.md` covers those and more.
-- The README slims to a pointer once the site is live, and its test moves to the site.
+- The README is a pointer to the site, and the tests for its facts live with the site.
 - Fumadocs' neutral theme stands in until the design phase.
 - The whole repo moves to React 19.2 together.
 - The site deploys as its own Cloudflare project; the demo stays separate.

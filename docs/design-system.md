@@ -113,6 +113,7 @@ A choice resolves the action without executing it.
 
 A committed decision shows the [draft at the top of this guide](#design-system).
 Enter opens it for review.
+A private action that can be undone runs on that Enter instead, once its fields arrive.
 In this example the file is known, but the recipient still needs a choice.
 The primary action stays disabled until the ambiguity is resolved.
 
@@ -124,6 +125,9 @@ The [shared frame](../demo/src/screens/CardFrame.tsx) holds the tool identity, a
 Keep the card and panel connected to the same fields so edits in either view appear in both.
 A tool preview uses the same visual language when an agent proposes an action.
 For an unfamiliar tool, use a labeled row for each argument.
+
+When an agent's call stops, say why on its card, and offer a limit when one would cover it.
+When a call ran alone, leave a receipt that says nobody approved it, with Undo when there is something to put back.
 
 | Tool | Color | What to show before confirmation |
 | --- | --- | --- |
@@ -161,6 +165,7 @@ Use the [footer styles](../demo/src/screens/frame-actions.css) to make the resul
 | --- | --- | --- |
 | Primary | Review | Open the draft |
 | Primary | Send an email | Confirm the reviewed action |
+| Primary | Save result | Run a private action that can be undone, without a review |
 | Outline | Send to agent | Hand off the request with the suggested action |
 | Ghost | Dismiss | Close the draft |
 

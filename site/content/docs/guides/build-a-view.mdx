@@ -1,0 +1,56 @@
+---
+title: Build a view when no card fits
+description: Answer a request that has no action with charts, tables and text your components draw.
+---
+
+“Compare the planets by size” has nothing to confirm, so no card fits.
+`useGenerated` streams a view for it.
+The model picks the parts and their content as JSON, and your components draw them.
+
+## Start a view
+
+Pass `claudeGenerator()` to the handler as `generate`, as in [Bring your own models](/docs/models#add-a-view-builder).
+Then build a view when a message is sent with no card.
+
+```tsx
+import { useComposer, useGenerated } from "@kevinxu-cmd/genui-kit/react";
+
+const { views, generate, retry } = useGenerated({ transport });
+const composer = useComposer({
+  config,
+  transport,
+  who,
+  onSend: (text, attached) => {
+    if (!attached) generate(text);
+  },
+});
+```
+
+Pass the last view as `generate(text, previous)` so that “make it a timeline” revises it.
+
+## Show it as it arrives
+
+Show each view's `text` from the moment it is sent, so a request never disappears.
+
+| `view.status` | What happened |
+| --- | --- |
+| `building` | Parts are still arriving. |
+| `done` | The view is complete. |
+| `none` | The message did not call for a view. |
+| `cut` | Building stopped partway, and `retry(view.id)` tries again. |
+
+`view.lead` is one sentence with the main point, and it arrives after the last part.
+
+## Draw the parts
+
+A part is text, stats, bars, shares, a line chart, a table, a comparison, a timeline or steps.
+`arrange(view, view.status === "building")` returns them as lines, with one or two parts in each.
+It pairs small neighbors, drops a figure the view already shows and never moves a line once it is drawn.
+
+The demo's [part components](https://github.com/kevxuUmich/genui-kit/blob/main/demo/src/views/parts.tsx) map every kind to a component, and a kind with no component fails the type check.
+
+## Label the figures
+
+The figures come from the model's own knowledge and nothing is looked up, so say that they are estimates.
+The server checks every part and drops one that is malformed.
+A view never acts, so keep a card for anything that sends, pays or books.
