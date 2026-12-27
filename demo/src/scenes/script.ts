@@ -9,7 +9,7 @@ export type SceneStep = { type: "type"; text: string; pace?: "quick" } | { type:
   | { type: "pick"; field: string; label: string } | { type: "confirm" } | { type: "approve"; item: string };
 export type SceneId = "chat" | "home";
 
-const EMAIL = "email dana the q3 deck and say I'll walk through it friday";
+const EMAIL = "email nora the q3 deck and say I'll walk through it friday";
 const POST = "tell the team standup moved to 10:30";
 
 export const SCENE_MESSAGES = [EMAIL, POST];
@@ -22,7 +22,7 @@ export const CHAT_SCENE: SceneStep[] = [
   { type: "wait", ms: 800 },
   { type: "key", key: "Enter" },
   { type: "wait", ms: 1800 },
-  { type: "pick", field: "to", label: "Dana Lee" },
+  { type: "pick", field: "to", label: "Nora Lee" },
   { type: "wait", ms: 1200 },
   { type: "confirm" },
   { type: "wait", ms: 3400 },
@@ -45,8 +45,8 @@ function review(action: Exclude<Example["action"], "calculate">): SceneStep[] {
     case "send_money": return [{ type: "edit", fields: { note: "Friday dinner" } }];
     case "trade_stocks": return [{ type: "edit", fields: { unit: "shares", quantity: "0.5" } }];
     case "buy_product": return [{ type: "edit", fields: { quantity: "2" } }];
-    case "send_email": return [{ type: "pick", field: "to", label: "Dana Lee" }];
-    case "create_issue": return [{ type: "pick", field: "assignee", label: "Dana Lee" }];
+    case "send_email": return [{ type: "pick", field: "to", label: "Nora Lee" }];
+    case "create_issue": return [{ type: "pick", field: "assignee", label: "Nora Lee" }];
     default: return [];
   }
 }

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import recordings from "../src/recordings/recordings.json" with { type: "json" };
 import { expect, test } from "./fixtures";
 
-const SUGGESTION = "email dana the q3 deck";
+const SUGGESTION = "email nora the q3 deck";
 const chat = (page: Page) => page.getByRole("region", { name: "A chat assistant" });
 const home = (page: Page) => page.getByRole("region", { name: "An agent home" });
 const composer = (page: Page) => chat(page).getByRole("textbox", { name: "Message the assistant" });
@@ -36,7 +36,7 @@ test("generated text reveals in place, while focusing or reducing motion shows t
   await opened(page);
   const body = card(page).getByLabel("Message body");
   const preview = panelCard(page).getByLabel("Message body");
-  await expect(body).toHaveValue(/Hi Dana/u);
+  await expect(body).toHaveValue(/Hi Nora/u);
   await expect(body).toHaveAttribute("data-revealed", "true");
   await expect(preview).toHaveAttribute("data-revealed", "true");
   await body.focus();
@@ -79,7 +79,7 @@ for (const [width, height] of [[1440, 800], [320, 568]] as const) {
       await expect(footer).toBeInViewport({ ratio: 1 });
       if (width === 320) {
         const content = draft.locator(".frame-content");
-        await draft.getByRole("button", { name: /^Dana Lee/u }).scrollIntoViewIfNeeded();
+        await draft.getByRole("button", { name: /^Nora Lee/u }).scrollIntoViewIfNeeded();
         expect(await content.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
         await expect(footer).toBeInViewport({ ratio: 1 });
       }
@@ -103,12 +103,12 @@ for (const width of [1440, 390]) {
     const composer = await edges(".composer");
     expect((await edges(".pv-note")).top - composer.bottom).toBe(8);
 
-    await box.fill("email dana");
+    await box.fill("email nora");
     await expect(chat(page).locator(".gk-row")).toBeVisible();
     await expect.poll(async () => composer.top - (await edges(".gk-row")).bottom).toBe(12);
     expect(await edges(".composer")).toEqual(composer);
 
-    await box.fill("email dana the q3 deck");
+    await box.fill("email nora the q3 deck");
     await expect(card(page)).toBeVisible();
     await expect(chat(page).locator(".gk-row")).toHaveCount(0);
     await expect.poll(async () => composer.top - (await edges('.frame[data-size="card"]')).bottom).toBe(12);
@@ -137,7 +137,7 @@ test.describe("where the panel fits", () => {
     await expect(panelCard(page)).toHaveCount(0);
 
     await opened(page);
-    await card(page).getByRole("button", { name: /^Dana Lee/u }).click();
+    await card(page).getByRole("button", { name: /^Nora Lee/u }).click();
     await composer(page).press("Enter");
     await expect(panelCard(page)).toHaveCount(0);
     await expect(thread(page).getByRole("listitem").last()).toContainText("Send an email");

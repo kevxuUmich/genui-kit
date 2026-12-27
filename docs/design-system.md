@@ -1,11 +1,11 @@
 # Design system
 
-In the email draft below, the file is already attached but two contacts match “Dana”.
+In the email draft below, the file is already attached but two contacts match “Nora”.
 The card puts both names beside the draft and keeps Send disabled until the user chooses one.
 
 [Foundations](#foundations) · [Inset dividers](#inset-dividers) · [Composer](#composer) · [Action cards](#action-cards) · [Buttons](#buttons) · [Accessibility](#accessibility)
 
-![An email draft with the Q3 deck attached and two possible recipients named Dana](design-system/committed.png)
+![An email draft with the Q3 deck attached and two possible recipients named Nora](design-system/committed.png)
 
 The demo defines the styles in this guide.
 The React package ships unstyled components that accept your app’s class names.

@@ -1,7 +1,7 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { schedules } from "../schedule";
-import { advance, dana, end, fail, fakeTransport, flush, key, lineStream, nextFrame, renderComposer, settle, sure, TEXT } from "./fakes";
+import { advance, nora, end, fail, fakeTransport, flush, key, lineStream, nextFrame, renderComposer, settle, sure, TEXT } from "./fakes";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "Date"] });
@@ -51,14 +51,14 @@ test.each(schedules("late", "edit", "partial", "cut"))("an interrupted refill st
   const { result } = renderComposer(f.transport, { onError });
   const type = (text: string) => { act(() => { result.current.setText(text); }); };
   const enter = () => { act(() => { result.current.onKeyDown(key("Enter")); }); };
-  type("send an email to Dana");
+  type("send an email to Nora");
   enter();
-  await flush(() => { first.push({ step: "lookup", query: "Dana", field: "to", value: dana, ms: 1 }); });
+  await flush(() => { first.push({ step: "lookup", query: "Nora", field: "to", value: nora, ms: 1 }); });
   type("send an email to Sam");
   await advance(400);
   expect(f.transport.fill.mock.calls.map(([, options]) => options.signal.aborted)).toEqual([true, false]);
   const steps = {
-    late: () => { first.push({ step: "lookup", query: "Dana", field: "to", value: dana, ms: 2 }, end); first.close(); },
+    late: () => { first.push({ step: "lookup", query: "Nora", field: "to", value: nora, ms: 2 }, end); first.close(); },
     edit: () => { result.current.card?.props.set({ subject: "Mine" }); },
     partial: () => { second.push({ step: "texts", fields: { subject: "Generated", body: "Hello Sam" }, ms: 1 }); },
     cut: () => { second.fail(new Error("disconnected")); },

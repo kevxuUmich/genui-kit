@@ -6,9 +6,9 @@ import { gate } from "../schedule";
 import { bindings, post } from "./request";
 
 const fixedNow = new Date("2026-12-15T10:00:00Z");
-const text = "email dana the q3 deck";
-const dana = { id: "c-lee", label: "Dana Lee", detail: "dana.lee@company.example", value: "dana.lee@company.example" };
-const email = { to: [dana], subject: "Q3", body: "Hi Dana" };
+const text = "email nora the q3 deck";
+const nora = { id: "c-lee", label: "Nora Lee", detail: "nora.lee@company.example", value: "nora.lee@company.example" };
+const email = { to: [nora], subject: "Q3", body: "Hi Nora" };
 const key = "key-abcdefgh";
 const run = (fields: JsonValue, runKey: string, action = "send_email") => post({ op: "run", action, fields, key: runKey, text, timeZone: "America/New_York" });
 const json = async (response: Response) => (await response.json()) as unknown;

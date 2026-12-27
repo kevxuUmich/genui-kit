@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { uncertainRun, type FillLine, type Reason } from "../../src/core";
 import { useComposer } from "../../src/react";
-import { HOLD, TEXT, advance, dana, described, end, fail, fakeAllowances, fakeTransport, filled, flush, held, key, renderComposer, settle, sure } from "./fakes";
+import { HOLD, TEXT, advance, nora, described, end, fail, fakeAllowances, fakeTransport, filled, flush, held, key, renderComposer, settle, sure } from "./fakes";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "Date"] });
@@ -14,8 +14,8 @@ afterEach(() => {
 });
 
 type App = ReturnType<typeof start>;
-const guest: FillLine = { step: "lookup", field: "guests", query: "dana", value: dana, ms: 40 };
-const social: Reason = { kind: "social", reaches: [{ id: dana.id, label: dana.label }] };
+const guest: FillLine = { step: "lookup", field: "guests", query: "nora", value: nora, ms: 40 };
+const social: Reason = { kind: "social", reaches: [{ id: nora.id, label: nora.label }] };
 const fields = { title: "Focus time", start: "2026-12-25T14:00", end: "2026-12-25T15:00" };
 
 function start(overrides: Parameters<typeof renderComposer>[1] = {}) {
@@ -122,11 +122,11 @@ test.each(Object.entries(cancellations))("it waits for a confirm when the person
 
 test("it waits while a pick is open, and picking leaves it for a confirm", async () => {
   const { f, result } = await entered();
-  const other = { ...dana, id: "c-ortiz", label: "Dana Ortiz" };
-  const question: FillLine = { step: "lookup", field: "guests", query: "dana", candidates: [dana, other], ms: 40 };
+  const other = { ...nora, id: "c-ortiz", label: "Nora Ortiz" };
+  const question: FillLine = { step: "lookup", field: "guests", query: "nora", candidates: [nora, other], ms: 40 };
   await flush(() => { f.fill(0).push(...held, question, { ...end, picks: ["guests"] }); });
   expect(result.current.card).toMatchObject({ stage: "open", canConfirm: false });
-  act(() => { result.current.pick("guests", dana); });
+  act(() => { result.current.pick("guests", nora); });
   expect(result.current.card).toMatchObject({ canConfirm: true, reasons: [social] });
   expect(f.transport.run).not.toHaveBeenCalled();
 });
@@ -293,7 +293,7 @@ test("an action the app never described asks as it always has", async () => {
   await shown(app, "tell the team the build is green", "post_message");
   expect(result.current.card).toMatchObject({ runsAlone: false });
   press(app);
-  const channel = { ...dana, id: "team", label: "team" };
+  const channel = { ...nora, id: "team", label: "team" };
   await flush(() => { f.fill(0).push({ step: "lookup", field: "channel", query: "team", value: channel, ms: 5 }, { step: "texts", fields: { message: "The build is green." }, ms: 5 }, end); });
   expect(result.current.card).toMatchObject({ stage: "open", canConfirm: true, runsAlone: false, reasons: [{ kind: "undescribed" }] });
   expect(f.transport.run).not.toHaveBeenCalled();

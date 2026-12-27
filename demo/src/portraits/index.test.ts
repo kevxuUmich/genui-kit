@@ -3,7 +3,7 @@ import { people } from "../data/people";
 import { portraitFor } from "./index";
 
 test("each demo identity has its own photo, including the second Sam and the long name fixture", () => {
-  const names = [...people.map(({ label }) => label), "Sam Chen", "Alex", "Alexandra VillanuevaMontgomeryHarrington", "Guest", "Dana"];
+  const names = [...people.map(({ label }) => label), "Sam Chen", "Alex", "Alexandra VillanuevaMontgomeryHarrington", "Guest", "Nora"];
   const photos = names.map(portraitFor);
   expect(new Set(photos).size).toBe(names.length);
   for (const photo of photos) expect(photo).toMatch(/\.jpg$|^data:image\/jpeg/u);

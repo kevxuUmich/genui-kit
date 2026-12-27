@@ -2,13 +2,13 @@ import { expect, test } from "vitest";
 import { attachment, canConfirm, keyIntent, type ComposerEvent, type ComposerState, type FillLine } from "../../src/core";
 import { fieldsSchema } from "../../src/server";
 import { config } from "../fixtures/config";
-import { TEXT, cardOf, cut, danaLee, end, forced, line, openCard, opened, q3Deck, refill, run, set, startFill, typed, zed, type Step } from "./composer-helpers";
+import { TEXT, cardOf, cut, noraLee, end, forced, line, openCard, opened, q3Deck, refill, run, set, startFill, typed, zed, type Step } from "./composer-helpers";
 
 const action = "send_email";
 const text = "email zed instead";
 const old = [
-  { step: "texts", fields: { subject: "Old", body: "Hello Dana" }, ms: 1 },
-  { step: "lookup", field: "to", value: danaLee, query: "dana", ms: 1 },
+  { step: "texts", fields: { subject: "Old", body: "Hello Nora" }, ms: 1 },
+  { step: "lookup", field: "to", value: noraLee, query: "nora", ms: 1 },
   { step: "lookup", field: "attachment", value: q3Deck, query: "deck", ms: 1 },
 ] satisfies [FillLine, ...FillLine[]];
 const body: FillLine = { step: "texts", fields: { subject: "New", body: "Hello Zed" }, ms: 2 };
@@ -59,7 +59,7 @@ test("switching actions and returning cannot revive an obsolete submission", () 
 test("every editable field shape accepted by Confirm also passes the server contract", () => {
   const base = run(openCard(action), refill(...old, end()));
   for (const name of Object.keys(config.actions.send_email.fields)) {
-    for (const value of [null, "", "   ", "valid", 42, false, [], {}, danaLee, [danaLee], [null], { ...danaLee, extra: true }]) {
+    for (const value of [null, "", "   ", "valid", 42, false, [], {}, noraLee, [noraLee], [null], { ...noraLee, extra: true }]) {
       const card = cardOf(run(base, set({ [name]: value })));
       expect(canConfirm(card, config), JSON.stringify([name, value])).toBe(schema.safeParse(card.fields).success);
     }

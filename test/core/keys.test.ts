@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import { initialComposer, keyIntent, uncertainRun, type KeyInfo } from "../../src/core";
 import { config } from "../fixtures/config";
-import { answer, committedTo, danaLee, decided, ghostOf, opened, run, set, typed } from "./composer-helpers";
+import { answer, committedTo, noraLee, decided, ghostOf, opened, run, set, typed } from "./composer-helpers";
 
 const committed = () => committedTo("send_email");
 const openMissing = () => run(committed(), opened("k-1"));
-const openComplete = () => run(openMissing(), set({ to: [danaLee], subject: "Q3", body: "Hi" }));
+const openComplete = () => run(openMissing(), set({ to: [noraLee], subject: "Q3", body: "Hi" }));
 const ghost = () => ghostOf("send_email", 0.6);
-const choose = () => run(initialComposer, typed("tell dana"), decided({
+const choose = () => run(initialComposer, typed("tell nora"), decided({
   ...answer("send_email", 0.47), probabilities: { send_email: 0.47, post_message: 0.45, none: 0.08 },
 }));
 const dismissed = () => run(committed(), { type: "dismissed" });

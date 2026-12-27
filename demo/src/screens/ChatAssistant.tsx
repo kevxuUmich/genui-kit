@@ -34,7 +34,7 @@ function Message({ text, attached }: { text: string; attached: Attached | null }
 function Review(): ReactElement {
   return (
     <>
-      <div className="ub"><p>Which files should I share with Dana for the Q3 review?</p></div>
+      <div className="ub"><p>Which files should I share with Nora for the Q3 review?</p></div>
       <div className="reply">
         I found two files in <strong>{reviewFiles[0]?.detail}</strong>.
         <table aria-label="Q3 review files">
@@ -45,7 +45,7 @@ function Review(): ReactElement {
             ))}
           </tbody>
         </table>
-        <strong>Send the deck first.</strong> Dana can follow along with the slides on Friday. Include the notes if she wants to review the details ahead of time.
+        <strong>Send the deck first.</strong> Nora can follow along with the slides on Friday. Include the notes if she wants to review the details ahead of time.
       </div>
     </>
   );

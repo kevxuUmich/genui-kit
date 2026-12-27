@@ -49,8 +49,8 @@ test("a time with no date is the next time it comes round", () => {
 
 test("the parser distinguishes a day from a request that needs a suggested day", () => {
   expect(startOf("lunch with sam friday", TUESDAY)).toBe("2026-12-18T12:00");
-  expect(startOf("review with dana friday", TUESDAY)).toBe("2026-12-18T09:00");
-  expect(readTimes("coffee with dana", at(TUESDAY))).toBeNull();
+  expect(startOf("review with nora friday", TUESDAY)).toBe("2026-12-18T09:00");
+  expect(readTimes("coffee with nora", at(TUESDAY))).toBeNull();
 });
 
 test("a range across the new year ends in the new year", () => {
@@ -67,7 +67,7 @@ test("one day is a range of one day, and no date is nothing", () => {
 });
 
 test("priority words set the issue's priority", () => {
-  expect(readIssue("dana should fix the login redirect, high priority")).toEqual({ priority: "high", status: "todo", position: 0 });
+  expect(readIssue("nora should fix the login redirect, high priority")).toEqual({ priority: "high", status: "todo", position: 0 });
   expect(readIssue("the export button is broken, urgent")).toEqual({ priority: "urgent", status: "todo", position: 0 });
   expect(readIssue("tidy the settings copy, low priority")).toEqual({ priority: "low", status: "todo", position: 0 });
   expect(readIssue("add dark mode to settings")).toEqual({ status: "todo", position: 0 });

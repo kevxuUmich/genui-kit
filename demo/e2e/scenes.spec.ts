@@ -3,7 +3,7 @@ import recordings from "../src/recordings/recordings.json" with { type: "json" }
 import { expect, test } from "./fixtures";
 import { watchDrawn } from "./harness-page";
 
-const CHAT = "email dana the q3 deck and say I'll walk through it friday";
+const CHAT = "email nora the q3 deck and say I'll walk through it friday";
 const HOME = "tell the team standup moved to 10:30";
 
 test.use({ scenes: "playing" });
@@ -64,7 +64,7 @@ test("a scene plays only while its view and the browser tab are visible", async 
   await page.waitForTimeout(2500);
   await expect(box).toHaveValue("");
   await page.getByRole("link", { name: "Chat Assistant" }).click();
-  await expect(box).toHaveValue(/^email d/u, { timeout: 8000 });
+  await expect(box).toHaveValue(/^email n/u, { timeout: 8000 });
   await page.getByRole("link", { name: "Agent Home" }).click();
   await expect(box).toBeHidden();
   await page.waitForTimeout(300);
@@ -101,9 +101,9 @@ test("chat moves from email through the quick actions and updates each preview",
   const mail = chat.getByRole("region", { name: "Send an email" });
   await expect(mail).toBeVisible({ timeout: 6000 });
   await expect(chat.getByRole("complementary", { name: "Preview" }).getByRole("group", { name: "Send an email" })).toBeVisible({ timeout: 12_000 });
-  await expect(mail.getByRole("button", { name: /Dana Ortiz/u })).toBeVisible();
+  await expect(mail.getByRole("button", { name: /Nora Ortiz/u })).toBeVisible();
   await expect(mail.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
-  await expect(chat.getByRole("list", { name: "Thread" })).toContainText("Dana Lee", { timeout: 12_000 });
+  await expect(chat.getByRole("list", { name: "Thread" })).toContainText("Nora Lee", { timeout: 12_000 });
   await fadesOut(page);
   await expect(chat.locator(".app[data-again]")).toHaveCount(1);
   await expect(chat.getByRole("list", { name: "Thread" })).toHaveCount(0);
@@ -190,7 +190,7 @@ test("a click into a composer stops its scene, and what the visitor types drives
   await page.goto("/");
   const box = chatBox(page);
   await page.getByRole("link", { name: "Chat Assistant" }).click();
-  await expect(box).toHaveValue(/^email d/u, { timeout: 8000 });
+  await expect(box).toHaveValue(/^email n/u, { timeout: 8000 });
   await box.click();
   await expect(box).toHaveValue("");
   await expect(box).toBeFocused();
@@ -224,8 +224,8 @@ test.describe("under reduced motion", () => {
     await expect(chatBox(page)).toHaveValue(CHAT);
     const mail = chat.getByRole("region", { name: "Send an email" });
     await expect(mail.getByRole("button", { name: "Send an email", exact: true })).toBeEnabled();
-    await expect(mail).toContainText("Dana Lee");
-    await expect(mail.getByRole("button", { name: /Dana Ortiz/u })).toHaveCount(0);
+    await expect(mail).toContainText("Nora Lee");
+    await expect(mail.getByRole("button", { name: /Nora Ortiz/u })).toHaveCount(0);
     await page.getByRole("link", { name: "Agent Home" }).click();
     await expect(homeBox(page)).toHaveValue(HOME);
     await expect(home.getByRole("region", { name: "Post a message" }).getByRole("button", { name: "Post a message", exact: true })).toBeEnabled();

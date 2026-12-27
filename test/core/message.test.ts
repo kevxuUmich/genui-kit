@@ -2,10 +2,10 @@ import { expect, test } from "vitest";
 import { canConfirm, fillWanted, keyIntent, type JsonObject } from "../../src/core";
 import { lineOf } from "../../src/react/card-view";
 import { config } from "../fixtures/config";
-import { TEXT, answer, cardOf, committedTo, danaLee, decided, openCard, run, set, startFill, sure, typed } from "./composer-helpers";
+import { TEXT, answer, cardOf, committedTo, noraLee, decided, openCard, run, set, startFill, sure, typed } from "./composer-helpers";
 
 const ran = (ok: boolean) => ({ type: "ran" as const, answer: ok ? { ok: true as const, result: null } : { ok: false as const, error: "no" } });
-const complete: JsonObject = { to: [danaLee], subject: "Q3", body: "Here it is." };
+const complete: JsonObject = { to: [noraLee], subject: "Q3", body: "Here it is." };
 
 test("a keystroke undone during a fill fills the card again", () => {
   const open = run(openCard("send_email"), typed(`${TEXT}x`), typed(TEXT));
@@ -15,7 +15,7 @@ test("a keystroke undone during a fill fills the card again", () => {
 });
 
 test("clearing the composer ends the message: no edit, dismissal or held model answer carries over", () => {
-  const edited = run(committedTo("send_email"), set({ subject: "Q3 numbers for Dana" }), typed(""), typed("email sam about lunch"), decided(sure("send_email")));
+  const edited = run(committedTo("send_email"), set({ subject: "Q3 numbers for Nora" }), typed(""), typed("email sam about lunch"), decided(sure("send_email")));
   expect(cardOf(edited)).toMatchObject({ fields: {}, mine: [] });
   const dismissed = run(committedTo("send_email"), { type: "dismissed" }, typed(""), typed("lunch with sam friday at noon"), decided(sure("create_event")));
   expect(cardOf(dismissed).action).toBe("create_event");

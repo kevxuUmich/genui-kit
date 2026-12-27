@@ -47,10 +47,10 @@ test("input, ghost and choice in the chat composer", async ({ page }) => {
   const { chat, box } = await suggestions(page);
   const app = chat.locator(".app");
   await expect(app).toHaveScreenshot("chat-input.png");
-  await box.fill("email dana");
+  await box.fill("email nora");
   await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email. Tab takes it.");
   await expect(app).toHaveScreenshot("chat-ghost.png");
-  await box.fill("tell dana");
+  await box.fill("tell nora");
   await expect(chat.getByRole("group", { name: "Which did you mean?" }).getByRole("button")).toHaveCount(2);
   await expect(app).toHaveScreenshot("chat-choose.png");
 });
@@ -64,10 +64,10 @@ test("the tool preview and the committed and open mail card", async ({ page }) =
   await page.getByRole("link", { name: "Chat Assistant" }).click();
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const box = chat.getByRole("textbox", { name: "Message the assistant" });
-  await box.fill("email dana the q3 deck");
+  await box.fill("email nora the q3 deck");
   await expect(chat.getByRole("button", { name: "Review" })).toBeVisible();
   const card = chat.getByRole("region", { name: "Send an email" });
-  await expect(card.getByRole("button", { name: /Dana Lee/u })).toBeVisible();
+  await expect(card.getByRole("button", { name: /Nora Lee/u })).toBeVisible();
   await expect(card.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
   await expect(chat.locator(".app")).toHaveScreenshot("chat-committed.png");
   await box.press("Enter");

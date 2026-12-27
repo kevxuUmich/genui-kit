@@ -13,7 +13,7 @@ function Miniature({ item }: { item: Entry }) {
   if (item.id === "motion") return <div className="curve"><svg width="124" height="70" viewBox="0 0 100 54">
     <path d="M0 52 C23 2 32 2 100 2" stroke="currentColor" strokeWidth="1.5" fill="none" /><circle cx="23" cy="14" r="3.5" />
   </svg></div>;
-  if (item.id === "settings") return <div className="cluster"><Avatar name="Dana" /> Display name</div>;
+  if (item.id === "settings") return <div className="cluster"><Avatar name="Nora" /> Display name</div>;
   if (item.id === "agent-home") return <div className="cluster"><AgentMark /> Good morning</div>;
   const part = item.id === "chat-assistant" ? library.find((entry) => entry.id === "composer") ?? item : item;
   return <Sample item={part} state={part.states[0] ?? ""} size="card" />;

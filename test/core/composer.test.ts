@@ -2,15 +2,15 @@ import { expect, test } from "vitest";
 import { attachment, canConfirm, contextQueryOf, fillWanted, initialComposer, type ComposerEvent, type JsonObject, type JsonValue } from "../../src/core";
 import { config } from "../fixtures/config";
 import {
-  TEXT, answer, cardOf, committedTo, cut, danaLee, danaOrtiz, decided, end, forced, ghostOf, line, local, opened, openCard, picked, q3Deck, refill, run, set, startFill, sure, typed, zed,
+  TEXT, answer, cardOf, committedTo, cut, noraLee, noraOrtiz, decided, end, forced, ghostOf, line, local, opened, openCard, picked, q3Deck, refill, run, set, startFill, sure, typed, zed,
 } from "./composer-helpers";
 
 const texts = (fields: JsonObject) => ({ step: "texts" as const, fields, ms: 5 });
-const found = (field: string, query: string, value: typeof danaLee) => ({ step: "lookup" as const, field, query, value, ms: 3 });
+const found = (field: string, query: string, value: typeof noraLee) => ({ step: "lookup" as const, field, query, value, ms: 3 });
 
 test("a fill line for another text or action is dropped", () => {
   const s = openCard("send_email");
-  const otherText: ComposerEvent = { type: "fillLine", text: "email dana", action: "send_email", line: texts({ subject: "No" }) };
+  const otherText: ComposerEvent = { type: "fillLine", text: "email nora", action: "send_email", line: texts({ subject: "No" }) };
   const otherAction: ComposerEvent = { type: "fillLine", text: s.text, action: "post_message", line: texts({ message: "No" }) };
   expect(run(s, otherText, otherAction)).toBe(s);
 });
@@ -18,21 +18,21 @@ test("a fill line for another text or action is dropped", () => {
 test("a field the person set survives every later step of the fill", () => {
   let s = run(openCard("send_email"), set({ subject: "Mine" }), line(texts({ subject: "Q3", body: "Hi" })), line(end()));
   expect(cardOf(s).fields).toMatchObject({ subject: "Mine", body: "Hi" });
-  s = run(s, typed("email dana the q3 deck today"), refill(texts({ subject: "Today", body: "Hi, today" }), end()));
+  s = run(s, typed("email nora the q3 deck today"), refill(texts({ subject: "Today", body: "Hi, today" }), end()));
   expect(cardOf(s).fields).toMatchObject({ subject: "Mine", body: "Hi, today" });
 });
 
 test("a lookup appends to a many field once, and a refill keeps only what it found", () => {
-  let s = run(openCard("send_email"), line(found("to", "dana", danaLee)), line(found("to", "dana", danaLee)), line(found("to", "zed", zed)));
+  let s = run(openCard("send_email"), line(found("to", "nora", noraLee)), line(found("to", "nora", noraLee)), line(found("to", "zed", zed)));
   s = run(s, line(found("attachment", "q3 deck", q3Deck)), line(end()));
-  expect(cardOf(s).fields).toMatchObject({ to: [danaLee, zed], attachment: q3Deck });
+  expect(cardOf(s).fields).toMatchObject({ to: [noraLee, zed], attachment: q3Deck });
   s = run(s, typed("email zed the notes"), refill(found("to", "zed", zed), end()));
   expect(cardOf(s).fields).toEqual({ to: [zed] });
 });
 
 test("a cut stream keeps what arrived, stops filling, and confirms once the person completes it", () => {
-  let s = run(openCard("send_email"), line(texts({ subject: "Q3" })), line(found("to", "dana", danaLee)), cut());
-  expect(cardOf(s)).toMatchObject({ fields: { subject: "Q3", to: [danaLee] }, fill: { status: "cut" } });
+  let s = run(openCard("send_email"), line(texts({ subject: "Q3" })), line(found("to", "nora", noraLee)), cut());
+  expect(cardOf(s)).toMatchObject({ fields: { subject: "Q3", to: [noraLee] }, fill: { status: "cut" } });
   expect(fillWanted(s, config)).toBeNull();
   expect(canConfirm(cardOf(s), config)).toBe(false);
   s = run(s, set({ body: "Here it is." }));
@@ -41,11 +41,11 @@ test("a cut stream keeps what arrived, stops filling, and confirms once the pers
 
 test("typing while the card is open keeps it open and fills around the person's edits", () => {
   const before = run(openCard("send_email"), line(texts({ subject: "Q3", body: "Hi" })), set({ subject: "Mine" }));
-  let s = run(before, typed("email dana the q3 deck now"));
+  let s = run(before, typed("email nora the q3 deck now"));
   expect(cardOf(s)).toMatchObject({ stage: "open", fill: { status: "stale" } });
   const late: ComposerEvent = { type: "fillLine", text: before.text, action: "send_email", line: texts({ body: "Late" }) };
   expect(run(s, late)).toBe(s);
-  expect(fillWanted(s, config)).toEqual({ text: "email dana the q3 deck now", action: "send_email", now: false });
+  expect(fillWanted(s, config)).toEqual({ text: "email nora the q3 deck now", action: "send_email", now: false });
   s = run(s, refill(texts({ subject: "Now", body: "Hi, now" }), end()));
   expect(cardOf(s).fields).toMatchObject({ subject: "Mine", body: "Hi, now" });
 });
@@ -53,12 +53,12 @@ test("typing while the card is open keeps it open and fills around the person's 
 test("a replaced card comes back with the person's edits when its action commits again", () => {
   let s = run(committedTo("send_email"), set({ subject: "Mine" }), typed("post in team the q3 deck"), decided(sure("post_message")));
   expect(cardOf(s).action).toBe("post_message");
-  s = run(s, typed("email dana the q3 deck again"), decided(sure("send_email")));
+  s = run(s, typed("email nora the q3 deck again"), decided(sure("send_email")));
   expect(cardOf(s)).toMatchObject({ action: "send_email", stage: "shown", fields: { subject: "Mine" }, mine: ["subject"] });
 });
 
 test("after a model answer, an offline answer in the same message changes nothing", () => {
-  const s = run(committedTo("send_email"), typed("email dana the q3 deck later"));
+  const s = run(committedTo("send_email"), typed("email nora the q3 deck later"));
   expect(run(s, decided(answer("post_message", 0.95, "offline")))).toBe(s);
 });
 
@@ -78,7 +78,7 @@ test("a replaced message swaps the card on its first answer, while adding or del
   const shown = run(initialComposer, typed(TEXT), decided(answer("send_email", 0.95, "offline")));
   expect(cardOf(run(shown, typed("post in team that lunch is here"), next("offline"))).action).toBe("post_message");
   expect(cardOf(run(committedTo("send_email"), typed("post in team that lunch is here"), next("model"))).action).toBe("post_message");
-  for (const edited of [`${TEXT} and tell the team it is there`, "email dana"]) {
+  for (const edited of [`${TEXT} and tell the team it is there`, "email nora"]) {
     const once = run(shown, typed(edited), next("offline"));
     expect(cardOf(once).action, edited).toBe("send_email");
     expect(cardOf(run(once, next("offline"))).action, edited).toBe("post_message");
@@ -108,14 +108,14 @@ test("a correction's action holds for its text", () => {
 });
 
 test("Confirm waits for required fields and open picks, never for context", () => {
-  const candidates = { step: "lookup" as const, field: "to", query: "dana", candidates: [danaLee, danaOrtiz], ms: 4 };
+  const candidates = { step: "lookup" as const, field: "to", query: "nora", candidates: [noraLee, noraOrtiz], ms: 4 };
   let s = run(openCard("send_email"), line(texts({ subject: "Q3", body: "Hi" })), line(candidates), line(end(["to"])));
   s = run(s, { type: "contextAsked", query: { thread: "t-1" } });
   expect(canConfirm(cardOf(s), config)).toBe(false);
-  s = run(s, picked("to", danaLee));
-  expect(cardOf(s)).toMatchObject({ fields: { to: [danaLee] }, context: undefined, mine: [] });
+  s = run(s, picked("to", noraLee));
+  expect(cardOf(s)).toMatchObject({ fields: { to: [noraLee] }, context: undefined, mine: [] });
   expect(canConfirm(cardOf(s), config)).toBe(true);
-  expect(canConfirm(cardOf(run(committedTo("send_email"), set({ to: [danaLee], subject: "Q3", body: "Hi" }))), config)).toBe(false);
+  expect(canConfirm(cardOf(run(committedTo("send_email"), set({ to: [noraLee], subject: "Q3", body: "Hi" }))), config)).toBe(false);
 });
 
 test("a contextQuery that throws on half-filled fields gives no query", () => {
@@ -129,7 +129,7 @@ test("a contextQuery that throws on half-filled fields gives no query", () => {
 });
 
 test("confirming cuts a fill that is still running, so a late line never reaches the card", () => {
-  const s = run(openCard("send_email"), line(texts({ subject: "Q3", body: "Hi" })), set({ to: [danaLee] }), { type: "confirmed" });
+  const s = run(openCard("send_email"), line(texts({ subject: "Q3", body: "Hi" })), set({ to: [noraLee] }), { type: "confirmed" });
   expect(cardOf(s)).toMatchObject({ stage: "running", fill: { status: "cut" } });
   expect(run(s, line(texts({ subject: "Late" })))).toBe(s);
 });
@@ -158,7 +158,7 @@ test("only a pick makes the attachment the person's choice", () => {
 });
 
 test("a run that succeeds empties the text and the next keystroke starts a new message; one that fails can confirm again", () => {
-  const ready = run(openCard("send_email"), set({ to: [danaLee], subject: "Q3", body: "Hi" }), { type: "confirmed" });
+  const ready = run(openCard("send_email"), set({ to: [noraLee], subject: "Q3", body: "Hi" }), { type: "confirmed" });
   expect(cardOf(ready).stage).toBe("running");
   const failed = run(ready, { type: "ran", answer: { ok: false, error: "The action did not run." } });
   expect(cardOf(failed)).toMatchObject({ stage: "failed", error: "The action did not run." });

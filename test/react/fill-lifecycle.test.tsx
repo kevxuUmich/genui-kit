@@ -8,7 +8,7 @@ import { config } from "../fixtures/config";
 import { TEXT, advance, end, fakeTransport, filled, flush, lineStream, renderComposer, settle, sure } from "./fakes";
 
 const action = "send_email";
-const who = { org: "company", user: "dana" };
+const who = { org: "company", user: "nora" };
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "Date"] });
@@ -88,7 +88,7 @@ function signedIn() {
   const f = fakeTransport();
   const { result, rerender } = renderHook((owner: typeof who) => useComposer({ config, who: owner, transport: f.transport, onSend: vi.fn() }), { initialProps: who });
   const review = async (index: number) => {
-    act(() => { result.current.setText("send an email to dana"); });
+    act(() => { result.current.setText("send an email to nora"); });
     act(() => { result.current.review(); });
     await flush(() => { f.fill(index).push(...filled, end); });
     expect(result.current.card?.canConfirm).toBe(true);
@@ -99,7 +99,7 @@ function signedIn() {
 test("replacing the signed-in person clears a pending review and aborts its stream", async () => {
   const f = signedIn();
   const { result, rerender } = f;
-  act(() => { result.current.setText("send an email to dana"); });
+  act(() => { result.current.setText("send an email to nora"); });
   act(() => { result.current.review(); });
   await flush(() => { f.fill(0).push(...filled); });
   expect(result.current.card?.canConfirm).toBe(true);
@@ -130,7 +130,7 @@ test("a retained handler and a late receipt from a previous organization cannot 
     previous.confirm();
   });
   await advance(120);
-  expect(f.transport.decide.mock.calls.map(([text]) => text)).toEqual(["send an email to dana"]);
+  expect(f.transport.decide.mock.calls.map(([text]) => text)).toEqual(["send an email to nora"]);
   expect(f.transport.run).toHaveBeenCalledOnce();
   expect(result.current.card?.props.fields["subject"]).toBe("Q3 deck");
   act(() => { result.current.confirm(); });

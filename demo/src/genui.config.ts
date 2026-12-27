@@ -90,7 +90,7 @@ export default defineConfig({
       label: "Send an email",
       criterion: "Sending an email to one or more people, or sending a work document to someone or to the person asking, including a reply, a forward, a follow-up or an email they have only started to ask for",
       examples: [
-        "email dana the q3 deck",
+        "email nora the q3 deck",
         "email the notes",
         "send the roadmap",
         "mail the agenda",
@@ -181,7 +181,7 @@ export default defineConfig({
       label: "Create an issue",
       criterion: "Filing a bug, task or issue in the team's tracker, or reporting that something is broken",
       examples: [
-        "dana should fix the login redirect, high priority",
+        "nora should fix the login redirect, high priority",
         "file a bug",
         "new ticket",
         "add a task",

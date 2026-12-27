@@ -25,12 +25,12 @@ test("it posts JSON with the op, and reads NDJSON lines as they arrive", async (
     return Promise.resolve(new Response(ndjson, { headers: { "Content-Type": "application/x-ndjson" } }));
   });
   const transport = fetchTransport("/api/genui", { fetch, headers: { "X-Org": "o1" } });
-  await expect(transport.decide("email dana", options)).resolves.toEqual(decision);
+  await expect(transport.decide("email nora", options)).resolves.toEqual(decision);
   const [url, request] = fetch.mock.calls[0] ?? [];
-  expect([url, request?.method, request?.signal, body(request)]).toEqual(["/api/genui", "POST", options.signal, { op: "decide", text: "email dana", timeZone: "Asia/Tokyo" }]);
+  expect([url, request?.method, request?.signal, body(request)]).toEqual(["/api/genui", "POST", options.signal, { op: "decide", text: "email nora", timeZone: "Asia/Tokyo" }]);
   expect(new Headers(request?.headers).get("Content-Type")).toBe("application/json");
   expect(new Headers(request?.headers).get("X-Org")).toBe("o1");
-  const fill = transport.fill({ text: "email dana", action: "send_email" }, options)[Symbol.asyncIterator]();
+  const fill = transport.fill({ text: "email nora", action: "send_email" }, options)[Symbol.asyncIterator]();
   const first = fill.next();
   await vi.waitFor(() => { expect(stream.controller).not.toBeNull(); });
   stream.controller?.enqueue(encoder.encode(`${JSON.stringify(lines[0])}\n${JSON.stringify(lines[1]).slice(0, 9)}`));
@@ -42,7 +42,7 @@ test("it posts JSON with the op, and reads NDJSON lines as they arrive", async (
     { done: false, value: lines[2] },
     { done: true, value: undefined },
   ]);
-  expect(body(fetch.mock.calls[1]?.[1])).toEqual({ op: "fill", text: "email dana", action: "send_email", timeZone: "Asia/Tokyo" });
+  expect(body(fetch.mock.calls[1]?.[1])).toEqual({ op: "fill", text: "email nora", action: "send_email", timeZone: "Asia/Tokyo" });
 });
 
 test("a route error is a TransportError with its status and code", async () => {
@@ -114,7 +114,7 @@ test("it streams a view line by line, and refuses a part nothing can draw", asyn
   await expect(read()).rejects.toMatchObject({ code: "bad_response" });
 });
 
-const draft: AllowanceDraft = { action: "send_email", to: [{ id: "dana", label: "Dana Lee" }], item: null, money: { currency: "USD", each: 20, total: 60 }, times: 10, days: 30 };
+const draft: AllowanceDraft = { action: "send_email", to: [{ id: "nora", label: "Nora Lee" }], item: null, money: { currency: "USD", each: 20, total: 60 }, times: 10, days: 30 };
 const allowance = { ...draft, id: "al-1", grantedAt: "2026-12-24T10:00:00.000Z" };
 
 test("the limits and undo post their ops and read back what the route answers", async () => {
@@ -152,7 +152,7 @@ test("a run's answer keeps every kind of reason, and refuses one it does not kno
     { kind: "incomplete", fields: ["to"] },
     { kind: "always_asks" },
     { kind: "money", money: { amount: 16.99, currency: "USD" } },
-    { kind: "social", reaches: [{ id: "dana", label: "Dana Lee" }] },
+    { kind: "social", reaches: [{ id: "nora", label: "Nora Lee" }] },
     { kind: "irreversible" },
     { kind: "over_limit", by: "total", allowance },
   ];

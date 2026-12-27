@@ -15,13 +15,13 @@ afterEach(() => {
 
 test("useCorrections lists the person's corrections and removes one", async () => {
   const store = localCorrections({ org: "o1", user: "u1" });
-  await store.save("email dana the q3 deck", "send_email");
+  await store.save("email nora the q3 deck", "send_email");
   await store.save("ping the team now", "post_message");
   const { result } = renderHook(() => useCorrections(store));
   await flush();
-  expect(result.current.list.map(({ text }) => text)).toEqual(["email dana the q3 deck", "ping the team now"]);
+  expect(result.current.list.map(({ text }) => text)).toEqual(["email nora the q3 deck", "ping the team now"]);
   const { remove } = result.current;
-  await act(() => remove("Email dana the Q3 deck."));
+  await act(() => remove("Email nora the Q3 deck."));
   expect(result.current.list.map(({ text }) => text)).toEqual(["ping the team now"]);
   expect(await store.list()).toHaveLength(1);
 });
@@ -62,15 +62,15 @@ test("a correction saved after a composer mounted decides the message there, and
 
 test("switching stores hides old corrections while loading and ignores a late removal result", async () => {
   const item = { text: TEXT, action: "send_email", savedAt: 1 };
-  const dana = fakeStore([item]);
+  const nora = fakeStore([item]);
   const pending = deferred<Correction[]>();
   const sam = fakeStore();
   sam.list.mockReturnValueOnce(pending.promise);
-  const { result, rerender } = renderHook((store) => useCorrections(store), { initialProps: dana });
+  const { result, rerender } = renderHook((store) => useCorrections(store), { initialProps: nora });
   await flush();
   expect(result.current.list).toEqual([item]);
   const read = deferred<Correction[]>();
-  dana.list.mockReturnValueOnce(read.promise);
+  nora.list.mockReturnValueOnce(read.promise);
   const removing = result.current.remove("unrelated");
   await flush();
   rerender(sam);

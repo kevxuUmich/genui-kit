@@ -2,11 +2,11 @@ import { expect, test } from "vitest";
 import { attachment, fillWanted, initialComposer, initialMemory, messageEndsOnClear, uncertainRun, type ComposerEvent } from "../../src/core";
 import { config } from "../fixtures/config";
 import {
-  TEXT, answer, cardOf, committedTo, danaLee, decided, end, forced, ghostOf, line, local, openCard, opened, run, set, startFill, sure, typed,
+  TEXT, answer, cardOf, committedTo, noraLee, decided, end, forced, ghostOf, line, local, openCard, opened, run, set, startFill, sure, typed,
 } from "./composer-helpers";
 
 const action = "send_email";
-const fields = { subject: "Q3", body: "Hi", to: [danaLee] };
+const fields = { subject: "Q3", body: "Hi", to: [noraLee] };
 const confirm = { type: "confirmed" } as const;
 const success = { type: "ran", answer: { ok: true, result: "sent" } } as const;
 const refusal = { type: "ran", answer: { ok: false, error: "Refused" } } as const;

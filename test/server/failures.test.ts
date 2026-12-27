@@ -14,13 +14,13 @@ test("a failing classifier, parse, lookup or writer is logged once for each kind
     cfg,
     bindings({
       classify: { maxOptions: 9, classify: () => Promise.reject(new TypeError("network down")) },
-      write: { entities: async () => ({ to: ["dana"] }), texts: () => Promise.reject(new Error("texts down")) },
+      write: { entities: async () => ({ to: ["nora"] }), texts: () => Promise.reject(new Error("texts down")) },
       lookup: { ...stubLookups, contact: () => Promise.reject(new Error("contacts down")) },
     }),
   );
   for (const round of [1, 2]) {
-    await handler(post({ op: "decide", text: `email dana ${String(round)}`, timeZone: "America/New_York" }));
-    await lines(await handler(fill(`email dana ${String(round)}`, "send_email")));
+    await handler(post({ op: "decide", text: `email nora ${String(round)}`, timeZone: "America/New_York" }));
+    await lines(await handler(fill(`email nora ${String(round)}`, "send_email")));
     await lines(await handler(fill(`lunch friday ${String(round)}`, "create_event")));
   }
   expect(error.mock.calls.map(([line]) => String(line)).sort()).toEqual([
@@ -39,7 +39,7 @@ test("cancelling a fill's stream aborts its work even when the request's own sig
     return new Promise<null>(() => undefined);
   };
   const handler = createHandler(config, bindings({ write: { entities: hang, texts: hang } }));
-  const response = await handler(fill("email dana", "send_email"));
+  const response = await handler(fill("email nora", "send_email"));
   expect(seen.map((signal) => signal.aborted)).toEqual([false, false]);
   await response.body?.cancel();
   expect(seen.map((signal) => signal.aborted)).toEqual([true, true]);

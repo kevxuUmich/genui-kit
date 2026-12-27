@@ -7,7 +7,7 @@ export const config = defineConfig({
     send_email: {
       label: "Send an email",
       criterion: "Sending an email message to one or more people",
-      examples: ["email dana the q3 deck", "email sam the notes from friday"],
+      examples: ["email nora the q3 deck", "email sam the notes from friday"],
       pins: ["send an email"],
       tool: "mail_send",
       fields: {

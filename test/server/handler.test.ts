@@ -3,7 +3,7 @@ import { createHandler } from "../../src/server";
 import { config } from "../fixtures/config";
 import { bindings, classifier, post } from "./request";
 
-const decideBody = { op: "decide", text: "email dana the q3 deck", timeZone: "America/New_York" };
+const decideBody = { op: "decide", text: "email nora the q3 deck", timeZone: "America/New_York" };
 
 test("each guard answers before identify or any binding runs", async () => {
   const identify = vi.fn(() => ({ org: "o1", user: "u1" }));
@@ -71,7 +71,7 @@ test("anything else a binding throws is a server error that never echoes the mes
 test("every binding gets the time zone its request carries", async () => {
   const zones: string[] = [];
   const seen = (op: string, timeZone: string) => { zones.push(`${op} ${timeZone}`); };
-  const dana = { id: "c1", label: "Dana Lee", detail: "dana.lee@company.example", value: "dana.lee@company.example" };
+  const nora = { id: "c1", label: "Nora Lee", detail: "nora.lee@company.example", value: "nora.lee@company.example" };
   const event = { messageId: "m1", action: "send_email", probabilities: { send_email: 1 }, source: "pin", model: null, outcome: "sent" };
   const handle = createHandler(
     config,
@@ -89,7 +89,7 @@ test("every binding gets the time zone its request carries", async () => {
   const bodies = [
     { ...decideBody, timeZone },
     { op: "context", action: "create_event", query: { week: "2026-12-14" }, timeZone },
-    { op: "run", action: "send_email", fields: { to: [dana], subject: "Q3", body: "Hi Dana" }, key: "k-12345678", text: "hi", timeZone },
+    { op: "run", action: "send_email", fields: { to: [nora], subject: "Q3", body: "Hi Nora" }, key: "k-12345678", text: "hi", timeZone },
     { op: "observe", event, timeZone },
   ];
   for (const body of bodies) expect((await handle(post(body))).status, body.op).toBeLessThan(300);

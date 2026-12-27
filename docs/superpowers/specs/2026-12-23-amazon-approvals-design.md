@@ -33,7 +33,7 @@ Compare 2 alternatives
 ## Approaches
 
 1. **Products arrive as card context (picked).** Calendars and channels already reach their cards this way, and it works offline.
-2. **The "which Dana?" chips.** Less code, but chips cannot line up prices, and they need a model call the offline demo does not have.
+2. **The "which Nora?" chips.** Less code, but chips cannot line up prices, and they need a model call the offline demo does not have.
 
 ## My calls, not discussed
 

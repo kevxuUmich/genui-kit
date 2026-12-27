@@ -2,12 +2,12 @@
 
 genui-kit adds proactive UI to your composer to make actions tangible.
 
-Type `email dana the q3 deck` in the [demo](https://demo.genuikit.dev).
-The draft already has **Q3 deck.pdf** attached, but two contacts match Dana.
-You can choose Dana Lee or Dana Ortiz right on the card, edit the message and send it.
+Type `email nora the q3 deck` in the [demo](https://demo.genuikit.dev).
+The draft already has **Q3 deck.pdf** attached, but two contacts match Nora.
+You can choose Nora Lee or Nora Ortiz right on the card, edit the message and send it.
 
 Our bet is that as agents take on more routine work, generative UI earns its keep on the exceptions.
-A better model can write the email, but your request says nothing about which Dana should see the deck or whether you’re allowed to share it.
+A better model can write the email, but your request says nothing about which Nora should see the deck or whether you’re allowed to share it.
 You need a way to fix the recipient before you hit Send.
 
 Say you let an agent reorder your usual six-pack of socks for up to $20.
@@ -99,7 +99,7 @@ Open [localhost:5181](http://localhost:5181), click the composer and try one of 
 
 | Type | What happens |
 | --- | --- |
-| `email dana the q3 deck` | The card asks whether you mean Dana Lee or Dana Ortiz. |
+| `email nora the q3 deck` | The card asks whether you mean Nora Lee or Nora Ortiz. |
 | `lunch with sam friday at noon` | A calendar shows the time against both schedules. |
 | `18% of 245` | The calculator opens, and Enter saves the result without a second step. |
 | `create a visualization for infectious diseases` | Enter builds a view from charts, tables and text. |

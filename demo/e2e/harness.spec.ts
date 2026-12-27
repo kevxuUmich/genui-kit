@@ -50,7 +50,7 @@ for (const size of ["card", "panel"] as const) {
 
   test(`mail at ${size} size: the keyboard and the pointer make the same edits`, async ({ page }) => {
     const byPointer = await fieldsAfter(page, "mail", mail.byPointer, size);
-    expect(byPointer).toMatchObject({ to: [{ label: "Dana Lee" }], attachment: null, subject: "Q3 deck, final" });
+    expect(byPointer).toMatchObject({ to: [{ label: "Nora Lee" }], attachment: null, subject: "Q3 deck, final" });
     expect(await fieldsAfter(page, "mail", mail.byKeyboard, size)).toEqual(byPointer);
   });
 
@@ -98,7 +98,7 @@ test("mail: removing a recipient is read out by name, and focus stays in the To 
   await tabTo(page, "button", "Remove Sam Rivera");
   await page.keyboard.press("Backspace");
   await expect(page.locator("[aria-live=polite]")).toHaveText("Removed Sam Rivera");
-  await expect(page.getByRole("button", { name: "Remove Dana Lee" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Remove Nora Lee" })).toBeFocused();
 });
 
 test("message: the panel is the channel, its recent messages with the new one in place", async ({ page }) => {

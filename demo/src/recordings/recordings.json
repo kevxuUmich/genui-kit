@@ -6,7 +6,7 @@
     "write": "claude-haiku-5-5"
   },
   "answers": {
-    "email dana the q3 deck and say i'll walk through it friday": {
+    "email nora the q3 deck and say i'll walk through it friday": {
       "decision": {
         "probabilities": {
           "none": 0.01,
@@ -17,7 +17,7 @@
       },
       "entities": {
         "to": [
-          "dana"
+          "nora"
         ],
         "attachment": [
           "q3 deck"
@@ -25,7 +25,7 @@
       },
       "texts": {
         "subject": "Q3 deck",
-        "body": "Hi Dana,\n\nPlease find the Q3 deck attached. I'll walk you through it on Friday.\n\nBest regards"
+        "body": "Hi Nora,\n\nPlease find the Q3 deck attached. I'll walk you through it on Friday.\n\nBest regards"
       }
     },
     "tell the team standup moved to 10:30": {
@@ -47,7 +47,7 @@
         "message": "Standup has moved to 10:30."
       }
     },
-    "email dana the q3 deck": {
+    "email nora the q3 deck": {
       "decision": {
         "probabilities": {
           "send_email": 0.98,
@@ -57,7 +57,7 @@
       },
       "entities": {
         "to": [
-          "dana"
+          "nora"
         ],
         "attachment": [
           "q3 deck"
@@ -65,7 +65,7 @@
       },
       "texts": {
         "subject": "Q3 deck",
-        "body": "Hi Dana,\n\nPlease find the Q3 deck attached.\n\nBest regards"
+        "body": "Hi Nora,\n\nPlease find the Q3 deck attached.\n\nBest regards"
       }
     },
     "lunch with sam friday at noon": {
@@ -100,7 +100,7 @@
         "note": "Time off from December 21 through January 1."
       }
     },
-    "dana should fix the login redirect, high priority": {
+    "nora should fix the login redirect, high priority": {
       "decision": {
         "probabilities": {
           "send_email": 0.01,
@@ -112,12 +112,12 @@
       },
       "entities": {
         "assignee": [
-          "dana"
+          "nora"
         ]
       },
       "texts": {
         "title": "Fix login redirect",
-        "description": "Dana should fix the login redirect. High priority."
+        "description": "Nora should fix the login redirect. High priority."
       }
     },
     "calculate 18% of 245": {
@@ -197,7 +197,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email d": {
+    "email n": {
       "decision": {
         "probabilities": {
           "post_message": 0.01,
@@ -209,7 +209,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email da": {
+    "email no": {
       "decision": {
         "probabilities": {
           "create_issue": 0.01,
@@ -224,7 +224,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dan": {
+    "email nor": {
       "decision": {
         "probabilities": {
           "send_email": 0.85,
@@ -234,7 +234,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana": {
+    "email nora": {
       "decision": {
         "probabilities": {
           "none": 0.32,
@@ -243,7 +243,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana t": {
+    "email nora t": {
       "decision": {
         "probabilities": {
           "send_email": 0.9,
@@ -252,7 +252,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana th": {
+    "email nora th": {
       "decision": {
         "probabilities": {
           "create_event": 0.01,
@@ -263,7 +263,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the": {
+    "email nora the": {
       "decision": {
         "probabilities": {
           "send_email": 0.25,
@@ -272,7 +272,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q": {
+    "email nora the q": {
       "decision": {
         "probabilities": {
           "send_email": 0.59,
@@ -284,7 +284,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3": {
+    "email nora the q3": {
       "decision": {
         "probabilities": {
           "post_message": 0.01,
@@ -295,7 +295,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 d": {
+    "email nora the q3 d": {
       "decision": {
         "probabilities": {
           "none": 0.25,
@@ -306,7 +306,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 de": {
+    "email nora the q3 de": {
       "decision": {
         "probabilities": {
           "send_email": 0.87,
@@ -316,7 +316,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 dec": {
+    "email nora the q3 dec": {
       "decision": {
         "probabilities": {
           "send_email": 0.94,
@@ -325,7 +325,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck a": {
+    "email nora the q3 deck a": {
       "decision": {
         "probabilities": {
           "send_email": 0.95,
@@ -334,7 +334,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck an": {
+    "email nora the q3 deck an": {
       "decision": {
         "probabilities": {
           "none": 0.13,
@@ -344,7 +344,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and": {
+    "email nora the q3 deck and": {
       "decision": {
         "probabilities": {
           "post_message": 0.01,
@@ -356,7 +356,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and s": {
+    "email nora the q3 deck and s": {
       "decision": {
         "probabilities": {
           "send_email": 0.89,
@@ -365,7 +365,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and sa": {
+    "email nora the q3 deck and sa": {
       "decision": {
         "probabilities": {
           "send_email": 0.95,
@@ -374,7 +374,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say": {
+    "email nora the q3 deck and say": {
       "decision": {
         "probabilities": {
           "none": 0.28,
@@ -384,7 +384,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i": {
+    "email nora the q3 deck and say i": {
       "decision": {
         "probabilities": {
           "post_message": 0.01,
@@ -395,7 +395,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'l": {
+    "email nora the q3 deck and say i'l": {
       "decision": {
         "probabilities": {
           "none": 0.15,
@@ -404,7 +404,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll": {
+    "email nora the q3 deck and say i'll": {
       "decision": {
         "probabilities": {
           "none": 0.14,
@@ -415,7 +415,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll w": {
+    "email nora the q3 deck and say i'll w": {
       "decision": {
         "probabilities": {
           "send_email": 0.92,
@@ -424,7 +424,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll wa": {
+    "email nora the q3 deck and say i'll wa": {
       "decision": {
         "probabilities": {
           "request_time_off": 0.01,
@@ -435,7 +435,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll wal": {
+    "email nora the q3 deck and say i'll wal": {
       "decision": {
         "probabilities": {
           "send_email": 0.93,
@@ -445,7 +445,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk": {
+    "email nora the q3 deck and say i'll walk": {
       "decision": {
         "probabilities": {
           "send_email": 0.96,
@@ -454,7 +454,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk t": {
+    "email nora the q3 deck and say i'll walk t": {
       "decision": {
         "probabilities": {
           "create_event": 0.01,
@@ -464,7 +464,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk th": {
+    "email nora the q3 deck and say i'll walk th": {
       "decision": {
         "probabilities": {
           "send_email": 0.88,
@@ -474,7 +474,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk thr": {
+    "email nora the q3 deck and say i'll walk thr": {
       "decision": {
         "probabilities": {
           "none": 0.08,
@@ -484,7 +484,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk thro": {
+    "email nora the q3 deck and say i'll walk thro": {
       "decision": {
         "probabilities": {
           "send_email": 0.88,
@@ -494,7 +494,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk throu": {
+    "email nora the q3 deck and say i'll walk throu": {
       "decision": {
         "probabilities": {
           "post_message": 0.01,
@@ -505,7 +505,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk throug": {
+    "email nora the q3 deck and say i'll walk throug": {
       "decision": {
         "probabilities": {
           "send_email": 0.93,
@@ -516,7 +516,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through": {
+    "email nora the q3 deck and say i'll walk through": {
       "decision": {
         "probabilities": {
           "none": 0.02,
@@ -526,7 +526,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through i": {
+    "email nora the q3 deck and say i'll walk through i": {
       "decision": {
         "probabilities": {
           "create_event": 0.01,
@@ -537,7 +537,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through it": {
+    "email nora the q3 deck and say i'll walk through it": {
       "decision": {
         "probabilities": {
           "none": 0.01,
@@ -546,7 +546,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through it f": {
+    "email nora the q3 deck and say i'll walk through it f": {
       "decision": {
         "probabilities": {
           "send_email": 0.93,
@@ -556,7 +556,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through it fr": {
+    "email nora the q3 deck and say i'll walk through it fr": {
       "decision": {
         "probabilities": {
           "send_email": 0.97,
@@ -567,7 +567,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through it fri": {
+    "email nora the q3 deck and say i'll walk through it fri": {
       "decision": {
         "probabilities": {
           "create_event": 0.01,
@@ -577,7 +577,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through it frid": {
+    "email nora the q3 deck and say i'll walk through it frid": {
       "decision": {
         "probabilities": {
           "create_event": 0.01,
@@ -587,7 +587,7 @@
         "model": "gemini-decision-2"
       }
     },
-    "email dana the q3 deck and say i'll walk through it frida": {
+    "email nora the q3 deck and say i'll walk through it frida": {
       "decision": {
         "probabilities": {
           "send_email": 0.97,

@@ -26,7 +26,7 @@ test("a delimiter in a user or organization id cannot expose another person's co
   const first = localCorrections({ org: "o1:team", user: "u1" }, storage);
   const other = localCorrections({ org: "o1", user: "team:u1" }, storage);
   expect(await first.list()).toEqual([]);
-  await first.save("email dana the deck", "send_email");
+  await first.save("email nora the deck", "send_email");
   expect(await other.list()).toEqual([]);
   await other.save("tell the team", "post_message");
   expect((await first.list()).map(({ action }) => action)).toEqual(["send_email"]);
@@ -36,12 +36,12 @@ test("a delimiter in a user or organization id cannot expose another person's co
 test("corrections are kept per org and person, normalised, and only for three words or more", async () => {
   const storage = memoryStorage();
   const store = localCorrections(who, storage);
-  await store.save("Email Dana the Q3 deck!", "send_email");
+  await store.save("Email Nora the Q3 deck!", "send_email");
   await store.save("hi there", "send_email");
-  expect(await store.list()).toEqual([{ text: "email dana the q3 deck", action: "send_email", savedAt: expect.any(Number) as number }]);
+  expect(await store.list()).toEqual([{ text: "email nora the q3 deck", action: "send_email", savedAt: expect.any(Number) as number }]);
   expect([...storage.data.keys()]).toEqual(["genui:corrections:o1:u1"]);
   expect(await localCorrections({ org: "o2", user: "u1" }, storage).list()).toEqual([]);
-  await store.remove("email dana the q3 deck.");
+  await store.remove("email nora the q3 deck.");
   expect(await store.list()).toEqual([]);
 });
 
@@ -67,6 +67,6 @@ test("a broken, foreign or missing store reads as no corrections and never throw
   full.setItem = () => {
     throw new DOMException("full", "QuotaExceededError");
   };
-  await expect(localCorrections(who, full).save("email dana the deck", "send_email")).resolves.toBeUndefined();
+  await expect(localCorrections(who, full).save("email nora the deck", "send_email")).resolves.toBeUndefined();
   await expect(localCorrections(who, undefined).list()).resolves.toEqual([]);
 });

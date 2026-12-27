@@ -53,7 +53,7 @@ export function fill(state: ComposerState, fields: JsonObject, ambiguous = false
   };
   accept({ step: "parse", fields, ms: 1 });
   if (ambiguous) {
-    for (const query of ["Dana", "Sam"]) {
+    for (const query of ["Nora", "Sam"]) {
       const candidates = [...people, sam].filter((candidate) => candidate.label.startsWith(query));
       accept({ step: "lookup", field: "to", query, candidates, ms: 1 });
     }

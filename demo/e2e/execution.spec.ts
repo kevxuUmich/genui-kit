@@ -5,7 +5,7 @@ test("removing an attachment in the panel and confirming runs through the local 
   await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const composer = chat.getByRole("textbox", { name: "Message the assistant" });
-  await composer.fill("email dana the q3 deck");
+  await composer.fill("email nora the q3 deck");
   const card = chat.getByRole("region", { name: "Send an email" });
   await card.getByRole("button", { name: /^Review/u }).click();
   const panel = chat.getByRole("complementary", { name: "Preview" });
@@ -18,15 +18,15 @@ test("removing an attachment in the panel and confirming runs through the local 
   await expect(preview).toBeFocused();
   await panel.getByRole("button", { name: "Remove Q3 deck.pdf" }).click();
   await expect(card.getByRole("button", { name: "Remove Q3 deck.pdf" })).toHaveCount(0);
-  await card.getByRole("button", { name: /^Dana Lee/u }).click();
+  await card.getByRole("button", { name: /^Nora Lee/u }).click();
   await composer.press("Enter");
   await expect(chat.getByRole("list", { name: "Thread" })).toContainText("Send an email");
 });
 
-const dana = { id: "dana", label: "Dana", detail: "Dana", value: "dana@example.com" };
+const nora = { id: "nora", label: "Nora", detail: "Nora", value: "nora@example.com" };
 const fill = [
-  { step: "lookup", field: "to", query: "Dana", value: dana, ms: 1 },
-  { step: "texts", fields: { subject: "Q3", body: "Hello Dana" }, ms: 2 },
+  { step: "lookup", field: "to", query: "Nora", value: nora, ms: 1 },
+  { step: "texts", fields: { subject: "Q3", body: "Hello Nora" }, ms: 2 },
   { step: "end", complete: true, missing: [], picks: [] },
 ].map((line) => JSON.stringify(line)).join("\n") + "\n";
 
@@ -47,7 +47,7 @@ test("a lost response keeps the same submission on retry and never records a loc
   await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const composer = chat.getByRole("textbox", { name: "Message the assistant" });
-  await composer.fill("send an email to dana");
+  await composer.fill("send an email to nora");
   const card = chat.getByRole("region", { name: "Send an email" });
   await card.getByRole("button", { name: /^Review/u }).click();
   const confirm = card.getByRole("button", { name: /^Send an email/u });
@@ -71,7 +71,7 @@ test("choosing an action and changing the recipient invalidates the old confirma
       return route.fulfill({ json: { decision: { action: "send_email", probabilities, source: "model", model: "test" } } });
     }
     if (request.op === "fill") {
-      const body = request.text === "tell dana" ? fill : JSON.stringify({ step: "texts", fields: { body: "Hi Sam", subject: "Q4" }, ms: 1 }) + "\n";
+      const body = request.text === "tell nora" ? fill : JSON.stringify({ step: "texts", fields: { body: "Hi Sam", subject: "Q4" }, ms: 1 }) + "\n";
       return route.fulfill({ body, contentType: "application/x-ndjson" });
     }
     if (request.op === "run") runs.push(request);
@@ -80,7 +80,7 @@ test("choosing an action and changing the recipient invalidates the old confirma
   await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const composer = chat.getByRole("textbox", { name: "Message the assistant" });
-  await composer.fill("tell dana");
+  await composer.fill("tell nora");
   await chat.getByRole("group", { name: "Which did you mean?" }).getByRole("button", { name: "Send an email" }).click();
   await composer.press("Enter");
   const card = chat.getByRole("region", { name: "Send an email" });
@@ -95,11 +95,11 @@ test("choosing an action and changing the recipient invalidates the old confirma
 });
 
 test("choosing a shared candidate answers only the recipient question that was clicked", async ({ page }) => {
-  const lee = { ...dana, label: "Dana Lee" };
-  const ortiz = { id: "ortiz", label: "Dana Ortiz", detail: "Ortiz", value: "ortiz@example.com" };
+  const lee = { ...nora, label: "Nora Lee" };
+  const ortiz = { id: "ortiz", label: "Nora Ortiz", detail: "Ortiz", value: "ortiz@example.com" };
   const sam = { id: "sam", label: "Sam Lee", detail: "Sam", value: "sam@example.com" };
   const body = [
-    { step: "lookup", field: "to", query: "Dana", candidates: [lee, ortiz], ms: 1 },
+    { step: "lookup", field: "to", query: "Nora", candidates: [lee, ortiz], ms: 1 },
     { step: "lookup", field: "to", query: "Lee", candidates: [lee, sam], ms: 1 },
     { step: "texts", fields: { subject: "Q3", body: "Hello" }, ms: 2 },
     { step: "end", complete: false, missing: ["to"], picks: ["to"] },
@@ -112,14 +112,14 @@ test("choosing a shared candidate answers only the recipient question that was c
   });
   await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
-  await chat.getByRole("textbox", { name: "Message the assistant" }).fill("send an email to Dana and Lee");
+  await chat.getByRole("textbox", { name: "Message the assistant" }).fill("send an email to Nora and Lee");
   const card = chat.getByRole("region", { name: "Send an email" });
   await card.getByRole("button", { name: /^Review/u }).click();
   const question = card.getByRole("group", { name: "To: which “Lee”?" });
-  await question.getByRole("button", { name: /Dana Lee/u }).click();
+  await question.getByRole("button", { name: /Nora Lee/u }).click();
   await expect(question).toHaveCount(0);
   await expect(card.getByRole("button", { name: "Send an email" })).toBeDisabled();
-  await card.getByRole("group", { name: "To: which “Dana”?" }).getByRole("button", { name: /Dana Ortiz/u }).click();
+  await card.getByRole("group", { name: "To: which “Nora”?" }).getByRole("button", { name: /Nora Ortiz/u }).click();
   await expect(card.getByRole("button", { name: "Send an email" })).toBeEnabled();
-  for (const name of ["Dana Lee", "Dana Ortiz"]) await expect(card.getByRole("button", { name: "Remove " + name })).toBeVisible();
+  for (const name of ["Nora Lee", "Nora Ortiz"]) await expect(card.getByRole("button", { name: "Remove " + name })).toBeVisible();
 });

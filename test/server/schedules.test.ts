@@ -6,12 +6,12 @@ import { config } from "../fixtures/config";
 import { gate, schedules } from "../schedule";
 import { bindings, classifier, fill, lines, post, stubLookups } from "./request";
 
-const text = "email dana the notes";
+const text = "email nora the notes";
 const draft = () => fill(text, "send_email");
-const current: Candidate = { id: "new", label: "Dana", detail: "", value: "new@example.org" };
+const current: Candidate = { id: "new", label: "Nora", detail: "", value: "new@example.org" };
 const old = { ...current, id: "old", value: "old@example.org" };
 const subject = { subject: "Notes", body: "See attached" };
-const names = { to: ["Dana"] };
+const names = { to: ["Nora"] };
 const writer = { entities: async () => names, texts: async () => subject } satisfies Writer;
 const lookup = { ...stubLookups, contact: async () => [current] };
 

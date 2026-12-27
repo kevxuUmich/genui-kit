@@ -246,11 +246,11 @@ test("a long chat preview keeps the actions above the reply box", async ({ page 
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("/#chat");
   const reply = page.getByRole("textbox", { name: "Message the assistant" });
-  await reply.fill("email dana the q3 deck");
+  await reply.fill("email nora the q3 deck");
   await expect(page.getByRole("button", { name: "Review" })).toBeVisible();
   await reply.press("Enter");
   const card = page.getByRole("region", { name: "Send an email" });
-  await expect(card.getByRole("button", { name: /Dana Lee/u })).toBeVisible();
+  await expect(card.getByRole("button", { name: /Nora Lee/u })).toBeVisible();
   await expect(card.getByRole("button", { name: "Dismiss" })).toBeInViewport({ ratio: 1 });
 });
 

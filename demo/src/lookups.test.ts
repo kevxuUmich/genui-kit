@@ -3,9 +3,9 @@ import { lookups } from "./lookups";
 
 const labels = async (kind: keyof typeof lookups, query: string) => (await lookups[kind](query)).map((candidate) => candidate.label);
 
-test("dana finds both Danas, and a second word narrows it", async () => {
-  expect(await labels("contact", "dana")).toEqual(["Dana Lee", "Dana Ortiz"]);
-  expect(await labels("contact", "dana o")).toEqual(["Dana Ortiz"]);
+test("nora finds both Noras, and a second word narrows it", async () => {
+  expect(await labels("contact", "nora")).toEqual(["Nora Lee", "Nora Ortiz"]);
+  expect(await labels("contact", "nora o")).toEqual(["Nora Ortiz"]);
   expect(await labels("contact", "nobody")).toEqual([]);
 });
 

@@ -12,7 +12,7 @@ const board: BoardContext = {
     issue("ENG-133", "Contrast of the settings page in dark mode", "prog", "low", "Priya Shah"),
     issue("ENG-136", "Rate limit the invite endpoint", "rev", "high", "Sam Rivera"),
     issue("ENG-131", "Empty state for saved searches", "rev", null, "Maya Chen"),
-    issue("ENG-124", "Move billing webhooks to the queue", "done", "medium", "Dana Lee"),
+    issue("ENG-124", "Move billing webhooks to the queue", "done", "medium", "Nora Lee"),
     issue("ENG-121", "Weekly digest uses the wrong time zone", "done", "high", "Priya Shah"),
   ],
   nextId: "ENG-142",

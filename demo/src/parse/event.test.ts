@@ -6,7 +6,7 @@ const draft = (text: string, now = "2026-12-15T18:00:00Z", timeZone = "America/L
   draftEvent(text, { now: new Date(now), timeZone, locale: "en-US" });
 
 test("offline suggestions require an exact guest name and keep ambiguous names for lookup", () => {
-  expect(namedGuests("schedule a meeting with Dana and Sam Rivera about hiring")).toEqual(["dana", "sam rivera"]);
+  expect(namedGuests("schedule a meeting with Nora and Sam Rivera about hiring")).toEqual(["nora", "sam rivera"]);
   expect(namedGuests("schedule a meeting with Sam Jones")).toEqual([]);
   expect(namedGuests("schedule a meeting about Sam")).toEqual([]);
 });

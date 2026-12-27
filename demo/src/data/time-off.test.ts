@@ -15,7 +15,7 @@ test("the binding answers the year asked for and the next, with the days left an
     { date: "2027-01-01", name: "New Year's Day" },
     { date: "2027-12-25", name: "Christmas Day" },
   ]);
-  expect(context?.teamOut.map((out) => out.label)).toEqual(["Dana Lee", "Priya Shah"]);
+  expect(context?.teamOut.map((out) => out.label)).toEqual(["Nora Lee", "Priya Shah"]);
 });
 
 test("before there is a From, it answers this year", () => {

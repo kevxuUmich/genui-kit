@@ -83,7 +83,7 @@ export function Sample({ item, state, size }: { item: Entry; state: string; size
   if (id === "action-icons") return <div className="cluster">{EXAMPLES.map(({ action, tool }) =>
     <span key={action} data-tool={action} title={tool}><ActionIcon action={action} /></span>)}</div>;
   if (id === "agent-mark") return <div className="cluster"><AgentMark /></div>;
-  if (id === "avatars") return <div className="cluster"><Avatar name={state === "profile" ? "Dana" : ""} /></div>;
+  if (id === "avatars") return <div className="cluster"><Avatar name={state === "profile" ? "Nora" : ""} /></div>;
   if (id === "buttons") return <Buttons disabled={state === "disabled"} />;
   if (id === "agenda") return <Agenda moved={null} held={false} />;
   if (id === "details") return <AgentSide count={state === "active" ? 3 : 0} />;

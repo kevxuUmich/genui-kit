@@ -25,7 +25,7 @@ const input: ClassifyInput = {
     { name: "send_email", definition: "Sending an email to someone" },
     { name: "post_message", definition: "Posting a message to a team chat channel" },
   ],
-  text: "email dana the q3 deck",
+  text: "email nora the q3 deck",
 };
 const probabilities = { send_email: 0.81, post_message: 0.12, none: 0.07 };
 const answer = { model: "jev-1", answers: { action: { type: "choice", choice: "send_email", confidence: 0.64, probabilities } }, usage: {} };

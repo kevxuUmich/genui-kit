@@ -12,7 +12,7 @@ export const fixture: { fields: TimeOffFields; context: TimeOffContext | undefin
       { date: "2027-12-25", name: "Christmas Day" },
     ],
     teamOut: [
-      { label: "Dana Lee", from: "2026-12-22", to: "2026-12-24" },
+      { label: "Nora Lee", from: "2026-12-22", to: "2026-12-24" },
       { label: "Priya Shah", from: "2026-12-28", to: "2027-01-08" },
     ],
   },

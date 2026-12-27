@@ -37,6 +37,6 @@ test.each(["12/", "12/25", "3/4/2026", "24/7"])("%s could be a date, so it only 
   expect(spotCalculation(text)).toMatchObject({ source: "offline", probabilities: { calculate: 0.55 } });
 });
 
-test.each(["", "+", "5 emails to dana", "3-5pm standup", "12/25 lunch", "(415) 555-1234", "+1 415 555 1234", "calculate 5", "email dana"])("%s is left to the matcher and the model", (text) => {
+test.each(["", "+", "5 emails to nora", "3-5pm standup", "12/25 lunch", "(415) 555-1234", "+1 415 555 1234", "calculate 5", "email nora"])("%s is left to the matcher and the model", (text) => {
   expect(spotCalculation(text)).toBeNull();
 });

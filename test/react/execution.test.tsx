@@ -6,11 +6,11 @@ import { createHandler, type Bindings } from "../../src/server";
 import { config } from "../fixtures/config";
 import { bindings, ORIGIN } from "../server/request";
 import { deferred } from "../schedule";
-import { dana, described, key, renderComposer } from "./fakes";
+import { nora, described, key, renderComposer } from "./fakes";
 
-const sam = { ...dana, id: "sam", label: "Sam", value: "sam@example.com" };
-const deck = { ...dana, id: "deck", label: "Q3 deck", value: "deck" };
-const original = "send an email to dana";
+const sam = { ...nora, id: "sam", label: "Sam", value: "sam@example.com" };
+const deck = { ...nora, id: "deck", label: "Q3 deck", value: "deck" };
+const original = "send an email to nora";
 const revised = "send an email to sam";
 
 afterEach(() => {
@@ -27,10 +27,10 @@ function setup(options: Scenario = {}) {
     reconcile: options.reconcile ?? {},
     origins: (origin) => origin === null,
     write: {
-      texts: async ({ text }) => ({ subject: "Q3", body: text === revised ? "Hello Sam" : "Hello Dana" }),
-      entities: async ({ text }) => ({ to: [text === revised ? "sam" : "dana"], attachment: ["deck"] }),
+      texts: async ({ text }) => ({ subject: "Q3", body: text === revised ? "Hello Sam" : "Hello Nora" }),
+      entities: async ({ text }) => ({ to: [text === revised ? "sam" : "nora"], attachment: ["deck"] }),
     },
-    lookup: { contact: async (name) => name === "sam" ? contacts.promise : [dana], file: async () => [deck], channel: async () => [] },
+    lookup: { contact: async (name) => name === "sam" ? contacts.promise : [nora], file: async () => [deck], channel: async () => [] },
     run: {
       send_email: async (fields) => {
         sent.push(fields);
@@ -88,7 +88,7 @@ test("removing an optional attachment produces an executable card", async () => 
   expect(result.current.card?.canConfirm).toBe(true);
   enter();
   await waitFor(() => { expect(result.current.card?.stage).toBe("done"); });
-  expect(sent).toEqual([{ subject: "Q3", body: "Hello Dana", to: [dana], attachment: null }]);
+  expect(sent).toEqual([{ subject: "Q3", body: "Hello Nora", to: [nora], attachment: null }]);
 });
 
 test("a binding losing its acknowledgment reports uncertainty across retries and runs once", async () => {
@@ -145,7 +145,7 @@ test("after a restart the composer checks an uncertain receipt without resubmitt
 test("a private hold runs on Enter through the real route, can be undone, and stops when the server knows better", async () => {
   const run = vi.fn<Bindings["run"][string]>(async () => "event-1");
   const undo = vi.fn<NonNullable<Bindings["undo"]>[string]>(async () => undefined);
-  const effects = vi.fn<NonNullable<Bindings["effects"]>[string]>().mockResolvedValueOnce({}).mockResolvedValue({ reaches: [{ id: "dana", label: "Dana Lee" }] });
+  const effects = vi.fn<NonNullable<Bindings["effects"]>[string]>().mockResolvedValueOnce({}).mockResolvedValue({ reaches: [{ id: "nora", label: "Nora Lee" }] });
   const times = () => ({ start: "2026-12-25T14:00", end: "2026-12-25T15:00" });
   const event = { ...config.actions.create_event, ...described.actions["create_event"], parse: times };
   const timed = { ...described, actions: { ...described.actions, create_event: event } };

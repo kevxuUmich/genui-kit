@@ -1,7 +1,7 @@
 import recordings from "../src/recordings/recordings.json" with { type: "json" };
 import { capped, expect, test } from "./fixtures";
 
-const SUGGESTION = "email dana the q3 deck";
+const SUGGESTION = "email nora the q3 deck";
 const SUBJECT = recordings.answers[SUGGESTION].texts.subject;
 const sure = (p: number) => ({ decision: { action: "send_email", probabilities: { send_email: p, none: 1 - p }, source: "model", model: "test" } });
 
@@ -14,7 +14,7 @@ test("a suggestion typed shows its ghost, then its card, and Enter fills it from
   await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const message = chat.getByRole("textbox", { name: "Message the assistant" });
-  await message.pressSequentially("email dana");
+  await message.pressSequentially("email nora");
   await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email");
   await message.pressSequentially(" the q3 deck");
   const card = chat.getByRole("region", { name: "Send an email" });
@@ -22,8 +22,8 @@ test("a suggestion typed shows its ghost, then its card, and Enter fills it from
   await message.press("Enter");
   await expect(card.getByLabel("Subject", { exact: true })).toHaveValue(SUBJECT);
   await expect(card).toContainText("Q3 deck.pdf");
-  await expect(card.getByRole("button", { name: /Dana Lee/u })).toBeVisible();
-  await expect(card.getByRole("button", { name: /Dana Ortiz/u })).toBeVisible();
+  await expect(card.getByRole("button", { name: /Nora Lee/u })).toBeVisible();
+  await expect(card.getByRole("button", { name: /Nora Ortiz/u })).toBeVisible();
 });
 
 test("offline negation clears a pending card while negated message content stays actionable", async ({ page }) => {

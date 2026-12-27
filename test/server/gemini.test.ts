@@ -10,7 +10,7 @@ const input: ClassifyInput = {
     { name: "send_email", definition: "Sending an email to someone" },
     { name: "post_message", definition: "Posting a message to a team chat channel" },
   ],
-  text: "email dana the q3 deck",
+  text: "email nora the q3 deck",
 };
 const probabilities = { none: 0.07, post_message: 0.12, send_email: 0.81 };
 const answered = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });

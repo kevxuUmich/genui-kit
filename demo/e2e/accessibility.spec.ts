@@ -46,13 +46,13 @@ test("a long recipient stays removable inside a narrow mail card", async ({ page
 
 test("two unresolved people have distinct labels and can be picked independently", async ({ page }) => {
   await page.goto("/harness.html?card=mail&state=ambiguous");
-  const dana = page.getByRole("group", { name: "To: which “Dana”?" });
+  const nora = page.getByRole("group", { name: "To: which “Nora”?" });
   const sam = page.getByRole("group", { name: "To: which “Sam”?" });
   const send = page.getByRole("button", { name: "Send an email" });
-  await expect(dana).toBeVisible();
+  await expect(nora).toBeVisible();
   await expect(sam).toBeVisible();
-  await dana.getByRole("button", { name: /Dana Lee/u }).click();
-  await expect(dana).toHaveCount(0);
+  await nora.getByRole("button", { name: /Nora Lee/u }).click();
+  await expect(nora).toHaveCount(0);
   await expect(send).toBeDisabled();
   await sam.getByRole("button", { name: /Sam Rivera/u }).click();
   await expect(send).toBeEnabled();
@@ -99,10 +99,10 @@ test.describe("WCAG A and AA", () => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.setViewportSize({ width: 320, height: 900 });
     const { chat, box } = await suggestions(page);
-    await box.fill("email dana");
+    await box.fill("email nora");
     await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email. Tab takes it.");
     await accessible(page);
-    await box.fill("tell dana");
+    await box.fill("tell nora");
     await expect(chat.getByRole("status", { name: "Action suggestion" })).toContainText("Send an email, or Post a message?");
     const choices = chat.getByRole("group", { name: "Which did you mean?" });
     await expect(choices.getByRole("button")).toHaveCount(2);
@@ -148,16 +148,16 @@ test.describe("WCAG A and AA", () => {
     await expect(view).toHaveCSS("opacity", "1");
     await accessible(page);
     await page.getByRole("link", { name: "Chat Assistant" }).click();
-    await box.fill("email dana the q3 deck");
+    await box.fill("email nora the q3 deck");
     await expect(chat.getByRole("button", { name: "Review" })).toBeVisible();
     await expect(chat.getByRole("button", { name: /^Preview Q3 deck\.pdf/u })).toBeVisible();
     await expect(view).toHaveCSS("opacity", "1");
     await accessible(page);
     await box.press("Enter");
     const panel = chat.getByRole("complementary", { name: "Preview" });
-    await expect(panel.getByRole("button", { name: /Dana Lee/u })).toBeVisible();
+    await expect(panel.getByRole("button", { name: /Nora Lee/u })).toBeVisible();
     await accessible(page);
-    await panel.getByRole("button", { name: /Dana Lee/u }).click();
+    await panel.getByRole("button", { name: /Nora Lee/u }).click();
     await expect(chat.getByRole("button", { name: "Send an email" })).toBeEnabled();
     await accessible(page);
   });

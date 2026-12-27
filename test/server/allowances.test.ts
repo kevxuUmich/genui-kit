@@ -46,10 +46,10 @@ test("granting the same thing again replaces the old limit, so the total a perso
 
 test("a limit for another item, or for other people, stays beside the first", async () => {
   const { allowances, grant } = route();
-  const [dana, sam] = [{ id: "dana", label: "Dana" }, { id: "sam", label: "Sam" }];
-  for (const allowance of [draft, { ...draft, item: { id: "sku-2", label: "Lamp" } }, { ...draft, item: null }, { ...draft, to: [dana] }, { ...draft, to: [dana, sam] }]) await grant(allowance);
+  const [nora, sam] = [{ id: "nora", label: "Nora" }, { id: "sam", label: "Sam" }];
+  for (const allowance of [draft, { ...draft, item: { id: "sku-2", label: "Lamp" } }, { ...draft, item: null }, { ...draft, to: [nora] }, { ...draft, to: [nora, sam] }]) await grant(allowance);
   expect(await allowances.list(ctxOf())).toHaveLength(5);
-  await grant({ ...draft, to: [sam, dana], times: 2 });
+  await grant({ ...draft, to: [sam, nora], times: 2 });
   const list = await allowances.list(ctxOf());
   expect([list.length, list.at(-1)?.allowance.times]).toEqual([5, 2]);
 });

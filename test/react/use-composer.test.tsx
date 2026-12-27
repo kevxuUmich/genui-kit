@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { JsonObject } from "../../src/core";
 import { useComposer } from "../../src/react";
 import { config } from "../fixtures/config";
-import { TEXT, advance, dana, end, fakeStore, fakeTransport, filled, flush, key, nextFrame, renderComposer, settle, sure, withContext } from "./fakes";
+import { TEXT, advance, nora, end, fakeStore, fakeTransport, filled, flush, key, nextFrame, renderComposer, settle, sure, withContext } from "./fakes";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "Date"] });
@@ -22,7 +22,7 @@ async function committed(f: ReturnType<typeof fakeTransport>, result: { current:
 test("decides 120ms after the last keystroke, and aborts the decision before", async () => {
   const f = fakeTransport();
   const { result } = renderComposer(f.transport);
-  act(() => { result.current.setText("email dana"); });
+  act(() => { result.current.setText("email nora"); });
   await advance(100);
   act(() => { result.current.setText(TEXT); });
   await advance(119);
@@ -46,7 +46,7 @@ test("a cached decision answers on the next frame with no request", async () => 
   await advance(120);
   await settle(f.decide(1), sure("none"));
   expect(result.current.card).toBeNull();
-  act(() => { result.current.setText("Email dana the Q3 deck!"); });
+  act(() => { result.current.setText("Email nora the Q3 deck!"); });
   expect(result.current.card).toBeNull();
   await nextFrame();
   expect(result.current.card?.action).toBe("send_email");
@@ -59,7 +59,7 @@ test("a pin answers at once and the model still runs; a correction answers at on
   const store = fakeStore([{ text: "ping the team about lunch", action: "post_message", savedAt: 1 }]);
   const { result } = renderComposer(f.transport, { corrections: store });
   await flush();
-  act(() => { result.current.setText("send an email to dana"); });
+  act(() => { result.current.setText("send an email to nora"); });
   expect(result.current.card?.action).toBe("send_email");
   expect(result.current.line?.source).toBe("pin");
   await advance(120);
@@ -105,7 +105,7 @@ test("a stream cut halfway stops filling and keeps what arrived", async () => {
   expect(result.current.card).toMatchObject({ filling: false, missing: ["to"], canConfirm: false });
   expect(result.current.card?.props.fields).toEqual({ subject: "Q3 deck", body: "Here it is." });
   expect(result.current.line?.steps).toEqual([{ step: "texts", ms: 900 }]);
-  act(() => result.current.card?.props.set({ to: [dana] }));
+  act(() => result.current.card?.props.set({ to: [nora] }));
   expect(result.current.card?.canConfirm).toBe(true);
 });
 
@@ -117,7 +117,7 @@ test("a context answer that never comes leaves the card drawing without it, and 
   expect(f.transport.context.mock.calls.map(([request]) => request)).toEqual([{ action: "send_email", query: { to: null } }]);
   act(() => { result.current.onKeyDown(key("Enter")); });
   await flush(() => { f.fill(0).push(...filled, end); });
-  expect(f.transport.context.mock.calls.map(([request]) => request.query)).toEqual([{ to: null }, { to: [dana] }]);
+  expect(f.transport.context.mock.calls.map(([request]) => request.query)).toEqual([{ to: null }, { to: [nora] }]);
   expect(f.transport.context.mock.calls[0]?.[1].signal.aborted).toBe(true);
   await settle(f.context(0), { context: { busy: ["late"] }, account: null });
   expect(result.current.card?.props.context).toBeUndefined();
@@ -125,7 +125,7 @@ test("a context answer that never comes leaves the card drawing without it, and 
   act(() => { result.current.onKeyDown(key("Enter")); });
   expect(f.transport.run.mock.calls[0]?.[0]).toEqual({
     action: "send_email",
-    fields: { to: [dana], subject: "Q3 deck", body: "Here it is." },
+    fields: { to: [nora], subject: "Q3 deck", body: "Here it is." },
     key: expect.any(String) as string,
     text: TEXT,
   });
@@ -163,8 +163,8 @@ test("context is asked when a card first shows and again only when its query's v
   const { result } = renderComposer(f.transport, { config: withContext(contextQuery) });
   await committed(f, result);
   act(() => result.current.card?.props.set({ subject: "Q3" }));
-  act(() => result.current.card?.props.set({ to: [dana] }));
-  act(() => result.current.card?.props.set({ to: [{ ...dana, label: "Dana L." }] }));
+  act(() => result.current.card?.props.set({ to: [nora] }));
+  act(() => result.current.card?.props.set({ to: [{ ...nora, label: "Nora L." }] }));
   expect(f.transport.context.mock.calls.map(([request]) => request.query)).toEqual([null, { people: 1 }]);
   await settle(f.context(1), { context: { free: true }, account: { id: "a-1", label: "you@company.example" } });
   expect(result.current.card).toMatchObject({ props: { context: { free: true } }, account: { id: "a-1" } });
@@ -189,7 +189,7 @@ test("a context answer for a card that was replaced never lands on the card that
 test("confirming aborts everything in flight, and a late line is dropped", async () => {
   const f = fakeTransport();
   const { result } = renderComposer(f.transport);
-  act(() => { result.current.setText("send an email to dana"); });
+  act(() => { result.current.setText("send an email to nora"); });
   act(() => { result.current.onKeyDown(key("Enter")); });
   await flush(() => { f.fill(0).push(...filled); });
   await advance(120);
@@ -291,7 +291,7 @@ test("shadow decides on every message, shows nothing, and observes without text"
   expect(events.map(({ action, outcome }) => [action, outcome])).toEqual([["send_email", "sent"], ["post_message", "sent"], ["send_email", "left"]]);
   expect(events[0]).toMatchObject({ source: "model", model: "jev-1" });
   expect(new Set(events.map(({ messageId }) => messageId)).size).toBe(3);
-  expect(JSON.stringify(f.transport.observe.mock.calls)).not.toMatch(/dana|team|sam/);
+  expect(JSON.stringify(f.transport.observe.mock.calls)).not.toMatch(/nora|team|sam/);
 });
 
 test("a textarea wires straight to the composer, and its React key events are read as they come", () => {

@@ -13,7 +13,7 @@ const holidaysOf = (year: number): Holiday[] => [
 ];
 
 const teamOutIn = (year: number): Out[] => [
-  { label: nameOf("dana-lee"), from: `${String(year)}-12-22`, to: `${String(year)}-12-24` },
+  { label: nameOf("nora-lee"), from: `${String(year)}-12-22`, to: `${String(year)}-12-24` },
   { label: nameOf("priya-shah"), from: `${String(year)}-12-28`, to: `${String(year + 1)}-01-08` },
 ];
 

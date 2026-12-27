@@ -19,5 +19,5 @@ test("a receipt names the app it touched, and says so when money was only simula
   expect(ranEntry("buy_product", { quantity: "1" }, "run-2")).toMatchObject({ action: "buy_product", meta: "Amazon · simulated order" });
   expect(ranEntry("send_email", { subject: "Q3 deck" }, "run-3")).toMatchObject({ action: "send_email", meta: null });
   expect(sentEntry("move standup", null)).toMatchObject({ action: null, title: "“move standup”", detail: "Sent to the agent.", meta: null });
-  expect(sentEntry("email dana", { action: "send_email", fields: {}, chosenBy: "person" })).toMatchObject({ action: "send_email", meta: "Your choice: Send an email" });
+  expect(sentEntry("email nora", { action: "send_email", fields: {}, chosenBy: "person" })).toMatchObject({ action: "send_email", meta: "Your choice: Send an email" });
 });

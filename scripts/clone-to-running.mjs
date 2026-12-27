@@ -10,7 +10,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "@playwright/test";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url));
-const SUGGESTION = "email dana the q3 deck";
+const SUGGESTION = "email nora the q3 deck";
 const RUNS = 3;
 
 const pins = [...readFileSync(new URL("../.github/workflows/checks.yml", import.meta.url), "utf8").matchAll(/node-version:\s*(\d+)/gu)].map((match) => match[1]);

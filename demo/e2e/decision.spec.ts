@@ -2,7 +2,7 @@ import recordings from "../src/recordings/recordings.json" with { type: "json" }
 import { choice } from "../visual/cases";
 import { expect, test } from "./fixtures";
 
-const scores = (text: "email dana" | "email dana the q3 deck") => Object.values(recordings.answers[text].decision.probabilities).sort((a, b) => b - a);
+const scores = (text: "email nora" | "email nora the q3 deck") => Object.values(recordings.answers[text].decision.probabilities).sort((a, b) => b - a);
 const percent = (score: number) => `${String(Math.round(score * 100))}%`;
 
 for (const width of [320, 1440]) {
@@ -15,7 +15,7 @@ for (const width of [320, 1440]) {
         }));
       }
       await page.goto("/");
-      await page.getByRole("textbox", { name: "Ask the agent" }).fill(mode === "ghost" ? "email dana" : choice.text);
+      await page.getByRole("textbox", { name: "Ask the agent" }).fill(mode === "ghost" ? "email nora" : choice.text);
       const row = page.locator(`.gk-row[data-state="${mode}"]`);
       await expect(row.locator(".pill")).toHaveCount(mode === "ghost" ? 1 : 2);
       const details = row.getByRole("button", { name: /Decision details/u });
@@ -37,7 +37,7 @@ for (const width of [320, 1440]) {
       await details.hover();
       const tooltip = row.getByRole("tooltip");
       await expect(tooltip).toBeInViewport({ ratio: 1 });
-      await expect(tooltip).toContainText(mode === "ghost" ? percent(scores("email dana")[0] ?? 0) : "48%");
+      await expect(tooltip).toContainText(mode === "ghost" ? percent(scores("email nora")[0] ?? 0) : "48%");
       await page.mouse.move(0, 0);
       await expect(tooltip).toBeHidden();
     });
@@ -48,7 +48,7 @@ test("the card title opens the decision and preparation times without changing t
   await page.goto("/#chat");
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const message = chat.getByRole("textbox", { name: "Message the assistant" });
-  await message.fill("email dana the q3 deck");
+  await message.fill("email nora the q3 deck");
   const card = chat.getByRole("region", { name: "Send an email" });
   const info = card.getByRole("button", { name: "Decision details" });
   await expect(info).toBeVisible();
@@ -57,7 +57,7 @@ test("the card title opens the decision and preparation times without changing t
   await expect(card.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
   await info.click();
   const tip = card.getByRole("tooltip");
-  const [best = 0, next = 0] = scores("email dana the q3 deck");
+  const [best = 0, next = 0] = scores("email nora the q3 deck");
   await expect(tip).toContainText(`Confidence ${percent(best)}`);
   await expect(tip).toContainText(`Next best match ${percent(next)}`);
   await expect(tip).toContainText(`Recorded on ${recordings.recordedAt} with ${recordings.models.decide} and ${recordings.models.write}.`);
@@ -72,7 +72,7 @@ test("the card title opens the decision and preparation times without changing t
 
 test("keyboard focus reveals details and Escape closes just the tooltip", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("textbox", { name: "Ask the agent" }).fill("email dana the q3 deck");
+  await page.getByRole("textbox", { name: "Ask the agent" }).fill("email nora the q3 deck");
   const card = page.getByRole("region", { name: "Send an email" });
   const info = card.getByRole("button", { name: "Decision details" });
   await expect(info).toBeVisible();
@@ -90,7 +90,7 @@ test.describe("touch", () => {
   test("a tap shows the stats on a small phone and a second tap hides them", async ({ page }) => {
     await page.goto("/");
     const field = page.getByRole("textbox", { name: "Ask the agent" });
-    await field.fill("email dana the q3 deck");
+    await field.fill("email nora the q3 deck");
     const card = page.getByRole("region", { name: "Send an email" });
     const info = card.getByRole("button", { name: "Decision details" });
     await expect(info).toBeVisible();

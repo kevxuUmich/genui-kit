@@ -23,7 +23,7 @@ const ROOMS: Record<string, Room> = {
   design: {
     members: 7,
     recent: [
-      { author: "Dana Ortiz", text: "New empty states are up for review, with the copy in the comments.", minutesAgo: 140 },
+      { author: "Nora Ortiz", text: "New empty states are up for review, with the copy in the comments.", minutesAgo: 140 },
       { author: "Maya Chen", text: "Left notes on the onboarding flow. The second step can go.", minutesAgo: 52 },
     ],
   },
@@ -32,13 +32,13 @@ const ROOMS: Record<string, Room> = {
     recent: [
       { author: "Sam Rivera", text: "The staging deploy is green again after the cache fix.", minutesAgo: 210 },
       { author: "Priya Shah", text: "Heads up: the payments migration runs tonight at 9.", minutesAgo: 95 },
-      { author: "Dana Lee", text: "Code freeze for the release starts Thursday at noon.", minutesAgo: 20 },
+      { author: "Nora Lee", text: "Code freeze for the release starts Thursday at noon.", minutesAgo: 20 },
     ],
   },
   launch: {
     members: 9,
     recent: [
-      { author: "Dana Lee", text: "Press embargo lifts Monday at 6 am.", minutesAgo: 300 },
+      { author: "Nora Lee", text: "Press embargo lifts Monday at 6 am.", minutesAgo: 300 },
       { author: "Priya Shah", text: "The landing page copy is final. Screenshots land tomorrow.", minutesAgo: 64 },
     ],
   },

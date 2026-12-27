@@ -8,8 +8,8 @@ const schema = {
 const cand = (label: string, detail: string): Candidate => ({ id: detail, label, detail, value: detail });
 
 test("a row per argument that will be written, in the schema's order, labelled by title, description or name", () => {
-  expect(fieldsFromSchema(schema, { subject: "Q3", to: "dana" })).toEqual([
-    { name: "to", label: "To", value: "dana" },
+  expect(fieldsFromSchema(schema, { subject: "Q3", to: "nora" })).toEqual([
+    { name: "to", label: "To", value: "nora" },
     { name: "subject", label: "Subject line", value: "Q3" },
   ]);
 });
@@ -25,16 +25,16 @@ test("changes compare values, not key order", () => {
 });
 
 test("candidates rank by exact name, then the message's words in their detail, then the binding's order", () => {
-  const lee = cand("Dana Lee", "dana.lee@company.example");
-  const ortiz = cand("Dana Ortiz", "dana.ortiz@company.example");
-  expect(rankCandidates([lee, ortiz], "dana ortiz", "email dana ortiz")).toEqual([ortiz, lee]);
-  expect(rankCandidates([lee, ortiz], "dana", "email dana at ortiz")).toEqual([ortiz, lee]);
-  expect(rankCandidates([lee, ortiz], "dana", "email dana")).toEqual([lee, ortiz]);
+  const lee = cand("Nora Lee", "nora.lee@company.example");
+  const ortiz = cand("Nora Ortiz", "nora.ortiz@company.example");
+  expect(rankCandidates([lee, ortiz], "nora ortiz", "email nora ortiz")).toEqual([ortiz, lee]);
+  expect(rankCandidates([lee, ortiz], "nora", "email nora at ortiz")).toEqual([ortiz, lee]);
+  expect(rankCandidates([lee, ortiz], "nora", "email nora")).toEqual([lee, ortiz]);
 });
 
 test("an argument the schema does not name still gets a row, after the named ones", () => {
-  expect(fieldsFromSchema(schema, { extra: 1, to: "dana" })).toEqual([
-    { name: "to", label: "To", value: "dana" },
+  expect(fieldsFromSchema(schema, { extra: 1, to: "nora" })).toEqual([
+    { name: "to", label: "To", value: "nora" },
     { name: "extra", label: "extra", value: 1 },
   ]);
 });

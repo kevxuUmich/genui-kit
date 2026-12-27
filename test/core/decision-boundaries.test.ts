@@ -86,7 +86,7 @@ test.each([
 test.each([
   ["", "", 0], ["", "hi", 2], ["a", "a", 0], ["a", "b", 1], ["ab", "ba", 2],
   ["kitten", "sitting", 3], ["Saturday", "Sunday", 3], ["mississippi", "misisipi", 3],
-  ["send to Dana", "send to Sam", 3], ["coffee at 5", "coffee tomorrow at 5", 9],
+  ["send to Nora", "send to Sam", 4], ["coffee at 5", "coffee tomorrow at 5", 9],
 ] as const)("edit distance is symmetric for %j and %j, including with common context", (a, b, expected) => {
   expect(levenshtein(a, b)).toBe(expected);
   expect(levenshtein(b, a)).toBe(expected);

@@ -2,7 +2,7 @@ import { initialComposer, reduce, type Candidate, type ComposerEvent, type Compo
 import { config } from "../fixtures/config";
 
 export type Step = ComposerEvent | ((state: ComposerState) => ComposerEvent[]);
-export const TEXT = "email dana the q3 deck";
+export const TEXT = "email nora the q3 deck";
 
 export function runWith(cfg: GenuiConfig, state: ComposerState, ...steps: Step[]): ComposerState {
   return steps.reduce<ComposerState>(
@@ -44,8 +44,8 @@ export const end = (picks: string[] = []): FillLine => ({ step: "end", complete:
 export const cut = (): Step => (s) => [{ type: "fillCut", text: s.text, action: cardOf(s).action }];
 
 export const cand = (id: string, label: string): Candidate => ({ id, label, detail: `${id}@company.example`, value: `${id}@company.example` });
-export const danaLee = cand("dana.lee", "Dana Lee");
-export const danaOrtiz = cand("dana.ortiz", "Dana Ortiz");
+export const noraLee = cand("nora.lee", "Nora Lee");
+export const noraOrtiz = cand("nora.ortiz", "Nora Ortiz");
 export const zed = cand("zed", "Zed Park");
 export const q3Deck = cand("q3-deck", "Q3 deck.pdf");
 

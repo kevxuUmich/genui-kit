@@ -9,8 +9,8 @@ For current setup instructions, see the [README](https://github.com/kevxuUmich/g
 [Ian Lapham's observation about agent interfaces](https://x.com/ianlapham/status/2126190821351280875) prompted a practical question for the composer.
 How can someone see and change what an agent is about to do?
 
-A chat message like “email Dana the Q3 deck” leaves two details worth checking before sending.
-Which Dana did the app find, and which file did it attach?
+A chat message like “email Nora the Q3 deck” leaves two details worth checking before sending.
+Which Nora did the app find, and which file did it attach?
 An email draft lets the user check and correct both in place.
 
 The same card serves two purposes.
@@ -41,7 +41,7 @@ The app renders the parts with its own components.
 |---|---|---|
 | Decision model | Score the available actions when typing pauses | 0.13 to 0.38 seconds of model time per call in the computer-use repo |
 | Application code | Parse dates and amounts, rank search results, fetch context and execute confirmed actions | Milliseconds to one round trip |
-| Writer (Claude Haiku 5.5 by default) | Extract search terms such as “Dana” and “Q3 deck” and draft the subject and body | Runs as the card opens, latency unmeasured |
+| Writer (Claude Haiku 5.5 by default) | Extract search terms such as “Nora” and “Q3 deck” and draft the subject and body | Runs as the card opens, latency unmeasured |
 | View model (Claude Haiku 5.5 by default) | Arrange a response from supported parts | First row in 2.0 seconds at the median, 2.8 seconds maximum across 24 requests |
 | User | Resolve ambiguous matches, edit fields and confirm | Depends on the draft |
 | App's agent | Handle requests sent to the conversation with a suggested action | Normal agent response time |
@@ -274,7 +274,7 @@ export default defineConfig({
     send_email: {
       label: "Send an email",
       criterion: "Sending an email message to one or more people",
-      examples: ["email dana the q3 deck", "email sam the notes from friday"],
+      examples: ["email nora the q3 deck", "email sam the notes from friday"],
       pins: ["send an email"],
       tool: "mail_send",                                // the exact name the app's agent calls the tool by
       fields: {
@@ -388,7 +388,7 @@ It runs on the server, in three steps:
 1. **Code parses** the action's `parsed` fields with `parse(text, { now, timeZone, locale })`.
 An optional [draft](https://github.com/kevxuUmich/genui-kit/blob/main/docs/proactive-ui.md) supplies editable defaults for unfilled fields.
 The composer can show this proposal locally before the server answers.
-2. **The writer** makes two calls in parallel: a short one that returns the words naming each `entity` field (`to: "dana"`, `attachment: "q3 deck"`), and one that writes each `text` field.
+2. **The writer** makes two calls in parallel: a short one that returns the words naming each `entity` field (`to: "nora"`, `attachment: "q3 deck"`), and one that writes each `text` field.
 When the draft offers alternatives, the text call also selects one label from the supplied choices.
 Only an exact match can apply the associated parsed values.
 The default runs Claude Haiku 5.5 with thinking off (`thinking: { type: "disabled" }`, which Haiku 5.5 accepts at effort `high` or below), a JSON schema built from the action's fields in `output_config.format`, its own deadline, and no retries.
@@ -700,23 +700,23 @@ That name stays in the browser and has no effect on the sample account used by t
 
 **Chat Assistant** opens on a sample conversation about the Q3 review files.
 The reply box sits at the foot of the thread, and the side panel lists files and tools used in the session.
-Its scene: the person types "email dana the q3 deck and say I'll walk through it friday", a ghost appears, and the card commits.
+Its scene: the person types "email nora the q3 deck and say I'll walk through it friday", a ghost appears, and the card commits.
 Enter opens it, and the right panel takes the same card at full size, the email as it will look in a mail app.
-To shows two chips, Dana Lee and Dana Ortiz, each with an address, and the attachment, the subject and the message fill in, in the card and the panel at once.
-The person picks Dana Lee and confirms, and the thread records that it was sent.
+To shows two chips, Nora Lee and Nora Ortiz, each with an address, and the attachment, the subject and the message fill in, in the card and the panel at once.
+The person picks Nora Lee and confirms, and the thread records that it was sent.
 
 ```
 +--------+-----------------------------------+-------------------+
-| ====   |  =========================        |  To   Dana Lee    |
+| ====   |  =========================        |  To   Nora Lee    |
 | ===    |        ===================        |  Subj Q3 deck     |
 | ====   |  ===============                  |  [Q3 deck.pdf]    |
-|        |                                   |  Hi Dana, here is |
+|        |                                   |  Hi Nora, here is |
 |        |  +- Send an email ------------+   |  the Q3 deck...   |
-|        |  | To  (Dana Lee) (Dana Ortiz)|   |                   |
+|        |  | To  (Nora Lee) (Nora Ortiz)|   |                   |
 |        |  | Subject  Q3 deck           |   |                   |
 |        |  |    Send to agent [Confirm] |   |                   |
 |        |  +----------------------------+   |                   |
-|        |  | email dana the q3 deck...  |   |                   |
+|        |  | email nora the q3 deck...  |   |                   |
 |        |  +----------------------------+   |                   |
 +--------+-----------------------------------+-------------------+
 ```
@@ -761,11 +761,11 @@ Visitors can edit the prompt or type their own.
 
 | Action | Suggestion | The card | The panel |
 |---|---|---|---|
-| `send_email` | email dana the q3 deck | To, the attachment, the subject and the message | the compose window |
+| `send_email` | email nora the q3 deck | To, the attachment, the subject and the message | the compose window |
 | `post_message` | tell the team standup moved to 10:30 | the channel and the message | the channel, with the message in place |
 | `create_event` | lunch with sam friday at noon | the day, and both people's day on a timeline, where the event drags and resizes and a clash shows | the week, both calendars |
 | `request_time_off` | out dec 21 through jan 1 | From and To, and a month to sweep across, two where they fit, with the work days the range uses and the holidays it skips | the months around it, and who else on the team is out |
-| `create_issue` | dana should fix the login redirect, high priority | the title, the description, its properties, and the board's columns to move it between | the board, with its issues |
+| `create_issue` | nora should fix the login redirect, high priority | the title, the description, its properties, and the board's columns to move it between | the board, with its issues |
 | `calculate` | calculate 18% of 245 | the expression, a keypad and the live result | the same, with more room |
 | `send_money` | venmo Alex $35 for dinner | who is paid, the amount and the note | the same, with more room |
 | `trade_stocks` | buy $100 of Apple on Robinhood | buy or sell, the stock, and an amount in dollars or shares | the same, with more room |

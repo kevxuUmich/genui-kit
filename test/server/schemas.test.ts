@@ -10,8 +10,8 @@ const event = {
   model: "m-1",
   outcome: "sent",
 };
-const dana = { id: "c1", label: "Dana Lee", detail: "dana.lee@company.example", value: "dana.lee@company.example" };
-const validEmail = { to: [dana], subject: "Q3", body: "Hi Dana" };
+const nora = { id: "c1", label: "Nora Lee", detail: "nora.lee@company.example", value: "nora.lee@company.example" };
+const validEmail = { to: [nora], subject: "Q3", body: "Hi Nora" };
 
 test("an observe event never carries text", () => {
   expect(requestSchema(config, 2000).safeParse({ op: "observe", event, timeZone: "America/New_York" }).success).toBe(true);
@@ -44,7 +44,7 @@ test("a required text field that is only spaces is empty", () => {
 });
 
 test("a field named like an object built-in is unknown, not taken for one of the action's fields", () => {
-  const fields = { to: [{ id: "c-1", label: "Dana", detail: "d", value: "d" }], subject: "Q3", body: "Hi" };
+  const fields = { to: [{ id: "c-1", label: "Nora", detail: "d", value: "d" }], subject: "Q3", body: "Hi" };
   const parse = (name: string) => fieldsSchema(config.actions.send_email).safeParse(JSON.parse(`${JSON.stringify(fields).slice(0, -1)},"${name}":"x"}`));
   for (const name of ["constructor", "toString", "hasOwnProperty"]) expect(parse(name).success, name).toBe(false);
   const proto = parse("__proto__");

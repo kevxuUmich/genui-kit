@@ -19,7 +19,7 @@ export function useExample(composer: Composer, state: string) {
     if (prepared.current) return;
     const frame = requestAnimationFrame(() => {
       prepared.current = true;
-      if (state === "ghost") composer.setText("email dana");
+      if (state === "ghost") composer.setText("email nora");
       if (state === "choose") composer.setText(choice.text);
       if (state === "committed" || state === "open") composer.setText(EXAMPLES[0].text);
     });

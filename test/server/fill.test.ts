@@ -7,17 +7,17 @@ import { bindings, fill, lines, stubLookups } from "./request";
 
 const fixedNow = new Date("2026-12-15T10:00:00Z");
 const cand = (id: string, label: string, detail: string): Candidate => ({ id, label, detail, value: detail });
-const danaLee = cand("c-lee", "Dana Lee", "dana.lee@company.example");
-const danaOrtiz = cand("c-ortiz", "Dana Ortiz", "dana.ortiz@company.example");
+const noraLee = cand("c-lee", "Nora Lee", "nora.lee@company.example");
+const noraOrtiz = cand("c-ortiz", "Nora Ortiz", "nora.ortiz@company.example");
 const q3Deck = cand("f-q3", "Q3 deck.pdf", "Finance / Quarterly reviews");
-const text = "email dana the q3 deck";
-const otherText = "email dana the q3 deck today";
+const text = "email nora the q3 deck";
+const otherText = "email nora the q3 deck today";
 const NAMES: Record<string, Record<string, string[]>> = {
-  [text]: { to: ["dana"], attachment: ["q3 deck"] },
-  [otherText]: { to: ["dana"], attachment: ["q3 deck"] },
-  "email dana and zed the q3 deck": { to: ["dana", "zed"], attachment: ["q3 deck"] },
+  [text]: { to: ["nora"], attachment: ["q3 deck"] },
+  [otherText]: { to: ["nora"], attachment: ["q3 deck"] },
+  "email nora and zed the q3 deck": { to: ["nora", "zed"], attachment: ["q3 deck"] },
 };
-const PEOPLE: Record<string, Candidate[]> = { dana: [danaLee, danaOrtiz] };
+const PEOPLE: Record<string, Candidate[]> = { nora: [noraLee, noraOrtiz] };
 const FILES: Record<string, Candidate[]> = { "q3 deck": [q3Deck] };
 
 const parse = vi.fn<(text: string, ctx: ParseContext) => JsonObject>(() => ({
@@ -36,7 +36,7 @@ const writer = {
   }),
   texts: vi.fn<(input: WriterInput, ctx: Ctx) => Promise<Record<string, string> | null>>(async () => ({
     subject: "Q3 deck",
-    body: "Hi Dana, here it is.",
+    body: "Hi Nora, here it is.",
   })),
 };
 
@@ -58,16 +58,16 @@ test("parse comes first, end last, and the rest as each step finishes", async ()
   await delayed.started;
   expect(await stream.next()).toMatchObject({ value: { step: "parse" } });
   expect(await stream.next()).toMatchObject({ value: { step: "texts" } });
-  delayed.resolve({ to: ["dana"], attachment: ["q3 deck"] });
+  delayed.resolve({ to: ["nora"], attachment: ["q3 deck"] });
   const rest = [];
   for await (const line of stream) rest.push(line.step);
   expect(rest).toEqual(["entities", "lookup", "lookup", "end"]);
 });
 
 test("one candidate fills, several are ranked chips, none is a miss", async () => {
-  const out = await lines(await handler(fill("email dana and zed the q3 deck", "send_email")));
+  const out = await lines(await handler(fill("email nora and zed the q3 deck", "send_email")));
   expect(out).toContainEqual(expect.objectContaining({ field: "attachment", query: "q3 deck", value: q3Deck }));
-  expect(out).toContainEqual(expect.objectContaining({ field: "to", query: "dana", candidates: [danaLee, danaOrtiz] }));
+  expect(out).toContainEqual(expect.objectContaining({ field: "to", query: "nora", candidates: [noraLee, noraOrtiz] }));
   expect(out).toContainEqual(expect.objectContaining({ field: "to", query: "zed", miss: true }));
   expect(out.at(-1)).toEqual({ step: "end", complete: false, missing: [], picks: ["to"] });
 });
@@ -98,7 +98,7 @@ test("a refusal leaves its fields empty, and an auth error turns the writer off 
   expect((await lines(await handler(fill(text, "send_email")))).at(-1)).toMatchObject({ missing: ["subject", "body"] });
   writer.texts.mockRejectedValueOnce(new WriterAuthError("refused"));
   await lines(await handler(fill(otherText, "send_email")));
-  await lines(await handler(fill("email dana and zed the q3 deck", "send_email")));
+  await lines(await handler(fill("email nora and zed the q3 deck", "send_email")));
   expect(writer.texts).toHaveBeenCalledTimes(2);
   expect(console.error).toHaveBeenCalledTimes(1);
   error.mockRestore();

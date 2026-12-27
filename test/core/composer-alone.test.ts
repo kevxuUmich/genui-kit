@@ -2,11 +2,11 @@ import { expect, test } from "vitest";
 import { initialComposer, uncertainRun, type ComposerEvent, type ComposerState, type FillLine, type GenuiConfig, type JsonObject, type Reason } from "../../src/core";
 import { readyAlone, reasonsToAsk, runsAlone } from "../../src/core/composer/view";
 import { config } from "../fixtures/config";
-import { cardOf, cut, danaLee, decided, end, forced, line, opened, picked, runWith, set, startFill, sure, typed, zed, type Step } from "./composer-helpers";
+import { cardOf, cut, noraLee, decided, end, forced, line, opened, picked, runWith, set, startFill, sure, typed, zed, type Step } from "./composer-helpers";
 
 const TEXT = "hold friday 2 to 3 for focus";
 const event = config.actions.create_event;
-const guests = (fields: JsonObject) => ({ reaches: Array.isArray(fields["guests"]) && fields["guests"].length > 0 ? [{ id: danaLee.id, label: danaLee.label }] : [] });
+const guests = (fields: JsonObject) => ({ reaches: Array.isArray(fields["guests"]) && fields["guests"].length > 0 ? [{ id: noraLee.id, label: noraLee.label }] : [] });
 const withEvent = (patch: Partial<GenuiConfig["actions"][string]>): GenuiConfig => ({ ...config, actions: { ...config.actions, create_event: { ...event, effects: guests, undo: "binding", ...patch } } });
 const cfg = withEvent({});
 const run = (state: ComposerState, ...steps: Step[]) => runWith(cfg, state, ...steps);
@@ -16,10 +16,10 @@ const alone = (action = "create_event"): ComposerEvent => ({ type: "opened", key
 const shown = () => run(initialComposer, typed(TEXT), decided(sure("create_event")));
 const armed = () => run(shown(), alone(), startFill());
 const ready = () => run(armed(), line(texts), line(end()));
-const social: Reason = { kind: "social", reaches: [{ id: danaLee.id, label: danaLee.label }] };
+const social: Reason = { kind: "social", reaches: [{ id: noraLee.id, label: noraLee.label }] };
 const refusal: ComposerEvent = { type: "ran", answer: { ok: false, mayHaveRun: false, error: "Ask first.", reasons: [social] } };
 
-const question: FillLine = { step: "lookup", field: "guests", query: "someone", candidates: [danaLee, zed], ms: 4 };
+const question: FillLine = { step: "lookup", field: "guests", query: "someone", candidates: [noraLee, zed], ms: 4 };
 
 test("a card is ready alone only once the fill for its own text is done", () => {
   const states = [armed(), run(armed(), line(texts)), run(armed(), line(texts), cut()), { ...ready(), text: "something else" }, run(shown(), opened("k-1"), startFill(), line(texts), line(end())), run(armed(), line(texts), line(question), line(end(["guests"])))];
@@ -36,7 +36,7 @@ test("Enter arms only the action the person saw", () => {
 test.each<[string, Step[]]>([
   ["an edit", [set({ title: "Deep work" })]],
   ["an edit that changes nothing", [set({ title: "Focus time" })]],
-  ["a pick", [line(question), picked("guests", danaLee)]],
+  ["a pick", [line(question), picked("guests", noraLee)]],
   ["typing", [typed(`${TEXT} please`)]],
   ["another action and back", [forced("post_message"), forced("create_event")]],
   ["a dismiss and a return", [{ type: "dismissed" }, forced("create_event")]],
@@ -74,7 +74,7 @@ test("an answer that may have run is never treated as a refusal", () => {
 test("while fields are arriving only what is known can stop it, and after that a missing field does", () => {
   const reasons = (state: ComposerState) => reasonsToAsk(cardOf(state), cfg, true);
   expect(reasons(shown())).toEqual([]);
-  expect(reasons(run(armed(), line({ step: "lookup", field: "guests", query: "dana", value: danaLee, ms: 4 })))).toEqual([social]);
+  expect(reasons(run(armed(), line({ step: "lookup", field: "guests", query: "nora", value: noraLee, ms: 4 })))).toEqual([social]);
   expect(reasons(run(armed(), line(end())))).toEqual([{ kind: "incomplete", fields: ["title", "start", "end"] }]);
   expect(reasons(run(armed(), cut()))).toEqual([{ kind: "incomplete", fields: ["title", "start", "end"] }]);
 });

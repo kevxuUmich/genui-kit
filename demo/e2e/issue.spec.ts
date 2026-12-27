@@ -50,7 +50,7 @@ test("the card shows the title, the description and the properties", async ({ pa
   const properties = page.getByRole("group", { name: "Properties" });
   await expect(properties).toContainText("Todo");
   await expect(properties).toContainText("High");
-  await expect(properties).toContainText("Dana Lee");
+  await expect(properties).toContainText("Nora Lee");
   const neighbour = inColumn(page, "prog").first();
   await expect(neighbour).toContainText("ENG-140");
   await expect(neighbour).toContainText("Session expires during checkout");

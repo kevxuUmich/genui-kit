@@ -6,7 +6,7 @@ export async function suggestions(page: Page) {
   await page.route("**/api/genui", (route) => {
     const { op, text } = route.request().postDataJSON() as { op: string; text?: string };
     if (op !== "decide") return route.fallback();
-    const probabilities = text === "email dana" ? { send_email: 0.55, none: 0.45 } : choice.probabilities;
+    const probabilities = text === "email nora" ? { send_email: 0.55, none: 0.45 } : choice.probabilities;
     return route.fulfill({ json: { decision: { action: "send_email", probabilities, source: "model", model: "test" } } });
   });
   await page.goto("/#chat");

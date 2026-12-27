@@ -1,19 +1,19 @@
 import alex from "./1506794778202-cad84cf45f1d.jpg";
 import alexandra from "./1524504388940-b1c1722653e1.jpg";
 import avery from "./1580489944761-15a19d654956.jpg";
-import dana from "./1573496359142-b8d87734a5a2.jpg";
-import danaLee from "./1531123897727-8f129e1688ce.jpg";
-import danaOrtiz from "./1494790108377-be9c29b29330.jpg";
 import guest from "./1535713875002-d1d0cf377fde.jpg";
 import maya from "./1534528741775-53994a69daeb.jpg";
+import nora from "./1573496359142-b8d87734a5a2.jpg";
+import noraLee from "./1531123897727-8f129e1688ce.jpg";
+import noraOrtiz from "./1494790108377-be9c29b29330.jpg";
 import priya from "./1487412720507-e7ab37603c6f.jpg";
 import samChen from "./1500648767791-00dcc994a43e.jpg";
 import samRivera from "./1507003211169-0a1dd7228f2d.jpg";
 import taylor from "./1594744803329-e58b31de8bf5.jpg";
 
 const photos = new Map([
-  ["guest", guest], ["you", guest], ["alex", alex], ["dana", dana],
-  ["danalee", danaLee], ["danaortiz", danaOrtiz],
+  ["guest", guest], ["you", guest], ["alex", alex], ["nora", nora],
+  ["noralee", noraLee], ["noraortiz", noraOrtiz],
   ["sam", samRivera], ["samrivera", samRivera], ["samchen", samChen],
   ["maya", maya], ["mayachen", maya], ["priya", priya], ["priyashah", priya],
   ["averychen", avery], ["taylornguyen", taylor],

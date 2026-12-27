@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { useComposer } from "../../src/react";
-import { HOLD, dana, described, fail, fakeAllowances, fakeTransport, renderComposer, settle, TEXT } from "./fakes";
+import { HOLD, nora, described, fail, fakeAllowances, fakeTransport, renderComposer, settle, TEXT } from "./fakes";
 
 afterEach(() => { localStorage.clear(); });
 
@@ -62,9 +62,9 @@ test("an undo that lands after the next message has started leaves that message 
   const { f, limits, result } = setup();
   await ran(f, result);
   act(() => { result.current.undo(); });
-  act(() => { result.current.setText("send an email to dana"); });
+  act(() => { result.current.setText("send an email to nora"); });
   await settle(limits.undo(0), { ok: true });
-  expect(result.current).toMatchObject({ text: "send an email to dana", card: { action: "send_email", stage: "shown", undo: "none" } });
+  expect(result.current).toMatchObject({ text: "send an email to nora", card: { action: "send_email", stage: "shown", undo: "none" } });
 });
 
 test("an undo that lands after the user changed reaches nobody", async () => {
@@ -83,7 +83,7 @@ test("an undo that lands after the user changed reaches nobody", async () => {
 
 test("an action with no undo offers none", async () => {
   const { f, limits, result } = setup();
-  await ran(f, result, "send_email", { to: [dana], subject: "Q3", body: "Hi" });
+  await ran(f, result, "send_email", { to: [nora], subject: "Q3", body: "Hi" });
   act(() => { result.current.undo(); });
   expect(result.current.card).toMatchObject({ stage: "done", undo: "none" });
   expect(limits.transport.undo).not.toHaveBeenCalled();

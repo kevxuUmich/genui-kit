@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { TransportError, usePreview } from "../../src/react";
-import { advance, dana, fail, fakeTransport, renderComposer, withContext } from "./fakes";
+import { advance, nora, fail, fakeTransport, renderComposer, withContext } from "./fakes";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "Date"] });
@@ -15,9 +15,9 @@ test("each failed request reaches onError with its op, and an aborted one never 
   const f = fakeTransport();
   const onError = vi.fn<(op: string, error: unknown) => void>();
   const { result } = renderComposer(f.transport, { onError, config: withContext(() => ({ thread: "t-1" })) });
-  act(() => { result.current.setText("send an email to dana"); });
+  act(() => { result.current.setText("send an email to nora"); });
   await advance(120);
-  act(() => { result.current.setText("send an email to dana now"); });
+  act(() => { result.current.setText("send an email to nora now"); });
   await fail(f.decide(0), new DOMException("The operation was aborted.", "AbortError"));
   await advance(120);
   const limit = new TransportError(429, "limit");
@@ -27,7 +27,7 @@ test("each failed request reaches onError with its op, and an aborted one never 
   act(() => { result.current.review(); });
   const cut = new TypeError("Failed to fetch");
   await act(async () => { f.fill(0).fail(cut); await Promise.resolve(); await Promise.resolve(); });
-  act(() => { result.current.card?.props.set({ to: [dana], subject: "Q3", body: "Hi" }); });
+  act(() => { result.current.card?.props.set({ to: [nora], subject: "Q3", body: "Hi" }); });
   act(() => { result.current.confirm(); });
   const lost = new TypeError("Load failed");
   await fail(f.run(0), lost);

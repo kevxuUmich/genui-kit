@@ -23,7 +23,7 @@ const holidays: Holiday[] = [
   { date: "2027-01-01", name: "New Year's Day" },
 ];
 const teamOut = [
-  { label: "Dana Lee", from: "2026-12-22", to: "2026-12-24" },
+  { label: "Nora Lee", from: "2026-12-22", to: "2026-12-24" },
   { label: "Priya Shah", from: "2026-12-28", to: "2027-01-08" },
 ];
 const context: TimeOffContext = { today: "2026-12-16", daysLeft: 12, holidays, teamOut };

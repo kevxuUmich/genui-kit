@@ -162,10 +162,10 @@ export const held: FillLine[] = [
   { step: "parse", fields: { start: "2026-12-25T14:00", end: "2026-12-25T15:00" }, ms: 3 },
   { step: "texts", fields: { title: "Focus time" }, ms: 700 },
 ];
-export const TEXT = "email dana the q3 deck";
-export const dana: Candidate = { id: "c-dana", label: "Dana Lee", detail: "dana@company.example", value: "dana@company.example" };
+export const TEXT = "email nora the q3 deck";
+export const nora: Candidate = { id: "c-nora", label: "Nora Lee", detail: "nora@company.example", value: "nora@company.example" };
 export const filled: FillLine[] = [
-  { step: "lookup", field: "to", query: "dana", value: dana, ms: 40 },
+  { step: "lookup", field: "to", query: "nora", value: nora, ms: 40 },
   { step: "texts", fields: { subject: "Q3 deck", body: "Here it is." }, ms: 900 },
 ];
 export const end: FillLine = { step: "end", complete: true, missing: [], picks: [] };

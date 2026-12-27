@@ -155,11 +155,11 @@ test("a sweep lands where the pointer lets go, even when the release comes befor
 
 test("the panel names who else is out, and the card leaves them to it", async ({ page }) => {
   await page.goto("/harness.html?card=time-off&size=panel");
-  await expect(page.getByText("Dana Lee", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nora Lee", { exact: true })).toBeVisible();
   await expect(page.getByText("Priya Shah", { exact: true })).toBeVisible();
-  await expect(day(page, "Wednesday, December 23")).toHaveAccessibleName(/Dana Lee is out/u);
+  await expect(day(page, "Wednesday, December 23")).toHaveAccessibleName(/Nora Lee is out/u);
   await page.goto("/harness.html?card=time-off");
-  await expect(page.getByText("Dana Lee", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Nora Lee", { exact: true })).toHaveCount(0);
 });
 
 test("record mode draws the dates that ran, and nothing moves them", async ({ page }) => {

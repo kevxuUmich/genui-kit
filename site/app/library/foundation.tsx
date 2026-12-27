@@ -15,7 +15,7 @@ function Motion() {
 
 export function Foundation({ id }: { id: string }) {
   if (id === "typography") return <div className="specimens lettering">
-    <div><small>ABC Diatype</small><div contentEditable suppressContentEditableWarning spellCheck={false}>Draft a reply to Dana</div></div>
+    <div><small>ABC Diatype</small><div contentEditable suppressContentEditableWarning spellCheck={false}>Draft a reply to Nora</div></div>
     <div><small>Regular · Medium · Bold</small><div>Aa 0123<span>Aa 0123</span><b>Aa 0123</b></div></div>
     <div><small>ABC Diatype Mono</small><code>mail_send(“Q3 deck”)</code></div>
   </div>;

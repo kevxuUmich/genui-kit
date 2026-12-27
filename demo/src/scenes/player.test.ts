@@ -69,7 +69,7 @@ test("under reduced motion a scene is its steps up to the last confirm, typed at
   expect(still(CHAT_SCENE)).toEqual([
     { at: 0, act: { type: "type", text: SCENE_MESSAGES[0] } },
     { at: 0, act: { type: "key", key: "Enter" } },
-    { at: 0, act: { type: "pick", field: "to", label: "Dana Lee" } },
+    { at: 0, act: { type: "pick", field: "to", label: "Nora Lee" } },
   ]);
   expect(still(HOME_SCENE).map((beat) => beat.act.type)).toEqual(["approve", "type", "key"]);
 });
@@ -93,7 +93,7 @@ test.each(["chat", "home"] as const)("%s plays every quick action once before re
 });
 
 test("every text a scene's composer can pause on has a recorded answer, so a scene never falls back to the offline matcher", () => {
-  expect(SCENE_TEXTS).toContain("email d");
+  expect(SCENE_TEXTS).toContain("email n");
   expect(SCENE_TEXTS).toContain(SCENE_MESSAGES[1]);
   for (const text of SCENE_TEXTS) expect(recordings.answers[normalise(text)], text).toBeDefined();
   for (const text of SCENE_MESSAGES) expect(Object.keys(recordings.answers[normalise(text)]?.texts ?? {})).not.toHaveLength(0);

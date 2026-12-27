@@ -5,7 +5,7 @@ import { config } from "../fixtures/config";
 const decide = createOfflineMatcher(config);
 
 test("it picks the action whose examples, pins and criterion the words overlap most", () => {
-  expect(decide("email dana the q3 deck").action).toBe("send_email");
+  expect(decide("email nora the q3 deck").action).toBe("send_email");
   expect(decide("lunch with sam friday at noon").action).toBe("create_event");
 });
 
@@ -48,7 +48,7 @@ test("a contraction's lone letters match nothing", () => {
 
 test("leading negations and questions do not trigger a command, even when it is a pin", () => {
   for (const prefix of ["Please, don’t", "DO NOT", "don't", "Could you please not", "How do I", "Did you", "Have you already"]) {
-    expect(decide(`${prefix} send an email to Dana?`).action, prefix).toBe("none");
+    expect(decide(`${prefix} send an email to Nora?`).action, prefix).toBe("none");
   }
   expect(decide("send an email saying don't send the Q3 deck").action).toBe("send_email");
   expect(decide("tell the team how to do the build").action).toBe("post_message");
@@ -56,9 +56,9 @@ test("leading negations and questions do not trigger a command, even when it is 
 
 test("a config can explicitly recognize help requests and negative commands", () => {
   const match = tiny({ help: ["how do I email"], stop: ["do not email"], send: ["email"] });
-  expect(match("how can I email Dana?").action).toBe("help");
-  expect(match("please don't email Dana").action).toBe("stop");
-  expect(match("could you email Dana?").action).toBe("send");
+  expect(match("how can I email Nora?").action).toBe("help");
+  expect(match("please don't email Nora").action).toBe("stop");
+  expect(match("could you email Nora?").action).toBe("send");
   expect(match("how do I print?").action).toBe("none");
 });
 
