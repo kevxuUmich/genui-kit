@@ -12,6 +12,32 @@ Build one handler and reuse it across requests to retain pending runs.
 ### `Bindings`
 Connect the handler to sessions, models, lookups and actions.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="Bindings" />
+
+Only `identify`, `origins` and `run` are required.
+
+| Binding | What it does |
+| --- | --- |
+| `identify` | Returns the signed-in person's `{ org, user }`, or null to answer 401. |
+| `origins` | Lists the origins that may call the route. |
+| `maxText` | Sets the longest message, 2,000 characters by default. |
+| `now` | Replaces the clock in tests. |
+| `classify` | Scores the actions. Without it, the offline matcher decides. |
+| `write` | Finds names in the message and drafts text. Without it, the person fills those fields. |
+| `generate` | Builds a view when no card fits. |
+| `lookup` | Finds the records a name could mean, only from what this person may see. |
+| `context` | Answers what surrounds an action, such as a calendar's busy times. |
+| `run` | Performs the action, after your own permission check. |
+| `reconcile` | Looks up whether an uncertain run happened, without repeating it. |
+| `effects` | Looks up what an action really costs and who it reaches. |
+| `undo` | Puts back what a run did, from its key. |
+| `allowances` | Stores the limits a person grants. |
+| `record` | Saves the message, fields and result. A failure here does not fail the run. |
+| `account` | Names the account shown on the card and in the log. |
+| `allowed` | Returns false to block an action with 403. |
+| `rateLimit` | Returns a response to refuse a request, or null to let it through. |
+| `observe` | Receives each decision in shadow mode, without the message's text. |
+| `log` | Receives the organization, person, action, account, key and outcome of each run. |
+
 ### `Identity`
 Identify the organization and signed-in person.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="Identity" />

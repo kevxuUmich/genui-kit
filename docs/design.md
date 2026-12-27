@@ -15,7 +15,7 @@ genui-kit is one piece of an answer: a template package any app can adopt, so th
 The aim is an operator's interface: one card, changing form as the moment needs, through which a person directs agents and keeps control of every significant decision, while agents earn the freedom to handle the rest.
 It works in two places:
 
-1. **The composer.** While the person types, a card for the action they are asking for appears above the composer.
+1. **The composer.** While the person types, a card for the action they are asking for appears beside the composer.
 Enter opens it ready to confirm, and its fields fill in as it opens: dates and times read by code, names matched to the person's real contacts and files, and a subject or a message written by a fast model.
 One confirm runs the action directly, with no agent turn; one key sends the message to the agent instead, with the action suggested.
 2. **A tool call.** When an agent is about to act through a tool (send an email, post a message, create an event), the person sees what the action will look like in that tool before it runs.
@@ -331,7 +331,10 @@ more actions than the decision provider takes options, less one for `none` (the 
 a pin or a `tool` claimed by two actions;
 an action named `none`;
 an `entity` field whose `lookup` has no binding;
-an action with a `contextQuery` and no `context` binding.
+an action with a `contextQuery` and no `context` binding;
+an action with `undo: "binding"` that has no `effects` or no `undo` binding;
+an `effects` or `undo` binding for an action the config does not have;
+an `effects` binding for an action whose config has no `effects`.
 
 ### The decision
 
@@ -602,8 +605,8 @@ A drag under way changes only the look-alike's own state, and calls `set` once, 
 Under reduced motion nothing slides, and an edit lands at once.
 
 **The card and the panel.**
-The card above the composer and the panel beside the thread are two drawings of one card.
-`useComposer` returns it, and the app draws it with `size: "card"` above the composer and `size: "panel"` wherever its layout has a panel.
+The card beside the composer and the panel beside the thread are two drawings of one card.
+`useComposer` returns it, and the app draws it with `size: "card"` beside the composer and `size: "panel"` wherever its layout has a panel.
 An edit in either is an edit to the one card, so the other shows it at once.
 The card holds a compact editor that works alone, because the agent home, a phone, and any app without a panel have only the card; the panel shows the whole picture, the week or the board.
 The panel holds the open card until it is confirmed, sent or dismissed.
@@ -646,8 +649,8 @@ A new model id starts in shadow again, because its numbers are not the old model
 An edit is plain data too, a patch of fields.
 That keeps a later `toA2UI(result)` a mapping, rather than a rewrite: an action to a catalog component, its fields and context to the data model, and an edit to the renderer's `action` message.
 What would break this seam: a look-alike that reads anything other than its props, such as by fetching its own data, or a result carrying a component.
-- **Models.** Every decision-model call goes through the `classify` binding and every writer call through `write`.
-Each has a default in its own file, and only those two files import a model SDK, which lint holds.
+- **Models.** Every decision-model call goes through the `classify` binding, every writer call through `write` and every view through `generate`.
+Each has a default, and only `src/server/typesafe.ts` and `src/server/claude.ts` import a model SDK, which lint holds.
 Swapping Haiku 5.5 for another fast model, or TypeSafe for another System One provider, is a change to a binding, nowhere else.
 - **Acting.** The package never calls a tool or reads an app's data itself; `lookup`, `context`, `run`, `record`, `account`, `effects`, `undo` and `allowances` are the app's bindings.
 What would break this seam: tool code, or an app's credentials, inside the package.
@@ -662,9 +665,9 @@ Only the bindings genui-kit ships read credentials; an app that passes its own n
 | `TYPESAFE_BASE_URL` | the default `classify`, for another System One provider | TypeSafe's own endpoint |
 | `TYPESAFE_DEFAULT_MODEL` | the default `classify` | the SDK's default model |
 | `GEMINI_API_KEY` | `geminiClassifier()` | the offline matcher decides |
-| an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write` | `entity` and `text` fields are filled by hand |
+| an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write` and `generate` | `entity` and `text` fields are filled by hand, and no view is built |
 
-The demo's hosted route holds its two keys as Worker secrets (see Models on the page).
+The demo's hosted route, once it is deployed, holds its two keys as Worker secrets (see Models on the page).
 
 ### The repo
 
@@ -677,7 +680,8 @@ A folder imports only `@kevinxu-cmd/genui-kit` and its own files, which lint hol
 If a step in it means untangling a card from the rest of the demo, the card is wrong, not the guide.
 - MIT, with Shapeshift's copyright notice kept on the files ported from it (`decide.ts`, `useIntent.ts`, `lru.ts`).
 - Built with tsup to ESM and CJS, with declarations.
-- GitHub Actions runs the typecheck, lint, the tests, the offline eval and the demo's build, and deploys the demo and its route as one Worker.
+- GitHub Actions runs the typecheck, lint, the tests, the offline eval and the demo's build.
+It also deploys the demo and its route as one Worker, once the repo's `DEPLOY` variable is `on`.
 
 What this design states as a rule is a check, so it holds without anyone remembering it:
 
@@ -756,7 +760,7 @@ A focus hold has already run alone, and its receipt says it was done without ask
 +--------+-----------------------------------+-------------------+
 ```
 
-### Five actions to try
+### Nine actions to try
 
 The sidebar’s quick actions and the Examples button in each composer insert these sample prompts.
 Visitors can edit the prompt or type their own.
@@ -768,6 +772,10 @@ Visitors can edit the prompt or type their own.
 | `create_event` | lunch with sam friday at noon | the day, and both people's day on a timeline, where the event drags and resizes and a clash shows | the week, both calendars |
 | `request_time_off` | out dec 21 through jan 1 | From and To, and a month to sweep across, two where they fit, with the work days the range uses and the holidays it skips | the months around it, and who else on the team is out |
 | `create_issue` | dana should fix the login redirect, high priority | the title, the description, its properties, and the board's columns to move it between | the board, with its issues |
+| `calculate` | calculate 18% of 245 | the expression, a keypad and the live result | the same, with more room |
+| `send_money` | venmo Alex $35 for dinner | who is paid, the amount and the note | the same, with more room |
+| `trade_stocks` | buy $100 of Apple on Robinhood | buy or sell, the stock, and an amount in dollars or shares | the same, with more room |
+| `buy_product` | buy a pair of socks from Amazon | the usual product, or up to three to compare | the products side by side from the start |
 
 The event, in the chat assistant, with the card and the panel showing the same event:
 
@@ -807,7 +815,10 @@ A visitor can click into either composer and type their own message, or pick a s
 
 ### Models on the page
 
-The page runs live: what a visitor types, and each suggestion they pick, is decided by the real decision model and filled by the writer, through a small hosted route.
+The hosted route in this section is built and tested, and is not deployed yet.
+Until it is, `demo.genuikit.dev` serves the static build: everything runs in the visitor's browser on the offline matcher and recordings, and nothing typed there is sent anywhere.
+
+With the route, the page runs live: what a visitor types, and each suggestion they pick, is decided by the real decision model and filled by the writer, through a small hosted route.
 
 - One Cloudflare Worker serves the built page as static files and mounts `createHandler` at `/api/genui`, the same code an app's route runs.
 Its bindings are the demo's stubs: sample contacts, files, calendars, a team's time off and a board, and a `run` and a `record` that only write into the page, so nothing is ever sent anywhere.
@@ -851,9 +862,10 @@ A hosted route, chosen, fills whatever a visitor types, at the speed the design 
 
 ### Where it lives
 
-- `demo/` in the repo, built with Vite and React against the package in the workspace, and deployed by the repo's CI as one Worker, at `demo.genuikit.dev`.
+- `demo/` in the repo, built with Vite and React against the package in the workspace, and served at `demo.genuikit.dev`.
+`npm run deploy:static` builds the static version and publishes it there.
 - It is the repo's one example, so it is also what "clone to running" is measured on.
-The README shows the route in Next and in React Router, in a few lines each.
+The site's route guide shows it in Next, React Router and a Worker, in a few lines each.
 
 ## Adopting it in an app
 
@@ -949,6 +961,7 @@ These calls were made in it, and were agreed on 2026-12-15:
 12. **The demo's look-alikes are code to copy**, a folder each, their logic in pure functions under a thin component, with the guide to adding one written before them.
 13. **The demo runs live through a hosted route**: one Cloudflare Worker, limits per visitor and per IP address, and a daily cap that holds the models' cost to $0.50 a day, falling back to the offline matcher and recordings.
 14. **Five actions to try**: an email, a message, an event, time off and an issue, each with a suggestion next to the composer.
+A calculator, a payment, a trade and an order came later, which makes nine.
 
 Decided on 2026-12-24, and built:
 

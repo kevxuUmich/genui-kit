@@ -1,7 +1,7 @@
 {
   "name": "@kevinxu-cmd/genui-kit",
   "version": "0.2.0",
-  "description": "React toolkit that turns chat drafts into editable action cards as you type. Reuse the same cards to review and approve agent tool calls.",
+  "description": "React toolkit that turns chat drafts into editable action cards as you type. Reuse the same cards to review agent tool calls and limit what agents do alone.",
   "homepage": "https://genuikit.dev",
   "repository": {
     "type": "git",

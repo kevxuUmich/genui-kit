@@ -6,7 +6,7 @@ description: How the composer chooses an action and when it changes its mind.
 ## Match the draft
 
 A saved correction takes priority over a pin at the start of the message.
-Otherwise the route asks a System One classifier to score the configured actions and the option to pick none.
+Otherwise the route asks [your classifier](/docs/models#choose-a-classifier) to score the configured actions and the option to pick none.
 The [offline matcher](/docs/reference/genui-kit#createofflinematcher) compares the draft with example phrases when no classifier answers.
 
 ## Read the scores
@@ -24,6 +24,6 @@ The [offline matcher](/docs/reference/genui-kit#createofflinematcher) compares t
 
 ## Tune for the model
 
-Run the [offline eval](/docs/reference/cli) on examples and held-out phrases first.
+[Evaluate your actions](/docs/guides/evaluate-your-actions) on held-out phrases first.
 Scores differ between classifiers.
 Use [thresholdsFor](/docs/reference/genui-kit#thresholdsfor) to inspect which settings apply to a decision.

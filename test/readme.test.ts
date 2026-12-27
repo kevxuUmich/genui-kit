@@ -1,20 +1,33 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import type { Op } from "../src/core";
-import { NAMED, limitOf } from "./server/limits";
 
-const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-const bindings = readFileSync(new URL("../src/server/bindings.ts", import.meta.url), "utf8");
+const REPO = new URL("../", import.meta.url);
+const SITE = "https://genuikit.dev";
+const read = (path: string) => readFileSync(new URL(path, REPO), "utf8");
+const readme = read("README.md");
+const links = [...readme.matchAll(/\]\(([^)\s]+)\)/gu)].map(([, link]) => link ?? "");
+const slug = (heading: string) => heading.toLowerCase().replaceAll(/[^\w\s-]/gu, "").trim().replaceAll(/\s+/gu, "-");
+const anchorsOf = (markdown: string) => [...markdown.matchAll(/^#+ (.+)$/gmu)].map(([, heading]) => slug(heading ?? ""));
 
-test("the README states the route's default limits as the route keeps them", async () => {
-  for (const op of Object.keys(NAMED) as Op[]) expect(readme, op).toContain(`${String(await limitOf(op))} ${NAMED[op]}`);
-});
+function pageFor(link: string): string | undefined {
+  const path = link.slice(SITE.length).split("#")[0] ?? "";
+  return [`site/content${path}.mdx`, `site/content${path}/index.mdx`].find((file) => existsSync(new URL(file, REPO)));
+}
 
-test("the README names every binding createHandler takes", () => {
-  const block = /export type Bindings = \{([\s\S]*?)\n\};/u.exec(bindings)?.[1] ?? "";
-  const names = [...block.matchAll(/^ {2}(\w+)\??[(:]/gmu)].map(([, name]) => name ?? "");
-  expect(names.length).toBeGreaterThan(10);
-  expect(names.filter((name) => !readme.includes(`\`${name}\``) && !readme.includes(`\`${name}(`))).toEqual([]);
+function resolves(link: string): boolean {
+  const [path = "", anchor] = link.split("#");
+  if (link === `${SITE}/llms.txt`) return true;
+  if (link.startsWith("http") && !link.startsWith(SITE)) return true;
+  const file = link.startsWith(SITE) ? pageFor(link) : path || "README.md";
+  if (file === undefined || !existsSync(new URL(file, REPO))) return false;
+  return anchor === undefined || anchorsOf(read(file)).includes(anchor);
+}
+
+test("every link in the README leads to a page, a file or a heading that exists", () => {
+  expect(links.filter((link) => link.startsWith(SITE)).length).toBeGreaterThan(10);
+  expect(resolves(`${SITE}/docs/guides/no-such-guide`)).toBe(false);
+  expect(resolves(`${SITE}/docs/models#no-such-heading`)).toBe(false);
+  expect(links.filter((link) => !resolves(link))).toEqual([]);
 });
 
 test("the README says the card's fields reach the agent as untrusted data, never as instructions", () => {

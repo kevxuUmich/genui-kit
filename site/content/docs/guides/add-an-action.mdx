@@ -1,0 +1,102 @@
+---
+title: Add an action
+description: Describe an action once, connect it to your app and decide when it may run alone.
+---
+
+This guide adds sending an email.
+The person types “email dana the q3 deck”, checks the draft and sends it.
+
+## Describe it in the config
+
+The browser and the server share this file, so keep credentials and application services out of it.
+
+```ts title="genui.config.ts"
+import { defineConfig } from "@kevinxu-cmd/genui-kit";
+
+export default defineConfig({
+  question: "What is the person asking the assistant to do?",
+  none: "Too short, unclear, or none of these yet",
+  actions: {
+    send_email: {
+      label: "Send an email",
+      criterion: "Sending an email message to one or more people",
+      examples: ["email dana the q3 deck", "email sam the notes from friday"],
+      pins: ["send an email"],
+      tool: "mail_send",
+      fields: {
+        to: {
+          label: "To",
+          kind: "entity",
+          lookup: "contact",
+          many: true,
+          required: true,
+        },
+        attachment: { label: "Attachment", kind: "entity", lookup: "file" },
+        subject: { label: "Subject", kind: "text", required: true },
+        body: { label: "Body", kind: "text", required: true },
+      },
+    },
+  },
+});
+```
+
+- The classifier reads the action's id and its `criterion`, so treat both as wording.
+  Name the id in plain words for what the action does, and [evaluate](/docs/guides/evaluate-your-actions) after changing either.
+- `label` is what the person sees.
+- `examples` guide the offline matcher.
+- `pins` select the action at once when a message starts with one of these phrases.
+- `tool` is the exact name your agent calls, which is how a [tool call](/docs/guides/preview-a-tool-call) finds this card.
+- Each field's `kind` says [how it gets its value](/docs/concepts/the-fill): `parsed` by your code, `entity` by a lookup and `text` by the writer.
+
+## Connect it to your app
+
+`createHandler` takes your session, lookups and services as [bindings](/docs/reference/server#bindings), and returns a function from a Web `Request` to a `Response`.
+This example uses the TypeSafe classifier and the Claude writer, which are optional.
+
+```sh
+npm install @typesafe-ai/sdk@~0.7.0 @anthropic-ai/sdk@^1
+```
+
+```ts title="genui.server.ts"
+import { createHandler } from "@kevinxu-cmd/genui-kit/server";
+import { claudeWriter } from "@kevinxu-cmd/genui-kit/server/claude";
+import { typesafeClassifier } from "@kevinxu-cmd/genui-kit/server/typesafe";
+import config from "./genui.config";
+
+export const genui = createHandler(config, {
+  identify: (request) => sessionOf(request),
+  origins: ["https://app.example.com"],
+  classify: typesafeClassifier(),
+  write: claudeWriter(),
+  lookup: {
+    contact: (query, ctx) => searchContacts(ctx, query),
+    file: (query, ctx) => searchFiles(ctx, query),
+  },
+  run: {
+    send_email: (fields, ctx) => sendEmail(ctx, fields),
+  },
+  record: (entry, ctx) => appendToConversation(ctx, entry),
+});
+```
+
+- Return only the contacts and files this person may see.
+- Check permission again in `run`, and [make it safe to retry](/docs/guides/retry-an-action).
+- Leave out `classify` and `write` to use the offline matcher and let the person fill in the card.
+
+Then [mount the route](/docs/route) and [choose your models](/docs/models).
+
+## Decide when it may run alone
+
+An action always waits for the person until you describe what it does.
+Add `effects` to say what it spends and who it reaches, and `undo` when your app can put it back.
+
+An email reaches other people and cannot be unsent, so it waits for the person either way.
+With `effects`, the card can say why, and the person can grant an agent a limit.
+[What agents do alone](/docs/concepts/what-agents-do-alone) has the rule, and [Let an agent act alone](/docs/guides/let-an-agent-act-alone) adds it to an app.
+
+## Draw the card
+
+[Wire up the composer](/docs/guides/wire-up-the-composer) to show the card while someone types.
+[Add a look-alike](/docs/guides/add-a-look-alike) to make it look like the product it acts in.
+
+For fields worth suggesting before the writer answers, such as a meeting time, see [how to draft the next useful interaction](https://github.com/kevxuUmich/genui-kit/blob/main/docs/proactive-ui.md).

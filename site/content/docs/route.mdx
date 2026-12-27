@@ -3,7 +3,7 @@ title: Mount the route
 description: Connect a Web Request to a single genui handler.
 ---
 
-Create the handler once with `createHandler(config, bindings)` and export it as `genui` from `genui.server.ts`.
+Create the handler once with `createHandler(config, bindings)` and export it as `genui` from `genui.server.ts`, as in [Add an action](/docs/guides/add-an-action#connect-it-to-your-app).
 Configure allowed origins and derive the signed-in person from the request in `identify`.
 Check permissions again inside each run binding.
 
