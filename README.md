@@ -1,12 +1,16 @@
 # genui-kit
 
-genui-kit adds editable action cards to a React chat composer.
-Your app defines the actions, renders the cards and decides which ones need approval.
+genui-kit adds proactive UI to your composer to make actions tangible.
 
 Try `email dana the q3 deck` in the [demo](https://demo.genuikit.dev).
 The email draft has **Q3 deck.pdf** attached, but two contacts match Dana.
 Pick the right one and edit the message before you send it.
 If an agent proposes the same email through a tool call, you can reuse the card for approval.
+
+Better models can make routine work disappear.
+They can’t always tell what matters most to you, what you’re authorized to approve, or how much risk you’re willing to take.
+
+**Our bet is that when a request falls outside the usual workflow, generative UI makes agents more useful and easier to trust by letting you see and change what they’re about to do.**
 
 [Try the live demo](https://demo.genuikit.dev) · [Read the docs](https://genuikit.dev) · [Quickstart](https://genuikit.dev/docs) · [Run it locally](#run-the-demo-locally)
 
@@ -14,6 +18,7 @@ If an agent proposes the same email through a tool call, you can reuse the card 
 
 ## What it does
 
+Your app defines the actions, renders the cards and decides which ones need approval.
 The React hooks work with your existing components and server functions.
 An offline matcher can suggest actions without an API key.
 
