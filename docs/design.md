@@ -700,7 +700,7 @@ That name stays in the browser and has no effect on the sample account used by t
 
 **Chat Assistant** opens on a sample conversation about the Q3 review files.
 The reply box sits at the foot of the thread, and the side panel lists files and tools used in the session.
-Its scene: the person types "email nora the q3 deck and say I'll walk through it friday", a ghost appears, and the card commits.
+Its scene: the person types "email nora the q3 deck and say I'll walk through it friday", and the card commits as soon as the name is in.
 Enter opens it, and the right panel takes the same card at full size, the email as it will look in a mail app.
 To shows two chips, Nora Lee and Nora Ortiz, each with an address, and the attachment, the subject and the message fill in, in the card and the panel at once.
 The person picks Nora Lee and confirms, and the thread records that it was sent.

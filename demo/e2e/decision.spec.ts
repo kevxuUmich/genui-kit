@@ -1,8 +1,9 @@
 import recordings from "../src/recordings/recordings.json" with { type: "json" };
+import { TENTATIVE_TEXT } from "../src/screens/phrases";
 import { choice } from "../visual/cases";
 import { expect, test } from "./fixtures";
 
-const scores = (text: "email nora" | "email nora the q3 deck") => Object.values(recordings.answers[text].decision.probabilities).sort((a, b) => b - a);
+const scores = (text: keyof typeof recordings.answers) => Object.values(recordings.answers[text].decision.probabilities).sort((a, b) => b - a);
 const percent = (score: number) => `${String(Math.round(score * 100))}%`;
 
 for (const width of [320, 1440]) {
@@ -15,7 +16,7 @@ for (const width of [320, 1440]) {
         }));
       }
       await page.goto("/");
-      await page.getByRole("textbox", { name: "Ask the agent" }).fill(mode === "ghost" ? "email nora" : choice.text);
+      await page.getByRole("textbox", { name: "Ask the agent" }).fill(mode === "ghost" ? TENTATIVE_TEXT : choice.text);
       const row = page.locator(`.gk-row[data-state="${mode}"]`);
       await expect(row.locator(".pill")).toHaveCount(mode === "ghost" ? 1 : 2);
       const details = row.getByRole("button", { name: /Decision details/u });
@@ -37,7 +38,7 @@ for (const width of [320, 1440]) {
       await details.hover();
       const tooltip = row.getByRole("tooltip");
       await expect(tooltip).toBeInViewport({ ratio: 1 });
-      await expect(tooltip).toContainText(mode === "ghost" ? percent(scores("email nora")[0] ?? 0) : "48%");
+      await expect(tooltip).toContainText(mode === "ghost" ? percent(scores(TENTATIVE_TEXT)[0] ?? 0) : "48%");
       await page.mouse.move(0, 0);
       await expect(tooltip).toBeHidden();
     });

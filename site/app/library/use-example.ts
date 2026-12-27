@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Composer } from "@kevinxu-cmd/genui-kit/react";
-import { EXAMPLES } from "../../../demo/src/screens/phrases";
+import { EXAMPLES, TENTATIVE_TEXT } from "../../../demo/src/screens/phrases";
 import { sceneTransport } from "../../../demo/src/scenes/use-scene";
 import type { DemoTransport } from "../../../demo/src/transport";
 import { choice } from "../../../demo/visual/cases";
@@ -19,7 +19,7 @@ export function useExample(composer: Composer, state: string) {
     if (prepared.current) return;
     const frame = requestAnimationFrame(() => {
       prepared.current = true;
-      if (state === "ghost") composer.setText("email nora");
+      if (state === "ghost") composer.setText(TENTATIVE_TEXT);
       if (state === "choose") composer.setText(choice.text);
       if (state === "committed" || state === "open") composer.setText(EXAMPLES[0].text);
     });

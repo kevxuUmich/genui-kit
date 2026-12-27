@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import recordings from "../src/recordings/recordings.json" with { type: "json" };
+import { TENTATIVE_TEXT } from "../src/screens/phrases";
 import { expect, test } from "./fixtures";
 
 const SUGGESTION = "email nora the q3 deck";
@@ -103,7 +104,7 @@ for (const width of [1440, 390]) {
     const composer = await edges(".composer");
     expect((await edges(".pv-note")).top - composer.bottom).toBe(8);
 
-    await box.fill("email nora");
+    await box.fill(TENTATIVE_TEXT);
     await expect(chat(page).locator(".gk-row")).toBeVisible();
     await expect.poll(async () => composer.top - (await edges(".gk-row")).bottom).toBe(12);
     expect(await edges(".composer")).toEqual(composer);

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { normalise, type GenuiConfig } from "@kevinxu-cmd/genui-kit";
@@ -10,7 +11,7 @@ import config from "../src/genui.config";
 import { dayOf } from "../src/pace/take";
 import type { Recordings } from "../src/recordings/bindings";
 import { SCENE_MESSAGES, SCENE_TEXTS } from "../src/scenes/script";
-import { PHRASES } from "../src/screens/phrases";
+import { PHRASES, TENTATIVE_TEXT } from "../src/screens/phrases";
 
 type Deps = { classify: Classifier; write: Writer; now: Date };
 type Answer = Recordings["answers"][string];
@@ -18,6 +19,9 @@ type Answer = Recordings["answers"][string];
 const { actions }: GenuiConfig = config;
 const WRITE_MODEL = "claude-haiku-5-5";
 const ROUTE = "https://record.invalid/api/genui";
+
+export const wordingOf = ({ question, none, actions }: GenuiConfig): string =>
+  createHash("sha256").update(JSON.stringify([question, none, actions])).digest("hex").slice(0, 12);
 
 function inWholePercents(answer: ClassifyAnswer): ClassifyAnswer {
   const rounded = Object.entries(answer.probabilities).map(([id, p]) => [id, Math.round(p * 100) / 100] as const);
@@ -82,12 +86,12 @@ export async function record(messages: string[], deps: Deps, passing: string[] =
   }
   if (missing.length > 0) throw new Error(`Nothing to record for ${missing.map((text) => JSON.stringify(text)).join(", ")}; nothing was written.`);
   const models = [...new Set([...decisions.values()].map((answer) => answer.model))];
-  return { source: "recorded", recordedAt: dayOf(deps.now), models: { decide: models.join(", "), write: WRITE_MODEL }, answers };
+  return { source: "recorded", recordedAt: dayOf(deps.now), wording: wordingOf(config), models: { decide: models.join(", "), write: WRITE_MODEL }, answers };
 }
 
 async function main(): Promise<void> {
   const classify = process.env["GEMINI_API_KEY"] ? geminiClassifier() : typesafeClassifier();
-  const recorded = await record([...SCENE_MESSAGES, ...PHRASES], { classify, write: claudeWriter({ model: WRITE_MODEL }), now: new Date() }, SCENE_TEXTS);
+  const recorded = await record([...SCENE_MESSAGES, ...PHRASES], { classify, write: claudeWriter({ model: WRITE_MODEL }), now: new Date() }, [...SCENE_TEXTS, TENTATIVE_TEXT]);
   writeFileSync(new URL("../src/recordings/recordings.json", import.meta.url), `${JSON.stringify(recorded, null, 2)}\n`);
   console.log(`Recorded ${String(Object.keys(recorded.answers).length)} answers from ${recorded.models.decide ?? ""} and ${recorded.models.write ?? ""}.`);
 }

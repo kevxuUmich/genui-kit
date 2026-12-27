@@ -7,6 +7,7 @@ type Answer = { decision: ClassifyAnswer; entities?: Record<string, string[]>; t
 export type Recordings = {
   source: "seeded" | "recorded";
   recordedAt: string | null;
+  wording: string;
   models: { decide: string | null; write: string | null };
   answers: Record<string, Answer>;
 };
