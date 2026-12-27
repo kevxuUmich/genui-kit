@@ -149,7 +149,7 @@ test.describe("WCAG A and AA", () => {
     await accessible(page);
     await page.getByRole("link", { name: "Chat Assistant" }).click();
     await box.fill("email nora the q3 deck");
-    await expect(chat.getByRole("button", { name: "Review" })).toBeVisible();
+    await expect(chat.getByRole("button", { name: "Review", exact: true })).toBeVisible();
     await expect(chat.getByRole("button", { name: /^Preview Q3 deck\.pdf/u })).toBeVisible();
     await expect(view).toHaveCSS("opacity", "1");
     await accessible(page);

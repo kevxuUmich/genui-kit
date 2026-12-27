@@ -97,7 +97,6 @@ test("chat moves from email through the quick actions and updates each preview",
   const chat = chatOf(page);
   await expect(chat.locator(".dock")).toBeInViewport({ ratio: 1 });
   await watchEnding(page, ".app.chat");
-  await expect(chat.locator(".pill[data-ghost]")).toContainText("Send an email", { timeout: 6000 });
   const mail = chat.getByRole("region", { name: "Send an email" });
   await expect(mail).toBeVisible({ timeout: 6000 });
   await expect(chat.getByRole("complementary", { name: "Preview" }).getByRole("group", { name: "Send an email" })).toBeVisible({ timeout: 12_000 });

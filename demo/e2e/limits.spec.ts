@@ -121,7 +121,7 @@ test("a private event runs on one Enter and can be undone, while a trade always 
   await box.fill("block tomorrow 2 to 3 pm for deep work");
   const event = page.getByRole("region", { name: "Create an event" });
   await expect(event.getByRole("button", { name: "Create an event" })).toBeVisible();
-  await expect(event.getByRole("button", { name: "Review" })).toHaveCount(0);
+  await expect(event.getByRole("button", { name: "Review", exact: true })).toHaveCount(0);
   await box.press("Enter");
   await event.getByRole("button", { name: "Undo Create an event" }).click();
   await expect(event).toContainText("Undone.");
@@ -129,7 +129,7 @@ test("a private event runs on one Enter and can be undone, while a trade always 
 
   await box.fill("buy $100 of Apple on Robinhood");
   const trade = page.getByRole("region", { name: "Trade stocks" });
-  await expect(trade.getByRole("button", { name: "Review" })).toBeVisible();
+  await expect(trade.getByRole("button", { name: "Review", exact: true })).toBeVisible();
   await box.press("Enter");
   await expect(trade.getByRole("button", { name: "Simulate order" })).toBeEnabled();
   await expect(receipts(page).filter({ hasText: "Trade stocks" })).toHaveCount(0);

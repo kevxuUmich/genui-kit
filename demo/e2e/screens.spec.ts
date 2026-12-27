@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import recordings from "../src/recordings/recordings.json" with { type: "json" };
+import { TENTATIVE_TEXT } from "../src/screens/phrases";
 import { expect, test } from "./fixtures";
 
 const SUGGESTION = "email nora the q3 deck";
@@ -70,7 +71,7 @@ for (const [width, height] of [[1440, 800], [320, 568]] as const) {
       });
       const before = await layout();
       await box.fill(SUGGESTION);
-      await expect(draft.getByRole("button", { name: "Review" })).toBeVisible();
+      await expect(draft.getByRole("button", { name: "Review", exact: true })).toBeVisible();
       expect(await layout()).toEqual(before);
       await box.press("Enter");
       await expect(draft.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
@@ -103,7 +104,7 @@ for (const width of [1440, 390]) {
     const composer = await edges(".composer");
     expect((await edges(".pv-note")).top - composer.bottom).toBe(8);
 
-    await box.fill("email nora");
+    await box.fill(TENTATIVE_TEXT);
     await expect(chat(page).locator(".gk-row")).toBeVisible();
     await expect.poll(async () => composer.top - (await edges(".gk-row")).bottom).toBe(12);
     expect(await edges(".composer")).toEqual(composer);
@@ -159,7 +160,7 @@ test.describe("where the panel fits", () => {
     await expect(title).toHaveValue("Meeting with Sam");
     await expect(panel(page)).toContainText("11 AM – 12 PM");
     await expect(card(page)).toContainText("Sam Rivera");
-    await expect(card(page).getByRole("button", { name: "Review" })).toBeVisible();
+    await expect(card(page).getByRole("button", { name: "Review", exact: true })).toBeVisible();
     await title.fill("Hiring sync");
     await box.fill("schedule a meeting with Sam tomorrow at 3");
     await expect(panel(page)).toContainText("3 – 4 PM");

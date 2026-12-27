@@ -1,6 +1,7 @@
 {
   "source": "recorded",
-  "recordedAt": "2026-12-23",
+  "recordedAt": "2026-12-27",
+  "wording": "191f63d20e91",
   "models": {
     "decide": "gemini-decision-2",
     "write": "claude-haiku-5-5"
@@ -9,8 +10,8 @@
     "email nora the q3 deck and say i'll walk through it friday": {
       "decision": {
         "probabilities": {
-          "none": 0.01,
           "create_event": 0.01,
+          "none": 0.01,
           "send_email": 0.98
         },
         "model": "gemini-decision-2"
@@ -31,10 +32,10 @@
     "tell the team standup moved to 10:30": {
       "decision": {
         "probabilities": {
-          "post_message": 0.93,
           "create_event": 0.02,
           "none": 0.01,
-          "send_email": 0.03
+          "send_email": 0.02,
+          "post_message": 0.95
         },
         "model": "gemini-decision-2"
       },
@@ -44,14 +45,14 @@
         ]
       },
       "texts": {
-        "message": "Standup has moved to 10:30."
+        "message": "The team standup has moved to 10:30."
       }
     },
     "email nora the q3 deck": {
       "decision": {
         "probabilities": {
-          "send_email": 0.98,
-          "none": 0.01
+          "none": 0.01,
+          "send_email": 0.98
         },
         "model": "gemini-decision-2"
       },
@@ -65,7 +66,7 @@
       },
       "texts": {
         "subject": "Q3 deck",
-        "body": "Hi Nora,\n\nPlease find the Q3 deck attached.\n\nBest regards"
+        "body": "Hi Nora, please find the Q3 deck attached. Let me know if you have any questions."
       }
     },
     "lunch with sam friday at noon": {
@@ -89,24 +90,22 @@
       "decision": {
         "probabilities": {
           "create_event": 0.02,
-          "none": 0.04,
-          "request_time_off": 0.9,
-          "post_message": 0.02,
-          "send_email": 0.01
+          "none": 0.02,
+          "request_time_off": 0.93,
+          "post_message": 0.01
         },
         "model": "gemini-decision-2"
       },
       "texts": {
-        "note": "Time off from December 21 through January 1."
+        "note": "Time off requested from December 21 through January 1."
       }
     },
     "nora should fix the login redirect, high priority": {
       "decision": {
         "probabilities": {
-          "send_email": 0.01,
-          "post_message": 0.02,
+          "post_message": 0.01,
           "none": 0.01,
-          "create_issue": 0.95
+          "create_issue": 0.96
         },
         "model": "gemini-decision-2"
       },
@@ -139,7 +138,16 @@
     "buy $100 of apple on robinhood": {
       "decision": {
         "probabilities": {
-          "trade_stocks": 0.99
+          "trade_stocks": 0.99,
+          "none": 0.01
+        },
+        "model": "gemini-decision-2"
+      }
+    },
+    "buy a pair of socks from amazon": {
+      "decision": {
+        "probabilities": {
+          "buy_product": 0.99
         },
         "model": "gemini-decision-2"
       }
@@ -148,9 +156,9 @@
       "decision": {
         "probabilities": {
           "create_issue": 0.01,
-          "post_message": 0.01,
-          "none": 0.97,
-          "create_event": 0.01
+          "create_event": 0.01,
+          "send_email": 0.01,
+          "none": 0.96
         },
         "model": "gemini-decision-2"
       }
@@ -158,11 +166,12 @@
     "em": {
       "decision": {
         "probabilities": {
+          "none": 0.93,
+          "create_event": 0.01,
+          "request_time_off": 0.01,
+          "send_email": 0.02,
           "post_message": 0.01,
-          "none": 0.96,
-          "create_issue": 0.01,
-          "send_email": 0.01,
-          "create_event": 0.01
+          "create_issue": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -170,11 +179,16 @@
     "ema": {
       "decision": {
         "probabilities": {
+          "none": 0.9,
+          "buy_product": 0.01,
+          "create_event": 0.02,
+          "send_email": 0.03,
           "create_issue": 0.01,
-          "none": 0.94,
-          "send_email": 0.02,
+          "calculate": 0.01,
           "post_message": 0.01,
-          "create_event": 0.01
+          "trade_stocks": 0.01,
+          "request_time_off": 0.01,
+          "send_money": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -182,8 +196,9 @@
     "emai": {
       "decision": {
         "probabilities": {
-          "send_email": 0.09,
-          "none": 0.89
+          "send_email": 0.28,
+          "none": 0.7,
+          "post_message": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -191,8 +206,9 @@
     "email": {
       "decision": {
         "probabilities": {
-          "none": 0.8,
-          "send_email": 0.18
+          "none": 0.76,
+          "post_message": 0.01,
+          "send_email": 0.22
         },
         "model": "gemini-decision-2"
       }
@@ -200,11 +216,9 @@
     "email n": {
       "decision": {
         "probabilities": {
-          "post_message": 0.01,
-          "create_event": 0.01,
-          "send_email": 0.19,
-          "create_issue": 0.01,
-          "none": 0.78
+          "send_email": 0.71,
+          "none": 0.26,
+          "post_message": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -212,13 +226,10 @@
     "email no": {
       "decision": {
         "probabilities": {
-          "create_issue": 0.01,
-          "send_email": 0.35,
-          "request_time_off": 0.01,
+          "send_email": 0.11,
+          "none": 0.85,
           "create_event": 0.01,
-          "send_money": 0.01,
-          "none": 0.59,
-          "calculate": 0.01,
+          "request_time_off": 0.01,
           "post_message": 0.01
         },
         "model": "gemini-decision-2"
@@ -227,9 +238,12 @@
     "email nor": {
       "decision": {
         "probabilities": {
-          "send_email": 0.85,
-          "none": 0.13,
-          "post_message": 0.01
+          "create_issue": 0.01,
+          "post_message": 0.01,
+          "send_email": 0.64,
+          "create_event": 0.01,
+          "request_time_off": 0.01,
+          "none": 0.32
         },
         "model": "gemini-decision-2"
       }
@@ -237,8 +251,8 @@
     "email nora": {
       "decision": {
         "probabilities": {
-          "none": 0.32,
-          "send_email": 0.67
+          "none": 0.07,
+          "send_email": 0.93
         },
         "model": "gemini-decision-2"
       }
@@ -246,8 +260,8 @@
     "email nora t": {
       "decision": {
         "probabilities": {
-          "send_email": 0.9,
-          "none": 0.09
+          "send_email": 0.95,
+          "none": 0.04
         },
         "model": "gemini-decision-2"
       }
@@ -255,10 +269,8 @@
     "email nora th": {
       "decision": {
         "probabilities": {
-          "create_event": 0.01,
-          "send_email": 0.46,
-          "post_message": 0.01,
-          "none": 0.52
+          "none": 0.14,
+          "send_email": 0.84
         },
         "model": "gemini-decision-2"
       }
@@ -266,8 +278,8 @@
     "email nora the": {
       "decision": {
         "probabilities": {
-          "send_email": 0.25,
-          "none": 0.74
+          "none": 0.11,
+          "send_email": 0.87
         },
         "model": "gemini-decision-2"
       }
@@ -275,11 +287,8 @@
     "email nora the q": {
       "decision": {
         "probabilities": {
-          "send_email": 0.59,
-          "create_issue": 0.01,
-          "none": 0.38,
-          "create_event": 0.01,
-          "post_message": 0.01
+          "send_email": 0.88,
+          "none": 0.11
         },
         "model": "gemini-decision-2"
       }
@@ -287,10 +296,8 @@
     "email nora the q3": {
       "decision": {
         "probabilities": {
-          "post_message": 0.01,
-          "send_email": 0.64,
-          "none": 0.33,
-          "create_event": 0.01
+          "none": 0.08,
+          "send_email": 0.91
         },
         "model": "gemini-decision-2"
       }
@@ -298,10 +305,8 @@
     "email nora the q3 d": {
       "decision": {
         "probabilities": {
-          "none": 0.25,
-          "post_message": 0.01,
-          "send_email": 0.73,
-          "create_event": 0.01
+          "none": 0.07,
+          "send_email": 0.91
         },
         "model": "gemini-decision-2"
       }
@@ -309,9 +314,8 @@
     "email nora the q3 de": {
       "decision": {
         "probabilities": {
-          "send_email": 0.87,
-          "create_event": 0.01,
-          "none": 0.11
+          "send_email": 0.9,
+          "none": 0.08
         },
         "model": "gemini-decision-2"
       }
@@ -319,8 +323,8 @@
     "email nora the q3 dec": {
       "decision": {
         "probabilities": {
-          "send_email": 0.94,
-          "none": 0.05
+          "send_email": 0.96,
+          "none": 0.03
         },
         "model": "gemini-decision-2"
       }
@@ -328,8 +332,8 @@
     "email nora the q3 deck a": {
       "decision": {
         "probabilities": {
-          "send_email": 0.95,
-          "none": 0.03
+          "none": 0.04,
+          "send_email": 0.94
         },
         "model": "gemini-decision-2"
       }
@@ -337,9 +341,8 @@
     "email nora the q3 deck an": {
       "decision": {
         "probabilities": {
-          "none": 0.13,
-          "send_email": 0.85,
-          "create_event": 0.01
+          "none": 0.05,
+          "send_email": 0.94
         },
         "model": "gemini-decision-2"
       }
@@ -347,11 +350,8 @@
     "email nora the q3 deck and": {
       "decision": {
         "probabilities": {
-          "post_message": 0.01,
-          "create_issue": 0.01,
-          "create_event": 0.01,
-          "send_email": 0.75,
-          "none": 0.22
+          "none": 0.03,
+          "send_email": 0.96
         },
         "model": "gemini-decision-2"
       }
@@ -359,8 +359,8 @@
     "email nora the q3 deck and s": {
       "decision": {
         "probabilities": {
-          "send_email": 0.89,
-          "none": 0.09
+          "send_email": 0.95,
+          "none": 0.04
         },
         "model": "gemini-decision-2"
       }
@@ -368,8 +368,8 @@
     "email nora the q3 deck and sa": {
       "decision": {
         "probabilities": {
-          "send_email": 0.95,
-          "none": 0.03
+          "none": 0.02,
+          "send_email": 0.97
         },
         "model": "gemini-decision-2"
       }
@@ -377,9 +377,8 @@
     "email nora the q3 deck and say": {
       "decision": {
         "probabilities": {
-          "none": 0.28,
-          "post_message": 0.01,
-          "send_email": 0.7
+          "none": 0.04,
+          "send_email": 0.96
         },
         "model": "gemini-decision-2"
       }
@@ -388,9 +387,8 @@
       "decision": {
         "probabilities": {
           "post_message": 0.01,
-          "send_email": 0.8,
-          "none": 0.17,
-          "create_event": 0.01
+          "none": 0.04,
+          "send_email": 0.94
         },
         "model": "gemini-decision-2"
       }
@@ -398,8 +396,8 @@
     "email nora the q3 deck and say i'l": {
       "decision": {
         "probabilities": {
-          "none": 0.15,
-          "send_email": 0.83
+          "none": 0.02,
+          "send_email": 0.97
         },
         "model": "gemini-decision-2"
       }
@@ -407,10 +405,8 @@
     "email nora the q3 deck and say i'll": {
       "decision": {
         "probabilities": {
-          "none": 0.14,
-          "post_message": 0.01,
-          "send_email": 0.84,
-          "create_event": 0.01
+          "none": 0.04,
+          "send_email": 0.95
         },
         "model": "gemini-decision-2"
       }
@@ -418,8 +414,8 @@
     "email nora the q3 deck and say i'll w": {
       "decision": {
         "probabilities": {
-          "send_email": 0.92,
-          "none": 0.06
+          "none": 0.01,
+          "send_email": 0.98
         },
         "model": "gemini-decision-2"
       }
@@ -427,10 +423,9 @@
     "email nora the q3 deck and say i'll wa": {
       "decision": {
         "probabilities": {
-          "request_time_off": 0.01,
-          "send_email": 0.92,
-          "none": 0.05,
-          "create_event": 0.01
+          "send_email": 0.95,
+          "none": 0.03,
+          "request_time_off": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -438,14 +433,31 @@
     "email nora the q3 deck and say i'll wal": {
       "decision": {
         "probabilities": {
-          "send_email": 0.93,
-          "create_event": 0.01,
-          "none": 0.05
+          "none": 0.02,
+          "send_email": 0.97
         },
         "model": "gemini-decision-2"
       }
     },
     "email nora the q3 deck and say i'll walk": {
+      "decision": {
+        "probabilities": {
+          "none": 0.02,
+          "send_email": 0.96
+        },
+        "model": "gemini-decision-2"
+      }
+    },
+    "email nora the q3 deck and say i'll walk t": {
+      "decision": {
+        "probabilities": {
+          "send_email": 0.97,
+          "none": 0.01
+        },
+        "model": "gemini-decision-2"
+      }
+    },
+    "email nora the q3 deck and say i'll walk th": {
       "decision": {
         "probabilities": {
           "send_email": 0.96,
@@ -454,32 +466,11 @@
         "model": "gemini-decision-2"
       }
     },
-    "email nora the q3 deck and say i'll walk t": {
-      "decision": {
-        "probabilities": {
-          "create_event": 0.01,
-          "none": 0.05,
-          "send_email": 0.93
-        },
-        "model": "gemini-decision-2"
-      }
-    },
-    "email nora the q3 deck and say i'll walk th": {
-      "decision": {
-        "probabilities": {
-          "send_email": 0.88,
-          "create_event": 0.01,
-          "none": 0.1
-        },
-        "model": "gemini-decision-2"
-      }
-    },
     "email nora the q3 deck and say i'll walk thr": {
       "decision": {
         "probabilities": {
-          "none": 0.08,
-          "send_email": 0.9,
-          "create_event": 0.01
+          "none": 0.03,
+          "send_email": 0.96
         },
         "model": "gemini-decision-2"
       }
@@ -487,9 +478,8 @@
     "email nora the q3 deck and say i'll walk thro": {
       "decision": {
         "probabilities": {
-          "send_email": 0.88,
-          "create_event": 0.01,
-          "none": 0.1
+          "send_email": 0.96,
+          "none": 0.03
         },
         "model": "gemini-decision-2"
       }
@@ -497,10 +487,8 @@
     "email nora the q3 deck and say i'll walk throu": {
       "decision": {
         "probabilities": {
-          "post_message": 0.01,
-          "create_event": 0.01,
-          "none": 0.08,
-          "send_email": 0.9
+          "send_email": 0.96,
+          "none": 0.03
         },
         "model": "gemini-decision-2"
       }
@@ -508,10 +496,8 @@
     "email nora the q3 deck and say i'll walk throug": {
       "decision": {
         "probabilities": {
-          "send_email": 0.93,
-          "post_message": 0.01,
-          "none": 0.04,
-          "create_event": 0.01
+          "none": 0.02,
+          "send_email": 0.97
         },
         "model": "gemini-decision-2"
       }
@@ -519,9 +505,8 @@
     "email nora the q3 deck and say i'll walk through": {
       "decision": {
         "probabilities": {
-          "none": 0.02,
-          "send_email": 0.96,
-          "create_event": 0.01
+          "send_email": 0.97,
+          "none": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -529,10 +514,8 @@
     "email nora the q3 deck and say i'll walk through i": {
       "decision": {
         "probabilities": {
-          "create_event": 0.01,
           "none": 0.01,
-          "send_email": 0.97,
-          "post_message": 0.01
+          "send_email": 0.97
         },
         "model": "gemini-decision-2"
       }
@@ -540,8 +523,8 @@
     "email nora the q3 deck and say i'll walk through it": {
       "decision": {
         "probabilities": {
-          "none": 0.01,
-          "send_email": 0.98
+          "send_email": 0.98,
+          "none": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -549,9 +532,9 @@
     "email nora the q3 deck and say i'll walk through it f": {
       "decision": {
         "probabilities": {
-          "send_email": 0.93,
-          "create_event": 0.01,
-          "none": 0.05
+          "none": 0.02,
+          "send_email": 0.96,
+          "post_message": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -559,9 +542,9 @@
     "email nora the q3 deck and say i'll walk through it fr": {
       "decision": {
         "probabilities": {
+          "post_message": 0.01,
           "send_email": 0.97,
           "none": 0.01,
-          "post_message": 0.01,
           "create_event": 0.01
         },
         "model": "gemini-decision-2"
@@ -570,9 +553,10 @@
     "email nora the q3 deck and say i'll walk through it fri": {
       "decision": {
         "probabilities": {
+          "send_email": 0.97,
           "create_event": 0.01,
-          "none": 0.01,
-          "send_email": 0.98
+          "post_message": 0.01,
+          "none": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -580,9 +564,9 @@
     "email nora the q3 deck and say i'll walk through it frid": {
       "decision": {
         "probabilities": {
-          "create_event": 0.01,
+          "none": 0.01,
           "send_email": 0.97,
-          "none": 0.01
+          "create_event": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -591,9 +575,8 @@
       "decision": {
         "probabilities": {
           "send_email": 0.97,
-          "create_event": 0.01,
           "none": 0.01,
-          "post_message": 0.01
+          "create_event": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -603,7 +586,8 @@
         "probabilities": {
           "create_issue": 0.01,
           "create_event": 0.01,
-          "none": 0.97
+          "none": 0.97,
+          "send_email": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -613,9 +597,10 @@
         "probabilities": {
           "send_email": 0.01,
           "post_message": 0.01,
+          "request_time_off": 0.01,
           "create_issue": 0.01,
-          "create_event": 0.01,
-          "none": 0.96
+          "none": 0.95,
+          "create_event": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -623,12 +608,13 @@
     "tel": {
       "decision": {
         "probabilities": {
-          "calculate": 0.01,
-          "create_event": 0.01,
-          "none": 0.96,
-          "post_message": 0.01,
           "create_issue": 0.01,
-          "send_email": 0.01
+          "send_email": 0.01,
+          "none": 0.93,
+          "calculate": 0.01,
+          "post_message": 0.01,
+          "request_time_off": 0.01,
+          "create_event": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -636,11 +622,9 @@
     "tell": {
       "decision": {
         "probabilities": {
-          "none": 0.95,
           "send_email": 0.01,
-          "post_message": 0.01,
-          "create_issue": 0.01,
-          "create_event": 0.01
+          "none": 0.96,
+          "post_message": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -648,11 +632,11 @@
     "tell t": {
       "decision": {
         "probabilities": {
-          "create_event": 0.01,
+          "send_email": 0.02,
           "post_message": 0.01,
-          "send_email": 0.01,
           "create_issue": 0.01,
-          "none": 0.95
+          "create_event": 0.01,
+          "none": 0.93
         },
         "model": "gemini-decision-2"
       }
@@ -660,10 +644,10 @@
     "tell th": {
       "decision": {
         "probabilities": {
-          "post_message": 0.02,
-          "create_issue": 0.01,
           "none": 0.95,
+          "create_issue": 0.01,
           "create_event": 0.01,
+          "post_message": 0.01,
           "send_email": 0.01
         },
         "model": "gemini-decision-2"
@@ -672,11 +656,13 @@
     "tell the": {
       "decision": {
         "probabilities": {
+          "create_issue": 0.01,
+          "none": 0.94,
           "create_event": 0.01,
-          "none": 0.96,
-          "send_email": 0.01,
+          "request_time_off": 0.01,
           "post_message": 0.01,
-          "create_issue": 0.01
+          "calculate": 0.01,
+          "send_email": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -684,11 +670,15 @@
     "tell the t": {
       "decision": {
         "probabilities": {
+          "send_money": 0.01,
           "create_issue": 0.01,
-          "create_event": 0.01,
-          "none": 0.95,
+          "none": 0.92,
+          "request_time_off": 0.01,
           "send_email": 0.01,
-          "post_message": 0.01
+          "calculate": 0.01,
+          "create_event": 0.01,
+          "post_message": 0.03,
+          "buy_product": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -696,12 +686,15 @@
     "tell the te": {
       "decision": {
         "probabilities": {
+          "buy_product": 0.01,
+          "none": 0.87,
           "create_event": 0.01,
-          "send_email": 0.02,
           "create_issue": 0.01,
+          "send_money": 0.01,
           "calculate": 0.01,
-          "none": 0.89,
-          "post_message": 0.06
+          "post_message": 0.06,
+          "send_email": 0.02,
+          "request_time_off": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -709,9 +702,9 @@
     "tell the tea": {
       "decision": {
         "probabilities": {
-          "post_message": 0.02,
-          "none": 0.96,
-          "send_email": 0.01
+          "post_message": 0.01,
+          "none": 0.97,
+          "buy_product": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -719,9 +712,8 @@
     "tell the team": {
       "decision": {
         "probabilities": {
-          "create_issue": 0.01,
-          "none": 0.76,
-          "post_message": 0.21,
+          "post_message": 0.27,
+          "none": 0.7,
           "send_email": 0.01
         },
         "model": "gemini-decision-2"
@@ -730,9 +722,10 @@
     "tell the team s": {
       "decision": {
         "probabilities": {
-          "none": 0.86,
+          "post_message": 0.23,
           "send_email": 0.01,
-          "post_message": 0.11
+          "none": 0.74,
+          "create_issue": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -740,9 +733,11 @@
     "tell the team st": {
       "decision": {
         "probabilities": {
+          "post_message": 0.12,
+          "none": 0.85,
+          "create_issue": 0.01,
           "send_email": 0.01,
-          "none": 0.86,
-          "post_message": 0.12
+          "request_time_off": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -750,11 +745,12 @@
     "tell the team sta": {
       "decision": {
         "probabilities": {
-          "create_event": 0.01,
+          "post_message": 0.17,
           "create_issue": 0.01,
           "send_email": 0.01,
-          "post_message": 0.11,
-          "none": 0.86
+          "request_time_off": 0.01,
+          "create_event": 0.01,
+          "none": 0.79
         },
         "model": "gemini-decision-2"
       }
@@ -762,13 +758,12 @@
     "tell the team stan": {
       "decision": {
         "probabilities": {
-          "create_issue": 0.01,
-          "none": 0.34,
-          "send_email": 0.03,
-          "post_message": 0.6,
+          "send_email": 0.01,
+          "post_message": 0.78,
+          "request_time_off": 0.01,
+          "none": 0.17,
           "create_event": 0.01,
-          "calculate": 0.01,
-          "request_time_off": 0.01
+          "create_issue": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -776,10 +771,12 @@
     "tell the team stand": {
       "decision": {
         "probabilities": {
-          "post_message": 0.08,
           "send_email": 0.01,
+          "request_time_off": 0.01,
+          "post_message": 0.17,
+          "none": 0.78,
           "create_event": 0.02,
-          "none": 0.88
+          "create_issue": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -787,11 +784,11 @@
     "tell the team standu": {
       "decision": {
         "probabilities": {
-          "create_issue": 0.01,
-          "none": 0.61,
           "send_email": 0.01,
+          "none": 0.23,
+          "create_issue": 0.01,
           "create_event": 0.02,
-          "post_message": 0.34
+          "post_message": 0.72
         },
         "model": "gemini-decision-2"
       }
@@ -799,10 +796,10 @@
     "tell the team standup": {
       "decision": {
         "probabilities": {
-          "send_email": 0.02,
+          "send_email": 0.01,
           "create_event": 0.02,
-          "post_message": 0.73,
-          "none": 0.22
+          "none": 0.12,
+          "post_message": 0.83
         },
         "model": "gemini-decision-2"
       }
@@ -810,11 +807,11 @@
     "tell the team standup m": {
       "decision": {
         "probabilities": {
-          "send_email": 0.01,
-          "create_event": 0.02,
-          "post_message": 0.25,
+          "post_message": 0.23,
+          "none": 0.72,
           "create_issue": 0.01,
-          "none": 0.7
+          "send_email": 0.01,
+          "create_event": 0.02
         },
         "model": "gemini-decision-2"
       }
@@ -822,13 +819,12 @@
     "tell the team standup mo": {
       "decision": {
         "probabilities": {
-          "post_message": 0.85,
-          "send_email": 0.02,
-          "none": 0.06,
+          "none": 0.07,
+          "post_message": 0.84,
+          "create_event": 0.04,
           "request_time_off": 0.03,
-          "calculate": 0.01,
-          "create_event": 0.03,
-          "create_issue": 0.01
+          "create_issue": 0.01,
+          "send_email": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -836,11 +832,12 @@
     "tell the team standup mov": {
       "decision": {
         "probabilities": {
-          "create_event": 0.02,
-          "send_email": 0.01,
-          "create_issue": 0.01,
+          "request_time_off": 0.01,
+          "post_message": 0.84,
           "none": 0.08,
-          "post_message": 0.87
+          "create_event": 0.04,
+          "create_issue": 0.01,
+          "send_email": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -848,10 +845,10 @@
     "tell the team standup move": {
       "decision": {
         "probabilities": {
-          "create_event": 0.03,
-          "none": 0.02,
-          "send_email": 0.02,
-          "post_message": 0.92
+          "send_email": 0.01,
+          "none": 0.04,
+          "post_message": 0.89,
+          "create_event": 0.05
         },
         "model": "gemini-decision-2"
       }
@@ -859,10 +856,10 @@
     "tell the team standup moved": {
       "decision": {
         "probabilities": {
-          "none": 0.08,
-          "send_email": 0.05,
-          "post_message": 0.83,
-          "create_event": 0.03
+          "send_email": 0.02,
+          "create_event": 0.02,
+          "post_message": 0.92,
+          "none": 0.04
         },
         "model": "gemini-decision-2"
       }
@@ -870,10 +867,10 @@
     "tell the team standup moved t": {
       "decision": {
         "probabilities": {
-          "post_message": 0.67,
-          "create_event": 0.03,
-          "send_email": 0.02,
-          "none": 0.26
+          "none": 0.16,
+          "post_message": 0.79,
+          "create_event": 0.02,
+          "send_email": 0.01
         },
         "model": "gemini-decision-2"
       }
@@ -881,10 +878,10 @@
     "tell the team standup moved to": {
       "decision": {
         "probabilities": {
-          "post_message": 0.53,
-          "send_email": 0.02,
-          "none": 0.41,
-          "create_event": 0.03
+          "post_message": 0.73,
+          "create_event": 0.02,
+          "none": 0.22,
+          "send_email": 0.02
         },
         "model": "gemini-decision-2"
       }
@@ -892,10 +889,10 @@
     "tell the team standup moved to 1": {
       "decision": {
         "probabilities": {
-          "create_event": 0.03,
-          "post_message": 0.91,
-          "send_email": 0.04,
-          "none": 0.01
+          "none": 0.01,
+          "create_event": 0.02,
+          "post_message": 0.94,
+          "send_email": 0.02
         },
         "model": "gemini-decision-2"
       }
@@ -903,10 +900,10 @@
     "tell the team standup moved to 10": {
       "decision": {
         "probabilities": {
-          "post_message": 0.87,
-          "create_event": 0.03,
-          "none": 0.07,
-          "send_email": 0.03
+          "send_email": 0.02,
+          "none": 0.05,
+          "create_event": 0.02,
+          "post_message": 0.9
         },
         "model": "gemini-decision-2"
       }
@@ -914,19 +911,20 @@
     "tell the team standup moved to 10:3": {
       "decision": {
         "probabilities": {
-          "send_email": 0.03,
+          "send_email": 0.02,
+          "create_event": 0.02,
           "none": 0.03,
-          "create_event": 0.03,
-          "post_message": 0.91
+          "post_message": 0.93
         },
         "model": "gemini-decision-2"
       }
     },
-    "buy a pair of socks from amazon": {
+    "send the roadmap": {
       "decision": {
         "probabilities": {
-          "none": 0.01,
-          "buy_product": 0.99
+          "post_message": 0.04,
+          "send_email": 0.65,
+          "none": 0.28
         },
         "model": "gemini-decision-2"
       }

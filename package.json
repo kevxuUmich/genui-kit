@@ -113,6 +113,7 @@
     "demo": "vite dev demo --port 5181 --strictPort",
     "demo:build": "vite build demo",
     "demo:static": "vite build demo --mode static",
+    "predeploy:static": "node demo/scripts/predeploy.ts",
     "deploy:static": "npm run demo:static && wrangler deploy --config demo/static/wrangler.jsonc",
     "demo:preview": "vite preview demo --port 4181 --strictPort",
     "demo:types": "wrangler types --cwd demo --strict-vars=false --env-file /dev/null",

@@ -1,6 +1,10 @@
 import type { Classifier, Writer } from "@kevinxu-cmd/genui-kit/server";
+import { rawState, thresholdsFor, type Decision } from "@kevinxu-cmd/genui-kit";
 import { expect, test } from "vitest";
-import { record } from "./record";
+import config from "../src/genui.config";
+import { recordings } from "../src/recordings/bindings";
+import { TENTATIVE_TEXT } from "../src/screens/phrases";
+import { record, wordingOf } from "./record";
 
 const LUNCH = "lunch with sam friday at noon";
 const now = new Date("2026-12-20T12:00:00Z");
@@ -56,4 +60,17 @@ test("a message that opens no card is refused rather than recorded", async () =>
 test("a message the writer leaves without words is refused rather than recorded", async () => {
   const silent: Writer = { entities: () => Promise.resolve(null), texts: () => Promise.resolve({}) };
   await expect(record([LUNCH], { classify, write: silent, now })).rejects.toThrow(LUNCH);
+});
+
+const AGAIN = "Run `npm run build && node --import jiti/register --env-file=demo/.dev.vars demo/scripts/record.ts` and check both scenes.";
+
+test("the stored answers were recorded with the wording the demo asks with now", () => {
+  expect(recordings.wording, `The demo's actions changed after its answers were recorded. ${AGAIN}`).toBe(wordingOf(config));
+  expect(wordingOf({ ...config, question: "Which one?" })).not.toBe(wordingOf(config));
+});
+
+test("the tentative example's stored answer is a suggestion, not a card", () => {
+  const { model, probabilities } = recordings.answers[TENTATIVE_TEXT]?.decision ?? { model: "", probabilities: {} };
+  const stored: Decision = { action: "send_email", probabilities, source: "model", model };
+  expect(rawState(stored, thresholdsFor(config, stored)), "Pick a TENTATIVE_TEXT the model scores between inputBelow and commitAt.").toEqual({ kind: "ghost", action: "send_email" });
 });

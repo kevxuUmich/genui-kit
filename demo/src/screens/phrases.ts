@@ -12,6 +12,8 @@ export const EXAMPLES = [
 
 export const VIEW_EXAMPLE = { action: null, tool: "View", text: "create a visualization for infectious diseases" } as const;
 
+export const TENTATIVE_TEXT = "send the roadmap";
+
 export type Example = (typeof EXAMPLES)[number];
 export type Pickable = Example | typeof VIEW_EXAMPLE;
 

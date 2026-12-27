@@ -65,7 +65,7 @@ test("the tool preview and the committed and open mail card", async ({ page }) =
   const chat = page.getByRole("region", { name: "A chat assistant" });
   const box = chat.getByRole("textbox", { name: "Message the assistant" });
   await box.fill("email nora the q3 deck");
-  await expect(chat.getByRole("button", { name: "Review" })).toBeVisible();
+  await expect(chat.getByRole("button", { name: "Review", exact: true })).toBeVisible();
   const card = chat.getByRole("region", { name: "Send an email" });
   await expect(card.getByRole("button", { name: /Nora Lee/u })).toBeVisible();
   await expect(card.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");

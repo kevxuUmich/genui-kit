@@ -10,7 +10,7 @@ test("the calculator evaluates typed expressions and keypad input before saving 
   const save = card.getByRole("button", { name: "Save result" });
   await expect(save).toBeEnabled();
   await card.getByLabel("Expression").fill("1 / 0");
-  await card.getByRole("button", { name: "Review" }).click();
+  await card.getByRole("button", { name: "Review", exact: true }).click();
   await expect(card).toContainText("Still to fill: Result");
   await expect(save).toBeDisabled();
   await expect(page.locator("#done")).not.toContainText("Calculation saved");
@@ -53,7 +53,7 @@ test("Venmo opens from mobile navigation and requires a positive amount", async 
   await expect(card.getByLabel("Payment note")).toHaveValue("dinner");
   const pay = card.getByRole("button", { name: "Simulate payment" });
   await expect(pay).toHaveCount(0);
-  await card.getByRole("button", { name: "Review" }).click();
+  await card.getByRole("button", { name: "Review", exact: true }).click();
   const amount = card.getByLabel("Amount in dollars");
   await amount.fill("0");
   await expect(pay).toBeDisabled();
@@ -89,7 +89,7 @@ test("Amazon opens on the usual product, which is approved at a glance and requi
   await expect(card).toContainText("Crew socks, 6 pairs");
   await expect(card).toContainText("Bought");
   await expect(card.getByLabel("Item")).toHaveCount(0);
-  await card.getByRole("button", { name: "Review" }).click();
+  await card.getByRole("button", { name: "Review", exact: true }).click();
   const confirm = card.getByRole("button", { name: "Simulate order" });
   await card.getByLabel("Quantity").fill("1.5");
   await expect(card).toContainText("Enter a whole number from 1 to 999.");
@@ -169,7 +169,7 @@ test("a new Amazon request needs a pick, and an item with no match cannot be ord
   await box.fill("get a desk lamp from amazon");
   await expect(card.getByRole("radio")).toHaveCount(3);
   await expect(card.getByRole("radio", { checked: true })).toHaveCount(0);
-  await card.getByRole("button", { name: "Review" }).click();
+  await card.getByRole("button", { name: "Review", exact: true }).click();
   const confirm = card.getByRole("button", { name: "Simulate order" });
   await expect(confirm).toBeDisabled();
   await card.getByRole("radio", { name: /^LED desk lamp/ }).check();
@@ -204,7 +204,7 @@ test("Robinhood changes in the preview panel update the order in the chat", asyn
   await page.getByRole("button", { name: /buy.*Apple/u }).click();
   const card = page.getByRole("region", { name: "Trade stocks" });
   await expect(card.locator("output")).toHaveText("0.5");
-  await card.getByRole("button", { name: "Review" }).click();
+  await card.getByRole("button", { name: "Review", exact: true }).click();
   const panel = page.getByRole("complementary", { name: "Preview" });
   await panel.getByRole("button", { name: "Sell" }).click();
   await panel.getByRole("combobox", { name: "Stock" }).selectOption("TSLA");
