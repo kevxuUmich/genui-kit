@@ -1,40 +1,35 @@
 ---
 title: How it works
-description: Follow a draft from the first pause to a finished action.
+description: What happens when you type “email Dana the Q3 deck”?
 ---
 
-## Type
+## Which card appears?
 
-Try typing “email dana the q3 deck”.
-At a pause, the composer asks which of the configured actions fits the draft.
-The text stays editable throughout.
+[`useComposer`](/docs/reference/react#usecomposer) tracks the draft as you type.
+When you pause, the composer checks which action matches your message.
+A [classifier or the offline matcher](/docs/concepts/the-decision) can identify `send_email` even if the recipient is still ambiguous.
 
-## Decide
+The composer calls this state `committed` because it has selected a card.
+You can still change the message or dismiss the card.
 
-The decision can come from a [classifier or the offline matcher](/docs/concepts/the-decision).
-A clear match commits the composer to a card.
-That commitment chooses what to show.
-It sends no email.
+## Where do the values come from?
 
-## Fill
+The writer extracts “Dana” and “Q3 deck” as search terms and drafts a subject and body.
+Your app searches contacts and files the user can access.
+If two contacts match Dana, the card offers both.
 
-For an email, a contact lookup can resolve Dana and a file lookup can find the deck.
-The writer can draft the subject and message.
-If you change the prompt, a fresh fill keeps your hand edits.
+Pick a recipient and edit the subject, then add “mention Friday's deadline” to the prompt.
+The [next fill](/docs/concepts/the-fill) keeps your edits while updating the generated text.
 
-## Confirm
+## When does the email go out?
 
-Press Enter to open the card.
-Check the address and attachment before pressing Enter again to confirm.
-The [server route](/docs/reference/server#createhandler) validates the fields and hands them to the app's run binding.
-The app checks permission to send from the selected account.
+Press Enter in the composer to review the draft.
+Once the required fields are ready, press Enter again to confirm.
+The [server route](/docs/reference/server#createhandler) validates the fields and calls your `run` binding, which checks permission to send from the account and submits the email.
 
-An email reaches someone else, so it always waits for that second Enter.
-A private action that can be undone, such as a calendar hold with no guests, runs on the first Enter once its fields have arrived.
-The card then shows a receipt with Undo.
+Email requires a second Enter because it reaches someone else.
+A private calendar hold with no guests can run on the first Enter once all fields arrive.
+The receipt includes Undo.
 
-Cmd+Enter or Ctrl+Enter sends the message to your agent instead, with the card attached as a suggestion.
-
-An [agent tool call](/docs/concepts/agent-system) can also bring up this same card for review, or [run alone](/docs/concepts/what-agents-do-alone) when it is safe to.
-
-The [composer hook](/docs/reference/react#usecomposer) connects the input to this flow.
+Cmd+Enter or Ctrl+Enter sends the draft to your agent with the card attached as a suggestion.
+An [agent tool call](/docs/concepts/agent-system) can open the same card for approval or [run within a granted limit](/docs/concepts/what-agents-do-alone).

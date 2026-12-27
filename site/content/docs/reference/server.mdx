@@ -1,6 +1,6 @@
 ---
 title: "@kevinxu-cmd/genui-kit/server"
-description: Mount a request handler where the app can check access and run actions.
+description: HTTP request handling, model bindings and action execution.
 ---
 
 
@@ -169,7 +169,7 @@ Use Claude to extract search queries and draft text.
 Configure the writer and set separate timeouts for its two jobs.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="ClaudeOptions" />
 ### `claudeGenerator`
-Use Claude to arrange a view from the parts your app draws.
+Stream structured view data for your React components.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="claudeGenerator" />
 ### `ClaudeGeneratorOptions`
 Set the model, credentials and timeout for a view.
@@ -181,5 +181,5 @@ Set the model, credentials and timeout for a view.
 Exercise a run binding with repeated submissions.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/testing" export="assertIdempotentRun" />
 ### `IdempotencyProbe`
-Provide the binding and evidence of its effects for the retry check.
+Supply the binding and callbacks that count completed operations.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/testing" export="IdempotencyProbe" />

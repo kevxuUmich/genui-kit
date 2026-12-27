@@ -1,12 +1,19 @@
 # genui-kit
 
-**One card to direct your agent and stay in charge of what it does.**
+genui-kit adds proactive UI to your composer to make actions tangible.
 
-Type `email dana the q3 deck` and an email draft appears beside the composer.
-It has **Q3 deck.pdf** attached and asks which Dana you mean.
-Check it, change it and send it yourself, or pass it to your agent.
+Type `email dana the q3 deck` in the [demo](https://demo.genuikit.dev).
+The draft already has **Q3 deck.pdf** attached, but two contacts match Dana.
+You can choose Dana Lee or Dana Ortiz right on the card, edit the message and send it.
 
-When the agent wants to act, the same card shows what it is about to do.
+Our bet is that as agents take on more routine work, generative UI earns its keep on the exceptions.
+A better model can write the email, but your request says nothing about which Dana should see the deck or whether you’re allowed to share it.
+You need a way to fix the recipient before you hit Send.
+
+Say you let an agent reorder your usual six-pack of socks for up to $20.
+At $16.99, the agent places the order and you get a receipt.
+At $24, the same card lets you change the order or decline it before the agent spends anything.
+The model can generate the view, but your server enforces the $20 limit.
 
 [Try the live demo](https://demo.genuikit.dev) · [Read the docs](https://genuikit.dev) · [Quickstart](https://genuikit.dev/docs) · [Run it locally](#run-the-demo-locally)
 
@@ -14,19 +21,17 @@ When the agent wants to act, the same card shows what it is about to do.
 
 ## What it does
 
-- **Turns a message into a card.**
-  A classifier picks one of your actions, your lookups find the people and files, and a writer drafts the text.
-  It also works offline, with no model key.
-- **Shows an agent's tool call in that same card.**
-  The person sees an email as an email, and can edit it before it runs.
-- **Lets an agent act alone when it is safe to.**
-  An action that costs nothing, reaches nobody else and can be undone runs without asking.
-  Anything else waits for the person, unless they granted a limit that covers it, such as one kind of socks for up to $20 each and $60 in total.
-- **Builds a view when no card fits.**
-  “Compare the planets by size” becomes charts, tables and text, drawn by your components.
+Your app defines the actions, renders the cards and decides which ones need approval.
+The React hooks work with your existing components and server functions.
+An offline matcher can suggest actions without an API key.
 
-You define the actions, draw the cards and run them on your own server.
-The React hooks are unstyled, so your app keeps its own look.
+| Request | What the user sees |
+| --- | --- |
+| Draft an email | A suggested subject and message, with contacts and files from your app. |
+| Review an agent's tool call | The same email card, with editable arguments and an approval button. |
+| Block time on a private calendar | A receipt with Undo once the app creates the hold without a second confirmation. |
+| Reorder socks | An approval request unless the order fits a limit the user granted, such as $20 per pack and $60 total for a specific product. |
+| Compare planets by size | A read-only view of charts, tables and text rendered by your components. |
 
 ## Install
 
@@ -38,13 +43,14 @@ The package needs Node.js 22 or newer, and the hooks need React 19.
 
 ## Quickstart
 
-This adds a note-taking card to a Next.js app, with no model key.
+Try a note card in Next.js without setting up a database or model credentials.
 
 1. Copy the [config](site/examples/genui.config.ts), [route handler](site/examples/route-next.ts) and [composer](site/examples/composer.tsx) into your project root.
 2. In `app/api/genui/route.ts`, add `export { POST } from "../../../route-next";`.
 3. In `app/page.tsx`, add `export { default } from "../composer";`.
 4. Run the app on `http://localhost:3000`, type `take a note` and choose **Review**.
-   Enter a note and choose **Confirm**.
+   Enter **Buy coffee** and choose **Confirm**.
+   You should see **Received: Buy coffee**.
 
 The example uses a local test identity and saves nothing.
 Replace that identity with your app's session before you deploy.
@@ -70,7 +76,7 @@ The [Quickstart](https://genuikit.dev/docs) explains each file.
 
 Coding agents can start from [llms.txt](https://genuikit.dev/llms.txt).
 
-**Two things to know before you ship:**
+### Permissions
 
 - The kit checks an agent's call only when its tool goes through [the gate](https://genuikit.dev/docs/guides/let-an-agent-act-alone#wrap-the-agents-tools).
   Never give the agent the person's session, because that session can grant limits.
@@ -100,7 +106,7 @@ Open [localhost:5181](http://localhost:5181), click the composer and try one of 
 
 The info icon beside a card's title shows the two best matches and where the scores came from.
 
-Without a key, only the infectious diseases request builds a view, from a recording.
+Without a key, the demo replays a recorded view for the infectious diseases example.
 Set `ANTHROPIC_API_KEY` in `demo/.dev.vars` to build one for any request.
 
 The [hosted demo](https://demo.genuikit.dev) runs entirely in your browser on sample data.

@@ -1,28 +1,20 @@
 ---
 title: genui-kit
-description: genui-kit is a React toolkit that turns a chat message into an editable action card, and keeps people in charge of what their agents do.
+description: genui-kit adds proactive UI to your composer to make actions tangible.
 ---
 
-Type “email Dana the Q3 deck” and a mail draft appears.
-Check the recipient, swap the attachment or rewrite the subject before you send.
-If the message is just a question, the composer stays out of the way.
+Type “email Dana the Q3 deck” in the [demo](https://demo.genuikit.dev).
+The draft already has Q3 deck.pdf attached, but two contacts match Dana.
+You can choose Dana Lee or Dana Ortiz right on the card, edit the message and send it.
 
-When an agent wants to act, the same card shows what it is about to do.
-A private action that is easy to undo can run without asking.
-One that spends money, reaches someone else or cannot be undone waits for the person, unless they granted a limit that covers it.
+Our bet is that as agents take on more routine work, generative UI earns its keep on the exceptions.
+A better model can write the email, but your request says nothing about which Dana should see the deck or whether you’re allowed to share it.
+You need a way to fix the recipient before you hit Send.
 
-Your app defines the actions and draws each card.
-A classifier picks the action, a writer drafts the text, and your own lookups resolve names to people, files and channels.
-
-The package has three parts.
-
-- [`@kevinxu-cmd/genui-kit`](/docs/reference/genui-kit) defines the actions, fields and decision rules.
-- [`@kevinxu-cmd/genui-kit/server`](/docs/reference/server) connects your models, lookups and permissions to one route, and checks each agent call.
-- [`@kevinxu-cmd/genui-kit/react`](/docs/reference/react) manages the draft, edits, confirmation and limits in your UI.
-
-[How it works](/docs/concepts/how-it-works) follows a message from the first keystroke to the final confirmation.
-[The agent system](/docs/concepts/agent-system) shows how the same card can review a tool call.
-[What agents do alone](/docs/concepts/what-agents-do-alone) has the rule for when one stops to ask.
+Say you [let an agent reorder](/docs/concepts/what-agents-do-alone) your usual six-pack of socks for up to $20.
+At $16.99, the agent places the order and you get a receipt.
+At $24, [the same card](/docs/concepts/agent-system) lets you change the order or decline it before the agent spends anything.
+The model can generate the view, but your server enforces the $20 limit.
 
 ## Where to start
 
@@ -30,18 +22,24 @@ The package has three parts.
 
 ## Action examples
 
-Switch between the demo's actions to see which tool and fields each phrase selects.
+Select an action to see a sample request, the tool it calls and the fields you can edit.
 
 <Examples />
 
 ## Connect your app
 
-Start with the offline matcher or [bring your own models](/docs/models).
-Use TypeSafe Jev or Gemini Decisions to classify a message, and Claude to draft text and build views.
-[Mount the route](/docs/route) in Next.js, React Router or Cloudflare Workers.
-
 <Install />
+
+The package has three entry points.
+
+- [Core](/docs/reference/genui-kit) defines the actions and fields that the browser and server share.
+- [Server](/docs/reference/server) connects a single [HTTP route](/docs/route) to your session, lookups and action handlers and provides a gate for agent calls.
+- [React](/docs/reference/react) tracks the draft, edits, confirmations and limits while your components handle the layout.
+
+The [quickstart](/docs) runs without model credentials.
+For automatic classification, drafting or generated views, see [model setup](/docs/models).
+[How it works](/docs/concepts/how-it-works) follows the email example through confirmation.
 
 ## Design and governance
 
-Browse the [design system](/design-system), check the [import rules](/governance/rules/layers) and see [what CI runs](/governance/checks/ci).
+Try the demo components in the [design system](/design-system) or review the [import rules](/governance/rules/layers) and [CI checks](/governance/checks/ci) before contributing.

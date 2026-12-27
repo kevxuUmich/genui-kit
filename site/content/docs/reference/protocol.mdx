@@ -3,8 +3,8 @@ title: Protocol
 description: Requests and replies on the shared JSON POST endpoint.
 ---
 
-Send the operation and time zone in the request body.
-A rejected request can return a route error.
+Include the operation and time zone in the JSON body.
+If the handler rejects the request, check the HTTP status and the route error.
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="RouteError" />
 
@@ -19,7 +19,7 @@ Read the decision under the response’s `decision` key.
 
 ## `fill`
 
-Read newline-delimited JSON through the final end record.
+Read the newline-delimited JSON stream until the `end` record.
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FillRequest" />
 
@@ -57,8 +57,8 @@ A successful observation returns HTTP 204 with no body.
 
 ## `generate`
 
-Read newline-delimited JSON through the final end record.
-The title comes first, followed by each part as it is finished.
+Read the newline-delimited JSON stream until the `end` record.
+The stream starts with the title and delivers each part as it becomes available.
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="GenerateRequest" />
 

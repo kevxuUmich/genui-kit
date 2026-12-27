@@ -1,57 +1,57 @@
-# genui-kit: an operator's interface for working with agents
+# genui-kit design
 
-Status: approved, 2026-12-15.
-Published on npm as `@kevinxu-cmd/genui-kit`.
-Written to be read cold: the sources and what was checked are near the end, and the calls made in this revision are listed last.
+Approved on 2026-12-15 for `@kevinxu-cmd/genui-kit`.
+This document records the original design and measurements.
+For current setup instructions, see the [README](https://github.com/kevxuUmich/genui-kit#readme).
 
 ## Intent
 
-Agents can now do far more than their interfaces let a person see or steer.
-Most products still show an agent as a chat thread, a list of threads, a board of issues, or a stream of notifications that something needs a decision.
-So a person reads and types to learn what the agent is about to do, and to tell it what to do.
-Ian Lapham put it as "Our UIs are not scaling with agent capabilities at all" (x.com/ianlapham/status/2126190821351280875, November 2026).
+[Ian Lapham's observation about agent interfaces](https://x.com/ianlapham/status/2126190821351280875) prompted a practical question for the composer.
+How can someone see and change what an agent is about to do?
 
-genui-kit is one piece of an answer: a template package any app can adopt, so that what a person types, or what an agent is about to do, shows up as UI they can act on rather than text they have to read.
-The aim is an operator's interface: one card, changing form as the moment needs, through which a person directs agents and keeps control of every significant decision, while agents earn the freedom to handle the rest.
-It works in two places:
+A chat message like “email Dana the Q3 deck” leaves two details worth checking before sending.
+Which Dana did the app find, and which file did it attach?
+An email draft lets the user check and correct both in place.
 
-1. **The composer.** While the person types, a card for the action they are asking for appears beside the composer.
-Enter opens it ready to confirm, and its fields fill in as it opens: dates and times read by code, names matched to the person's real contacts and files, and a subject or a message written by a fast model.
-One confirm runs the action directly, with no agent turn; one key sends the message to the agent instead, with the action suggested.
-2. **A tool call.** When an agent is about to act through a tool (send an email, post a message, create an event), the person sees what the action will look like in that tool before it runs.
-So they can tell how the agent's action is the same as, or different from, doing it in the tool themselves, and change it the way they would in the tool.
-An action that is private and reversible, or inside a limit the person granted, runs without asking and leaves a receipt (see When an action needs the person).
+The same card serves two purposes.
 
-In both places, the card for a core action looks like the product it acts in, and is edited the way that product edits: drag the event to a free slot, sweep across other dates, move the issue to another column.
-It shows what is around the action too, such as both people's busy times or the rest of the board, because that is what the person judges it by.
-Where the screen has room, a panel beside the thread shows the whole picture, the week or the board, and a change in either place shows in the other.
+1. In the composer, it previews an action while the user types.
+   Enter opens the draft for review, even if some fields are still loading.
+   The user can confirm the action directly or send the request and suggested fields to the agent.
+2. When an agent proposes a tool call that needs approval, the card displays its arguments.
+   The user can edit those arguments before the tool runs.
+   Private, reversible actions that cost nothing and calls covered by a user-granted limit can run directly and leave a receipt.
 
-The demo lets a visitor switch between Agent Home and Chat Assistant in one workspace.
+A calendar card shows both attendees' busy times so the user can drag an event to a free slot.
+An issue card shows the surrounding board so the user can move an issue to another column.
+On wider screens, a panel beside the thread shows the full week or board and shares edits with the compact card.
+The demo includes both Agent Home and Chat Assistant in one workspace.
 
-A card is chosen by a System One decision model (TypeSafe's Jev, or any endpoint that serves the System One protocol), not written by an LLM.
-When no card fits, a language model arranges a view from parts the app draws, and never writes markup or code (see Views when no card fits).
-This is the pattern Shapeshift (github.com/anishfn/shapeshift, MIT) proved: one fast classifier call decides, deterministic code computes, and a small state machine keeps the UI calm while the person types.
-Shapeshift is one app with every decision written into it.
-genui-kit turns it into a template any app can configure, and adds what Shapeshift does not do: acting through a tool, a fast writer model for the fields only a language model can fill, and previews of tool calls that can be edited.
+### How the app selects a card
 
-The division of labour, which is the design's spine:
+The design builds on [Shapeshift](https://github.com/anishfn/shapeshift) (MIT).
+A fast classifier picks a configured action, application code computes field values and a state machine keeps the card stable across keystrokes.
+genui-kit moves the action definitions into a shared config and adds text drafting, tool execution and editable approvals.
+The decision model can be TypeSafe's Jev or another endpoint that implements the System One protocol.
 
-| Who | Does | Typical time |
+For requests without an action, a language model can arrange a view from a fixed set of parts.
+The app renders the parts with its own components.
+
+| Participant | Responsibility | Timing |
 |---|---|---|
-| The decision model | Picks the action the person is asking for, at each pause in their typing | 0.13 to 0.38s of model time a call, measured in the computer-use repo |
-| Code | Parses dates, times and amounts; searches the app's data for candidates and ranks them; fetches what is around the action; runs the action | milliseconds to one round trip |
-| The writer model (Claude Haiku 5.5 by default) | Pulls out the words that name things ("dana", "q3 deck"), and writes the free-text fields (a subject, a message) | to be measured; runs while the card opens |
-| The view model (Claude Haiku 5.5 by default) | Arranges a view from the parts when a message has no card | first line of parts in 2.0s at the median and 2.8s at worst, over 24 requests |
-| The person | Picks among candidates when a name matches several, adjusts the card by hand where it is off, and confirms | a glance, or a drag |
-| The app's own agent | Whatever the person sends to it, with the action suggested | the app's normal turn |
+| Decision model | Score the available actions when typing pauses | 0.13 to 0.38 seconds of model time per call in the computer-use repo |
+| Application code | Parse dates and amounts, rank search results, fetch context and execute confirmed actions | Milliseconds to one round trip |
+| Writer (Claude Haiku 5.5 by default) | Extract search terms such as “Dana” and “Q3 deck” and draft the subject and body | Runs as the card opens, latency unmeasured |
+| View model (Claude Haiku 5.5 by default) | Arrange a response from supported parts | First row in 2.0 seconds at the median, 2.8 seconds maximum across 24 requests |
+| User | Resolve ambiguous matches, edit fields and confirm | Depends on the draft |
+| App's agent | Handle requests sent to the conversation with a suggested action | Normal agent response time |
 
-Emphases:
+### Why wording belongs in the config
 
-- **Plug and play.** Adding a decision model to an app should take minutes, not the weeks a hand-built integration takes.
-- **Control over the few words that decide.** A System One model follows an option's name more than its definition (arXiv 2609.26758), and two options that overlap read as doubt (the computer-use README: "Every stall found while building this came from two options that meant the same thing.").
-So the names, the wording, the examples, the thresholds and the pinned core actions all live in one config file, with a file of phrasings beside it that fails when a wording change moves an answer.
-- **Speed without losing the agent.** The card opens the moment Enter is pressed and runs on one confirm.
-The agent is one key away for anything the card cannot do.
+System One models can give an option's name more weight than its definition (arXiv 2609.26758).
+In the computer-use project, overlapping options repeatedly caused the model to hesitate.
+Keep names, criteria, examples, thresholds and pins together so app developers can tune them.
+A separate evaluation file checks whether wording changes alter the result for held-out phrases.
 
 ## Goals
 
@@ -84,12 +84,10 @@ A person's corrections apply to that person only.
 - Running the agent's tools for the app.
 The app calls the gate from its own tool code, so a tool the app does not wrap is not checked.
 
-## Anti-goals
+## Failure cases
 
-- Anything that makes the UI flicker as the person types, the panel beside the thread included.
-A card that jumps between two actions on every keystroke is worse than no card.
-- A pin that overrides what the person plainly asked for.
-A pin is a strong prior, not a verdict, and the person's own pick always wins.
+- The card or panel flickers between actions as the user types.
+- A pinned phrase overrides the user's explicit choice.
 - A significant write the person neither saw first nor allowed with a limit, whichever path makes it: the card or the agent (see When an action needs the person).
 - A model deciding that an action is not significant, or widening what may run alone.
 - A limit created or raised by anything other than the person's own signed-in request.
@@ -97,67 +95,63 @@ A pin is a strong prior, not a verdict, and the person's own pick always wins.
 Every limit has a count and a window, and a money limit has a cap for each action and a total.
 - A check that lives only in the browser.
 - A receipt that hides that nobody approved it.
-- An edit the person made being undone by the fill, or lost on its way to the tool.
-- One person's data reaching another.
-Every cache and store is keyed by the org and the person, and what is around an action shows only what that person may see.
-- Private code, names or data in the repo.
-genui-kit was checked against real apps before release; those checks stay private, and only their generic lessons are here.
+- A late fill overwrites a manual edit, or the tool receives an older value.
+- A cache, store or context lookup exposes another user's data.
+  Scope all three to the organization and user.
+- Private code, names or data from adoption tests appear in the public repository.
+  Publish only findings that apply across apps.
 
 ## Approaches considered
 
-How the package is shaped:
+### Package structure
 
-1. **A template copied into each app** (fork Shapeshift, paste its folders).
-Fastest first install, but every copy drifts, and a fix to the state machine or the pins is made once per app.
-2. **A logic package, with each app's own components.** Chosen.
-One source for the behaviour that must be the same everywhere; the look stays with each app's design system.
-3. **A decision service apps call.**
-Any language could call it, but it is another deploy, and a network hop on every keystroke breaks the 0.2s feel.
+A shared logic package keeps fixes to the state machine and pin matching in one place.
+Each app can use its own design system.
+Copying a template into every app would require backporting fixes to each copy.
+A standalone decision service would support more languages but add a deployment and a network round trip to a 200 ms interaction budget.
 
-What Enter does while a card shows:
+### What Enter does
 
-1. **Send to the agent, with the action attached.**
-Robust, since the agent does the lookups and the writing, but every message waits on a full agent turn.
-2. **Run the action directly when the card is complete before Enter, and send to the agent when it is not.**
-This was the first draft of this design.
-It is fast in principle, but a card is rarely complete before Enter: a subject or a message written from what the person typed cannot exist before their last word, and Enter comes a fraction of a second after it.
-So the agent would have become the usual path.
-3. **Enter opens the card at once, its fields fill while it is open, and one confirm runs it directly.** Chosen.
-It keeps the speed of 2, since nothing waits on the agent, and the robustness of 1, since the person sees every field before anything runs and can send to the agent instead with one key.
-4. **The card is only a suggestion.**
-Least change, but the decision is thrown away at the moment it would help.
+The original design ran a complete card on Enter and handed incomplete drafts to the agent.
+In practice, the writer needs the last word of the prompt to finish the subject and body.
+Someone who presses Enter immediately after typing would usually end up waiting for the agent.
 
-Where a look-alike's editors live (the drag on a timeline, the sweep across dates, the move between columns):
+Opening the card on Enter lets the user review fields as they arrive.
+A separate confirmation runs the action directly, and a keyboard shortcut sends the draft to the agent when needed.
+Always routing through the agent would slow down simple requests.
+Discarding the suggestion on Enter would waste the work of matching the action.
 
-1. **In the demo, as code to copy.** Chosen.
-The package gains only what a look-alike plugs into: what is around the action, edits, and the card and the panel kept in step.
-An app that already has a calendar or a board registers its own component as the look-alike, which is the fastest way in for most apps, and an app without one copies the demo's card and restyles it.
-2. **Unstyled editors in the package** (`useTimeSlot`, `useDateRange`, `useBoardMove`).
-Apps would get snapping, keyboard moves and clash checks for free, but the kit would become a component library too, keeping every widget's accessibility, time zones and locales right, for widgets most apps already have.
-3. **Styled cards an app copies in with one command**, the way some component kits install.
-The fastest start for an app with none of these, but styled parts are a non-goal, and it is a second thing to publish and version.
-The guide to adding a look-alike is written before the cards (see The repo), and if following it means untangling a card from the demo, that is the evidence for 3, later.
+### Where editors live
 
-How the demo runs its models is in its own section (see Models on the page).
+Apps with a calendar or board can register their existing editor.
+Others can copy a self-contained demo folder and restyle it.
+The package supplies the interfaces for context, edits and shared card and panel state.
+
+Shipping unstyled editors such as `useTimeSlot` and `useBoardMove` would put snapping, keyboard navigation, time zones and accessibility in the package.
+A separate collection of styled cards would add another release to maintain.
+Revisit that option if developers struggle to extract a card by following the guide.
 
 ## v1
 
-- **Decide:** the decision model, or the offline matcher without one; thresholds on the top action's probability and its margin over the next; pins as strong priors.
-- **Fill:** `parse` by code, the writer as two calls in parallel (the names in the text; the text fields), and lookups ranked by code.
-No model chooses among candidates and no model checks the card: the person picks, and the confirm click is the check.
-- **Context:** a binding per action that answers what is around it, asked again when the action's context query changes.
-- **Enter** on a committed card opens it, and **Confirm** runs it once every required field has a value.
-A private, reversible action skips the confirm and runs on Enter, once every field has arrived.
-- **Limits:** a person can let an agent do a significant action alone, up to a ceiling, and take that back (see When an action needs the person).
-- **Edits:** a drag, a pick or a move in a look-alike is the person's own edit, kept from the fill and carried to the tool.
-- **The agent path** attaches the action as a suggestion, never as an instruction to act.
-An agent's call can be edited in its preview, runs with the edits, and its result tells the agent what changed.
-- **Corrections** live in the browser.
-- **Previews** include `FieldPreview` for every tool and editable cards for nine demo actions.
-- **Calibration:** thresholds per model id, from the online eval and a shadow run in the app before any card is shown.
+- The classifier or offline matcher scores actions.
+  Thresholds account for the top score and its margin over the next choice.
+- The app parses structured values and ranks lookup results.
+  The writer extracts search terms and drafts text in parallel.
+  Users resolve ambiguous matches and review the completed card.
+- Each action can request context when its query changes.
+- Enter opens a committed card.
+  Confirmation requires all mandatory fields, and manual edits survive later fills.
+  Eligible private, reversible actions can run on Enter once the fields arrive.
+- Users can grant and revoke limits on what agents can do without further approval.
+- The agent receives the action as a suggestion.
+  Users can edit proposed tool calls, and the result reports those changes to the agent.
+- The browser stores corrections.
+- `FieldPreview` handles unfamiliar tools alongside editable previews for nine demo actions.
+- Online evaluation and a shadow run establish thresholds for each model before users see suggestions.
 
-Later, each gated on the report's numbers: a model ranking or choosing among candidates, a model check of the finished card, corrections stored by the app on every device, and pins a person sets for themselves.
-Next: comparing evidence from several sources on one card, and ending an approval when a source changes.
+Future options depend on the measurements in the report.
+They include model-assisted candidate selection and review, cross-device corrections and personal pins.
+Other proposals include comparing multiple sources on a card and invalidating an approval when a source changes.
 
 ## Design
 
@@ -942,31 +936,48 @@ Read in docs, not verified with a call:
 
 Not measured yet: the writer's latency, the fill as a whole, and TypeSafe's price per call; all three go in the report.
 
-## Calls in this revision
+## Decisions from the original review
 
-This revision folds in a review of the first draft, and adds look-alikes that are edited by hand, the panel beside the thread, and a hosted route for the demo.
-These calls were made in it, and were agreed on 2026-12-15:
+The review on 2026-12-15 settled the following questions for the initial release.
 
-1. **Ready at Confirm, not at Enter.** Enter opens the card at once and Confirm runs it, so a fill never races the person's last keystroke (Approaches, option 3).
-2. **Pins are strong priors**, matched at the start of a message, that only a very sure model can contest, and then only by showing chips.
-3. **A smaller v1**: no model choosing among candidates, no model check of the card, and no action that runs without a confirm.
-4. **Model calls are bindings**, with TypeSafe and Claude as defaults, so an app with its own gateway never imports either SDK.
-5. **Corrections live in the browser**, saved on confirm or send rather than on the pick, for that exact text only.
-6. The **demo page** at `demo/` provides Chat Assistant and Agent Home with simulated tools.
-7. **Thresholds per model**, set from the online eval and a shadow run in the app, before any card is shown to its users.
-8. **Look-alikes are edited by hand**: a drag, a pick or a move is the person's own edit, kept from the fill and carried to the tool.
-9. **What is around an action is its context**, from a binding asked by a query the config computes from the fields, and the A2UI seam covers fields and context.
-10. **One card, two drawings**: the card above the composer and the panel beside the thread draw the same card; the panel takes it from open to confirm, and without a panel the card works alone.
-11. **An agent's call can be edited** in its preview, runs with the edits, and its result tells the agent what changed.
-12. **The demo's look-alikes are code to copy**, a folder each, their logic in pure functions under a thin component, with the guide to adding one written before them.
-13. **The demo runs live through a hosted route**: one Cloudflare Worker, limits per visitor and per IP address, and a daily cap that holds the models' cost to $0.50 a day, falling back to the offline matcher and recordings.
-14. **Five actions to try**: an email, a message, an event, time off and an issue, each with a suggestion next to the composer.
-A calculator, a payment, a trade and an order came later, which makes nine.
+### Review and execution
 
-Decided on 2026-12-24, and built:
+- Enter opens the card immediately so the user can review it while fields load.
+  Confirm runs the action once the fields are ready.
+- Users resolve ambiguous matches themselves.
+  The first version has no model review of completed cards or automatic execution.
+- Dragging, picking and moving count as manual edits.
+  Preserve these edits through later fills and pass them to the tool.
+- An agent can propose a tool call for editing.
+  Execute the approved arguments and report changes to the agent.
 
-15. **Clear, reversible actions run without a confirm**, unless they have monetary or social implications, which narrows call 3 (see When an action needs the person).
-16. **A person can grant a limit** on the card, inside which an agent handles a significant action alone.
-17. **Code decides what is significant**, from effects the app describes, and the meanings of monetary, social, clear and reversible are the ones under When an action needs the person.
-18. **The kit decides and the app stores.**
-The gate and the rule are in the package, and the app wraps its tools and keeps the limits.
+### Matching and model access
+
+- Match pins at the start of a message.
+  A strong competing prediction can offer the user a choice.
+- Save exact-phrase corrections in the browser on confirmation or send.
+- Use bindings for model calls so apps with their own gateway can omit both the TypeSafe and Anthropic SDKs.
+- Calibrate each model with online evaluation and a shadow run before showing suggestions to users.
+
+### Cards and context
+
+- Compute a context query from the fields and pass it to the app's context binding.
+  A future A2UI integration would need to carry both fields and context.
+- The compact card works on its own.
+  Where space permits, the panel shares the same fields through review and confirmation.
+- Keep each demo card in a folder that an app can copy.
+  Separate pure logic from rendering and document the integration steps.
+
+### Original demo scope
+
+The initial proposal covered email, team messages, calendar events, time off and issues in Chat Assistant and Agent Home.
+Both screens used simulated tools.
+The hosted route design called for a Cloudflare Worker with per-visitor and per-IP limits, a daily model budget of $0.50 and an offline fallback using the matcher and recordings.
+Later releases added a calculator, payments, trades and orders.
+
+### Changes approved on 2026-12-24
+
+Private, reversible actions that cost nothing can now run without a second confirmation.
+Users can also grant limits for specific agent actions from the card.
+The package evaluates the effects declared by the app using the rules in “When an action needs the person”.
+The app stores the limits and routes its tools through the gate.

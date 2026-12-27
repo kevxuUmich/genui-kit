@@ -1,14 +1,14 @@
 # Design system
 
-A person typing “email Dana the Q3 deck” needs to see which Dana will receive which file.
-The composer shows how certain the app is about the action, then the card gives the person a place to check those details.
+In the email draft below, the file is already attached but two contacts match “Dana”.
+The card puts both names beside the draft and keeps Send disabled until the user chooses one.
 
 [Foundations](#foundations) · [Inset dividers](#inset-dividers) · [Composer](#composer) · [Action cards](#action-cards) · [Buttons](#buttons) · [Accessibility](#accessibility)
 
 ![An email draft with the Q3 deck attached and two possible recipients named Dana](design-system/committed.png)
 
-The demo owns these styles.
-The React package supplies behavior and unstyled parts that take the app’s class names.
+The demo defines the styles in this guide.
+The React package ships unstyled components that accept your app’s class names.
 For implementation steps, see [Add a look-alike](add-a-look-alike.md).
 
 ## Foundations
@@ -100,7 +100,7 @@ The Examples control offers a starting point without requiring a guess.
 ![A dashed Send an email suggestion with a Tab keycap](design-system/ghost.png)
 
 Show a tentative match with a dashed edge.
-Tab accepts it while the person can keep typing to refine the request.
+Press Tab to accept the suggestion or keep typing to refine it.
 
 ### Choose
 
@@ -123,7 +123,7 @@ The primary action stays disabled until the ambiguity is resolved.
 
 The [shared frame](../demo/src/screens/CardFrame.tsx) holds the tool identity, account, editable body, unresolved choices and footer.
 Keep the card and panel connected to the same fields so edits in either view appear in both.
-A tool preview uses the same visual language when an agent proposes an action.
+Reuse the card when an agent proposes the same action.
 For an unfamiliar tool, use a labeled row for each argument.
 
 When an agent's call stops, say why on its card, and offer a limit when one would cover it.

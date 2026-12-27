@@ -43,8 +43,9 @@ export function Text({ value, onChange, ref, rows, ...field }: DraftProps & { ro
 
 export function Cross(): ReactElement {
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-      <path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M3 3l6 6" />
+      <path d="M9 3l-6 6" />
     </svg>
   );
 }

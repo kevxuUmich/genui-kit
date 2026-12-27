@@ -1,13 +1,14 @@
 # Add a look-alike
 
-A look-alike is the card a person confirms, drawn the way the product it acts in draws that thing: a compose window for an email, a channel for a message.
-This guide adds one to an app by copying one of the demo's cards.
-An app that already has the component, such as its own calendar or board, registers that instead, from step 4.
+A look-alike is a React card that borrows the layout and controls of the app where an action runs.
+For example, the message card shows a draft alongside recent posts in the destination channel.
 
-Each card in `demo/cards/` is a folder that imports only React, genui-kit and its own files, and lint holds that, so the folder copies into an app whole.
-If a step below means untangling a card from the rest of the demo, the card is wrong, not the guide, and that is a bug to fix in the card.
+This guide uses `demo/cards/message/`.
+Each card folder contains its own controls, styles and tests.
+Lint limits imports to React, genui-kit and local files so you can copy the whole folder into your app.
+If you already have an editor, skip to step 4 to register it.
 
-See the [design system](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md) for visual tokens, interaction states and examples of each card.
+See the [design system](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md) for visual tokens and interaction states.
 
 ## What a card folder holds
 
@@ -21,25 +22,25 @@ See the [design system](https://github.com/kevxuUmich/genui-kit/blob/main/docs/d
 | `fixture.ts` | `fixture`, sample fields and context as plain JSON, for the harness and the tests |
 | `card.css` | The card's styles, which read only the variables mapped in its first rule |
 
-The examples below use the message card, `demo/cards/message/`, because it shows what is around the action.
-The mail card, `demo/cards/mail/`, has no context, so it skips steps 2 and 3.
+Steps 2 and 3 load the channel's recent messages.
+Skip them for cards that need no extra context, such as `demo/cards/mail/`.
 
 ## 1. Copy the folder
 
 Copy the whole folder into the app, next to its other components, and keep its files together.
 It needs `react` and `@kevinxu-cmd/genui-kit`, and its tests need `vitest`.
 
-## 2. Declare the card's context type beside the app's context binding
+## 2. Share the context type
 
-The card's `logic.ts` exports the shape it draws from, here `MessageContext`:
+The message card exports `MessageContext` from `logic.ts`.
 
 ```ts
 export type Recent = { author: string; text: string; at: string };
 export type MessageContext = { channel: string; members: number; recent: Recent[] };
 ```
 
-Import that type where the app answers the action's context, and return it, so the binding and the card cannot drift apart.
-In the demo that is `channelContext` in `demo/src/data/messages.ts`:
+Use the same type as the return value of your context lookup so TypeScript catches changes on either side.
+The demo defines `channelContext` in `demo/src/data/messages.ts`.
 
 ```ts
 import type { MessageContext } from "../../cards/message/logic";
@@ -49,10 +50,10 @@ export function channelContext(query: JsonValue, now: Date): MessageContext | nu
 }
 ```
 
-## 3. Add the action's contextQuery and binding
+## 3. Load recent messages
 
-The card's `logic.ts` also exports the query its context depends on, `channelQuery`, which is `{ channel }` once a channel is set and null until then.
-Give it to the action in the config, as `demo/src/genui.config.ts` does:
+The `channelQuery` function in `logic.ts` returns `null` until the user selects a channel, then returns `{ channel }`.
+Set it as the action's `contextQuery` in your config, as in `demo/src/genui.config.ts`.
 
 ```ts
 import { channelQuery } from "../cards/message/logic";
@@ -65,18 +66,20 @@ post_message: {
 },
 ```
 
-Then answer it in the route's bindings, keyed by the action, as `demoBindings` in `demo/src/bindings.ts` does:
+Register the server lookup under the action ID.
+The demo does this in `demo/src/bindings.ts`.
 
 ```ts
 context: { post_message: (query, ctx) => Promise.resolve(channelContext(query, ctx.now)) },
 ```
 
-The composer asks again only when the query's value changes, and the card draws without its context until the first answer arrives.
+Render the draft while the first lookup is pending.
+The composer requests fresh context only when the query value changes.
 
-## 4. Register the card under the tool's exact name
+## 4. Register the card by tool name
 
-Register the card by the action's `tool`, the exact name the app's agent calls the tool by, so the same card shows in the composer and at the agent's approval pause.
-The demo's registry is `lookAlikes` in `demo/src/look-alikes.ts`, built with `lookAlike`:
+Use the exact `tool` name your agent calls so the same card works for drafts and approvals.
+The demo creates this registry in `demo/src/look-alikes.ts`.
 
 ```ts
 import { Card } from "../cards/message/Card";
@@ -87,18 +90,20 @@ export const lookAlikes: Record<string, LookAlike> = {
 };
 ```
 
-Draw the registered card where the app draws a card, with the props `useComposer` returns for it, and fall back to `FieldPreview` for a tool with none:
+Pass `card.props` from `useComposer` to the registered component.
+For tools without a card, show the arguments with `FieldPreview`.
 
 ```tsx
 const lookAlike = lookAlikes[tool];
 return lookAlike ? <lookAlike.Card {...card.props} size="card" /> : <FieldPreview toolName={card.label} schema={schema} args={card.props.fields} />;
 ```
 
-`CardFrame` in `demo/src/screens/CardFrame.tsx` is the demo's version: it adds the card's label, the account, the chips for open picks, Review, Confirm, Undo, Send to agent and Dismiss, the result, and one polite live region that reads out `describe` for each edit.
+The demo's `CardFrame` in `demo/src/screens/CardFrame.tsx` adds the label, account, unresolved choices, action buttons (including Undo when available) and result.
+A single polite live region announces edits using `describe`.
 
-## 5. Restyle card.css with the app's tokens
+## 5. Map the CSS variables
 
-The first rule in `card.css` maps each variable the card reads to a token, with the demo's value as the fallback:
+The first rule in `card.css` maps the card's variables to theme tokens and supplies fallback colors.
 
 ```css
 .msg {
@@ -107,8 +112,8 @@ The first rule in `card.css` maps each variable the card reads to a token, with 
 }
 ```
 
-Point each one at the app's own token, and leave the rest of the file alone, since it reads only these variables.
-The class names all start with the card's own prefix, `msg-` here and `mail-` in the mail card, so they do not meet the app's.
+Change these mappings to use your app's tokens.
+The remaining rules read the mapped variables and use a separate class prefix for each card, such as `msg-` or `mail-`.
 
 When separating fields, follow the [inset divider pattern](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-system.md#inset-dividers).
 Check that both ends align with the content in the card and the panel.
@@ -116,22 +121,25 @@ Use [14px text for the draft](https://github.com/kevxuUmich/genui-kit/blob/main/
 
 ## 6. Run the card's logic tests
 
-In this repo, `npx vitest run demo/cards/message` runs them.
-In the app, its own test runner runs the copied `logic.test.ts` unchanged, since it imports only `vitest` and the card's own files.
+Run `npx vitest run demo/cards/message` in this repository.
+You can also run the copied `logic.test.ts` in your app with Vitest.
 
-## What a card does
+## Card behavior
 
-- It reads only its props, `LookAlikeProps`: the fields, the context, `set`, the size and the mode.
-It fetches nothing, so the card stays plain data in and plain data out.
-- It calls `set` once for each edit the person makes, and a drag calls it once, where it lands.
-A field `set` names is the person's from then on, and the fill never writes over it.
-- A field the person is in keeps what they see while a fill arrives for it, and the fill's value lands when they leave the field, unless they typed.
-- Every edit a pointer can make, a keyboard can make: a recipient's remove button takes Backspace as well as a click.
-- `describe(patch, fields, context)` returns the sentence read out for an edit, such as "Removed Sam Rivera", from the patch, the fields before it and the card's context.
-The event card's reads the new day and times and, once both calendars are in, the clash: "Friday, December 18, 12:45 to 1:45 PM. Overlaps Sam's busy time."
-It returns an empty string for typing, which a screen reader already echoes.
-- `mode: "record"` draws what ran, and edits nothing.
-- Under reduced motion nothing slides, and an edit lands at once.
+- Render from `LookAlikeProps`, including fields, context, `set`, size and mode.
+  Fetch data outside the card.
+- Call `set` once per edit, or once on drop for a drag.
+  The composer preserves edited fields during later fills.
+- If a fill arrives while a field has focus, wait until blur to display the new value.
+  Discard it if the user typed in the field.
+- Support every pointer action from the keyboard.
+  For example, let Backspace remove a recipient.
+- Use `describe(patch, fields, context)` to announce changes such as “Removed Sam Rivera”.
+  Pass the fields as they were before the edit.
+  For a calendar drag, announce the new day and times and any conflict with the guest's schedule.
+  Return an empty string for typing because screen readers already echo it.
+- In `record` mode, display submitted values as read-only.
+- With reduced motion enabled, show changes immediately without sliding.
 
 ## Files and exports this guide uses
 

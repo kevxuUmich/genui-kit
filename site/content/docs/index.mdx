@@ -1,32 +1,31 @@
 ---
 title: Quickstart
-description: From install to the first card above your composer.
+description: Add a note card to a local Next.js app without API keys or a database.
 ---
 
 ## Install
 
-Install the package from npm.
+Run this from the root of your Next.js project.
 
 ```sh
 npm install @kevinxu-cmd/genui-kit
 ```
 
-Start in a React app with a server route.
-This example uses a local Next.js app at `http://localhost:3000`.
-It needs no model keys and saves nothing.
+You'll add three files at the project root and expose them through two App Router routes.
+The example accepts requests from `http://localhost:3000`.
 
 ## Define one action
 
-Put this in `genui.config.ts` at the project root.
-The pin gives you an exact phrase to try.
+Save this as `genui.config.ts`.
+The pin selects `take_note` as soon as you type “take a note”, even without a classifier.
 
 <include meta='title="genui.config.ts"'>../../examples/genui.config.ts</include>
 
 ## Connect the server
 
 Save `route-next.ts` beside the config.
-The local identity is for this exercise only.
-Before sharing the app, authenticate the request and check permissions in the run binding.
+The handler echoes the note using a fixed test identity.
+Before deploying, replace `identify` with a session lookup and check permissions in `run`.
 
 <include meta='title="route-next.ts"'>../../examples/route-next.ts</include>
 
@@ -39,7 +38,7 @@ export { POST } from "../../../route-next";
 ## Show the card
 
 Save `composer.tsx` beside the config.
-The note field belongs to the card, and the message below it drives the decision.
+The Message field selects the action, and the Note field holds the text the server receives.
 
 <include meta='title="composer.tsx"'>../../examples/composer.tsx</include>
 
@@ -49,8 +48,11 @@ In `app/page.tsx`, render the composer.
 export { default } from "../composer";
 ```
 
-Start your app, type **take a note** in Message and pause.
-Choose **Review**, enter a note in the new field and choose **Confirm**.
-The server echoes the note so you can test the interaction without writing to a database.
+## Try it
+
+Start your app at `http://localhost:3000`.
+Type **take a note** in Message and choose **Review**.
+Enter **Buy coffee** in Note and choose **Confirm**.
+You should see **Received: Buy coffee**.
 
 Next, [follow a message through the kit](/docs/concepts/how-it-works) or [add an action of your own](/docs/guides/add-an-action).
