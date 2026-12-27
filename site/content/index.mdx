@@ -3,20 +3,18 @@ title: genui-kit
 description: genui-kit adds proactive UI to your composer to make actions tangible.
 ---
 
-Type “email Dana the Q3 deck” in the [demo](https://demo.genuikit.dev).
-The file is easy to find, but there are two Danas in the address book.
-The email card shows the attachment and lets you choose a recipient before sending.
+**Our bet is that as agents become more autonomous, generative UI matters most when a request falls outside the usual workflow.**
+An agent can handle routine work on its own and still need your judgment about what matters, what you can authorize, and how much risk you’ll accept.
 
-Better models can make routine work disappear.
-They can’t always tell what matters most to you, what you’re authorized to approve, or how much risk you’re willing to take.
+**Effectiveness means helping people resolve the exception.**
+Try “email Dana the Q3 deck” in the [demo](https://demo.genuikit.dev).
+Two contacts match Dana, and approving the agent’s first guess could send the deck to the wrong person.
+The email card lets you compare the contacts, choose the right recipient and check the attachment before sending.
 
-**Our bet is that when a request falls outside the usual workflow, generative UI makes agents more useful and easier to trust by letting you see and change what they’re about to do.**
-
-Your app defines the actions and renders each card.
-When an agent proposes a tool call, you can [reuse the same card for approval](/docs/concepts/agent-system).
-
-For example, an agent can create a private calendar hold and offer Undo.
-Inviting a guest requires approval unless the user has [granted a limit](/docs/concepts/what-agents-do-alone) that covers the invitation.
+**To build trust, generate the view, not the rules.**
+Your app defines permissions and enforces them on the server.
+When an agent acts within [a limit you granted](/docs/concepts/what-agents-do-alone), the card shows a receipt.
+If the proposed action exceeds that limit, [the same card](/docs/concepts/agent-system) lets you review and edit it before it runs.
 
 ## Where to start
 

@@ -2,15 +2,18 @@
 
 genui-kit adds proactive UI to your composer to make actions tangible.
 
+**Our bet is that as agents become more autonomous, generative UI matters most when a request falls outside the usual workflow.**
+An agent can handle routine work on its own and still need your judgment about what matters, what you can authorize, and how much risk you’ll accept.
+
+**Effectiveness means helping people resolve the exception.**
 Try `email dana the q3 deck` in the [demo](https://demo.genuikit.dev).
-The email draft has **Q3 deck.pdf** attached, but two contacts match Dana.
-Pick the right one and edit the message before you send it.
-If an agent proposes the same email through a tool call, you can reuse the card for approval.
+Two contacts match Dana, and approving the agent’s first guess could send the deck to the wrong person.
+The email card lets you compare the contacts, choose the right recipient and check **Q3 deck.pdf** before sending.
 
-Better models can make routine work disappear.
-They can’t always tell what matters most to you, what you’re authorized to approve, or how much risk you’re willing to take.
-
-**Our bet is that when a request falls outside the usual workflow, generative UI makes agents more useful and easier to trust by letting you see and change what they’re about to do.**
+**To build trust, generate the view, not the rules.**
+Your app defines permissions and enforces them on the server.
+When an agent acts within a limit you granted, the card shows a receipt.
+If the proposed action exceeds that limit, the same card lets you review and edit it before it runs.
 
 [Try the live demo](https://demo.genuikit.dev) · [Read the docs](https://genuikit.dev) · [Quickstart](https://genuikit.dev/docs) · [Run it locally](#run-the-demo-locally)
 
