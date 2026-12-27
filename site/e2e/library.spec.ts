@@ -21,10 +21,12 @@ test("the details preview fits every activity column on a phone", async ({ page 
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/preview/details");
   const days = page.locator(".activity i");
-  await expect(days.first()).toBeInViewport({ ratio: 1 });
-  await expect(days.last()).toBeInViewport({ ratio: 1 });
-  await days.last().hover();
-  await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
+  for (const day of [days.first(), days.last()]) {
+    await expect(day).toBeInViewport({ ratio: 1 });
+    await day.hover();
+    await expect(day).toHaveAttribute("data-current", "");
+    await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("a mail preview uses the screenshot states, accepts edits and switches to the panel", async ({ page }) => {
