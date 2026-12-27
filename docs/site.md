@@ -2,27 +2,25 @@
 
 ## Intent
 
-genui-kit gets one public website, landing page first, modelled on a2ui.org.
-It explains the package and the product, documents how to use both, shows the design system as a live component library, and makes visible how the UI is generated and governed.
+The site brings the integration guides, live demo components and repository rules together.
+Its landing page follows the structure of [a2ui.org](https://a2ui.org).
 
-It serves two readers.
-The first is a visitor or developer learning genui-kit and putting it in an app.
-The second is the maintainer, and the coding agents working with them, building the UI: they need to see every component, see where each is used, and edit quickly.
-
-Before the site, the README was one long page, `docs/design.md` was an 800-line internal design doc, nothing showed the components, and the governance lived in config files a visitor never opened.
-
-Scalability is the goal throughout: clear organization, categories a newcomer understands, and anything reachable in under three clicks.
+Developers integrating the package need a working example and an API reference.
+Maintainers need to find every use of a component, try its states and see changes as they edit the source.
+The original material was spread across the README, the internal design document and configuration files.
 
 ## Goals
 
-1. A landing page that tells the story in the seven sections agreed in the wireframe, with the stacked hero.
-2. Three areas, each with its own sidebar: Docs, Design system and Governance, with the pages agreed in the sitemap.
-3. Every page in the Design system has live previews: foundations show their tokens applied, every primitive, component and look-alike shows every state, screens run live, and the Overview shows every component at once.
-4. One page template for every component: its states, where it is used, how it is built and how it is governed, with links to its source.
-5. Every page that states a fact about the code (a token, a prop, a lint rule, a check, an export) is generated from the code or held to it by a test, so the site cannot disagree with the code.
-6. Every page is at most two clicks from the home page, header then sidebar, and one search away; a test holds the two clicks.
-7. A fast edit loop: with the site running locally, editing a component, its CSS or a token updates every page and preview that shows it.
-8. Agents can read the whole site: `llms.txt`, an `llms-full.txt` per area, and each page as Markdown.
+1. Follow the seven sections and stacked hero in the approved landing page wireframe.
+2. Give Docs, Design system and Governance separate sidebars.
+3. Show tokens in use, interactive component states and working screens.
+   Include every component on the Design system overview.
+4. Use one template for component states, usage, implementation, checks and source links.
+5. Generate tokens, props, lint rules, checks and exports from source or verify them in tests.
+6. Test that every page is within two clicks of home through the header and sidebar.
+   Index every page for search.
+7. Refresh affected previews when a component, style or token changes locally.
+8. Publish `llms.txt`, an `llms-full.txt` per area and Markdown for individual pages.
 
 ## Non-goals
 

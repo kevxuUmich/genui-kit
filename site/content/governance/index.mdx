@@ -1,27 +1,23 @@
 ---
 title: Overview
-description: How a design decision becomes a rule the repository can check.
+description: How the repository keeps demo cards portable.
 ---
 
-Consider a mail card.
-You should be able to copy its folder into an app without bringing the demo's sidebar, theme or other cards along with it.
+You can copy the mail card into another app without taking the demo's sidebar, theme or other cards with it.
+That constraint affects where the code lives and which imports lint allows.
 
-## Start with the design
+## Card ownership
 
-[The design doc](/governance/ui/design-doc) explains why each look-alike owns its rendering.
-The app supplies the fields and callbacks.
-The card decides where to show the address, subject and message.
+[The design doc](/governance/ui/design-doc) explains how the app supplies fields and callbacks while the card renders the recipients, subject and message.
+If the card imports a button from a shared demo folder, copying the card alone breaks that import.
+Keep the button in the card folder.
 
-## Find the rule
+## Import rules
 
-The [layer restrictions](/governance/rules/layers) show which imports a card may use.
-If a button comes from a shared demo folder, moving the card would break that import.
-Keep the button with the card.
+Check the [layer restrictions](/governance/rules/layers) for allowed dependencies.
+The [agent rules](/governance/rules/agent-rules) cover repository conventions and the [lint rules](/governance/rules/lint-rules) explain how to fix violations.
 
-Read the [agent rules](/governance/rules/agent-rules) for the repository conventions and [lint rules](/governance/rules/lint-rules) for the messages that explain how to fix violations.
+## Before opening a pull request
 
-## Check a change
-
-Run `npm run lint` before opening a pull request.
+Run `npm run lint` and [verify your checkout](/governance/checks/verify-a-checkout).
 [What CI runs](/governance/checks/ci) lists the jobs and commands in the workflow.
-[Verify a checkout](/governance/checks/verify-a-checkout) covers the browser, screenshot and package checks.

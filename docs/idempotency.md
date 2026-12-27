@@ -1,26 +1,35 @@
 # Retrying an action without repeating its effect
 
-A person confirms an email, the provider accepts it, and the connection drops before the browser gets the receipt.
-The next request might land on a different server.
-Use the same identity for both attempts all the way to the destination.
+Suppose the mail provider accepts an email just before the browser loses its connection.
+The user sees a timeout, but the email may already be on its way.
+Reuse the original request key through every retry, including calls to the provider.
 
 ## What the kit does
 
-The composer reuses the key for a retry and freezes the submitted fields when the outcome is uncertain.
-Each submission must still match the reviewed state when the event fires.
-If a click and a form submission arrive together, only the first can start a request.
-After editing a field, wait for the updated card before confirming it.
-Use the current card's handlers so a callback saved before a lost response cannot bypass the status check.
-The handler scopes a key to the authenticated organization and user.
-It joins matching in-flight requests and keeps the 1,000 most recently used successful or uncertain outcomes in memory.
-A different action, text or set of fields under a remembered key gets HTTP 409 with `key_conflict`.
-A new handler, a restart or cache eviction can lose that history.
+### In the browser
 
-Changing the organization or user clears the draft and keeps late responses out of the new session.
-A submission already in progress may still complete at the destination.
-Pass a correction store scoped to the signed-in person, or use the default browser store.
-The default store preserves existing keys unless an organization or user ID contains a colon.
-For those IDs it ignores older entries because two people could have shared a key.
+The composer reuses the key and locks submitted fields while the outcome is uncertain.
+If a click and form submission arrive together, only the first starts a request.
+After an edit, wait for the updated card and use its current handlers.
+An older callback may refer to a draft the user has since changed or a request that now needs a status check.
+
+Switching organizations or users clears the draft and discards late responses.
+A request already at the provider can still complete.
+Scope custom correction stores to the signed-in user.
+The default browser store preserves older keys except when an organization or user ID contains a colon, which could have caused two users to share a key.
+
+### On the server
+
+The handler scopes keys to the authenticated organization and user.
+Matching requests in progress share one execution.
+The handler caches the 1,000 most recently used successful or uncertain outcomes.
+Reusing a cached key with a different action, message or set of fields returns HTTP 409 with `key_conflict`.
+
+This cache lives in memory.
+A restart, an eviction or a request to another handler can bypass it.
+Protect the write at its destination as well.
+
+### In your run binding
 
 | What the binding knows | What to do |
 |---|---|
@@ -89,11 +98,13 @@ There is no background retry.
 Another handler can also recover the receipt and call `record`, so use a unique constraint on the scoped key.
 For guaranteed history even when the client never retries, save the history transactionally with the effect or use an application outbox.
 
-## Pick the smallest guarantee that fits
+## Prevent duplicates at the destination
 
-For a provider that supports request keys, forward a stable key to the provider.
-For an object with a client-supplied ID, reuse that ID and verify any existing object.
-For a write entirely inside your database, make the key unique on the row you create.
+| Destination | How to recognize a retry |
+| --- | --- |
+| Provider with idempotency support | Forward the same request key on each attempt. |
+| API that accepts client-supplied object IDs | Reuse the ID and verify the contents of any existing object. |
+| Your database | Add a unique constraint on the key in the table you write to. |
 
 Authenticate, authorize and resolve identifiers on the server on every attempt.
 Keep the destination account and payload stable across retries.

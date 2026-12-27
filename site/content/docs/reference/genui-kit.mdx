@@ -7,7 +7,7 @@ description: Pure functions and data shared by the browser and server.
 ## Describe an action
 
 ### `defineConfig`
-Keep field names and action ids available to TypeScript when declaring a config.
+Preserve literal action IDs and field names for TypeScript inference.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="defineConfig" />
 ### `GenuiConfig`
 Share the question, fallback, actions and thresholds between the server and composer.
@@ -25,7 +25,7 @@ Choose between parsing, an entity lookup and drafted text.
 Infer a card's field values from its action.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FieldsOf" />
 ### `Candidate`
-Keep a lookup result's displayed label alongside its id and value.
+Pair a lookup result’s display label with its ID and value.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Candidate" />
 ### `ParseContext`
 Interpret dates relative to the request time, time zone and locale.
@@ -52,7 +52,7 @@ Order lookup results for a query.
 ## Decisions
 
 ### `Decision`
-Read the winning action and scores alongside their origin.
+Inspect the selected action, scores and decision source.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="Decision" />
 ### `Source`
 Distinguish a saved correction, a pin, a model answer and an offline match.

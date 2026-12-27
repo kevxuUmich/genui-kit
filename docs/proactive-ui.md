@@ -1,6 +1,8 @@
-# Draft the next useful interaction
+# Drafting a card from an incomplete request
 
-Use this instruction when designing an action or prompting an agent that prepares its card.
+“Schedule a meeting” is enough to open a calendar.
+The user can pick a time while they decide who to invite.
+Use the following instructions for an agent that prepares a draft.
 
 > Read the current message as a work in progress.
 > Identify the most likely task and the next decision the person will need to make.
@@ -15,7 +17,7 @@ Use this instruction when designing an action or prompting an agent that prepare
 > On narrow cards, place the primary action below the other two buttons.
 > Infer a concise title or summary from the topic, activity, and people they named.
 > When several values are plausible, choose the best supported option the app supplied and mark it as suggested.
-> If no safe option fits, leave that part open and surface the missing decision.
+> If none of the options fit, leave the field blank and ask the user to choose.
 > Never invent identities, permissions, amounts, or commitments.
 > As the message changes, revise only the parts the person has not edited.
 > Wait for confirmation before an action that spends money, reaches someone else or cannot be undone.
@@ -33,21 +35,20 @@ Use this instruction when designing an action or prompting an agent that prepare
 ## How to add an action
 
 1. Define the action and its fields in the config.
-Use the decision model to recognize intent even when required details are missing.
-2. Use `parse` for explicit structured values and `draft(text, { now, timeZone, locale })` for a fast local proposal.
-Keep the draft pure and use only data safe to ship to the browser.
-Return `fields` for the first preview and optionally a `choice` with a parsed field name and a map from labels to complete field patches.
-3. Give the writer enough context to choose.
-The writer receives the labels, clock and time zone in `input.choice` and returns the selected label under the named field alongside its text fields.
-The server applies only an offered patch and keeps parsed values and resolved identities separate.
-Keep related fields together so moving a meeting also moves its end.
-4. Show the relevant view immediately.
-For a meeting, use the person's local time and check the coming two weeks for free weekday slots unless they specify a date.
-Show the proposed time alongside the calendar so a person can change it without rewriting the prompt.
-5. Say what the action spends and who it reaches with `effects`, and whether it can be put back with `undo`.
-An action without `effects` always waits for the person.
-6. Test incomplete requests, refinements, manual overrides, unavailable options and the no-model path.
-Verify that a late answer cannot change a newer draft or run the action.
+   Test whether the matcher recognizes the task before the user supplies all required values.
+2. Use `parse` for explicit values and `draft(text, { now, timeZone, locale })` for local suggestions.
+   Keep `draft` pure and limit its inputs to data safe for the browser.
+   Return `fields` for the initial preview.
+3. To offer alternatives, return a `choice` with a parsed field name and a map of labels to complete field patches.
+   The writer receives the labels, clock and time zone in `input.choice` and returns a label under the named field alongside its text fields.
+   The server applies only an offered patch and keeps parsed values separate from resolved identities.
+4. For a meeting, include both start and end times in each patch so they change together.
+   Unless the user gives a date, look for free weekday slots over the next two weeks.
+   Show the suggested slot in local time on an editable calendar.
+5. Declare costs and recipients in `effects` and provide `undo` for reversible actions.
+   An action without `effects` always waits for confirmation.
+6. Test partial requests, refinements, manual edits, unavailable slots and offline behavior.
+   Verify that late replies can't overwrite a newer draft or run the action.
 
 The [event draft](../demo/src/parse/event.ts) builds the calendar choices.
 The [writer instructions](../src/server/claude.ts) guide the model and the [fill route](../src/server/ops/fill.ts) applies its selection.

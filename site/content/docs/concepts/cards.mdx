@@ -1,23 +1,31 @@
 ---
 title: Cards and look-alikes
-description: Show the same action while drafting, approving and reading a record.
+description: One React component can display a draft, a proposed tool call and a completed action.
 ---
 
-## Draw a familiar surface
+## What is a look-alike?
 
-A look-alike is the app's React component for one kind of action.
-For mail, put recipients above the subject and body.
-A calendar card can put the time next to the guests.
+A look-alike is a card that uses the controls people already know from the destination app.
+For email, that might mean recipient chips above the subject line.
+For a meeting, it might mean dragging the event to a free slot on a calendar.
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="LookAlikeProps" />
 
-Use the mode to distinguish an editable draft, an approval and a read-only record.
-Use the size to switch between the compact card and the larger panel.
-Keep field values in JSON so the same component can display a past submission.
+The `mode` prop tells the component what the user can do.
+
+| Mode | Behavior |
+| --- | --- |
+| `compose` | Edit a draft based on the message. |
+| `approve` | Review and edit an agent's tool arguments. |
+| `record` | Read the fields from a completed action. |
+
+Store field values as JSON so the card can display them again later.
+Use `size` to switch between a compact card and a larger panel.
 
 ## Review a tool call
 
-[usePreview](/docs/reference/react#usepreview) matches the tool to its action.
-If there is no matching card, [FieldPreview](/docs/reference/react#fieldpreview) can show the arguments as rows.
+[`usePreview`](/docs/reference/react#usepreview) matches a tool name to its configured action.
+For an unfamiliar tool, [`FieldPreview`](/docs/reference/react#fieldpreview) displays the arguments as rows.
 
-Follow [Preview a tool call](/docs/guides/preview-a-tool-call) to show one, and [Add a look-alike](/docs/guides/add-a-look-alike) to build the card.
+[Preview a tool call](/docs/guides/preview-a-tool-call) shows how to connect the preview.
+[Add a look-alike](/docs/guides/add-a-look-alike) walks through the demo's message card.

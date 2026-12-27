@@ -1,11 +1,13 @@
 ---
 title: Mount the route
-description: Connect a Web Request to a single genui handler.
+description: Serve the composer at /api/genui in Next.js, React Router or Cloudflare Workers.
 ---
 
-Create the handler once with `createHandler(config, bindings)` and export it as `genui` from `genui.server.ts`, as in [Add an action](/docs/guides/add-an-action#connect-it-to-your-app).
-Configure allowed origins and derive the signed-in person from the request in `identify`.
-Check permissions again inside each run binding.
+As shown in [Add an action](/docs/guides/add-an-action#connect-it-to-your-app), open `genui.server.ts` and export `const genui = createHandler(config, bindings)`.
+Create the handler once so requests to the same instance can share pending runs and receipts.
+Set `origins` to the sites you serve, read the session in `identify` and check permissions in each `run` binding.
+
+Choose the example for your framework and point the composer at `fetchTransport("/api/genui")`.
 
 ## Next.js
 
@@ -42,5 +44,4 @@ export default {
 };
 ```
 
-Use a shared store for rate limits and durable keys for side effects across instances.
-Point the composer's `fetchTransport` at the same route.
+If your app runs on multiple instances, share the rate limit counters and [store request keys durably](/docs/guides/retry-an-action).

@@ -1,34 +1,38 @@
 ---
 title: Bring your own models
-description: Choose the classifier and writer independently.
+description: Configure action matching, text drafting and generated views independently.
 ---
 
 ## Start offline
 
-Omit `classify`, `write` and `generate` from the handler.
-The offline matcher uses the examples in the shared config, and the person fills in the card.
-Use this to check the interaction without calling a model.
+Leave `classify`, `write` and `generate` out of `createHandler`.
+The offline matcher compares requests against your configured examples.
+Parsers and local drafts can still supply values, and users can fill in the remaining fields.
 
 ## Choose a classifier
 
-Pass `typesafeClassifier()` from `@kevinxu-cmd/genui-kit/server/typesafe` for TypeSafe Jev or `geminiClassifier()` from `@kevinxu-cmd/genui-kit/server/gemini` for Gemini Decisions.
-The Gemini binding uses fetch directly.
+Pass one of these functions as `classify`.
 Keep credentials on the server.
 
-Compare decisions on the same set of phrases when changing models.
-A score that reliably picks the right card for one model can be too low for another.
-[Evaluate your actions](/docs/guides/evaluate-your-actions) with each one.
+| Provider | Function | Import path |
+| --- | --- | --- |
+| TypeSafe Jev | `typesafeClassifier()` | `@kevinxu-cmd/genui-kit/server/typesafe` |
+| Gemini Decisions | `geminiClassifier()` | `@kevinxu-cmd/genui-kit/server/gemini` |
+
+The Gemini binding uses `fetch` directly.
+When switching providers, [evaluate](/docs/guides/evaluate-your-actions) both classifiers on the same phrases before adjusting thresholds.
+The two models can assign different scores to the same correct answer.
 
 ## Add a writer
 
-Pass `claudeWriter()` from `@kevinxu-cmd/genui-kit/server/claude` as `write` to draft text.
-Keep directory searches in the app's lookup bindings so that the results respect the person's permissions.
+Pass `claudeWriter()` from `@kevinxu-cmd/genui-kit/server/claude` as `write` to extract search terms and draft text.
+Keep directory searches in your app's lookup bindings so each user only sees records they can access.
 
 ## Add a view builder
 
-Pass `claudeGenerator()` from the same entry as `generate` to build a view when no card fits.
-Without it the route answers 501 and no view is built.
-[Build a view when no card fits](/docs/guides/build-a-view) shows the browser side.
+Pass `claudeGenerator()` from the same module as `generate` for requests like “compare the planets by size”.
+Without a generator, the route returns HTTP 501 for that operation.
+See [Build a view when no card fits](/docs/guides/build-a-view) for the React setup.
 
 ## Set the credentials
 
@@ -45,5 +49,6 @@ Install only the SDKs you use, and keep every key on the server.
 
 ## Use your own gateway
 
-For an existing model gateway, supply your own bindings to [the handler](/docs/route).
-The classifier, writer and view builder each receive the request context, including an abort signal to pass along to the gateway.
+Supply custom bindings to [the handler](/docs/route).
+Each binding receives a request context with an abort signal.
+Forward the signal to the gateway so it can cancel obsolete requests.

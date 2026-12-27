@@ -1,29 +1,39 @@
 ---
 title: The decision
-description: How the composer chooses an action and when it changes its mind.
+description: How scores affect which card appears and when it changes.
 ---
 
 ## Match the draft
 
-A saved correction takes priority over a pin at the start of the message.
-Otherwise the route asks [your classifier](/docs/models#choose-a-classifier) to score the configured actions and the option to pick none.
-The [offline matcher](/docs/reference/genui-kit#createofflinematcher) compares the draft with example phrases when no classifier answers.
+The composer first checks for a [saved correction](/docs/concepts/corrections), then for a pinned phrase at the start of the message.
+If neither matches, the server asks [your classifier](/docs/models#choose-a-classifier) to score each configured action and `none`.
+If the classifier is unavailable, the [offline matcher](/docs/reference/genui-kit#createofflinematcher) compares the draft with your examples.
 
 ## Read the scores
 
 <Generated name="thresholds" />
 
-- `inputBelow` keeps a weak match in the input unless two actions qualify for a choice.
-- `chooseFloor` is the score both actions must exceed.
-- `chooseGap` is the gap below which those actions are close enough to offer together.
-- `commitAt` turns a single clear suggestion into a card.
-- `challengerOverride` lets a strong challenger replace the current action immediately.
-- `challengerWins` counts the consecutive wins a weaker challenger needs before reconsideration.
-- `dropBelow` lets the composer release a fading action when no strong replacement is available.
-- `forcedChangeRatio` compares edit distance with the longer draft to decide when a person's explicit choice can expire, when a model's answer stops holding off the offline matcher, and when a replaced message starts over.
+### Before a card appears
+
+If `none` wins, the composer leaves the message alone.
+For two actions to appear together, both scores must exceed `chooseFloor` and the gap between them must be smaller than `chooseGap`.
+
+For a single match, the composer hides suggestions below `inputBelow`, shows a suggestion up to `commitAt` and displays a card at or above `commitAt`.
+
+### Once a card is visible
+
+Suppose you're drafting an email and the next few words also match a chat message.
+A single narrow win for chat usually leaves the email card in place.
+
+- At `challengerOverride` or above, the new action replaces the current one immediately.
+- Otherwise, the new action needs `challengerWins` consecutive wins and a score of at least `inputBelow` before the composer reconsiders.
+- If the current score falls below `dropBelow` without a strong replacement, the composer can return to plain input.
+
+A manual selection lasts until the draft changes substantially.
+`forcedChangeRatio` compares the edit distance with the length of the longer draft.
+The composer also uses this threshold to decide when to treat the message as new and when an offline match can replace a model answer.
 
 ## Tune for the model
 
-[Evaluate your actions](/docs/guides/evaluate-your-actions) on held-out phrases first.
-Scores differ between classifiers.
-Use [thresholdsFor](/docs/reference/genui-kit#thresholdsfor) to inspect which settings apply to a decision.
+Run the [CLI evaluation](/docs/guides/evaluate-your-actions) offline first, then compare classifiers on the same held-out phrases.
+[`thresholdsFor`](/docs/reference/genui-kit#thresholdsfor) shows which settings apply to a decision.

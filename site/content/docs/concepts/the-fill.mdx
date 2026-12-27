@@ -1,22 +1,25 @@
 ---
 title: The fill
-description: Follow field values from the draft into the card.
+description: How the composer turns a request into editable field values.
 ---
 
-## Choose how each field gets its value
+## Field types
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FieldKind" />
 
-- A parsed field comes from the action's own function, such as a start time interpreted in the person's time zone.
-- An entity starts as a search phrase from the writer.
-  A lookup returns matching records and the person can resolve an ambiguous match.
-- A text field holds a draft such as a subject line.
-  Without a writer, the person can enter it directly.
+Consider “schedule lunch with Sam on Friday at noon”.
 
-## Apply results as they arrive
+- **`parsed`** fields come from your action's parser.
+  It can turn “Friday at noon” into a start time in the user's time zone.
+- **`entity`** fields refer to records in your app.
+  The writer extracts “Sam” and your contact lookup returns the matches.
+  If several people match, the user picks one.
+- **`text`** fields hold editable prose, such as a meeting title.
+  Users can enter the title themselves if you haven't configured a writer.
 
-The [fill stream](/docs/reference/protocol#fill) carries a sequence of updates.
-The card can show an early match while the writer finishes the message.
-Changing the prompt replaces generated content while keeping hand edits.
+## Streaming updates
 
-Keep access checks in the [bindings](/docs/reference/server#bindings) that resolve names and fetch context.
+The [fill stream](/docs/reference/protocol#fill) can deliver a contact match while the writer is still drafting the invitation.
+If the user edits the title and then changes the prompt, the composer keeps the edited title.
+
+Check permissions in the [server bindings](/docs/reference/server#bindings) that search contacts and fetch calendar details.

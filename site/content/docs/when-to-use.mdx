@@ -1,33 +1,33 @@
 ---
 title: When to use genui-kit
-description: Decide whether the task belongs on a card or in a view.
+description: Choose a card, a generated view or a chat reply based on what the user needs to do next.
 ---
 
-## Start with the last step
+## Use a card for an action
 
-Imagine someone has typed “move lunch with Sam to Friday”.
-Can you name the action, look up the right event and show the new time before changing the calendar?
-If so, the app can own a card for that action and reuse it whenever someone asks.
+“Move lunch with Sam to Friday” gives you something specific to change.
+Show the calendar event, the proposed time and any conflicts together.
+The user can pick a different slot and confirm the change without typing another message.
 
-A card works best when people know which details to check.
-For email, those details include the recipients and attachments.
-For time off, the dates matter most.
+The same approach works for sending email or requesting time off.
+Put the details someone would double-check, like recipients or dates, where they can edit them.
 
-## Leave room for conversation
+## Decide when an agent needs approval
 
-“Help me plan next quarter” might start a longer exchange.
-Leave the composer open until a concrete action emerges.
+A private, reversible action that costs nothing can run immediately.
+Payments, messages and permanent changes require approval unless a [limit the user granted](/docs/concepts/what-agents-do-alone#limits) covers the call.
 
-## Decide what an agent may do alone
+## Use a view for a comparison
 
-An agent that asks about everything is slow, and one that never asks is a risk.
-Let it run what is private and easy to undo, and keep payments, messages and anything permanent on a card.
-A person can then grant [a limit](/docs/concepts/what-agents-do-alone#limits) for the ones they are tired of confirming.
+“Compare the planets by size” calls for a chart or table.
+[`useGenerated`](/docs/guides/build-a-view) streams the data and your components render it.
+Views are read-only.
+If a follow-up asks to send, pay or book something, use a card for confirmation.
 
-## Build a view for everything else
+## Keep open-ended requests in chat
 
-“Compare the planets by size” has no action to confirm, so no card fits.
-[`useGenerated`](/docs/guides/build-a-view) builds a view for it from charts, tables, timelines and text that your components draw.
-A view shows something and never acts, so keep a card for anything that sends, pays or books.
+“Help me plan next quarter” could take a few exchanges.
+Wait until the user asks for a specific action before suggesting a card.
 
-Try the [Quickstart](/docs) for one action or read [how the composer decides](/docs/concepts/the-decision).
+The [quickstart](/docs) adds one action to a Next.js app.
+[The decision](/docs/concepts/the-decision) explains when the composer suggests it.

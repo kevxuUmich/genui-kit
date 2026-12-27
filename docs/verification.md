@@ -1,8 +1,8 @@
 # Verifying a checkout
 
-Use Node 22, version 22.22 or newer, and run `npm ci` at the repository root.
-The checks below use local sample data and run without model credentials.
-The first install, browser download and Docker image pull need network access.
+Run `npm ci` at the repository root with Node.js 22.22 or newer.
+The checks use local sample data and require no model credentials.
+Allow network access for the initial install, browser download and Docker image pull.
 
 | Command | What it checks |
 |---|---|
@@ -19,7 +19,8 @@ All three jobs must pass before the existing deployment job can run.
 ## Package and concurrency checks
 
 `npm run test:package` installs one tarball in five temporary projects.
-Two have no optional peers, one of them for the Gemini classifier, which needs none, and the others exercise the React, Claude and TypeSafe integrations separately.
+Two projects run without optional peers, including the one that tests the Gemini classifier.
+The other three test React, Claude and TypeSafe separately.
 The check compiles and runs ESM and CommonJS consumers with strict declaration checking and exercises the installed CLI.
 
 `npm test` replays synthetic writer responses against the demo's fill cases without credentials.

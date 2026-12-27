@@ -5,16 +5,17 @@ description: Compare decisions with expected actions using genui eval.
 
 ## genui eval
 
+Run `npx genui eval` beside your config to compare the offline matcher's choices with the expected actions in `genui.eval.json`.
+Add `--online` to check the classifier's scores and the margin between the top two choices.
+
 <Generated name="cli-usage" />
 
 - `--config` points to the action config and defaults to `genui.config.ts`.
 - `--cases` selects held-out examples and defaults to `genui.eval.json` beside the config.
-- `--online` requests a live classifier and can incur charges.
-  The default is offline.
+- `--online` calls a live classifier and can incur charges.
 - `--provider` selects `typesafe` (the online default) or `gemini` and requires online mode.
 - `--min-margin` sets the online score gap to check and defaults to 0.15.
-- `--fill` adds a file of fill cases and can call a writer.
-  The default skips fill checks.
+- `--fill` adds a file of fill cases and can call a writer even without `--online`.
 - `--help` or `-h` prints usage and exits.
 
 The command exits with 0 when every check passes, 1 when one fails and 2 when it could not run.

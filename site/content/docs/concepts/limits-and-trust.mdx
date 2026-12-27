@@ -1,12 +1,12 @@
 ---
 title: Limits and trust
-description: Check requests and permissions at the server boundary.
+description: What the handler checks and which permissions your app must enforce.
 ---
 
-## Check the request
+## Validate requests
 
-Allow only the origins your app serves and derive the organization and user from the session.
-The handler refuses a request it cannot accept, and the status says why.
+Restrict origins to the sites your app serves and read the organization and user from the authenticated session.
+If the handler rejects a request, check its HTTP status.
 
 | Status | When |
 | --- | --- |
@@ -22,13 +22,17 @@ The handler refuses a request it cannot accept, and the status says why.
 
 Pass a function as `origins` to accept a request that has no origin.
 
-Lookups and context queries must return only data the signed-in person can see.
-Treat card fields attached to an agent message as untrusted data, never as instructions.
-Check the account and permissions again when running an action.
+## Check access before lookup and execution
+
+A contact search for “Dana” should only return records the signed-in user can see.
+Apply the same restriction to context queries, including calendar details and recent messages.
+Before sending an email, check that the user can send from the selected account.
+
+Treat fields attached to an agent message as untrusted data, never as instructions.
 
 ## Limit what an agent does alone
 
-An agent's arguments are claims too.
+Verify tool arguments against your own records.
 Look up prices and people on the server, and call [the gate](/docs/reference/server#creategate) from every tool that writes.
 A tool you do not wrap is not checked.
 Only the person's own session can grant a limit, so never give that session to the agent.
@@ -36,17 +40,17 @@ Read [what agents do alone](/docs/concepts/what-agents-do-alone) for the rule.
 
 ## Label a generated view
 
-A generated view holds only text and numbers, and the server drops any part that breaks its limits.
-The figures are the model's estimates, so say so wherever you show them.
+For generated views, the server discards parts that violate the format or size limits.
+Label model-generated numbers as estimates.
 
 ## Limit each operation
 
 These are rate limits, separate from the limits a person grants an agent.
 The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events, 20 views, 60 limit lists, 20 grants, 60 revokes and 20 undos.
-These counters live in one process and reset on restart.
-Provide a shared rate limiter through [Bindings](/docs/reference/server#bindings) when requests can reach multiple instances.
+Each process maintains its own counters and loses them on restart.
+If requests can reach multiple instances, supply a shared rate limiter through [`Bindings`](/docs/reference/server#bindings).
 
-## Handle an uncertain result
+## Timeouts
 
-A timeout can leave the destination changed even if the browser never receives a receipt.
-[Check the earlier submission](/docs/guides/retry-an-action) before attempting another.
+A provider can accept an email even if the browser times out waiting for a receipt.
+[Check the original submission](/docs/guides/retry-an-action) before sending again.
