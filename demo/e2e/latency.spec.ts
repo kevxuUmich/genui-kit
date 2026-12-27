@@ -32,7 +32,7 @@ async function measure(page: Page) {
   }, message);
   await box.pressSequentially(message);
   const card = chat.getByRole("region", { name: "Post a message" });
-  await expect(card.getByRole("button", { name: "Review" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Review", exact: true })).toBeVisible();
   await box.press("Enter");
   await expect(card.getByRole("button", { name: "Post a message" })).toBeEnabled();
   await expect(card.getByLabel("Message #team", { exact: true })).toHaveValue(/standup has moved/iu);

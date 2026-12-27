@@ -69,7 +69,7 @@ test("switching views keeps the open editor and a quick action targets only the 
   await sidebar.getByRole("button", { name: "Send an email" }).click();
   const box = page.getByRole("textbox", { name: "Message the assistant" });
   await expect(box).toBeFocused();
-  await expect(page.getByRole("button", { name: "Review" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Review", exact: true })).toBeVisible();
   await box.press("Enter");
   const subject = page.getByRole("complementary", { name: "Preview" }).getByLabel("Subject", { exact: true });
   await expect(subject).toHaveValue("Q3 deck");
@@ -88,7 +88,7 @@ test("quick actions reopen dismissed previews and keep edits when switching tool
   const sidebar = page.getByRole("navigation", { name: "Sidebar" });
   const mail = sidebar.getByRole("button", { name: "Send an email" });
   await mail.click();
-  await page.getByRole("button", { name: "Review" }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
   const draft = page.getByRole("region", { name: "Send an email" });
   const subject = draft.getByLabel("Subject", { exact: true });
   await expect(subject).toHaveValue("Q3 deck");
@@ -96,18 +96,18 @@ test("quick actions reopen dismissed previews and keep edits when switching tool
   await draft.getByRole("button", { name: "Dismiss" }).click();
   await sidebar.getByRole("button", { name: "Post a message" }).click();
   const message = page.getByRole("region", { name: "Post a message" });
-  await message.getByRole("button", { name: "Review" }).click();
+  await message.getByRole("button", { name: "Review", exact: true }).click();
   await expect(message.getByLabel("Message #team")).toHaveValue(/standup/iu);
   await mail.click();
   await expect(subject).toHaveValue("Edited subject");
-  await expect(draft.getByRole("button", { name: "Review" })).toBeVisible();
+  await expect(draft.getByRole("button", { name: "Review", exact: true })).toBeVisible();
 });
 
 test("switching to #demo keeps the draft and records the selected channel", async ({ page }) => {
   await page.goto("/#chat");
   await page.getByRole("navigation", { name: "Sidebar" }).getByRole("button", { name: "Post a message" }).click();
   const card = page.getByRole("region", { name: "Post a message" });
-  await card.getByRole("button", { name: "Review" }).click();
+  await card.getByRole("button", { name: "Review", exact: true }).click();
   await card.getByLabel("Message #team").fill("The walkthrough is ready.");
   await card.getByRole("combobox", { name: "Channel" }).selectOption("demo");
   const panel = page.getByRole("complementary", { name: "Preview" });
@@ -134,7 +134,7 @@ test("short payment names match the distinct photos shown in chat", async ({ pag
   await page.goto("/#chat");
   const sidebar = page.getByRole("navigation", { name: "Sidebar" });
   await sidebar.getByRole("button", { name: "Post a message" }).click();
-  await page.getByRole("button", { name: "Review" }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
   const authors = page.locator(".pv .msg-post:not(.msg-new) [data-portrait]");
   await expect(authors).toHaveCount(3);
   const images = await authors.evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el, "::after").backgroundImage));
@@ -247,7 +247,7 @@ test("a long chat preview keeps the actions above the reply box", async ({ page 
   await page.goto("/#chat");
   const reply = page.getByRole("textbox", { name: "Message the assistant" });
   await reply.fill("email nora the q3 deck");
-  await expect(page.getByRole("button", { name: "Review" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Review", exact: true })).toBeVisible();
   await reply.press("Enter");
   const card = page.getByRole("region", { name: "Send an email" });
   await expect(card.getByRole("button", { name: /Nora Lee/u })).toBeVisible();

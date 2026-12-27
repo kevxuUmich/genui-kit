@@ -70,7 +70,7 @@ for (const [width, height] of [[1440, 800], [320, 568]] as const) {
       });
       const before = await layout();
       await box.fill(SUGGESTION);
-      await expect(draft.getByRole("button", { name: "Review" })).toBeVisible();
+      await expect(draft.getByRole("button", { name: "Review", exact: true })).toBeVisible();
       expect(await layout()).toEqual(before);
       await box.press("Enter");
       await expect(draft.getByLabel("Subject", { exact: true })).toHaveValue("Q3 deck");
@@ -159,7 +159,7 @@ test.describe("where the panel fits", () => {
     await expect(title).toHaveValue("Meeting with Sam");
     await expect(panel(page)).toContainText("11 AM – 12 PM");
     await expect(card(page)).toContainText("Sam Rivera");
-    await expect(card(page).getByRole("button", { name: "Review" })).toBeVisible();
+    await expect(card(page).getByRole("button", { name: "Review", exact: true })).toBeVisible();
     await title.fill("Hiring sync");
     await box.fill("schedule a meeting with Sam tomorrow at 3");
     await expect(panel(page)).toContainText("3 – 4 PM");
