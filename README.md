@@ -2,18 +2,18 @@
 
 genui-kit adds proactive UI to your composer to make actions tangible.
 
-**Our bet is that as agents become more autonomous, generative UI matters most when a request falls outside the usual workflow.**
-An agent can handle routine work on its own and still need your judgment about what matters, what you can authorize, and how much risk you’ll accept.
+Type `email dana the q3 deck` in the [demo](https://demo.genuikit.dev).
+The draft already has **Q3 deck.pdf** attached, but two contacts match Dana.
+You can choose Dana Lee or Dana Ortiz right on the card, edit the message and send it.
 
-**Effectiveness means helping people resolve the exception.**
-Try `email dana the q3 deck` in the [demo](https://demo.genuikit.dev).
-Two contacts match Dana, and approving the agent’s first guess could send the deck to the wrong person.
-The email card lets you compare the contacts, choose the right recipient and check **Q3 deck.pdf** before sending.
+Our bet is that as agents take on more routine work, generative UI earns its keep on the exceptions.
+A better model can write the email, but your request says nothing about which Dana should see the deck or whether you’re allowed to share it.
+You need a way to fix the recipient before you hit Send.
 
-**To build trust, generate the view, not the rules.**
-Your app defines permissions and enforces them on the server.
-When an agent acts within a limit you granted, the card shows a receipt.
-If the proposed action exceeds that limit, the same card lets you review and edit it before it runs.
+Say you let an agent reorder your usual six-pack of socks for up to $20.
+At $16.99, the agent places the order and you get a receipt.
+At $24, the same card lets you change the order or decline it before the agent spends anything.
+The model can generate the view, but your server enforces the $20 limit.
 
 [Try the live demo](https://demo.genuikit.dev) · [Read the docs](https://genuikit.dev) · [Quickstart](https://genuikit.dev/docs) · [Run it locally](#run-the-demo-locally)
 
@@ -30,7 +30,7 @@ An offline matcher can suggest actions without an API key.
 | Draft an email | A suggested subject and message, with contacts and files from your app. |
 | Review an agent's tool call | The same email card, with editable arguments and an approval button. |
 | Block time on a private calendar | A receipt with Undo once the app creates the hold without a second confirmation. |
-| Reorder socks | An approval request unless the order fits a limit the user granted, such as $20 per pair and $60 total for a specific product. |
+| Reorder socks | An approval request unless the order fits a limit the user granted, such as $20 per pack and $60 total for a specific product. |
 | Compare planets by size | A read-only view of charts, tables and text rendered by your components. |
 
 ## Install
