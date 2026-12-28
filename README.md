@@ -109,8 +109,9 @@ The info icon beside a card's title shows the two best matches and where the sco
 Without a key, the demo replays a recorded view for the infectious diseases example.
 Set `ANTHROPIC_API_KEY` in `demo/.dev.vars` to build one for any request.
 
-The [hosted demo](https://demo.genuikit.dev) runs entirely in your browser on sample data.
-Build that version with `npm run demo:static`.
+The [hosted demo](https://demo.genuikit.dev) sends what you type to Google and Anthropic, and works on sample data.
+At its daily cap it replays recorded answers in your browser instead.
+Build a version that only does that, and sends nothing, with `npm run demo:static`.
 
 ## Work on the kit
 

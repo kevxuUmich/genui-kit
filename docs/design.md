@@ -661,7 +661,7 @@ Only the bindings genui-kit ships read credentials; an app that passes its own n
 | `GEMINI_API_KEY` | `geminiClassifier()` | the offline matcher decides |
 | an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write` and `generate` | `entity` and `text` fields are filled by hand, and no view is built |
 
-The demo's hosted route, once it is deployed, holds its two keys as Worker secrets (see Models on the page).
+The demo's hosted route holds its two keys as Worker secrets (see Models on the page).
 
 ### The repo
 
@@ -809,10 +809,7 @@ A visitor can click into either composer and type their own message, or pick a s
 
 ### Models on the page
 
-The hosted route in this section is built and tested, and is not deployed yet.
-Until it is, `demo.genuikit.dev` serves the static build: everything runs in the visitor's browser on the offline matcher and recordings, and nothing typed there is sent anywhere.
-
-With the route, the page runs live: what a visitor types, and each suggestion they pick, is decided by the real decision model and filled by the writer, through a small hosted route.
+`demo.genuikit.dev` runs live: what a visitor types, and each suggestion they pick, is decided by the real decision model and filled by the writer, through a small hosted route.
 
 - One Cloudflare Worker serves the built page as static files and mounts `createHandler` at `/api/genui`, the same code an app's route runs.
 Its bindings are the demo's stubs: sample contacts, files, calendars, a team's time off and a board, and a `run` and a `record` that only write into the page, so nothing is ever sent anywhere.
@@ -857,7 +854,8 @@ A hosted route, chosen, fills whatever a visitor types, at the speed the design 
 ### Where it lives
 
 - `demo/` in the repo, built with Vite and React against the package in the workspace, and served at `demo.genuikit.dev`.
-`npm run deploy:static` builds the static version and publishes it there.
+`npm run deploy` builds the live version and publishes it there, with the two keys already held as Worker secrets.
+`npm run deploy:static` replaces it with the static version, which calls no model.
 - It is the repo's one example, so it is also what "clone to running" is measured on.
 The site's route guide shows it in Next, React Router and a Worker, in a few lines each.
 
