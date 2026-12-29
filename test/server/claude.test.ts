@@ -47,6 +47,17 @@ test("the writer asks Haiku 5.5 for JSON built from the fields, with thinking of
   expect(sdk.configs).toEqual([{ apiKey: "sk-test", maxRetries: 0 }]);
 });
 
+test("a model that cannot turn thinking off fills a card without that setting", async () => {
+  const writer = claudeWriter({ apiKey: "sk-test", model: "claude-opus-5-6" });
+  sdk.parse.mockResolvedValue({ stop_reason: "end_turn", parsed_output: {} });
+  await writer.entities(entities, ctx);
+  await writer.texts(texts, ctx);
+  for (const n of [0, 1]) {
+    expect(call(n)[0]).toMatchObject({ model: "claude-opus-5-6", output_config: { effort: "low" } });
+    expect(call(n)[0]).not.toHaveProperty("thinking");
+  }
+});
+
 test("the writer anticipates incomplete requests and gets clock and opening labels as quoted data", async () => {
   const choice = { field: "start", options: ["Tue 9", "Tue 11"], timeZone: "UTC", now: "2026-12-15T08:00Z" };
   const input = { action: { id: "create_event", label: "Create an event" }, text: "schedule a meeting", fields: [{ name: "start", label: "Starts" }], choice };

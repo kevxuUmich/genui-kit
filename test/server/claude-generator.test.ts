@@ -32,6 +32,14 @@ test("the generator streams Haiku 5.5 and hands over each part as it closes", as
   expect(params).toMatchObject({ model: "claude-haiku-5-5", stream: true, thinking: { type: "disabled" }, output_config: { effort: "low", format: { type: "json_schema" } } });
 });
 
+test("a model that cannot turn thinking off is asked for a view without that setting", async () => {
+  streams(said('{"title":"","parts":[]}'), stopped("end_turn"));
+  for await (const chunk of claudeGenerator({ apiKey: "sk-test", model: "claude-opus-5-6" })({ text: TEXT, previous: null }, testCtx())) expect(chunk).toBeDefined();
+  const params = sdk.create.mock.calls[0]?.[0];
+  expect(params).toMatchObject({ model: "claude-opus-5-6", output_config: { effort: "low" } });
+  expect(params).not.toHaveProperty("thinking");
+});
+
 test("the request and the last view go in as data, and never into the instructions", async () => {
   streams(said('{"title":"","parts":[]}'), stopped("end_turn"));
   await read(sampleView);

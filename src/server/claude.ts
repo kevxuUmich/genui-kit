@@ -34,6 +34,10 @@ const TEXTS = [
   AS_DATA,
 ].join("\n");
 
+function quick(model = MODEL): { model: string; thinking?: { type: "disabled" } } {
+  return model.includes("haiku") ? { model, thinking: { type: "disabled" } } : { model };
+}
+
 function failed(error: unknown): null | Record<string, never> {
   if (error instanceof APIUserAbortError) return null;
   if (error instanceof AuthenticationError || error instanceof PermissionDeniedError) throw new WriterAuthError();
@@ -70,9 +74,8 @@ export function claudeWriter(options: ClaudeOptions = {}): Writer {
     try {
       const message = await anthropic.messages.parse(
         {
-          model: options.model ?? MODEL,
+          ...quick(options.model),
           max_tokens: limits.maxTokens,
-          thinking: { type: "disabled" },
           output_config: { effort: "low", format: zodOutputFormat(schema) },
           system: [instructions.replace("%s", input.action.label), "Fields:", ...input.fields.map((field) => `- ${field.name}: ${field.label}`)].join("\n"),
           messages: [{ role: "user", content: JSON.stringify({ message: input.text, choice: input.choice }) }],
@@ -108,9 +111,8 @@ export function claudeGenerator(options: ClaudeGeneratorOptions = {}): Generator
     try {
       const events = await open().messages.create(
         {
-          model: options.model ?? MODEL,
+          ...quick(options.model),
           max_tokens: VIEW_TOKENS,
-          thinking: { type: "disabled" },
           output_config: { effort: "low", format: zodOutputFormat(viewSchema) },
           system: VIEW_PROMPT,
           messages: [{ role: "user", content: JSON.stringify({ message: text, previous }) }],
