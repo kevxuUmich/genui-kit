@@ -65,7 +65,7 @@ test.describe("WCAG A and AA", () => {
       for (const view of views) {
         test(`view ${view}`, async ({ page }) => {
           const card = await renderView(page, view);
-          const overflow = await card.evaluate((element) => [document.documentElement, element, ...element.querySelectorAll("*:not(.vw-scroll, .vw-plot, .sr)")]
+          const overflow = await card.evaluate((element) => [document.documentElement, element, ...element.querySelectorAll("*:not(.vw-scroll, .sr)")]
             .filter((node) => node.clientWidth > 0 && node.scrollWidth > node.clientWidth + 1)
             .map((node) => [node.getAttribute("class") ?? node.tagName, node.clientWidth, node.scrollWidth]));
           expect(overflow).toEqual([]);

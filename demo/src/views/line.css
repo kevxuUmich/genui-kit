@@ -1,0 +1,214 @@
+@property --ln-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --ln-right {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.ln {
+  --ln-left: max(var(--ticks) * 1ch + max(16px, var(--value) * 0.55ch + 8px), var(--first) * 0.5ch);
+  --ln-right: max(24px, var(--last) * 0.6ch);
+  padding-top: 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ln-plot {
+  position: relative;
+  height: 200px;
+}
+
+.ln-rule {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+  translate: 0 -100%;
+}
+
+.ln-rule[data-base] {
+  background: var(--ink-3);
+}
+
+.ln-rule span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 4px;
+  line-height: 16px;
+  color: var(--ink-3);
+}
+
+.ln-area {
+  position: absolute;
+  inset: 0 var(--ln-right) 0 var(--ln-left);
+  touch-action: pan-y;
+}
+
+.ln-area svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ln-area :is(line, polyline) {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.ln-area polygon {
+  fill: color-mix(in srgb, var(--series-0) 10%, transparent);
+}
+
+.ln-area:is(:hover, :has(:focus-visible)) line {
+  stroke: var(--ink-3);
+}
+
+.ln-area polyline {
+  stroke: var(--series);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ln [data-faded] {
+  opacity: 0.2;
+}
+
+.ln-area:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+.ln-dot {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  background: var(--series);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+:is(.ln-dot, .ln-value, .ln-x span) {
+  position: absolute;
+  pointer-events: none;
+  left: calc(var(--ln-left) + var(--at) * (100% - var(--ln-left) - var(--ln-right)));
+  white-space: nowrap;
+}
+
+.ln-value {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface), 0 0 4px var(--surface);
+  transform: translate(-50%, calc(-100% - 8px));
+}
+
+.ln-value[data-below] {
+  text-shadow: none;
+  transform: translate(-50%, 8px);
+}
+
+.ln-value small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.ln-read {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ln-x {
+  height: 16px;
+  margin-top: 8px;
+  line-height: 16px;
+  color: var(--ink-3);
+}
+
+.ln-x > div {
+  position: relative;
+}
+
+.ln-x span {
+  transform: translateX(-50%);
+}
+
+.ln-x [data-size="wide"] {
+  display: none;
+}
+
+.ln-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ln-key > b {
+  margin-right: 4px;
+}
+
+.ln-key button {
+  min-height: 24px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+}
+
+.ln-key button:hover, .ln-key button[aria-pressed="true"] {
+  border-color: var(--ink-3);
+}
+
+.ln-key button[aria-pressed="true"] {
+  background: var(--surface-2);
+}
+
+.ln-key i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--series);
+  border-radius: 50%;
+}
+
+@container part (min-width: 560px) {
+  .ln-x [data-size="wide"] {
+    display: block;
+  }
+
+  .ln-x [data-size="narrow"] {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .ln-key button {
+    min-height: 44px;
+  }
+}

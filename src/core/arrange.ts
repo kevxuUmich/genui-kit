@@ -5,7 +5,8 @@ type Stat = StatsPart["items"][number];
 type Charted = { label: string; figures: number[] };
 
 const SMALL_BARS = 6;
-const SMALL: Part["kind"][] = ["stats", "steps", "text", "shares"];
+const SMALL: Part["kind"][] = ["stats", "steps", "text", "shares", "amounts"];
+const RUN = 3;
 const SHORT_WORD = 2;
 const PLURAL = 2;
 const NEARLY = Math.log10(1.1) / 3;
@@ -80,20 +81,22 @@ function withoutRepeats(part: Part, others: Part[]): Part | null {
 export function arrange({ lead, parts }: Pick<View, "lead" | "parts">, building = false): Part[][] {
   const isLit = (label: string) => (lead ? names(lead, label) : building);
   const lines: Part[][] = [];
-  let waiting: Part | null = null;
+  let waiting: Part[] = [];
   for (const written of parts) {
-    const drawn: Part[] = lines.flat();
-    const kept = withoutRepeats(written, waiting ? [...drawn, waiting] : drawn);
+    const kept = withoutRepeats(written, [...lines.flat(), ...waiting]);
     if (!kept) continue;
     const part = inOrder(kept, isLit);
-    const before: Part | null = waiting?.kind === "stats" ? withoutRepeats(waiting, [part]) : waiting;
-    waiting = null;
-    if (before && isSmall(part)) lines.push([before, part]);
+    const before = waiting.flatMap((one) => (one.kind === "stats" ? (withoutRepeats(one, [part]) ?? []) : [one]));
+    const isRun = part.kind === "steps" && before.every(({ kind }) => kind === "steps");
+    const fits = isRun ? before.length + 1 === RUN : before.length === 1 && isSmall(part);
+    waiting = [];
+    if (fits) lines.push([...before, part]);
+    else if (isRun) waiting = [...before, part];
     else {
-      if (before) lines.push([before]);
-      if (isSmall(part)) waiting = part;
+      if (before.length > 0) lines.push(before);
+      if (isSmall(part)) waiting = [part];
       else lines.push([part]);
     }
   }
-  return waiting && !building ? [...lines, [waiting]] : lines;
+  return waiting.length > 0 && !building ? [...lines, waiting] : lines;
 }

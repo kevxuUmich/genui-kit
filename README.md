@@ -31,7 +31,7 @@ An offline matcher can suggest actions without an API key.
 | Review an agent's tool call | The same email card, with editable arguments and an approval button. |
 | Block time on a private calendar | A receipt with Undo once the app creates the hold without a second confirmation. |
 | Reorder socks | An approval request unless the order fits a limit the user granted, such as $20 per pack and $60 total for a specific product. |
-| Compare planets by size | A read-only view of charts, tables and text rendered by your components. |
+| Compare planets by size | A read-only view of charts, diagrams, tables and text rendered by your components. |
 
 ## Install
 

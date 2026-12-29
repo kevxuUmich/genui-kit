@@ -5,16 +5,16 @@
       "create an visualization for infectious diseases"
     ],
     "model": "claude-haiku-5-5",
-    "recordedAt": "2026-12-23",
+    "recordedAt": "2026-12-29",
     "view": {
-      "title": "Major infectious diseases by annual deaths worldwide",
-      "lead": "Lower respiratory infections cause the most infectious deaths, roughly 2.5 million a year.",
+      "title": "Infectious diseases: deaths worldwide",
+      "lead": "Lower respiratory infections cause the most deaths among infectious diseases.",
       "parts": [
         {
           "kind": "bars",
           "title": "Estimated annual deaths by infectious disease",
           "unit": "million deaths per year",
-          "period": "recent estimate",
+          "period": "recent annual estimate",
           "rows": [
             {
               "label": "Lower respiratory infections",
@@ -22,14 +22,14 @@
               "high": 2.5
             },
             {
-              "label": "Tuberculosis",
-              "low": 1.2,
-              "high": 1.2
+              "label": "HIV/AIDS",
+              "low": 0.63,
+              "high": 0.63
             },
             {
-              "label": "HIV/AIDS",
-              "low": 0.65,
-              "high": 0.65
+              "label": "Tuberculosis",
+              "low": 1.3,
+              "high": 1.3
             },
             {
               "label": "Malaria",
@@ -37,63 +37,46 @@
               "high": 0.6
             },
             {
-              "label": "Diarrhoeal diseases",
-              "low": 1.5,
-              "high": 1.5
+              "label": "Diarrheal diseases",
+              "low": 1.1,
+              "high": 1.1
             }
           ],
           "highlight": "Lower respiratory infections"
         },
         {
-          "kind": "stats",
-          "title": "Headline figures",
-          "period": "per year, worldwide",
-          "items": [
-            {
-              "label": "Infectious disease deaths",
-              "value": "About 10 million",
-              "detail": "Estimated annual total across all infectious diseases"
-            },
-            {
-              "label": "Leading infectious killer",
-              "value": "Lower respiratory infections",
-              "detail": "Pneumonia and related infections, most deaths of any infectious cause"
-            }
-          ]
-        },
-        {
-          "kind": "compare",
-          "title": "Key infectious diseases compared",
+          "kind": "table",
+          "title": "How major infectious diseases spread",
           "columns": [
             "Disease",
-            "Cause",
-            "Main transmission",
-            "Vaccine available"
+            "Main pathogen",
+            "Main transmission"
           ],
           "rows": [
             [
               "Tuberculosis",
               "Mycobacterium tuberculosis",
-              "Airborne",
-              "Partial (BCG)"
+              "Airborne droplets"
             ],
             [
               "Malaria",
               "Plasmodium parasites",
-              "Mosquito bite",
-              "Yes (RTS,S, R21)"
+              "Mosquito bite"
             ],
             [
               "HIV/AIDS",
-              "Human immunodeficiency virus",
-              "Blood and sexual contact",
-              "No"
+              "HIV virus",
+              "Blood and sexual contact"
             ],
             [
               "Influenza",
               "Influenza virus",
-              "Airborne droplets",
-              "Yes (seasonal)"
+              "Airborne droplets"
+            ],
+            [
+              "Cholera",
+              "Vibrio cholerae bacteria",
+              "Contaminated water"
             ]
           ]
         }

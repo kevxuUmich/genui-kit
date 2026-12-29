@@ -1,6 +1,8 @@
 export { arrange } from "./arrange";
 export { attachment, canConfirm, contextQueryOf, fillWanted } from "./composer/view";
 export { draftFor, hasValue, validField } from "./fields";
+export { flowRows } from "./flow";
+export type { FlowArrow, FlowBox, FlowLink, FlowRow } from "./flow";
 export { missingFields } from "./composer/card";
 export { keyIntent } from "./composer/keys";
 export type { KeyInfo, KeyIntent } from "./composer/keys";
@@ -76,4 +78,4 @@ export type {
   Thresholds,
 } from "./types";
 export { checkLead, checkPart, checkTitle, checkView, VIEW_LIMITS } from "./view";
-export type { BarsPart, ComparePart, LinePart, Part, PartKind, SharesPart, StatsPart, StepsPart, TablePart, TextPart, TimelinePart, View } from "./view";
+export type { AmountsPart, BarsPart, ComparePart, FlowPart, LinePart, Part, PartKind, SharesPart, StatsPart, StepsPart, TablePart, TextPart, TimelinePart, View } from "./view";

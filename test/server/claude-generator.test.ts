@@ -50,13 +50,16 @@ test("the request and the last view go in as data, and never into the instructio
 });
 
 test("the shapes that kinds share are turned back into parts the app can check", async () => {
-  const { timeline, shares, steps } = samples;
+  const { timeline, shares, steps, amounts, flow } = samples;
   const items = [{ label: "Smallpox vaccine", value: "1796", detail: "Edward Jenner" }];
   const rows = shares.rows.map(({ label, share }) => ({ label, low: share, high: share }));
-  const parts = [{ kind: "timeline", title: timeline.title, period: "", items }, { ...shares, rows, highlight: "" }, { ...steps, period: "", items: [{ label: "Find cases", value: "", detail: "Test and trace" }] }];
+  const parts = [{ kind: "timeline", title: timeline.title, period: "", items }, { ...shares, rows, highlight: "" }, { ...steps, period: "", items: [{ label: "Find cases", value: "2 days", detail: "Test and trace" }] },
+    { ...amounts, period: "", items: amounts.items.map(({ label, amount, detail }) => ({ label, value: amount, detail })) },
+    { kind: "flow", title: flow.title, columns: ["From", "Answer", "To", "Detail"], rows: flow.links.map(({ from, answer, to, detail }) => [from, answer, to, detail]) },
+  ];
   streams(said(JSON.stringify({ title: "T", parts, lead: "" })), stopped("end_turn"));
   const chunks = await read();
-  expect(chunks.flatMap((chunk) => ("part" in chunk ? [checkPart(chunk.part)] : []))).toEqual([timeline, shares, steps]);
+  expect(chunks.flatMap((chunk) => ("part" in chunk ? [checkPart(chunk.part)] : []))).toEqual([timeline, shares, steps, amounts, flow]);
 });
 
 test("a part that is not in the agreed shape is passed on for the check to drop", async () => {

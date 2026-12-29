@@ -1,7 +1,8 @@
-import { arrange, type Part } from "@kevinxu-cmd/genui-kit";
+import { arrange, type Part, type StepsPart } from "@kevinxu-cmd/genui-kit";
 import type { Generated } from "@kevinxu-cmd/genui-kit/react";
-import { useId, type ReactElement } from "react";
+import { Fragment, useId, type ReactElement } from "react";
 import { Drawing } from "./parts";
+import { TimeStrip } from "./Steps";
 import "../screens/card-frame.css";
 import "./views.css";
 
@@ -20,6 +21,10 @@ function statusOf({ status, parts, error }: Generated): string {
   return FAILED.get(error ?? "") ?? (parts.length > 0 ? "The view stopped before it was finished." : "The view could not be built.");
 }
 
+function timedSteps([first, second]: Part[]): StepsPart | null {
+  return first?.kind === "amounts" && second?.kind === "steps" ? second : null;
+}
+
 const isOneStat = (part: Part) => part.kind === "stats" && part.items.length === 1;
 
 export function ViewCard({ view, asked = false, onRetry, onContinue }: Props): ReactElement {
@@ -35,19 +40,25 @@ export function ViewCard({ view, asked = false, onRetry, onContinue }: Props): R
         {heading ? <h3 id={titleId} className={asked ? undefined : "sr"}>{heading}</h3> : null}
         <div className="vw-say">
           <p role="status" className={status === "done" ? "vw-lead" : "vw-status"}>{status === "done" ? lead || title : statusOf(view)}</p>
-          {lines.length > 0 ? <p className="vw-from">Estimates from the model, not looked up</p> : null}
+          {lines.length > 0 ? <p className="vw-from">From the model, not looked up</p> : null}
         </div>
       </header>
-      {lines.map((line, index) => (
-        <div key={index} className="vw-row" data-pair={line.length > 1 ? "" : undefined}>
-          {line.map((part, at) => (
-            <section key={at} className="vw-part" data-kind={part.kind} aria-label={part.title}>
-              <h4 className={isOneStat(part) ? "sr" : undefined}>{part.title}</h4>
-              <Drawing part={part} />
-            </section>
-          ))}
-        </div>
-      ))}
+      {lines.map((line, index) => {
+        const timed = timedSteps(line);
+        return (
+          <Fragment key={index}>
+            <div className="vw-row" data-across={line.length}>
+              {line.map((part, at) => (
+                <section key={at} className="vw-part" data-kind={part.kind} aria-label={part.title}>
+                  <h4 className={isOneStat(part) ? "sr" : undefined}>{part.title}</h4>
+                  <Drawing part={part} />
+                </section>
+              ))}
+            </div>
+            {timed ? <TimeStrip part={timed} /> : null}
+          </Fragment>
+        );
+      })}
       {retry || goOn ? (
         <div className="frame-foot">
           {retry ? <button type="button" className="btn" data-kind="outline" onClick={onRetry}>Try again</button> : null}
