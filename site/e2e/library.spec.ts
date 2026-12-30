@@ -29,6 +29,16 @@ test("the details preview fits every activity column on a phone", async ({ page 
   }
 });
 
+test("the colors page leaves other companies' brand colors out", async ({ page }) => {
+  await page.goto("/design-system/foundations/colors");
+  const swatches = page.frameLocator("iframe").locator(".colors code");
+  const rows = page.locator(".prose table td:first-child");
+  for (const names of [swatches, rows]) {
+    await expect(names.filter({ hasText: "--calendar" })).toHaveCount(1);
+    await expect(names.filter({ hasText: /^--(?:venmo|robinhood|amazon)$/u })).toHaveCount(0);
+  }
+});
+
 test("a mail preview uses the screenshot states, accepts edits and switches to the panel", async ({ page }) => {
   await page.goto("/design-system/look-alikes/mail");
   const frame = page.frameLocator("iframe");
