@@ -152,7 +152,7 @@ const answers: Record<string, Pick<Generated, "text" | "title" | "lead">> = {
   flow: { text: "how does a semantic cache work", title: "How a semantic cache works", lead: "A semantic cache reuses an old answer when a new question means nearly the same thing." },
   loop: { text: "how does a thermostat work", title: "How a thermostat works", lead: "A thermostat keeps checking the room and switches the heater to match." },
   wide: { text: "how does a refund get approved", title: "How a refund gets approved", lead: "The size of a refund decides who looks at it, and every customer hears back." },
-  trip: { text: "plan a 3 day trip to Kyoto", title: "Three days in Kyoto", lead: "Start early at the big sights and keep each day in one part of the city." },
+  trip: { text: "plan a 3 day trip to Kyoto", title: "Three days in Kyoto", lead: "Keep each day in one part of the city." },
   broad: { text: "create a visualization for ai", title: "The rise of AI", lead: "Most organizations surveyed now use AI, after a few years when adoption stood still." },
 };
 
