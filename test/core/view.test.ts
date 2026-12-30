@@ -112,6 +112,43 @@ test("a headline is kept whole or not at all", () => {
   for (const bad of ["a".repeat(VIEW_LIMITS.lead + 1), "  ", undefined, 4]) expect(checkLead(bad)).toBeNull();
 });
 
+const drawn = (...series: number[][]) => ({ ...samples.line, series: series.map((values, index) => ({ label: `Line ${String(index)}`, values })) });
+
+test.each([
+  "Private investment in AI has grown roughly fivefold since 2016.",
+  "Electric car sales have grown more than twenty-fold since 2015.",
+  "Sales are up 10-fold in a decade.",
+  "Brazil produces about twice as much coffee as any other country.",
+  "Jupiter is about eleven times wider than Earth.",
+  "Jupiter is 11.2 times Earth's diameter.",
+  "Shipments grew 5x by 2016.",
+  "Cases have doubled since 2010.",
+  "Cases halved in a decade.",
+])("a multiple is not a headline over a chart: %s", (lead) => {
+  for (const chart of [samples.line, samples.bars, samples.shares]) expect(checkLead(lead, [samples.text, chart])).toBeNull();
+  expect(checkLead(lead, [samples.steps])).toBe(lead);
+});
+
+test.each([
+  "Adults brush three times a day, and children less often.",
+  "Most people water plants twice a week.",
+  "Hard times followed the 2008 crash.",
+  "Hospitals unfold their plans as cases rise.",
+  "Asia generates 110 million tonnes of plastic waste a year.",
+])("words that only look like a multiple stay: %s", (lead) => {
+  expect(checkLead(lead, [samples.bars])).toBe(lead);
+});
+
+test("a headline says steadily only when a line under it never turns back", () => {
+  const lead = "Home prices rose steadily from 2015.";
+  expect(checkLead(lead, [drawn([400, 415, 410])])).toBeNull();
+  expect(checkLead(lead, [drawn([280, 295, 295, 420])])).toBe(lead);
+  expect(checkLead(lead, [drawn([16, 12, 7])])).toBe(lead);
+  expect(checkLead(lead, [drawn([400, 415, 410], [1, 2, 3])])).toBe(lead);
+  expect(checkLead(lead, [samples.bars])).toBe(lead);
+  expect(checkLead("Home prices rose from 2015.", [drawn([400, 415, 410])])).toBe("Home prices rose from 2015.");
+});
+
 test("text is trimmed, and cut with an ellipsis that never splits a character", () => {
   expect(checkPart({ ...samples.text, title: "  Hello  " })).toMatchObject({ title: "Hello" });
   const cut = checkPart({ ...samples.text, title: "🦠".repeat(VIEW_LIMITS.title + 5) });
@@ -135,6 +172,7 @@ test("a kind in another case is the same kind", () => {
 test("a view needs a title and one to six parts, all of them good", () => {
   expect(checkView(sampleView)).toEqual(sampleView);
   expect(checkView({ title: "T", parts: [samples.text] })).toEqual({ title: "T", lead: "", parts: [samples.text] });
+  expect(checkView({ ...sampleView, lead: "Measles spreads nine times further than flu." })).toEqual({ ...sampleView, lead: "" });
   expect(checkView({ ...sampleView, title: "" })).toBeNull();
   expect(checkView({ ...sampleView, parts: [] })).toBeNull();
   expect(checkView({ ...sampleView, parts: many(VIEW_LIMITS.parts + 1, samples.text) })).toBeNull();

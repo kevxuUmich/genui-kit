@@ -532,6 +532,8 @@ A flow whose arrows do not all join up, or with more than three boxes across, be
 - Code does the sums: the total time of a recipe, the width of each step in it, and the years between two events.
 A time that code cannot read, such as "overnight", leaves the list without a total.
 - The lead is written last, so it describes the data that is already there.
+The server drops a lead that states a multiple over a chart, or says steadily when every line turns back, and the title stands in for it.
+That check reads English only.
 One row of a bar chart can be highlighted, and `arrange` clears the highlight when the lead does not name that row.
 - `arrange` decides the layout in the browser, because Haiku left gaps when it chose which parts sit side by side.
 Two small neighbors share a line, up to three days of a plan do too, and a figure or chart the view already shows is dropped.

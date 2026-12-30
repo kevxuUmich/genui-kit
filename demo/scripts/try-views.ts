@@ -8,7 +8,6 @@ type Tried = Ask & { title: string; lead: string; parts: Part[]; lost: string[];
 const AT_ONCE = 6;
 const FIRST_LINE_MS = 3000;
 const AMOUNT = /million|billion|percent|%/iu;
-const MULTIPLE = /\b(?:doubl|tripl|quadrupl)|\w+fold\b|\b\d+ times\b/iu;
 const WIDEST = 100;
 const CHART: PartKind[] = ["bars", "line"];
 const DISEASES = Array.from({ length: 20 }, () => "create an visualization for infectious diseases");
@@ -37,7 +36,10 @@ async function tryOne({ ask, wanted, opens, previous }: Ask): Promise<Tried> {
   const tried: Tried = { ask, wanted, ...(opens ? { opens } : {}), title: "", lead: "", parts: [], lost: [], firstMs: null, ms: 0 };
   for await (const chunk of claudeGenerator()({ text: ask, previous: previous ?? null }, ctx())) {
     if ("title" in chunk) tried.title = chunk.title;
-    else if ("lead" in chunk) tried.lead = checkLead(chunk.lead) ?? "";
+    else if ("lead" in chunk) {
+      tried.lead = checkLead(chunk.lead, tried.parts) ?? "";
+      if (tried.lead === "" && chunk.lead !== "") tried.lost.push(chunk.lead);
+    }
     else {
       const part = checkPart(chunk.part);
       if (part) tried.parts.push(part);
@@ -60,7 +62,7 @@ function repeatsFlow(parts: Part[]): boolean {
   return parts.some((part) => part.kind === "steps" && part.items.filter(({ label }) => boxes.includes(label.toLowerCase())).length > part.items.length / 2);
 }
 
-function shapeProblems({ opens, lead, parts }: Tried): string[] {
+function shapeProblems({ opens, parts }: Tried): string[] {
   const kinds = parts.map(({ kind }) => kind);
   const steps = parts.flatMap((part) => (part.kind === "steps" ? [part.items] : []));
   return [
@@ -69,7 +71,6 @@ function shapeProblems({ opens, lead, parts }: Tried): string[] {
     ...(repeatsFlow(parts) ? ["repeats a flow as steps"] : []),
     ...(parts.some((part) => part.kind === "table" && part.columns[0] === "From") ? ["wrote a flow that cannot be drawn"] : []),
     ...parts.flatMap((part) => (part.kind === "bars" && spreadOf(part) > WIDEST ? [`draws bars ${String(Math.round(spreadOf(part)))} times apart`] : [])),
-    ...(MULTIPLE.test(lead) ? ["states a multiple in the headline"] : []),
     ...parts.flatMap((part) => (part.kind === "flow" ? flowProblems(part) : [])),
   ];
 }
