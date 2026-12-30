@@ -1,4 +1,4 @@
-import { hasValue } from "../fields";
+import { hasValue, isRequired } from "../fields";
 import { isJsonObject, type JsonObject, type JsonValue } from "../json";
 import type { FillLine } from "../protocol";
 import type { ActionSpec, Candidate, GenuiConfig } from "../types";
@@ -45,7 +45,7 @@ export function missingFields(card: Card, config: GenuiConfig): string[] {
   const spec = config.actions[card.action];
   if (!spec) return [];
   return Object.entries(spec.fields)
-    .filter(([name, field]) => field.required === true && !hasValue(card.fields[name]))
+    .filter(([name, field]) => !hasValue(card.fields[name]) && isRequired(field, card.fields))
     .map(([name]) => name);
 }
 

@@ -2,7 +2,7 @@ import type { JsonObject, JsonValue } from "./json";
 import type { Effects } from "./policy";
 
 export type FieldKind = "parsed" | "entity" | "text";
-export type FieldSpec = { label: string; kind: FieldKind; lookup?: string; many?: boolean; required?: boolean };
+export type FieldSpec = { label: string; kind: FieldKind; lookup?: string; many?: boolean; required?: boolean | ((fields: JsonObject) => boolean) };
 export type Candidate = { id: string; label: string; detail: string; value: JsonValue };
 export type ParseContext = { now: Date; timeZone: string; locale: string };
 export type Draft = {

@@ -78,7 +78,7 @@ export function effectsOf(spec: ActionSpec | undefined, fields: JsonObject): Eff
 
 export function invalidFields(spec: ActionSpec, fields: JsonObject): string[] {
   const unknown = Object.keys(fields).filter((name) => !Object.hasOwn(spec.fields, name));
-  const invalid = Object.entries(spec.fields).filter(([name, field]) => !validField(field, Object.hasOwn(fields, name) ? fields[name] : undefined));
+  const invalid = Object.entries(spec.fields).filter(([name, field]) => !validField(field, Object.hasOwn(fields, name) ? fields[name] : undefined, fields));
   return [...invalid.map(([name]) => name), ...unknown];
 }
 

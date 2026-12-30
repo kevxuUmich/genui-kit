@@ -434,6 +434,8 @@ Confirm never waits on the context, because it informs the person and nothing th
 Review, a button in the card, does the same for a pointer or a touch screen.
 The text stays in the composer until the card is confirmed or sent.
 Fields keep arriving, and Confirm is enabled when every required field has a value and no pick is open.
+`required` can be a function of the other fields, for a field only some answers need, such as `required: ({ answer }) => answer === "no"`.
+The card and the server both ask it, and a function that throws leaves the field required.
 Enter again, or a click, confirms: `{ op: "run" }` calls the action's `run` binding, the card shows the result, and `record` writes it into the conversation.
 - **Enter on a private, reversible action** runs it once every field has arrived, and the card shows a receipt with Undo.
 Review always opens the card and never runs it.
