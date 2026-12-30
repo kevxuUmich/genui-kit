@@ -8,7 +8,7 @@ const root = join(import.meta.dirname, "..");
 const limits = {
   ".": 12_300,
   "./react": 24_400,
-  "./server": 42_400,
+  "./server": 42_700,
   "./server/testing": 43_200,
   "./server/claude": 103_000,
   "./server/typesafe": 700,

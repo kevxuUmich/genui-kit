@@ -43,6 +43,12 @@ test("a headline that is too long, or that has nothing under it, is left out", a
   expect(await answer(gives({ title: "" }, { lead: "You are welcome." }))).toEqual([{ end: "none" }]);
 });
 
+test("a headline its own chart contradicts is left out, so the title stands", async () => {
+  const wobbly = { ...samples.line, series: [{ label: "Prices", values: [400, 415, 410] }] };
+  expect(await answer(gives({ title: "T" }, { part: wobbly }, { part: samples.text }, { lead: "Prices rose steadily." }))).toEqual([{ title: "T" }, { part: wobbly }, { part: samples.text }, { end: "done" }]);
+  expect(await answer(gives({ title: "T" }, { part: samples.line }, { lead: "Cases fell steadily." }))).toEqual([{ title: "T" }, { part: samples.line }, { lead: "Cases fell steadily." }, { end: "done" }]);
+});
+
 test("a view of six parts keeps its headline", async () => {
   const six = Array.from({ length: VIEW_LIMITS.parts }, () => ({ part: samples.text }));
   expect((await answer(gives({ title: "T" }, ...six, { lead: "Said." }))).slice(-2)).toEqual([{ lead: "Said." }, { end: "done" }]);

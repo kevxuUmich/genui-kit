@@ -22,6 +22,9 @@ export const VIEW_LIMITS = Object.freeze({ parts: 6, rows: 12, columns: 6, point
 const ROUNDED_WHOLE = 101;
 const COMPARED = [2, 3];
 const ARROWS = ["From", "Answer", "To", "Detail"];
+const CHARTS: PartKind[] = ["bars", "line", "shares"];
+const MULTIPLE = /\b(?:(?:doubl|tripl|quadrupl|halv)(?:e|ed|es|ing)|twice (?:as|the|its)|\d[\d.]*x|(?:\d[\d.,]*|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+ty|hundred)[ -]?(?:fold|times(?! (?:a|per|each|every)\b)))\b/iu;
+const STEADY = /\bsteadily\b/iu;
 const graphemes = new Intl.Segmenter();
 const isFields = (value: unknown): value is Fields => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -129,9 +132,19 @@ export function checkTitle(value: unknown): string | null {
   return typeof value === "string" ? optionalText(value, VIEW_LIMITS.title) || null : null;
 }
 
-export function checkLead(value: unknown): string | null {
+const turnsBack = (values: number[]) =>
+  values.some((value, index) => value > (values[index - 1] ?? value)) && values.some((value, index) => value < (values[index - 1] ?? value));
+
+function contradicts(lead: string, parts: Part[]): boolean {
+  if (MULTIPLE.test(lead) && parts.some(({ kind }) => CHARTS.includes(kind))) return true;
+  const lines = parts.flatMap((part) => (part.kind === "line" ? part.series : []));
+  return STEADY.test(lead) && lines.length > 0 && lines.every(({ values }) => turnsBack(values));
+}
+
+export function checkLead(value: unknown, parts: Part[] = []): string | null {
   const lead = typeof value === "string" ? value.trim() : "";
-  return lead !== "" && Array.from(graphemes.segment(lead)).length <= VIEW_LIMITS.lead ? lead : null;
+  const fits = lead !== "" && Array.from(graphemes.segment(lead)).length <= VIEW_LIMITS.lead;
+  return fits && !contradicts(lead, parts) ? lead : null;
 }
 
 function settled(part: Part): Part {
@@ -160,5 +173,5 @@ export function checkView(value: unknown): View | null {
   const title = checkTitle(value.title);
   const parts = value.parts.flatMap((part) => checkPart(part) ?? []);
   const whole = parts.length > 0 && parts.length === value.parts.length && parts.length <= VIEW_LIMITS.parts;
-  return title !== null && whole ? { title, lead: checkLead(value.lead) ?? "", parts } : null;
+  return title !== null && whole ? { title, lead: checkLead(value.lead, parts) ?? "", parts } : null;
 }
