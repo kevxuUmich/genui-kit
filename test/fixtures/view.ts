@@ -16,7 +16,13 @@ export const samples: { [K in PartKind]: Extract<Part, { kind: K }> } = {
   compare: { kind: "compare", title: "Cats and dogs compared", columns: ["Factor", "Cat", "Dog"], rows: [["Typical lifespan", "12 to 18 years", "10 to 13 years"], ["Daily walks needed", "No", "Yes"]] },
   table: { kind: "table", title: "How each spreads", columns: ["Disease", "Route"], rows: [["Measles", "Airborne"], ["Malaria", "Mosquito bites"]] },
   timeline: { kind: "timeline", title: "Milestones", events: [{ when: "1796", what: "Smallpox vaccine", detail: "Edward Jenner" }] },
-  steps: { kind: "steps", title: "Outbreak response", items: [{ label: "Find cases", detail: "Test and trace" }] },
+  steps: { kind: "steps", title: "Outbreak response", items: [{ label: "Find cases", time: "2 days", detail: "Test and trace" }] },
+  amounts: { kind: "amounts", title: "Ingredients", items: [{ label: "Flour", amount: "200 g", detail: "sifted" }, { label: "Eggs", amount: "4", detail: "" }] },
+  flow: {
+    kind: "flow",
+    title: "How a cache answers",
+    links: [{ from: "Search", answer: "", to: "Close enough?", detail: "Compare the scores" }, { from: "Close enough?", answer: "Yes", to: "Reuse it", detail: "" }, { from: "Close enough?", answer: "No", to: "Ask the model", detail: "" }],
+  },
 };
 
 export const sampleView: View = { title: "Infectious diseases", lead: "Measles spreads furthest of the diseases shown.", parts: [samples.bars, samples.table] };

@@ -1,0 +1,88 @@
+.vw .tl {
+  display: grid;
+  list-style: none;
+}
+
+.tl li {
+  position: relative;
+  padding: 0 0 16px 24px;
+}
+
+.tl li:last-child {
+  padding-bottom: 0;
+}
+
+.tl li::before {
+  position: absolute;
+  top: 8px;
+  bottom: -8px;
+  left: 5px;
+  width: 1px;
+  content: "";
+  background: var(--line-2);
+}
+
+.tl li:last-child::before {
+  display: none;
+}
+
+.tl li::after {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  content: "";
+  background: var(--series-0);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 1px var(--series-0);
+}
+
+.tl :is(.tl-when, .tl-gap, p) {
+  color: var(--ink-3);
+}
+
+.tl :is(.tl-when, .tl-gap) {
+  display: block;
+  font-size: 12px;
+}
+
+.tl-gap {
+  margin-top: 8px;
+}
+
+@container part (min-width: 560px) {
+  .vw .tl[data-across] {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .tl[data-across] li {
+    padding: 24px 16px 0 0;
+  }
+
+  .tl[data-across] li:last-child {
+    padding-right: 0;
+  }
+
+  .tl[data-across] li::before {
+    top: 9px;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .tl[data-across] .tl-gap {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    padding: 0 8px;
+    margin: 0;
+    white-space: nowrap;
+    background: var(--surface);
+    transform: translateX(-50%);
+  }
+}

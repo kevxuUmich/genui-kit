@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { arrange, type BarsPart, type Part, type StatsPart } from "../../src/core";
 import { samples } from "../fixtures/view";
 
-const { text, steps, table, line, timeline, compare, shares } = samples;
+const { text, steps, table, line, timeline, compare, shares, amounts, flow } = samples;
 const bars = (count: number, extra: Partial<BarsPart> = {}): BarsPart => ({
   ...samples.bars,
   rows: Array.from({ length: count }, (_, index) => ({ label: `Row ${"abcdefgh".charAt(index)}`, low: 90 - index, high: 90 - index })),
@@ -22,6 +22,13 @@ test.each([
   [[text, steps, shares], ["text|steps", "shares"]],
   [[text, table, steps, stats(["Cases", "4"])], ["text", "table", "steps|stats"]],
   [[compare, line, timeline, table], ["compare", "line", "timeline", "table"]],
+  [[amounts, steps, text], ["amounts|steps", "text"]],
+  [[flow, steps, text], ["flow", "steps|text"]],
+  [[steps, steps, steps], ["steps|steps|steps"]],
+  [[steps, steps, steps, steps, steps], ["steps|steps|steps", "steps|steps"]],
+  [[steps, steps, text], ["steps|steps", "text"]],
+  [[steps, steps, table], ["steps|steps", "table"]],
+  [[amounts, steps, steps, steps], ["amounts|steps", "steps|steps"]],
   [[], []],
 ])("small neighbors share a line, and nothing else does", (parts, expected) => {
   expect(kinds(lines(parts))).toEqual(expected);
@@ -34,10 +41,18 @@ test("while the view builds, a small part waits for the part after it", () => {
   expect(kinds(lines([table, text]))).toEqual(["table", "text"]);
 });
 
+test("while the view builds, days wait for the days after them, and amounts wait only for their steps", () => {
+  expect(kinds(lines([steps, steps], true))).toEqual([]);
+  expect(kinds(lines([steps, steps, steps], true))).toEqual(["steps|steps|steps"]);
+  expect(kinds(lines([steps, steps, table], true))).toEqual(["steps|steps", "table"]);
+  expect(kinds(lines([amounts, steps], true))).toEqual(["amounts|steps"]);
+});
+
 test("nothing already drawn changes as more parts arrive", () => {
-  const all: Part[] = [stats(["Cholera", "4"]), bars(3), text, { ...shares, rows: [{ label: "Cholera", share: 9 }] }, stats(["Row a", "90"]), compare, steps, line, bars(3), text, table];
+  const all: Part[] = [stats(["Cholera", "4"]), bars(3), text, { ...shares, rows: [{ label: "Cholera", share: 9 }] }, stats(["Row a", "90"]), compare, steps, steps, line, bars(3), amounts, steps, steps, steps, steps, flow, text, table];
   for (const part of all) {
-    const parts = [part, ...all.filter((other) => other !== part)];
+    const at = all.indexOf(part);
+    const parts = [...all.slice(at), ...all.slice(0, at)];
     const whole = lines(parts);
     parts.forEach((_, index) => {
       const early = lines(parts.slice(0, index), true);

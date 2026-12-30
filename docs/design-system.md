@@ -157,6 +157,58 @@ When a call ran alone, leave a receipt that says nobody approved it, with Undo w
 
 ![A draft issue in the Todo column with two possible assignees](design-system/issue.png)
 
+## Generated views
+
+A view draws what the model wrote, so these rules hold for content nobody has seen before.
+The demo keeps one component and one stylesheet for each part in [its views folder](../demo/src/views), and a test there fails on a spacing, type or corner value that is off the scale.
+
+![A cake recipe with ingredients beside timed steps, above a strip of the total time](design-system/view-recipe.png)
+
+### Spacing, type and corners
+
+| Use | Value |
+| --- | --- |
+| Side padding of the card, and the space on each side of a divider | 24px, with 16px at the sides on a narrow card |
+| Between a title and its chart | 16px |
+| Inside a label | 4px |
+| Main point | 20px, or 16px on a narrow card |
+| Part title | 14px |
+| Body | 13px |
+| Axes and captions | 12px |
+| Figure in a stat | 22px, with its unit at 13px |
+| Bars, boxes in a flow, card | the `xs`, `sm` and `lg` radius tokens |
+
+Any other space is 4, 8, 12, 16, 24 or 32px.
+Dividers are 1px and stop at the side padding.
+Use tabular figures wherever numbers line up.
+
+### Charts
+
+- Put each axis number just above its gridline, at the left end.
+- Draw at most five faint gridlines out to the padding, and a darker baseline at zero.
+- Leave twice as much room under the baseline as over a gridline.
+- Show as many labels below the axis as fit, and always the first and the last.
+- Write the first and last values on a single line, and give it no legend.
+- Give two or more lines a chip each that shows the value, and dim the others when one is chosen.
+- Let the value follow the pointer, a finger and the arrow keys, and never show anything only on hover.
+
+### Flows, steps and timelines
+
+![A flow with a question whose two answers lead to different boxes](design-system/view-flow.png)
+
+- Center each row of a flow, with at most three boxes across.
+- Draw an arrow only between neighboring rows, with the answer written on it.
+- Write any other link in its box, such as "Back to Read the room".
+- On a phone, turn a flow with three boxes in a row into one column where each box says where its answers lead.
+- Show a strip of the total time under amounts and steps, and only when every step has a time that can be added.
+- Set up to five events along a line with the years between them, and stack them on a phone or when there are more.
+
+### Color
+
+Give one blue one job in each part: the highlighted bar, the line, the points of a timeline, the question in a flow or the longest step.
+Several lines keep the series colors.
+Never color text.
+
 ## Buttons
 
 Use the [footer styles](../demo/src/screens/frame-actions.css) to make the result of each click predictable.

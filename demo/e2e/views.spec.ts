@@ -35,7 +35,7 @@ test("on Agent Home a request with no card builds a view at the top of the feed"
   const view = home(page).getByRole("article", { name: ASK });
   await expect(view.getByRole("status")).toHaveText(LEAD);
   await expect(view).not.toContainText("Infectious diseases at a glance");
-  await expect(view).toContainText("Estimates from the model, not looked up");
+  await expect(view).toContainText("From the model, not looked up");
   await expect(view.getByRole("region", { name: "How far one case spreads" })).toContainText("12 to 18");
   await expect(view.getByRole("table")).toContainText("Airborne");
   await expect(homeBox(page)).toHaveValue("");
@@ -179,7 +179,7 @@ test("on the widest card, a chart beside a figure still puts each bar under its 
   await page.goto("/#chat");
   await chatBox(page).fill(ASK);
   await chatBox(page).press("Enter");
-  const row = thread(page).locator(".vw-row[data-pair] .vw-bars li").first();
+  const row = thread(page).locator('.vw-row[data-across="2"] .vw-bars li').first();
   await expect(row).toBeVisible();
   const [label, bar] = await row.locator(":scope > :first-child, .vw-track").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()));
   expect(bar?.top).toBeGreaterThanOrEqual(label?.bottom ?? Infinity);
@@ -234,11 +234,14 @@ test("shares name what is left over, in the list and in the table", async ({ pag
   await expect(shares.getByRole("row", { name: "Other 4%" })).toBeVisible();
 });
 
-test("every event in a timeline lines up, however long its date is", async ({ page }) => {
+test("every event in a timeline lines up, across a wide card and down a phone", async ({ page }) => {
   await page.goto("/harness.html?view=lists");
   const events = page.getByRole("region", { name: "Milestones" }).locator("li > div");
   await expect(events).toHaveCount(3);
-  expect(new Set(await events.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().x))).size).toBe(1);
+  const placesAlong = (axis: "x" | "y") => events.evaluateAll((nodes, side) => new Set(nodes.map((node) => node.getBoundingClientRect()[side])).size, axis);
+  expect([await placesAlong("x"), await placesAlong("y")]).toEqual([3, 1]);
+  await page.setViewportSize({ width: 320, height: 900 });
+  expect([await placesAlong("x"), await placesAlong("y")]).toEqual([1, 3]);
 });
 
 test("a chart swaps for its table and back, and a line reads out each point by keyboard and pointer", async ({ page }) => {
@@ -250,13 +253,13 @@ test("a chart swaps for its table and back, and a line reads out each point by k
   await page.getByRole("button", { name: "Show as chart: How far one case spreads" }).click();
   await expect(page.getByRole("table")).toHaveCount(0);
   const line = page.getByRole("region", { name: "World population" });
-  const key = line.locator(".vw-key");
+  const key = line.locator(".ln-key");
   await expect(key).toContainText("2020");
   const reader = line.getByRole("slider", { name: "Read World population" });
   await reader.focus();
   await reader.press("ArrowLeft");
   await expect(key).toContainText("2010");
   await expect(reader).toHaveAttribute("aria-valuetext", "2010: Asia 4.2, Africa 1.06, Europe 0.74");
-  await line.locator(".vw-plot").hover({ position: { x: 1, y: 40 } });
+  await line.locator(".ln-area").hover({ position: { x: 1, y: 40 } });
   await expect(key).toContainText("1950");
 });

@@ -1,6 +1,6 @@
 ---
 title: Build a view when no card fits
-description: Answer a request that has no action with charts, tables and text your components draw.
+description: Answer a request that has no action with charts, diagrams, tables and text your components draw.
 ---
 
 “Compare the planets by size” has nothing to confirm, so no card fits.
@@ -43,14 +43,18 @@ Show each view's `text` from the moment it is sent, so a request never disappear
 
 ## Draw the parts
 
-A part is text, stats, bars, shares, a line chart, a table, a comparison, a timeline or steps.
-`arrange(view, view.status === "building")` returns them as lines, with one or two parts in each.
-It pairs small neighbors, drops a figure the view already shows and never moves a line once it is drawn.
+A part is text, stats, bars, shares, a line chart, a table, a comparison, a timeline, steps, amounts or a flow.
+`arrange(view, view.status === "building")` returns them as lines, with one to three parts in each.
+It pairs small neighbors, sets up to three days of a plan side by side, drops a figure the view already shows and never moves a line once it is drawn.
+
+`flowRows(part.links)` lays out a flow as rows of boxes with the arrows between them.
+It names a link that cannot be an arrow, such as one that goes back to an earlier step.
+A flow that cannot be laid out reaches your app as a table of its arrows.
 
 The demo's [part components](https://github.com/kevxuUmich/genui-kit/blob/main/demo/src/views/parts.tsx) map every kind to a component, and a kind with no component fails the type check.
 
 ## Label the figures
 
-The figures come from the model's own knowledge and nothing is looked up, so say that they are estimates.
+The figures come from the model's own knowledge and nothing is looked up, so say that they come from the model.
 The server checks every part and drops one that is malformed.
 A view never acts, so keep a card for anything that sends, pays or books.

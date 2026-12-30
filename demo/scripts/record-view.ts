@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { arrange, checkView } from "@kevinxu-cmd/genui-kit";
+import { checkView } from "@kevinxu-cmd/genui-kit";
 import { claudeGenerator } from "@kevinxu-cmd/genui-kit/server/claude";
 import { dayOf } from "../src/pace/take";
 import type { RecordedView } from "../src/recordings/views";
@@ -18,7 +18,7 @@ async function main(): Promise<void> {
     else draft.parts.push(chunk.part);
   }
   const view = checkView(draft);
-  if (!view?.lead || !arrange(view).some((line) => line.length === 2)) throw new Error("The model's view was not worth keeping; nothing was written.");
+  if (!view?.lead || view.parts.length < 2 || !["bars", "line"].includes(view.parts[0]?.kind ?? "")) throw new Error("The model's view was not worth keeping; nothing was written.");
   const recorded: RecordedView[] = [{ asked: ASKED, model: MODEL, recordedAt: dayOf(now), view }];
   writeFileSync(new URL("../src/recordings/views.json", import.meta.url), `${JSON.stringify(recorded, null, 2)}\n`);
   console.log(`Recorded "${view.title}" with ${String(view.parts.length)} parts.`);

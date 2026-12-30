@@ -1,0 +1,161 @@
+.fl {
+  --gap: 16px;
+  --wide: min(100%, 320px);
+  overflow-wrap: anywhere;
+}
+
+.fl:not([data-across="1"]) {
+  --wide: calc((100% + var(--gap)) / var(--across) - var(--gap));
+}
+
+.fl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fl-box {
+  box-sizing: border-box;
+  display: grid;
+  grid-area: 1 / 1;
+  align-content: center;
+  width: var(--wide);
+  margin-left: calc(var(--at) * (100% + var(--gap)) - var(--gap) / 2 - var(--wide) / 2);
+  padding: 8px 12px;
+  text-align: center;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+}
+
+.fl-box[data-ends] {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+.fl-box[data-asks] {
+  background: var(--soft);
+  border-color: var(--series-0);
+}
+
+.fl-box :is(b, p) {
+  text-wrap: balance;
+}
+
+.fl-box p {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.fl .fl-goes:not(.sr) {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.fl-gap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 24px;
+}
+
+.fl-arrow {
+  --turn: 12px;
+  --start: calc(var(--from) * (100% + var(--gap)) - var(--gap) / 2);
+  --end: calc(var(--to) * (100% + var(--gap)) - var(--gap) / 2);
+  --room: calc((100% + var(--gap)) / var(--across) - var(--gap));
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fl-arrow[data-meets] {
+  --turn: calc(100% - 12px);
+}
+
+.fl-arrow i {
+  position: absolute;
+  top: var(--turn);
+  background: var(--ink-3);
+}
+
+.fl-arrow i:nth-child(1) {
+  top: 0;
+  left: var(--start);
+  width: 1px;
+  height: var(--turn);
+}
+
+.fl-arrow i:nth-child(2) {
+  left: min(var(--start), var(--end));
+  width: calc(max(var(--start), var(--end)) - min(var(--start), var(--end)) + 1px);
+  height: 1px;
+}
+
+.fl-arrow i:nth-child(3) {
+  bottom: 0;
+  left: calc(var(--end) - 4px);
+  width: 9px;
+  background: linear-gradient(var(--ink-3), var(--ink-3)) 4px 0 / 1px calc(100% - 4px) no-repeat;
+}
+
+.fl-arrow i:nth-child(3)::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 9px;
+  height: 7px;
+  content: "";
+  background: var(--ink-3);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.fl-arrow span {
+  position: relative;
+  width: var(--room);
+  margin: 16px 0 12px calc(var(--end) - var(--room) / 2);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.fl-arrow[data-meets] span {
+  margin: 8px 0 24px calc(var(--start) - var(--room) / 2);
+}
+
+.fl-arrow span b {
+  box-sizing: border-box;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 4px;
+  background: var(--surface);
+}
+
+@container part (max-width: 480px) {
+  .fl {
+    --gap: 8px;
+  }
+
+  .fl[data-across="3"], .fl[data-across="3"] .fl-row {
+    display: grid;
+    gap: 8px;
+  }
+
+  .fl[data-across="3"] .fl-gap {
+    display: none;
+  }
+
+  .fl[data-across="3"] .fl-box {
+    grid-area: auto;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .fl[data-across="3"] .fl-goes {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-top: 4px;
+    font-weight: 600;
+    white-space: normal;
+    clip-path: none;
+  }
+}

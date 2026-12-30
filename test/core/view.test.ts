@@ -26,6 +26,8 @@ test.each([
   ["a number written as text", { ...samples.bars, rows: [{ label: "A", low: "1", high: 2 }] }],
   ["a range that runs backwards", { ...samples.bars, rows: [{ label: "A", low: 3, high: 2 }] }],
   ["a chart with no unit", { ...samples.bars, unit: "" }],
+  ["an amount with no quantity", { ...samples.amounts, items: [{ label: "Flour", amount: "", detail: "" }] }],
+  ["an arrow with no end", { ...samples.flow, links: [{ from: "Search", answer: "", to: "", detail: "" }] }],
 ])("%s is refused", (_, part) => {
   expect(checkPart(part)).toBeNull();
 });
@@ -91,6 +93,20 @@ test("stats need no period and no detail", () => {
   expect(checkPart(part)).toEqual(part);
 });
 
+test("a step from a view made before steps had times still reads, with no time", () => {
+  expect(checkPart({ ...samples.steps, items: [{ label: "Rest", detail: "" }] })).toEqual({ ...samples.steps, items: [{ label: "Rest", time: "", detail: "" }] });
+});
+
+test("a box in a flow is one box however its name is cased", () => {
+  const [search, yes, no] = samples.flow.links;
+  expect(checkPart({ ...samples.flow, links: [search, { ...yes, from: "close enough?" }, { ...no, from: " CLOSE ENOUGH? " }] })).toEqual(samples.flow);
+});
+
+test("a flow that cannot be laid out keeps every arrow, as a table", () => {
+  const links = [{ from: "Hello", answer: "", to: "Reply", detail: "" }, { from: "Check", answer: "Valid", to: "Keys", detail: "Both agree" }];
+  expect(checkPart({ ...samples.flow, links })).toEqual({ kind: "table", title: samples.flow.title, columns: ["From", "Answer", "To", "Detail"], rows: [["Hello", "", "Reply", ""], ["Check", "Valid", "Keys", "Both agree"]] });
+});
+
 test("a headline is kept whole or not at all", () => {
   expect(checkLead(` ${"a".repeat(VIEW_LIMITS.lead)} `)).toBe("a".repeat(VIEW_LIMITS.lead));
   for (const bad of ["a".repeat(VIEW_LIMITS.lead + 1), "  ", undefined, 4]) expect(checkLead(bad)).toBeNull();
@@ -104,7 +120,7 @@ test("text is trimmed, and cut with an ellipsis that never splits a character", 
 
 test("an empty table cell and an empty detail are allowed, because not every row has one", () => {
   expect(checkPart({ ...samples.table, rows: [["Measles", ""]] })).toMatchObject({ rows: [["Measles", ""]] });
-  expect(checkPart({ ...samples.steps, items: [{ label: "Rest", detail: "" }] })).toMatchObject({ items: [{ label: "Rest", detail: "" }] });
+  expect(checkPart({ ...samples.steps, items: [{ label: "Rest", time: "", detail: "" }] })).toMatchObject({ items: [{ label: "Rest", time: "", detail: "" }] });
 });
 
 test("negative and equal amounts are kept", () => {

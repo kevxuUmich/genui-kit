@@ -391,7 +391,7 @@ The composer can show this proposal locally before the server answers.
 2. **The writer** makes two calls in parallel: a short one that returns the words naming each `entity` field (`to: "nora"`, `attachment: "q3 deck"`), and one that writes each `text` field.
 When the draft offers alternatives, the text call also selects one label from the supplied choices.
 Only an exact match can apply the associated parsed values.
-The default runs Claude Haiku 5.5 with thinking off (`thinking: { type: "disabled" }`, which Haiku 5.5 accepts at effort `high` or below), a JSON schema built from the action's fields in `output_config.format`, its own deadline, and no retries.
+The default runs Claude Haiku 5.5 with thinking off (`thinking: { type: "disabled" }`, which Haiku 5.5 accepts at effort `high` or below, and which is left out for any other model, because Opus 5.6 and Sonnet 5.6 refuse it), a JSON schema built from the action's fields in `output_config.format`, its own deadline, and no retries.
 3. **Code looks up** each named entity through its `lookup` binding, in parallel, as soon as the short call returns.
 One candidate fills the field.
 Several show as chips, each with its full detail (the address, the channel, the file's folder), ranked by code: an exact name match first, then words from the text found in a candidate's detail, then the binding's own order.
@@ -521,19 +521,26 @@ The app calls `generate` from its `onSend`, and the composer's state machine doe
 Typing never starts a view.
 
 - The model returns a title, up to six parts and a lead: one sentence with the main point.
-A part is text, stats, bars, shares, line, table, compare, timeline or steps.
+A part is text, stats, bars, shares, line, table, compare, timeline, steps, amounts or flow.
 It is a flat list, because the Claude API does not accept recursive schemas.
 Parts with the same shape share one schema entry, because Claude Haiku 5.5 refuses a schema with one entry for each kind.
+- The first part is a picture of the answer, and what the person wants to do decides which one.
+Making something opens with amounts and steps, how something works with a flow, a trip with its days, and a broad subject with a chart.
+- A flow is written as its arrows, one row for each, because Haiku broke 8 of 19 flows when it listed where each box leads, and none of 24 this way.
+`flowRows` lays the arrows out in the browser, with at most three boxes across.
+A flow whose arrows do not all join up, or with more than three boxes across, becomes a table.
+- Code does the sums: the total time of a recipe, the width of each step in it, and the years between two events.
+A time that code cannot read, such as "overnight", leaves the list without a total.
 - The lead is written last, so it describes the data that is already there.
 One row of a bar chart can be highlighted, and `arrange` clears the highlight when the lead does not name that row.
 - `arrange` decides the layout in the browser, because Haiku left gaps when it chose which parts sit side by side.
-Two small neighbors share a line, and a figure or chart the view already shows is dropped.
-While the view builds, a small part waits for the next one, so nothing moves once it is drawn.
+Two small neighbors share a line, up to three days of a plan do too, and a figure or chart the view already shows is dropped.
+While the view builds, a small part waits for the next one and a day waits for the days after it, so nothing moves once it is drawn.
 That wait adds about 0.6s at the median before the first line appears.
 - The server checks each part as it closes, drops one that breaks a limit, and streams the rest, so finished parts stay when a later one fails.
 - The model returns no parts for small talk, questions about the app and requests for an action, and the message stays an ordinary message.
 - A follow-up sends the last view with it, and the model returns the whole revised view.
-- Nothing is looked up, so the app labels every figure as an estimate, and the model is told never to name a source.
+- Nothing is looked up, so the app says under every headline that the view comes from the model, and the model is told never to name a source.
 Figures can differ between two builds of the same request.
 - A view does not act.
 Sending, paying and booking stay with cards and the agent's tools.

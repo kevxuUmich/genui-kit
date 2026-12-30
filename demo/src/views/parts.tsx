@@ -1,48 +1,43 @@
-import type { Part, PartKind, StatsPart, StepsPart, TablePart, TextPart, TimelinePart } from "@kevinxu-cmd/genui-kit";
+import type { Part, PartKind, StatsPart, TablePart, TextPart } from "@kevinxu-cmd/genui-kit";
 import type { ComponentType, ReactElement } from "react";
 import { Bars } from "./Bars";
+import { Flow } from "./Flow";
 import { Grid } from "./Grid";
 import { Line } from "./Line";
 import { Matrix } from "./Matrix";
 import { Shares } from "./Shares";
+import { Amounts, Steps } from "./Steps";
+import { Timeline } from "./Timeline";
+
+const FIGURE = /^([^\p{L}\s\d]?\d[\d.,]*\s?%?)(.*)$/u;
 
 function Text({ part }: { part: TextPart }): ReactElement {
   return <p className="vw-text">{part.body}</p>;
 }
 
+function Figure({ value }: { value: string }): ReactElement {
+  const [, figure = value, unit = ""] = FIGURE.exec(value) ?? [];
+  return <b><span>{figure}</span>{unit}</b>;
+}
+
 function Stats({ part }: { part: StatsPart }): ReactElement {
+  const period = part.period ? <p className="vw-sub">{part.period}</p> : null;
+  const isOne = part.items.length === 1;
   return (
     <>
+      {isOne ? null : period}
       <dl className="vw-stats">
         {part.items.map(({ label, value, detail }, index) => (
-          <div key={index}><dt>{label}</dt><dd><b>{value}</b> {detail}</dd></div>
+          <div key={index}><dt>{label}</dt><dd><Figure value={value} /> {detail}</dd></div>
         ))}
       </dl>
-      {part.period ? <p className="vw-sub">{part.period}</p> : null}
+      {isOne ? period : null}
     </>
   );
 }
 
 function Table({ part }: { part: TablePart }): ReactElement {
   return <Grid label={part.title} columns={part.columns} rows={part.rows} />;
-}
-
-function Timeline({ part }: { part: TimelinePart }): ReactElement {
-  return (
-    <ol className="vw-events">
-      {part.events.map(({ when, what, detail }, index) => (
-        <li key={index}><span>{when}</span><div><b>{what}</b>{detail ? <p>{detail}</p> : null}</div></li>
-      ))}
-    </ol>
-  );
-}
-
-function Steps({ part }: { part: StepsPart }): ReactElement {
-  return (
-    <ol className="vw-steps">
-      {part.items.map(({ label, detail }, index) => <li key={index}><b>{label}</b>{detail ? <p>{detail}</p> : null}</li>)}
-    </ol>
-  );
 }
 
 const drawings: { [K in PartKind]: ComponentType<{ part: Extract<Part, { kind: K }> }> } = {
@@ -55,6 +50,8 @@ const drawings: { [K in PartKind]: ComponentType<{ part: Extract<Part, { kind: K
   compare: Matrix,
   timeline: Timeline,
   steps: Steps,
+  amounts: Amounts,
+  flow: Flow,
 };
 
 export function Drawing({ part }: { part: Part }): ReactElement {

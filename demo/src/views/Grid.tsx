@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import "./table.css";
 
 type Props = { label: string; columns: string[]; rows: string[][] };
 

@@ -32,6 +32,14 @@ test("the generator streams Haiku 5.5 and hands over each part as it closes", as
   expect(params).toMatchObject({ model: "claude-haiku-5-5", stream: true, thinking: { type: "disabled" }, output_config: { effort: "low", format: { type: "json_schema" } } });
 });
 
+test("a model that cannot turn thinking off is asked for a view without that setting", async () => {
+  streams(said('{"title":"","parts":[]}'), stopped("end_turn"));
+  for await (const chunk of claudeGenerator({ apiKey: "sk-test", model: "claude-opus-5-6" })({ text: TEXT, previous: null }, testCtx())) expect(chunk).toBeDefined();
+  const params = sdk.create.mock.calls[0]?.[0];
+  expect(params).toMatchObject({ model: "claude-opus-5-6", output_config: { effort: "low" } });
+  expect(params).not.toHaveProperty("thinking");
+});
+
 test("the request and the last view go in as data, and never into the instructions", async () => {
   streams(said('{"title":"","parts":[]}'), stopped("end_turn"));
   await read(sampleView);
@@ -42,13 +50,16 @@ test("the request and the last view go in as data, and never into the instructio
 });
 
 test("the shapes that kinds share are turned back into parts the app can check", async () => {
-  const { timeline, shares, steps } = samples;
+  const { timeline, shares, steps, amounts, flow } = samples;
   const items = [{ label: "Smallpox vaccine", value: "1796", detail: "Edward Jenner" }];
   const rows = shares.rows.map(({ label, share }) => ({ label, low: share, high: share }));
-  const parts = [{ kind: "timeline", title: timeline.title, period: "", items }, { ...shares, rows, highlight: "" }, { ...steps, period: "", items: [{ label: "Find cases", value: "", detail: "Test and trace" }] }];
+  const parts = [{ kind: "timeline", title: timeline.title, period: "", items }, { ...shares, rows, highlight: "" }, { ...steps, period: "", items: [{ label: "Find cases", value: "2 days", detail: "Test and trace" }] },
+    { ...amounts, period: "", items: amounts.items.map(({ label, amount, detail }) => ({ label, value: amount, detail })) },
+    { kind: "flow", title: flow.title, columns: ["From", "Answer", "To", "Detail"], rows: flow.links.map(({ from, answer, to, detail }) => [from, answer, to, detail]) },
+  ];
   streams(said(JSON.stringify({ title: "T", parts, lead: "" })), stopped("end_turn"));
   const chunks = await read();
-  expect(chunks.flatMap((chunk) => ("part" in chunk ? [checkPart(chunk.part)] : []))).toEqual([timeline, shares, steps]);
+  expect(chunks.flatMap((chunk) => ("part" in chunk ? [checkPart(chunk.part)] : []))).toEqual([timeline, shares, steps, amounts, flow]);
 });
 
 test("a part that is not in the agreed shape is passed on for the check to drop", async () => {

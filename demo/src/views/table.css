@@ -1,0 +1,44 @@
+.vw-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--surface) 16px, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 16px, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--line-2), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--line-2), transparent) right / 12px 100% no-repeat scroll;
+}
+
+.vw-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.vw-table :is(th, td) {
+  min-width: 72px;
+  max-width: 240px;
+  overflow-wrap: break-word;
+  padding: 8px 16px 8px 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.vw-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.vw-table tbody tr:last-child > * {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.vw-table thead :is(th, td) {
+  padding-top: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.vw-table tbody th {
+  font-weight: 500;
+}

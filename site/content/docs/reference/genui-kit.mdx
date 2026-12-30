@@ -310,11 +310,32 @@ List dated events in order.
 ### `StepsPart`
 List what to do in order.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="StepsPart" />
+### `AmountsPart`
+List each thing needed with its quantity.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="AmountsPart" />
+### `FlowPart`
+Show how something works as arrows between named boxes.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FlowPart" />
+### `FlowLink`
+Lead from one box to another, with the answer that takes that path.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FlowLink" />
+### `flowRows`
+Lay out the arrows of a flow as rows of boxes, or return null when they cannot be drawn.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="flowRows" />
+### `FlowRow`
+Read one row of boxes and the arrows to the next row.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FlowRow" />
+### `FlowBox`
+Read a box, its place from 0 to 1 across the flow, and where it leads.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FlowBox" />
+### `FlowArrow`
+Read where an arrow starts and ends across the flow, from 0 to 1.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="FlowArrow" />
 ### `VIEW_LIMITS`
 Read the most rows, columns, points and characters a part may hold.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="VIEW_LIMITS" />
 ### `arrange`
-Return the parts as lines of one or two, without repeats.
+Return the parts as lines of one to three, without repeats.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="arrange" />
 ### `checkPart`
 Return a clean copy of a valid part or null.

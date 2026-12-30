@@ -1,3 +1,5 @@
+import { flowRows, type FlowLink } from "./flow";
+
 type Fields = Record<string, unknown>;
 
 export type TextPart = { kind: "text"; title: string; body: string };
@@ -8,8 +10,10 @@ export type LinePart = { kind: "line"; title: string; unit: string; period: stri
 export type TablePart = { kind: "table"; title: string; columns: string[]; rows: string[][] };
 export type ComparePart = { kind: "compare"; title: string; columns: string[]; rows: string[][] };
 export type TimelinePart = { kind: "timeline"; title: string; events: { when: string; what: string; detail: string }[] };
-export type StepsPart = { kind: "steps"; title: string; items: { label: string; detail: string }[] };
-export type Part = TextPart | StatsPart | BarsPart | SharesPart | LinePart | TablePart | ComparePart | TimelinePart | StepsPart;
+export type StepsPart = { kind: "steps"; title: string; items: { label: string; time: string; detail: string }[] };
+export type AmountsPart = { kind: "amounts"; title: string; items: { label: string; amount: string; detail: string }[] };
+export type FlowPart = { kind: "flow"; title: string; links: FlowLink[] };
+export type Part = TextPart | StatsPart | BarsPart | SharesPart | LinePart | TablePart | ComparePart | TimelinePart | StepsPart | AmountsPart | FlowPart;
 export type PartKind = Part["kind"];
 export type View = { title: string; lead: string; parts: Part[] };
 
@@ -17,6 +21,7 @@ export const VIEW_LIMITS = Object.freeze({ parts: 6, rows: 12, columns: 6, point
 
 const ROUNDED_WHOLE = 101;
 const COMPARED = [2, 3];
+const ARROWS = ["From", "Answer", "To", "Detail"];
 const graphemes = new Intl.Segmenter();
 const isFields = (value: unknown): value is Fields => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -74,6 +79,17 @@ function gridOf(part: Fields): Pick<TablePart, "columns" | "rows"> {
   return rows.every((row) => row.length === columns.length) ? { columns, rows } : refuse();
 }
 
+function linksOf(part: Fields): FlowLink[] {
+  const spelled = new Map<string, string>();
+  const box = (value: unknown) => {
+    const written = label(value);
+    const known = spelled.get(written.toLowerCase()) ?? written;
+    spelled.set(written.toLowerCase(), known);
+    return known;
+  };
+  return records(part.links, VIEW_LIMITS.rows, (link) => ({ from: box(link.from), answer: optionalText(link.answer, VIEW_LIMITS.label), to: box(link.to), detail: cell(link.detail) }));
+}
+
 const measured = (part: Fields) => ({ unit: label(part.unit), period: optionalText(part.period, VIEW_LIMITS.title) });
 
 const readers: { [K in PartKind]: (part: Fields, title: string) => Extract<Part, { kind: K }> } = {
@@ -97,8 +113,14 @@ const readers: { [K in PartKind]: (part: Fields, title: string) => Extract<Part,
   steps: (part, title) => ({
     kind: "steps",
     title,
-    items: records(part.items, VIEW_LIMITS.rows, (item) => ({ label: text(item.label, VIEW_LIMITS.title), detail: cell(item.detail) })),
+    items: records(part.items, VIEW_LIMITS.rows, (item) => ({ label: text(item.label, VIEW_LIMITS.title), time: optionalText(item.time ?? "", VIEW_LIMITS.label), detail: cell(item.detail) })),
   }),
+  amounts: (part, title) => ({
+    kind: "amounts",
+    title,
+    items: records(part.items, VIEW_LIMITS.rows, (item) => ({ label: label(item.label), amount: label(item.amount), detail: cell(item.detail) })),
+  }),
+  flow: (part, title) => ({ kind: "flow", title, links: linksOf(part) }),
 };
 
 const isKind = (kind: string): kind is PartKind => Object.hasOwn(readers, kind);
@@ -114,6 +136,9 @@ export function checkLead(value: unknown): string | null {
 
 function settled(part: Part): Part {
   if (part.kind === "compare" && !COMPARED.includes(part.columns.length - 1)) return { ...part, kind: "table" };
+  if (part.kind === "flow" && !flowRows(part.links)) {
+    return { kind: "table", title: part.title, columns: ARROWS, rows: part.links.map(({ from, answer, to, detail }) => [from, answer, to, detail]) };
+  }
   if (part.kind !== "shares") return part;
   const whole = part.rows.reduce((sum, { share }) => sum + share, 0);
   if (whole <= ROUNDED_WHOLE) return { ...part, rows: part.rows.slice(0, VIEW_LIMITS.slices) };
