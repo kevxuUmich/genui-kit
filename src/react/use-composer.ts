@@ -10,6 +10,7 @@ import {
   normalise,
   reduce,
   type Candidate,
+  type Card,
   type ComposerEvent,
   type ComposerState,
   type CorrectionStore,
@@ -128,7 +129,7 @@ const sending = (c: Ctx) => ({ signal: new AbortController().signal, messageId: 
 
 async function confirm(c: Ctx, auto?: true): Promise<void> {
   const card = live(c.view);
-  if (!card?.key || !c.dispatch({ type: "confirmed" }, ["text", "card"])) return;
+  if (!card?.key || !c.dispatch({ type: "confirmed" }, (now) => now.text === c.state.text && now.card === c.state.card)) return;
   const text = card.text ?? c.state.text;
   c.decider.cancel();
   if (card.chosenBy === "person") remember(c, text, card.action);
@@ -161,10 +162,17 @@ async function undo(c: Ctx): Promise<void> {
   c.dispatch({ type: "undid", key, ok });
 }
 
+const choices = (card: Card | null) => [card?.stage, card?.action, card?.mine, ...(card?.picks ?? []).flatMap((pick) => pick.chosen ?? [])];
+
+function sameChoices(now: Card | null, seen: Card | null): boolean {
+  const [current, before] = [choices(now), choices(seen)];
+  return current.length === before.length && current.every((one, at) => one === before[at]);
+}
+
 function submit(c: Ctx, attach: boolean): void {
   const { state, options } = c;
   const attached = attach ? attachment(c.view) : null;
-  if (!c.dispatch({ type: "sent" }, attached ? ["text", "card"] : ["text"])) return;
+  if (!c.dispatch({ type: "sent" }, (now) => now.text === state.text && (!attached || sameChoices(now.card, state.card)))) return;
   if (attached?.chosenBy === "person") remember(c, state.text, attached.action);
   c.decider.cancel();
   if (options.shadow) {

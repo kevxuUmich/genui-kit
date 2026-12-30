@@ -145,7 +145,7 @@ const places = async (page: Page, view: string) => {
   await page.getByRole("article").waitFor();
   await page.evaluate(() => document.fonts.ready);
   const card = await page.getByRole("article").boundingBox();
-  const tops = await page.locator(".vw-from, .vw-part").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().y));
+  const tops = await page.locator(".vw-row, .vw-part").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().y));
   return tops.slice(0, 2).map((top) => top - (card?.y ?? 0));
 };
 
@@ -156,6 +156,17 @@ for (const width of [320, 390, 560, 700, 1440]) {
     expect(before).toHaveLength(2);
     expect(await places(page, "headline")).toEqual(before);
     expect(await places(page, "cut")).toEqual(before);
+  });
+}
+
+for (const width of [320, 390, 560, 700, 1440]) {
+  test(`at ${String(width)}px the caption sits right under the headline, however short`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const view of ["trip", "headline", "building", "cut"]) {
+      await page.goto(`/harness.html?view=${view}&asked`);
+      const [said, caption] = await Promise.all([page.getByRole("status").boundingBox(), page.locator(".vw-from").boundingBox()]);
+      expect((caption?.y ?? 0) - (said?.y ?? 0) - (said?.height ?? 0), view).toBeCloseTo(8, 0);
+    }
   });
 }
 
