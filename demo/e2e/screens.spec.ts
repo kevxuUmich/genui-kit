@@ -212,13 +212,13 @@ test("the feed: the moved meeting confirms and leaves, and the reply runs with t
   const move = feed.getByRole("article", { name: "Move Standup to 10:30" });
   const reply = feed.getByRole("article", { name: "Reply to Priya Shah" });
   const done = home(page).getByRole("list", { name: "Done today" });
-  await expect(feed.getByRole("article")).toHaveCount(3);
+  await expect(feed.getByRole("article")).toHaveCount(4);
   await expect(move).toContainText("Was 10:00 – 10:15. Stopped because it notifies Maya Chen and Priya Shah.");
   await expect(reply).toContainText("Stopped because it reaches Priya Shah.");
 
   await move.getByRole("button", { name: "Confirm" }).click();
   await expect(move).toHaveCount(0);
-  await expect(feed.getByRole("article")).toHaveCount(2);
+  await expect(feed.getByRole("article")).toHaveCount(3);
   await expect(done).toContainText("Moved Standup to 10:30You approved this.");
 
   await reply.getByLabel("Message body", { exact: true }).fill("Thanks, Priya. The checklist comes Wednesday.");

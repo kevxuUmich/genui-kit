@@ -8,7 +8,7 @@ import { SymbolIcon } from "./Symbol";
 export type Undo = CardView["undo"];
 export type Entry = { kind: "ran" | "sent" | "alone"; action: string | null; title: string; detail: string | null; meta?: string | null; amount?: string | null; run?: { action: string; key: string }; undo?: Undo };
 
-export const receipts = new Map([["calculate", "Calculation saved"], ["send_money", "Venmo · simulated payment"], ["trade_stocks", "Robinhood · simulated order"], ["buy_product", "Amazon · simulated order"]]);
+export const receipts = new Map([["calculate", "Calculation saved"], ["send_money", "Venmo · simulated payment"], ["trade_stocks", "Robinhood · simulated order"], ["buy_product", "Amazon · simulated order"], ["review_pull_request", "GitHub · simulated review"]]);
 
 export const ranEntry = (action: string, fields: JsonObject, key: string): Entry => ({
   kind: "ran",

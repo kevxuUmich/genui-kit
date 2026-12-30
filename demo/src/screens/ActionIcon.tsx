@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import amazon from "./amazon.svg";
 import calculator from "./calculator.svg";
 import calendar from "./calendar.svg";
+import github from "./github.svg";
 import linear from "./linear.svg";
 import mail from "./mail.svg";
 import type { Example } from "./phrases";
@@ -20,6 +21,7 @@ const logos = new Map<string, string>(Object.entries({
   create_event: calendar,
   request_time_off: timeOff,
   create_issue: linear,
+  review_pull_request: github,
 } satisfies Record<Example["action"], string>));
 
 export function ActionIcon({ action }: { action: string }): ReactElement {

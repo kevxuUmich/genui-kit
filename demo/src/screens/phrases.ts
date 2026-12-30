@@ -8,6 +8,7 @@ export const EXAMPLES = [
   { action: "send_money", tool: "Venmo", text: "venmo Alex $35 for dinner" },
   { action: "trade_stocks", tool: "Robinhood", text: "buy $100 of Apple on Robinhood" },
   { action: "buy_product", tool: "Amazon", text: "buy a pair of socks from Amazon" },
+  { action: "review_pull_request", tool: "GitHub", text: "approve the rate limit PR" },
 ] as const;
 
 export const VIEW_EXAMPLE = { action: null, tool: "View", text: "create a visualization for infectious diseases" } as const;

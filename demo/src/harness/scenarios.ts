@@ -10,6 +10,8 @@ import { fixture as issue } from "../../cards/issue/fixture";
 import { fixture as mail } from "../../cards/mail/fixture";
 import { fixture as message } from "../../cards/message/fixture";
 import { fixture as timeOff } from "../../cards/time-off/fixture";
+import { fixture as pullRequest } from "../../cards/pull-request/fixture";
+import { reviewContext } from "../data/pulls";
 import { people } from "../data/people";
 import config from "../genui.config";
 
@@ -24,6 +26,7 @@ const cards: Record<string, { action: string; fixture: Fixture }> = {
   event: { action: "create_event", fixture: event },
   "time-off": { action: "request_time_off", fixture: timeOff },
   issue: { action: "create_issue", fixture: issue },
+  "pull-request": { action: "review_pull_request", fixture: pullRequest },
 };
 
 const name = "Alexandra VillanuevaMontgomeryHarrington";
@@ -40,6 +43,7 @@ const long: Record<string, JsonObject> = {
   event: { guests: [person], title },
   message: { channel: { id: "team", label: `#${title}`, detail: "Planning", value: "team" }, message: body },
   "time-off": { note: title },
+  "pull-request": { verdict: "Request changes", comment: body },
 };
 
 const sam = { id: "sam-chen", label: "Sam Chen", detail: "sam.chen@company.example", value: "sam.chen@company.example" };
@@ -82,10 +86,11 @@ export function scenario(params: URLSearchParams): ComposerState {
     { type: "forced", action },
     { type: "opened", key: "harness" },
   ];
-  const open = answer(events.reduce((state, event) => reduce(state, event, config), initialComposer), fixture.context ?? null);
+  const open = answer(events.reduce((state, event) => reduce(state, event, config), initialComposer), variant === "unnamed" ? reviewContext({ pull: null }) : fixture.context ?? null);
   const fields = { ...fixture.fields, ...(variant === "long" ? long[key] : {}) };
   if (variant === "incomplete") delete fields.body;
   if (variant === "ambiguous") delete fields.to;
+  if (variant === "unnamed") delete fields.pull;
   if (variant === "unreadable") fields.product = "crew-socks";
   const state = fill(open, variant === "loading" ? {} : fields, variant === "ambiguous", variant === "loading");
   if (params.get("mode") !== "record" && variant !== "error" && variant !== "uncertain") return state;

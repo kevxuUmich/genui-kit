@@ -43,6 +43,9 @@ const synthetic: Record<string, Output> = {
   "assign the broken export button to Nora Lee, P1": { entities: { assignee: ["Nora Lee"] } },
   'new ticket titled "Broken reset link" with description "It expires immediately"': { texts: { title: "Broken reset link", description: "It expires immediately." } },
   "Zed should fix the checkout blocker": { entities: { assignee: ["Zed"] } },
+  "approve the rate limit PR": { entities: { pull: ["rate limit PR"] } },
+  "request changes on Nora's login redirect PR: \"Please add a test for Safari\"": { entities: { pull: ["Nora's login redirect PR"] } },
+  "review sam's PR": { entities: { pull: ["sam's PR"] } },
 };
 
 test("synthetic writer outputs exercise the real fill route, parsers, choices and field scoring offline", async () => {

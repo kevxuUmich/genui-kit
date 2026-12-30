@@ -2,7 +2,7 @@ import { useState } from "react";
 import tokens from "../../../demo/src/tokens.css?raw";
 
 const keys = [...new Set([...tokens.matchAll(/^\s*(--[\w-]+):/gmu)].map((match) => match[1] ?? ""))];
-export const colors = keys.filter((name) => !/^--(?:radius-|shade|shadow-|ease|sans|mono|(?:venmo|robinhood|amazon)$)/u.test(name));
+export const colors = keys.filter((name) => !/^--(?:radius-|shade|shadow-|ease|sans|mono|(?:venmo|robinhood|amazon|github)$)/u.test(name));
 const radius = keys.filter((name) => name.startsWith("--radius-"));
 
 function Motion() {

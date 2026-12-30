@@ -30,7 +30,8 @@ function useRun({ item, transport, onDone }: Props, { props: { fields }, changes
     const request = { action: item.action, fields, key, text: item.heading, ...check };
     const answer = await transport.run(request, { signal: new AbortController().signal, messageId: key, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).catch(runFailure);
     if (answer.ok) {
-      const detail = changedText(changes, " and approved it") ?? "You approved this.";
+      const did = lookAlikes[toolOf(item.action)]?.confirm ? "sent" : "approved";
+      const detail = changedText(changes, ` and ${did} it`) ?? `You ${did} this.`;
       onDone({ entry: { kind: "ran", action: item.action, title: doneTitle(titleOf(item, fields)), detail, amount: spendText(reasons) }, how, fields, limit });
       return;
     }
@@ -40,7 +41,9 @@ function useRun({ item, transport, onDone }: Props, { props: { fields }, changes
   return { busy, uncertain, frozen: busy || uncertain, failure, confirm };
 }
 
-function Choices({ offer, run, incomplete, onAsk }: { offer: AllowanceDraft | null; run: Run; incomplete: boolean; onAsk: (how: How) => void }): ReactElement {
+type ChoicesProps = { offer: AllowanceDraft | null; run: Run; incomplete: boolean; label: string; onAsk: (how: How) => void };
+
+function Choices({ offer, run, incomplete, label, onAsk }: ChoicesProps): ReactElement {
   const [limiting, limit] = useState(false);
   const first = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -61,7 +64,7 @@ function Choices({ offer, run, incomplete, onAsk }: { offer: AllowanceDraft | nu
     <>
       {offer ? <button ref={opener} type="button" className="btn offer" data-kind="outline" disabled={frozen} onClick={open}>{offerText(offer)}</button> : null}
       <button type="button" className="btn" data-kind="outline" disabled={frozen} onClick={(event) => { onAsk(howOf(event)); }}>Ask agent</button>
-      <button type="button" className="btn" data-kind="primary" disabled={blocked} onClick={(event) => { void confirm(howOf(event), null); }}>{uncertain ? "Check status" : "Confirm"}</button>
+      <button type="button" className="btn" data-kind="primary" disabled={blocked} onClick={(event) => { void confirm(howOf(event), null); }}>{uncertain ? "Check status" : label}</button>
     </>
   );
 }
@@ -77,6 +80,7 @@ export function ApprovalCard(props: Props): ReactElement {
   const [said, setSaid] = useState("");
   const changed = changedText(preview.changes);
   const { fields, context, mode } = preview.props;
+  const confirming = lookAlike?.confirm?.(fields, context);
   const set = (patch: Partial<JsonObject>) => {
     if (run.frozen) return;
     const sentence = lookAlike?.describe(defined(patch), fields, context) ?? "";
@@ -102,7 +106,7 @@ export function ApprovalCard(props: Props): ReactElement {
           {run.failure ? <p className="frame-note frame-error" role="alert">{run.failure.error}</p> : null}
           <div className="frame-foot">
             <p>{item.was ? <>Was {item.was}. </> : null}{reasonText(item.action, reasons)}</p>
-            <Choices offer={item.was === null ? preview.offer : null} run={run} incomplete={reasons.some(({ kind }) => kind === "incomplete")} onAsk={ask} />
+            <Choices offer={item.was === null ? preview.offer : null} run={run} label={confirming?.label ?? "Confirm"} incomplete={confirming?.ready === false || reasons.some(({ kind }) => kind === "incomplete")} onAsk={ask} />
           </div>
           <p className="sr" aria-live="polite">{said}</p>
         </div>

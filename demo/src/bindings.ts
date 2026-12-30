@@ -4,6 +4,7 @@ import { calendarContext } from "./data/calendars";
 import { channelContext } from "./data/messages";
 import { boardContext } from "./data/board";
 import { purchaseContext, storeEffects } from "./data/products";
+import { reviewContext, submitReview } from "./data/pulls";
 import { timeOffContext } from "./data/time-off";
 import config from "./genui.config";
 import { lookups } from "./lookups";
@@ -37,8 +38,9 @@ export function demoBindings({ identify, origins, classify, write, generate, all
       request_time_off: (query, ctx) => Promise.resolve(timeOffContext(query, ctx.now, ctx.timeZone)),
       buy_product: (query, ctx) => Promise.resolve(purchaseContext(query, ctx.now, ctx.timeZone)),
       create_issue: (query) => Promise.resolve(boardContext(query)),
+      review_pull_request: (query) => Promise.resolve(reviewContext(query)),
     },
-    run,
+    run: { ...run, review_pull_request: (fields) => Promise.resolve(submitReview(fields)) },
     effects: { buy_product: (fields, ctx) => Promise.resolve(storeEffects(fields, ctx.now, ctx.timeZone)) },
     undo: { create_event: () => Promise.resolve() },
     record: () => Promise.resolve(),

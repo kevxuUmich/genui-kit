@@ -322,5 +322,30 @@
       "contact": [{ "id": "priya-shah", "label": "Priya Shah", "detail": "priya.shah@company.example", "value": "priya.shah@company.example" },
         { "id": "sam-rivera", "label": "Sam Rivera", "detail": "sam.rivera@company.example", "value": "sam.rivera@company.example" }]
     }
+  },
+  {
+    "text": "approve the rate limit PR",
+    "action": "review_pull_request",
+    "expect": { "pull": "company/api#482", "verdict": "Approve", "comment": null },
+    "candidates": { "pull": [{ "id": "company/api#485", "label": "Delete the old export job", "detail": "Sam Rivera · company/api PR #485", "value": { "author": { "id": "sam-rivera", "label": "Sam Rivera" }, "head": "4be20c7" } },
+        { "id": "company/api#482", "label": "Rate limit the invite endpoint", "detail": "Sam Rivera · company/api PR #482", "value": { "author": { "id": "sam-rivera", "label": "Sam Rivera" }, "head": "9c1f2ab" } },
+        { "id": "company/web#479", "label": "Fix the login redirect on Safari", "detail": "Nora Lee · company/web PR #479", "value": { "author": { "id": "nora-lee", "label": "Nora Lee" }, "head": "a83d15e" } }] }
+  },
+  {
+    "text": "request changes on Nora's login redirect PR: \"Please add a test for Safari\"",
+    "action": "review_pull_request",
+    "expect": { "pull": "company/web#479", "verdict": "Request changes", "comment": "Please add a test for Safari" },
+    "candidates": { "pull": [{ "id": "company/api#485", "label": "Delete the old export job", "detail": "Sam Rivera · company/api PR #485", "value": { "author": { "id": "sam-rivera", "label": "Sam Rivera" }, "head": "4be20c7" } },
+        { "id": "company/api#482", "label": "Rate limit the invite endpoint", "detail": "Sam Rivera · company/api PR #482", "value": { "author": { "id": "sam-rivera", "label": "Sam Rivera" }, "head": "9c1f2ab" } },
+        { "id": "company/web#479", "label": "Fix the login redirect on Safari", "detail": "Nora Lee · company/web PR #479", "value": { "author": { "id": "nora-lee", "label": "Nora Lee" }, "head": "a83d15e" } }] }
+  },
+  {
+    "text": "review sam's PR",
+    "action": "review_pull_request",
+    "expect": { "pull": null, "verdict": null, "comment": null },
+    "picks": { "pull": ["company/api#485", "company/api#482"] },
+    "candidates": { "pull": [{ "id": "company/api#485", "label": "Delete the old export job", "detail": "Sam Rivera · company/api PR #485", "value": { "author": { "id": "sam-rivera", "label": "Sam Rivera" }, "head": "4be20c7" } },
+        { "id": "company/api#482", "label": "Rate limit the invite endpoint", "detail": "Sam Rivera · company/api PR #482", "value": { "author": { "id": "sam-rivera", "label": "Sam Rivera" }, "head": "9c1f2ab" } },
+        { "id": "company/web#479", "label": "Fix the login redirect on Safari", "detail": "Nora Lee · company/web PR #479", "value": { "author": { "id": "nora-lee", "label": "Nora Lee" }, "head": "a83d15e" } }] }
   }
 ]
