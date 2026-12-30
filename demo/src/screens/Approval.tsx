@@ -40,17 +40,18 @@ function useRun({ item, transport, onDone }: Props, { props: { fields }, changes
   return { busy, uncertain, frozen: busy || uncertain, failure, confirm };
 }
 
-function Choices({ offer, run, onAsk }: { offer: AllowanceDraft | null; run: Run; onAsk: (how: How) => void }): ReactElement {
+function Choices({ offer, run, incomplete, onAsk }: { offer: AllowanceDraft | null; run: Run; incomplete: boolean; onAsk: (how: How) => void }): ReactElement {
   const [limiting, limit] = useState(false);
   const first = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const { busy, uncertain, frozen, confirm } = run;
+  const blocked = busy || (incomplete && !uncertain);
   if (limiting && offer) {
     const cancel = () => {
       flushSync(() => { limit(false); });
       opener.current?.focus();
     };
-    return <LimitForm offer={offer} first={first} frozen={frozen} busy={busy} confirm={uncertain ? "Check status" : "Confirm and allow"} onCancel={cancel} onConfirm={(draft, event) => { void confirm(howOf(event), draft); }} />;
+    return <LimitForm offer={offer} first={first} frozen={frozen} blocked={blocked} confirm={uncertain ? "Check status" : "Confirm and allow"} onCancel={cancel} onConfirm={(draft, event) => { void confirm(howOf(event), draft); }} />;
   }
   const open = () => {
     flushSync(() => { limit(true); });
@@ -60,7 +61,7 @@ function Choices({ offer, run, onAsk }: { offer: AllowanceDraft | null; run: Run
     <>
       {offer ? <button ref={opener} type="button" className="btn offer" data-kind="outline" disabled={frozen} onClick={open}>{offerText(offer)}</button> : null}
       <button type="button" className="btn" data-kind="outline" disabled={frozen} onClick={(event) => { onAsk(howOf(event)); }}>Ask agent</button>
-      <button type="button" className="btn" data-kind="primary" disabled={busy} onClick={(event) => { void confirm(howOf(event), null); }}>{uncertain ? "Check status" : "Confirm"}</button>
+      <button type="button" className="btn" data-kind="primary" disabled={blocked} onClick={(event) => { void confirm(howOf(event), null); }}>{uncertain ? "Check status" : "Confirm"}</button>
     </>
   );
 }
@@ -101,7 +102,7 @@ export function ApprovalCard(props: Props): ReactElement {
           {run.failure ? <p className="frame-note frame-error" role="alert">{run.failure.error}</p> : null}
           <div className="frame-foot">
             <p>{item.was ? <>Was {item.was}. </> : null}{reasonText(item.action, reasons)}</p>
-            <Choices offer={item.was === null ? preview.offer : null} run={run} onAsk={ask} />
+            <Choices offer={item.was === null ? preview.offer : null} run={run} incomplete={reasons.some(({ kind }) => kind === "incomplete")} onAsk={ask} />
           </div>
           <p className="sr" aria-live="polite">{said}</p>
         </div>
