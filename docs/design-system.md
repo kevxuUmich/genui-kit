@@ -38,6 +38,7 @@ Reserve the strongest neutral contrast for the action the person can take next.
 
 Use `--sans` for labels, draft text and actions, and `--mono` for identifiers and keyboard hints.
 The demo uses ABC Diatype and ABC Diatype Mono with system fallbacks.
+The GitHub card uses GitHub's own system fonts inside its frame, so a pull request reads the way it does there.
 Use 14px for the text people compose, read or need to verify.
 Keep labels, controls and metadata compact so the draft has room to wrap.
 Preserve larger type for event and issue titles, amounts and calculator results.
@@ -140,6 +141,7 @@ When a call ran alone, leave a receipt that says nobody approved it, with Undo w
 | [Venmo](../demo/cards/venmo/Card.tsx) | `--venmo` | Recipient, amount and note for a simulated payment |
 | [Robinhood](../demo/cards/robinhood/Card.tsx) | `--robinhood` | Buy or sell order in dollars or shares with a sample price |
 | [Amazon](../demo/cards/amazon/Card.tsx) | `--amazon` | The usual product with its last purchase, or up to three options compared by price, rating and arrival |
+| [GitHub](../demo/cards/pull-request/Card.tsx) | `--github` | The pull request's description, then its changed files, with the review and its comment always in reach |
 
 ### Team chat
 
@@ -239,5 +241,5 @@ When three buttons appear in a frame 460px wide or narrower, give the primary ac
 - Provide a keyboard path for changing dates, times and board positions.
 - Check that missing fields and errors are readable without relying on color.
 
-Run `npm run demo` and use Examples in the existing composer to try the nine tools.
+Run `npm run demo` and use Examples in the existing composer to try the ten tools.
 Follow the [verification guide](verification.md) for browser, accessibility and visual checks.

@@ -6,7 +6,7 @@ type Props = {
   offer: AllowanceDraft;
   first: RefObject<HTMLInputElement | null>;
   frozen: boolean;
-  busy: boolean;
+  blocked: boolean;
   confirm: string;
   onCancel: () => void;
   onConfirm: (limit: AllowanceDraft, event: MouseEvent<HTMLButtonElement>) => void;
@@ -16,7 +16,7 @@ type Field = { name: keyof LimitValues; label: string; before?: string; after?: 
 const MONEY: Field[] = [{ name: "each", label: "Up to, each time", before: "$" }, { name: "total", label: "Up to, in total", before: "$" }];
 const COUNT: Field[] = [{ name: "days", label: "Every", after: "days" }, { name: "times", label: "At most", after: "times" }];
 
-export function LimitForm({ offer, first, frozen, busy, confirm, onCancel, onConfirm }: Props): ReactElement {
+export function LimitForm({ offer, first, frozen, blocked, confirm, onCancel, onConfirm }: Props): ReactElement {
   const id = useId();
   const [edits, edit] = useState<Partial<LimitValues>>({});
   const values = { ...valuesOf(offer), ...edits };
@@ -43,7 +43,7 @@ export function LimitForm({ offer, first, frozen, busy, confirm, onCancel, onCon
       <p className="limit-problem" id={`${id}-problem`} role="status">{problem?.text}</p>
       <div className="limit-actions">
         <button type="button" className="btn" data-kind="outline" disabled={frozen} onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn" data-kind="primary" disabled={busy || problem !== null} onClick={(event) => { onConfirm(limit, event); }}>{confirm}</button>
+        <button type="submit" className="btn" data-kind="primary" disabled={blocked || problem !== null} onClick={(event) => { onConfirm(limit, event); }}>{confirm}</button>
       </div>
     </form>
   );

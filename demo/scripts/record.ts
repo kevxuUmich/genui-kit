@@ -39,7 +39,7 @@ export async function record(messages: string[], deps: Deps, passing: string[] =
     owe(key, 1);
     const answer = await writing;
     const specs = actions[action.id]?.fields ?? {};
-    if (!answer || fields.some(({ name }) => specs[name]?.required && !(name in answer))) return answer;
+    if (!answer || fields.some(({ name }) => specs[name]?.required === true && !(name in answer))) return answer;
     store.set(key, answer);
     owe(key, -1);
     return answer;

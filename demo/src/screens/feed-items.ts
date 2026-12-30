@@ -1,4 +1,6 @@
 import { isJsonObject, judge, type Change, type JsonObject, type Reason } from "@kevinxu-cmd/genui-kit";
+import { inviteLimit } from "../../cards/pull-request/fixture";
+import { pullCandidate } from "../../cards/pull-request/logic";
 import { people } from "../data/people";
 import { storeEffects, usualProduct } from "../data/products";
 import { ACTIONS } from "./fields";
@@ -18,6 +20,9 @@ const NOUNS: Record<string, string> = {
   item: "the item",
   product: "the product",
   quantity: "the quantity",
+  pull: "the pull request",
+  verdict: "the review",
+  comment: "the comment",
 };
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -42,6 +47,14 @@ export function approvals(now: Date, timeZone: string): Approval[] {
   const day = workday(now);
   return [
     {
+      id: "review",
+      heading: "Review Sam Rivera's pull request",
+      tool: "github_review_pull_request",
+      action: "review_pull_request",
+      args: { pull: pullCandidate(inviteLimit), verdict: "Approve", comment: "Looks good. The limit holds in the test, and nothing is sent once someone is over it." },
+      was: null,
+    },
+    {
       id: "move",
       heading: "Move Standup to 10:30",
       tool: "calendar_update_event",
@@ -61,7 +74,7 @@ export function approvals(now: Date, timeZone: string): Approval[] {
   ];
 }
 
-const PAST = new Map([["Move", "Moved"], ["Reorder", "Reordered"], ["Reply", "Replied"]]);
+const PAST = new Map([["Move", "Moved"], ["Reorder", "Reordered"], ["Reply", "Replied"], ["Review", "Reviewed"]]);
 export const doneTitle = (title: string): string => title.replace(/^\w+/u, (verb) => PAST.get(verb) ?? verb);
 
 export function changedText(changes: Change[], then = ""): string | null {

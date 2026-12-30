@@ -7,6 +7,7 @@ import { eventEffects, eventQuery } from "../cards/event/logic";
 import { mailEffects } from "../cards/mail/logic";
 import { channelQuery, messageEffects } from "../cards/message/logic";
 import { boardQuery } from "../cards/issue/logic";
+import { needsComment, readReview, reviewEffects, reviewQuery } from "../cards/pull-request/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
 import { teamBoard } from "./data/board";
 import { manager } from "./data/people";
@@ -18,7 +19,7 @@ import { draftEvent } from "./parse/event";
 export default defineConfig({
   question: "What is the person asking the assistant to do?",
   none: "Anything else: a question about how something works or what already happened, a request not to do something, small talk, or text too short to tell",
-  thresholds: { model: { commitAt: 0.7 }, offline: { commitAt: 0.59 } },
+  thresholds: { model: { commitAt: 0.7 }, offline: { commitAt: 0.58 } },
   actions: {
     calculate: {
       label: "Calculator",
@@ -203,6 +204,29 @@ export default defineConfig({
       },
       parse: (text) => readIssue(text),
       contextQuery: boardQuery,
+    },
+    review_pull_request: {
+      label: "Review a pull request",
+      criterion: "Giving a review on a named pull request (PR): approve it, request changes on it, comment on it, or open it to read",
+      examples: [
+        "approve jordan's PR",
+        "approve jordan's docs pull request",
+        "review jordan's PR",
+        "review jordan's docs pull request",
+        "request changes on jordan's PR",
+        "request changes on jordan's docs pull request",
+        "leave a comment on jordan's PR",
+      ],
+      tool: "github_review_pull_request",
+      effects: reviewEffects,
+      alwaysAsk: true,
+      fields: {
+        pull: { label: "Pull request", kind: "entity", lookup: "pull", required: true },
+        verdict: { label: "Your review", kind: "parsed", required: true },
+        comment: { label: "Comment", kind: "parsed", required: needsComment },
+      },
+      parse: readReview,
+      contextQuery: reviewQuery,
     },
   },
 });

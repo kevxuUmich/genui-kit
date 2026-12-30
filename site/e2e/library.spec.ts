@@ -35,7 +35,7 @@ test("the colors page leaves other companies' brand colors out", async ({ page }
   const rows = page.locator(".prose table td:first-child");
   for (const names of [swatches, rows]) {
     await expect(names.filter({ hasText: "--calendar" })).toHaveCount(1);
-    await expect(names.filter({ hasText: /^--(?:venmo|robinhood|amazon)$/u })).toHaveCount(0);
+    await expect(names.filter({ hasText: /^--(?:venmo|robinhood|amazon|github)$/u })).toHaveCount(0);
   }
 });
 

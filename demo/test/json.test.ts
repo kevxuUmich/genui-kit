@@ -9,6 +9,7 @@ import type { PurchaseFields } from "../cards/amazon/logic";
 import type { MessageFields } from "../cards/message/logic";
 import type { IssueFields } from "../cards/issue/logic";
 import type { TimeOffFields } from "../cards/time-off/logic";
+import type { ReviewFields } from "../cards/pull-request/logic";
 import config from "../src/genui.config";
 import { scenario } from "../src/harness/scenarios";
 import { cards as visualCards, examples, nameOf } from "../visual/cases";
@@ -29,6 +30,7 @@ const fits: Record<string, true> = {
   event: true satisfies Fits<EventFields, Actions["create_event"]>,
   "time-off": true satisfies Fits<TimeOffFields, Actions["request_time_off"]>,
   issue: true satisfies Fits<IssueFields, Actions["create_issue"]>,
+  "pull-request": true satisfies Fits<ReviewFields, Actions["review_pull_request"]>,
 };
 
 const cards = import.meta.glob("../cards/*/Card.tsx");

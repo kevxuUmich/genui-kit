@@ -90,6 +90,9 @@ export const lookAlikes: Record<string, LookAlike> = {
 };
 ```
 
+When the main button's words depend on the fields, add a `confirm(fields, context)` to the entry, as the pull request card does.
+It returns the button's `label`, and `ready: false` keeps the button off.
+
 Pass `card.props` from `useComposer` to the registered component.
 For tools without a card, show the arguments with `FieldPreview`.
 

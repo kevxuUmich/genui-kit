@@ -13,7 +13,7 @@ export function canConfirm(card: Card, config: GenuiConfig): boolean {
   const spec = config.actions[card.action];
   if (!spec || card.picks.some((choice) => choice.chosen === null)) return false;
   if (Object.keys(card.fields).some((name) => !Object.hasOwn(spec.fields, name))) return false;
-  return Object.entries(spec.fields).every(([name, field]) => validField(field, card.fields[name]));
+  return Object.entries(spec.fields).every(([name, field]) => validField(field, card.fields[name], card.fields));
 }
 
 export function reasonsToAsk(card: Card, config: GenuiConfig, canUndo: boolean): Reason[] {

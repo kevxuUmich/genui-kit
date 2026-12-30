@@ -177,6 +177,10 @@
   padding: 0 16px 12px;
 }
 
+.frame-body:has(> .pr) + .frame-note {
+  padding-top: 10px;
+}
+
 .frame-error {
   color: var(--warn);
 }

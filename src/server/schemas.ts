@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { checkView, validField, type ActionSpec, type GenuiConfig, type JsonObject, type JsonValue, type RouteRequest, type View } from "../core";
+import { isRequired } from "../core/fields";
 
 export const jsonValue: z.ZodType<JsonValue> = z.json();
 export const candidate = z.strictObject({ id: z.string(), label: z.string(), detail: z.string(), value: jsonValue });
@@ -13,10 +14,10 @@ export function fieldsSchema(action: ActionSpec): z.ZodType<JsonObject> {
     for (const [name, spec] of specs) {
       const value = ctx.value[name];
       if (value === undefined) {
-        if (spec.required) ctx.issues.push({ code: "custom", message: `Field "${name}" is required.`, input: ctx.value, path: [name] });
+        if (isRequired(spec, ctx.value)) ctx.issues.push({ code: "custom", message: `Field "${name}" is required.`, input: ctx.value, path: [name] });
         continue;
       }
-      if (!validField(spec, value)) {
+      if (!validField(spec, value, ctx.value)) {
         ctx.issues.push({ code: "custom", message: `Field "${name}" is not a ${spec.kind} value.`, input: value, path: [name] });
       }
     }

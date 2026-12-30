@@ -19,9 +19,12 @@ import { Message } from "./screens/Message";
 import { describe as describeMessage } from "../cards/message/logic";
 import { Card as TimeOff } from "../cards/time-off/Card";
 import { describe as describeTimeOff } from "../cards/time-off/logic";
+import { PullRequest } from "./screens/PullRequest";
+import { confirm as confirmReview, describe as describeReview } from "../cards/pull-request/logic";
 
 export type Describe = (patch: JsonObject, fields: JsonObject, context?: JsonValue) => string;
-export type LookAlike = { Card: ComponentType<LookAlikeProps>; describe: Describe };
+export type Confirm = (fields: JsonObject, context?: JsonValue) => { label: string; ready: boolean };
+export type LookAlike = { Card: ComponentType<LookAlikeProps>; describe: Describe; confirm?: Confirm };
 
 export function lookAlike<F extends JsonObject, C extends JsonValue>(Card: ComponentType<LookAlikeProps<F, C>>, describe: Describe): LookAlike {
   return { Card: Card as unknown as ComponentType<LookAlikeProps>, describe };
@@ -37,4 +40,5 @@ export const lookAlikes: Record<string, LookAlike> = {
   calendar_create_event: lookAlike(Event, describeEvent),
   hr_request_time_off: lookAlike(TimeOff, describeTimeOff),
   tracker_create_issue: lookAlike(Issue, describeIssue),
+  github_review_pull_request: { ...lookAlike(PullRequest, describeReview), confirm: confirmReview },
 };

@@ -87,6 +87,25 @@ test("a reply can be limited to its one recipient, and the move offers no limit"
   await expect(alone(page).getByRole("listitem")).toContainText("Email Priya Shah0 of 3 times used · last 30 days");
 });
 
+test("a reply with no message cannot be confirmed or allowed until one is written", async ({ page }) => {
+  await page.goto("/");
+  const reply = feed(page).getByRole("article", { name: "Reply to Priya Shah" });
+  const message = reply.getByLabel("Message body", { exact: true });
+  const confirm = reply.getByRole("button", { name: "Confirm", exact: true });
+  await message.fill("  ");
+  await expect(reply).toContainText("Stopped because it needs Message.");
+  await expect(confirm).toBeDisabled();
+  await expect(reply.getByRole("button", { name: "Ask agent" })).toBeEnabled();
+  await reply.getByRole("button", { name: "Let the agent email Priya Shah" }).click();
+  const allow = reply.getByRole("button", { name: "Confirm and allow" });
+  await expect(allow).toBeDisabled();
+  await message.fill("Thanks, Priya.");
+  await expect(allow).toBeEnabled();
+  await reply.getByRole("button", { name: "Cancel" }).click();
+  await confirm.click();
+  await expect(reply).toHaveCount(0);
+});
+
 test("the focus hold says why it ran alone, and Undo takes it off the agenda", async ({ page }) => {
   await page.goto("/");
   const hold = receipts(page).filter({ hasText: "Held 4 to 5 PM for focus time" });

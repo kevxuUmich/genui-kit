@@ -37,6 +37,7 @@
   --venmo: light-dark(#0066b2, #74bdff);
   --robinhood: light-dark(#006b37, #87ea69);
   --amazon: light-dark(#8a5000, #ffbd4a);
+  --github: light-dark(#1f2328, #d1d7e0);
   --on-av: light-dark(oklch(1 0 0), oklch(0.168 0.021 279));
   --shade: light-dark(oklch(0.19 0 0 / 0.06), oklch(0 0 0 / 0.4));
   --shade-2: light-dark(oklch(0.19 0 0 / 0.2), oklch(0 0 0 / 0.65));
@@ -74,6 +75,7 @@
 [data-tool="send_money"] { color: var(--venmo); }
 [data-tool="trade_stocks"] { color: var(--robinhood); }
 [data-tool="buy_product"] { color: var(--amazon); }
+[data-tool="review_pull_request"] { color: var(--github); }
 
 @media (pointer: coarse) {
   :root {

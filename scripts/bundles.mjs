@@ -48,8 +48,8 @@ export async function bundles() {
   }));
   return [
     ...entries,
-    size("Demo JavaScript", assets("client", /\.m?js$/u), 190_000),
-    size("Demo CSS", assets("client", /\.css$/u), 19_600),
+    size("Demo JavaScript", assets("client", /\.m?js$/u), 198_000),
+    size("Demo CSS", assets("client", /\.css$/u), 21_600),
     size("Worker JavaScript", assets(worker.name.replaceAll("-", "_"), /\.m?js$/u), 390_000),
   ];
 }

@@ -110,7 +110,8 @@ function PickGroup({ action, pick, composer }: { action: string; pick: OpenPick;
 
 function Actions({ view, composer, open }: { view: CardView; composer: FrameComposer; open: boolean }): ReactElement {
   const uncertain = view.errorCode === "may_have_run";
-  const confirmation = confirmations.get(view.action) ?? view.label;
+  const confirming = lookAlikes[toolOf(view.action)]?.confirm?.(view.props.fields, view.props.context);
+  const confirmation = confirming?.label ?? confirmations.get(view.action) ?? view.label;
   return (
     <div className="frame-foot">
       {view.stage === "running" ? null : (
@@ -124,7 +125,7 @@ function Actions({ view, composer, open }: { view: CardView; composer: FrameComp
       ) : null}
       {view.stage === "done" ? <UndoButton state={view.undo} what={view.label} onUndo={composer.undo} /> : null}
       {open ? (
-        <button type="button" className="btn" data-kind="primary" disabled={!view.canConfirm} onClick={composer.confirm}>{uncertain ? "Check status" : confirmation} <kbd aria-hidden="true">⏎</kbd></button>
+        <button type="button" className="btn" data-kind="primary" disabled={!view.canConfirm || confirming?.ready === false} onClick={composer.confirm}>{uncertain ? "Check status" : confirmation} <kbd aria-hidden="true">⏎</kbd></button>
       ) : null}
     </div>
   );

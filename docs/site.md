@@ -94,7 +94,7 @@ Fumadocs' root folders, which give each folder its own sidebar, are the expected
 
 For developers putting genui-kit in an app, and anyone learning how the product works.
 
-- **Get started:** Quickstart (five minutes from install to the first card), Tour the demo (how to use the product: Agent Home, Chat Assistant, the nine actions, the keys, the decision line, settings), When to use genui-kit.
+- **Get started:** Quickstart (five minutes from install to the first card), Tour the demo (how to use the product: Agent Home, Chat Assistant, the ten actions, the keys, the decision line, settings), When to use genui-kit.
 - **Concepts:** How it works, The agent system (decide, fill, approve: who does what), What agents do alone (the rule, and the limits a person grants), The decision (the System One model, thresholds, the offline matcher, pins), The fill (the writer, lookups, field kinds), Cards and look-alikes, The composer's states, Corrections, Limits and trust.
 - **Guides:** Add an action, Wire up the composer, Add a look-alike, Preview a tool call, Let an agent act alone, Retry an action safely, Build a view when no card fits, Evaluate your actions, Mount the route (Next.js, React Router, Cloudflare Workers), Bring your own models.
 - **Reference:** `@kevinxu-cmd/genui-kit`, `@kevinxu-cmd/genui-kit/server` (with the bindings entries), `@kevinxu-cmd/genui-kit/react`, the CLI, and the protocol (every request and reply).

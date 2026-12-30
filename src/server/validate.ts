@@ -29,7 +29,7 @@ const field = z.strictObject({
   kind: z.enum(["parsed", "entity", "text"]),
   lookup: z.string().optional(),
   many: z.boolean().optional(),
-  required: z.boolean().optional(),
+  required: z.union([z.boolean(), fn]).optional(),
 });
 const action = z.strictObject({
   label: z.string(),

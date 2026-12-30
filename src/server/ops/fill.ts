@@ -1,12 +1,14 @@
 import { draftFor, hasValue, normalise, rankCandidates, type ActionSpec, type Candidate, type Draft, type FieldSpec, type FillLine, type FillRequest, type GenuiConfig, type JsonObject, type JsonValue } from "../../core";
+import { isRequired } from "../../core/fields";
 import type { Bindings, Ctx, Writer, WriterInput } from "../bindings";
 import { failureLog, WriterAuthError, type FailureLog } from "../errors";
 import { ANSWER_MS, clockOf, createMemo, WRITER_MS, type Memo } from "../memo";
 import { channel, ndjsonResponse } from "../ndjson";
 
 const QUERIES_PER_FIELD = 10;
-type Run = { request: FillRequest; spec: ActionSpec; ctx: Ctx; push: (line: FillLine) => void; filled: Set<string>; picks: Set<string>; choice?: NonNullable<Draft["choice"]> };
+type Run = { request: FillRequest; spec: ActionSpec; ctx: Ctx; push: (line: FillLine) => void; filled: JsonObject; picks: Set<string>; choice?: NonNullable<Draft["choice"]> };
 
+const valuesIn = (fields: JsonObject): JsonObject => Object.fromEntries(Object.entries(fields).filter(([, value]) => hasValue(value)));
 const since = (start: number) => Math.round(performance.now() - start);
 const fieldsOf = (spec: ActionSpec, kind: FieldSpec["kind"]) => Object.entries(spec.fields).filter(([, field]) => field.kind === kind);
 
@@ -46,7 +48,7 @@ function parseStep(steps: Steps, run: Run): void {
   } catch (error) {
     steps.log(`the draft function for ${run.request.action}`, error);
   }
-  for (const [name, value] of Object.entries(fields)) if (hasValue(value)) run.filled.add(name);
+  Object.assign(run.filled, valuesIn(fields));
   run.push({ step: "parse", fields, ms: since(start) });
 }
 
@@ -95,7 +97,8 @@ const writerInput = (run: Run, kind: FieldSpec["kind"]): WriterInput => ({
 function lookupLine(run: Run, field: string, query: string, found: Candidate[], ms: number): FillLine {
   const [only] = found;
   if (found.length === 1 && only) {
-    run.filled.add(field);
+    const others = run.filled[field];
+    run.filled[field] = run.spec.fields[field]?.many ? [...(Array.isArray(others) ? others : []), only] : only;
     return { step: "lookup", field, query, value: only, ms };
   }
   if (found.length > 1) {
@@ -152,14 +155,14 @@ async function textsStep(steps: Steps, run: Run): Promise<void> {
   const fields: JsonObject = Object.fromEntries(Object.entries(texts).filter(([name, value]) => names.has(name) && typeof value === "string" && hasValue(value)));
   const selected = choice && texts[choice.field];
   if (choice && selected && Object.hasOwn(choice.options, selected)) Object.assign(fields, choice.options[selected]);
-  for (const [name, value] of Object.entries(fields)) if (hasValue(value)) run.filled.add(name);
+  Object.assign(run.filled, valuesIn(fields));
   run.push({ step: "texts", fields, ms: since(start) });
 }
 
 function endLine(run: Run): FillLine {
   const picks = Object.keys(run.spec.fields).filter((name) => run.picks.has(name));
-  const required = Object.entries(run.spec.fields).filter(([, field]) => field.required).map(([name]) => name);
-  const missing = required.filter((name) => !run.filled.has(name) && !run.picks.has(name));
+  const required = Object.entries(run.spec.fields).filter(([, field]) => isRequired(field, run.filled)).map(([name]) => name);
+  const missing = required.filter((name) => !Object.hasOwn(run.filled, name) && !run.picks.has(name));
   return { step: "end", complete: missing.length === 0 && picks.length === 0, missing, picks };
 }
 
@@ -179,7 +182,7 @@ export function createFill(config: GenuiConfig, bindings: Bindings) {
     const spec = config.actions[request.action];
     if (spec && !ctx.signal.aborted) {
       ctx.signal.addEventListener("abort", lines.close, { once: true });
-      const run: Run = { request, spec, ctx, push: (line) => { lines.push(line); }, filled: new Set(), picks: new Set() };
+      const run: Run = { request, spec, ctx, push: (line) => { lines.push(line); }, filled: {}, picks: new Set() };
       parseStep(steps, run);
       void Promise.all([textsStep(steps, run), entitiesStep(steps, run)])
         .then(() => {

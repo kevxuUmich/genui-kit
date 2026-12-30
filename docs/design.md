@@ -61,7 +61,7 @@ A separate evaluation file checks whether wording changes alter the result for h
 - A card that opens the instant Enter is pressed, fills while it is open, and runs on one confirm.
 - Previews for tool calls in two tiers: a generic field preview for every tool, and look-alikes for the two or three core actions an app chooses, which look like the product, show what is around the action, and are edited by hand.
 - An eval command that runs phrasings the config has never seen, and reports what each lands on, with its probability and margin.
-- A demo page with nine actions to try in Agent Home and Chat Assistant, available through a hosted route or offline without keys.
+- A demo page with ten actions to try in Agent Home and Chat Assistant, available through a hosted route or offline without keys.
 - A measured report: time from clone to the demo running, time from install to the first card in a real app, time to add one look-alike by following the guide, the composer's timings, the hosted route's cost, and what an app changes to adopt it.
 
 ## Non-goals
@@ -146,7 +146,7 @@ Revisit that option if developers struggle to extract a card by following the gu
 - The agent receives the action as a suggestion.
   Users can edit proposed tool calls, and the result reports those changes to the agent.
 - The browser stores corrections.
-- `FieldPreview` handles unfamiliar tools alongside editable previews for nine demo actions.
+- `FieldPreview` handles unfamiliar tools alongside editable previews for ten demo actions.
 - Online evaluation and a shadow run establish thresholds for each model before users see suggestions.
 
 Future options depend on the measurements in the report.
@@ -434,6 +434,8 @@ Confirm never waits on the context, because it informs the person and nothing th
 Review, a button in the card, does the same for a pointer or a touch screen.
 The text stays in the composer until the card is confirmed or sent.
 Fields keep arriving, and Confirm is enabled when every required field has a value and no pick is open.
+`required` can be a function of the other fields, for a field only some answers need, such as `required: ({ answer }) => answer === "no"`.
+The card and the server both ask it, and a function that throws leaves the field required.
 Enter again, or a click, confirms: `{ op: "run" }` calls the action's `run` binding, the card shows the result, and `record` writes it into the conversation.
 - **Enter on a private, reversible action** runs it once every field has arrived, and the card shows a receipt with Undo.
 Review always opens the card and never runs it.
@@ -510,8 +512,9 @@ The gate cannot grant.
 
 A granted limit is an `Allowance` in code, because `limit` already means a rate limit there.
 
-By these meanings, two of the nine demo actions can run alone: the calculator, and an event with no guests, which has an undo.
+By these meanings, two of the ten demo actions can run alone: the calculator, and an event with no guests, which has an undo.
 Payments, trades and orders involve money, and a trade always asks.
+A pull request review reaches its author, cannot be taken back, and always asks.
 Emails, messages, time off and issues on the team's board reach other people.
 
 ### Views when no card fits
@@ -763,7 +766,7 @@ A focus hold has already run alone, and its receipt says it was done without ask
 +--------+-----------------------------------+-------------------+
 ```
 
-### Nine actions to try
+### Ten actions to try
 
 The sidebar’s quick actions and the Examples button in each composer insert these sample prompts.
 Visitors can edit the prompt or type their own.
@@ -779,6 +782,7 @@ Visitors can edit the prompt or type their own.
 | `send_money` | venmo Alex $35 for dinner | who is paid, the amount and the note | the same, with more room |
 | `trade_stocks` | buy $100 of Apple on Robinhood | buy or sell, the stock, and an amount in dollars or shares | the same, with more room |
 | `buy_product` | buy a pair of socks from Amazon | the usual product, or up to three to compare | the products side by side from the start |
+| `review_pull_request` | approve the rate limit PR | the description and the changed files on two tabs, then the comment and the review | every changed file, open |
 
 The event, in the chat assistant, with the card and the panel showing the same event:
 
@@ -808,7 +812,7 @@ The [card footer](https://github.com/kevxuUmich/genui-kit/blob/main/docs/design-
 - The transparent header progressively blurs content as it scrolls behind the controls.
 Increased contrast and reduced transparency preferences replace the blur with a solid surface.
 - Mail, team chat, calendar, leave and issue previews use generic labels and familiar tool icons.
-The payment, trading and shopping examples name Venmo, Robinhood and Amazon and simulate every transaction.
+The payment, trading, shopping and code review examples name Venmo, Robinhood, Amazon and GitHub and simulate every transaction.
 - Each view starts with a message typed at a recorded human pace once its composer is on screen.
 It then cycles through the other quick actions, highlighting each in the sidebar as the card opens, updates and confirms.
 Playback pauses while the view or browser tab is hidden and returns to the opening scene after the last action.

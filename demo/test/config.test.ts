@@ -6,6 +6,7 @@ import { eventQuery } from "../cards/event/logic";
 import { channelQuery } from "../cards/message/logic";
 import { boardQuery } from "../cards/issue/logic";
 import { purchaseQuery } from "../cards/amazon/logic";
+import { reviewQuery } from "../cards/pull-request/logic";
 import { timeOffQuery } from "../cards/time-off/logic";
 import { demoBindings } from "../src/bindings";
 import config from "../src/genui.config";
@@ -30,6 +31,10 @@ test("the event card's context is asked for by week, zone and guests", () => {
 
 test("the amazon card's context is asked for by the trimmed item", () => {
   expect(config.actions.buy_product.contextQuery).toBe(purchaseQuery);
+});
+
+test("the pull request card's context is asked for by the pull request", () => {
+  expect(config.actions.review_pull_request.contextQuery).toBe(reviewQuery);
 });
 
 test("the time-off card's context is asked for by the year of From", () => {
