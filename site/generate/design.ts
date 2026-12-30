@@ -27,6 +27,7 @@ const categories: Record<string, RegExp> = {
   rounding: /^--radius-/u,
   motion: /^--ease$/u,
   elevation: /^--(?:shade|shadow-)/u,
+  brand: /^--(?:venmo|robinhood|amazon)$/u,
 };
 const matches = (id: string, name: string) => categories[id]?.test(name) ?? !Object.values(categories).some((re) => re.test(name));
 const references = (value: string) => Array.from(value.matchAll(/var\((--[\w-]+)/gu), (m) => m[1] ?? "");
