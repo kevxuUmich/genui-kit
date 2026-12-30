@@ -35,6 +35,7 @@ test("the writer asks Haiku 5.5 for JSON built from the fields, with thinking of
   expect(params.messages).toEqual([{ role: "user", content: expect.stringContaining(JSON.stringify(text)) as string }]);
   expect(params.system).toContain("Send an email");
   expect(params.system).not.toContain("nora");
+  expect(params.system).toContain("list the words in the message that tell which one it is");
   expect(options).toEqual({ signal: ctx.signal, timeout: 3000 });
 
   sdk.parse.mockResolvedValueOnce({ stop_reason: "end_turn", parsed_output: { subject: "Q3 deck", body: " " } });
