@@ -585,7 +585,11 @@ It takes a resolved JSON Schema; a caller holding an AI SDK schema passes `await
 - A preview needs the tool's parameter schema in the browser.
 An app whose browser does not have it serves it from a route, or adds it to the tool list it already sends.
 - **Drawn cards** are for a tool with no look-alike.
-One model picks a shared part for each field and another picks the look, from the tool's names and shapes, never its values.
+The app resolves the tool and checks permission for the current user before displaying it and before running it.
+The server calls `resolveTool` for each design and drawing and rejects requests that do not match the trusted definition.
+Dynamic tools need no entry in `config.actions`.
+The HTTP transport rechecks cached designs without calling models.
+Only schema metadata goes to the models that pick the parts and the look.
 A background list the parts cannot show well, such as code changes, starts as a plain list.
 A model then draws that one piece, and the browser fills it in a frame that runs no scripts, checks it and keeps it for the next request.
 The plain list stays if the piece fails.

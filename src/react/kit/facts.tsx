@@ -1,4 +1,5 @@
 import { useId, type ReactElement } from "react";
+import { isJsonObject } from "../../core";
 import { shown } from "../../core/drawing";
 import type { KitPartProps } from "./part";
 
@@ -25,11 +26,21 @@ export function Picture(props: KitPartProps): ReactElement {
 
 export function Names({ field, value }: KitPartProps): ReactElement {
   const id = useId();
+  const entries = isJsonObject(value) ? Object.entries(value) : [];
   const names = (Array.isArray(value) ? value : [value]).map(shown).filter((name) => name !== "");
   return (
     <div className="genui-field">
       <span className="genui-label" id={id}>{field.label}</span>
-      {names.length === 0 ? <span className="genui-value">{NOTHING}</span> : (
+      {entries.length > 0 ? (
+        <ul className="genui-items" aria-labelledby={id}>
+          {entries.map(([key, item]) => (
+            <li className="genui-item" key={key}>
+              <span className="genui-item-main">{key}</span>
+              <span className="genui-detail">{shown(item) || NOTHING}</span>
+            </li>
+          ))}
+        </ul>
+      ) : names.length === 0 ? <span className="genui-value">{NOTHING}</span> : (
         <ul className="genui-names" aria-labelledby={id}>
           {names.map((name, index) => <li key={index}>{name}</li>)}
         </ul>

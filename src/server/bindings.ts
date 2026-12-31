@@ -51,6 +51,7 @@ export type Bindings = {
   classify?: Classifier;
   write?: Writer;
   generate?: Generator;
+  resolveTool?(name: string, ctx: Ctx): DrawnSpec | null | Promise<DrawnSpec | null>;
   pick?: Picker;
   style?: Styler;
   draw?: Drawer;

@@ -4,6 +4,13 @@ const tool: DrawnTool = {
   name: "book_room",
   app: "Acme Rooms",
   description: "Books a meeting room, charges the team and invites people.",
+  factsSchema: {
+    type: "object",
+    properties: {
+      cost: { type: "string" },
+      agenda: { type: "array", items: { type: "object", properties: { topic: { type: "string" }, minutes: { type: "string" } } } },
+    },
+  },
   schema: {
     type: "object",
     properties: {
@@ -46,8 +53,8 @@ const kitchen: DrawnTool = {
   factsSchema: {
     type: "object",
     properties: {
-      photo: text("Photo"),
-      logo: text("Logo"),
+      photo: { ...text("Photo"), contentMediaType: "image/svg+xml" },
+      logo: { ...text("Logo"), contentMediaType: "image/svg+xml" },
       place: text("Place"),
       rating: text("Rating"),
       about: text("About"),
@@ -85,3 +92,23 @@ const dinner = {
 
 export const everything = dinner;
 export const later = { tool: kitchen, values: { fields: dinner.values.fields, facts: { ...dinner.values.facts, courses: courses(["Second", ["prepare", "Brown the butter slowly, stirring until it smells of hazelnuts and turns the color of toast"], ["prepare", "Rest the halibut"], ["serve", "Spoon it over"]], ["Dessert", ["serve", "Cut the tart at the table"]]) } } satisfies DrawnValues };
+
+export const access = {
+  tool: {
+    name: "share",
+    description: "Share a file",
+    schema: {
+      properties: {
+        members: { type: "object", additionalProperties: { type: "string" } },
+        destination: text("Destination"),
+        day: { type: "string", format: "date" },
+        role: { enum: [1, "1", null] },
+      },
+    },
+    factsSchema: { properties: { total: { type: "object", properties: { amount: { type: "number" }, currency: text("Currency") } }, notes: text("Notes") } },
+  },
+  values: {
+    fields: { members: { "person@example.test": "viewer" }, destination: "https://images.example.test/test.png", day: "2027-02-30", role: null },
+    facts: { total: { amount: 450, currency: "USD" }, notes: "Team" },
+  },
+};

@@ -14,7 +14,8 @@ export type DrawnCardProps = {
   parts?: Partial<Record<KitPart, PartView>>;
 };
 
-export function DrawnCard({ card: { answer, spec, tool, values, drawer }, title, onChange, className, look, parts }: DrawnCardProps): ReactElement {
+export function DrawnCard({ card: { status, answer, spec, tool, values, drawer }, title, onChange, className, look, parts }: DrawnCardProps): ReactElement | null {
+  if (status !== "ready") return null;
   const edit = (field: string, value: JsonValue) => {
     const choice = spec.fields[field]?.kind === "choice" ? choicesOf(propertiesOf(tool.schema)[field]).find(({ id }) => id === value) : undefined;
     onChange({ [field]: choice ? choice.value : value });

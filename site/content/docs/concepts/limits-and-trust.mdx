@@ -12,7 +12,7 @@ If the handler rejects a request, check its HTTP status.
 | --- | --- |
 | 400 | The body is not a valid request, such as an unknown action, a bad time zone or a message over `maxText`, 2,000 characters by default. |
 | 401 | `identify` returned null. |
-| 403 | The origin is missing or not in `origins`, or `allowed` said no. |
+| 403 | The origin is missing or not in `origins`, or the app denied access to the action or tool. |
 | 405 | The method is not POST. |
 | 409 | The same key arrived with a different action, message or fields. |
 | 413 | The body is over 16 KB. |
@@ -46,13 +46,17 @@ Say that numbers in a view come from the model and were not looked up.
 ## Trust a card for an unknown tool
 
 The models choose only the parts, the look and the order, and can draw a background list.
-They get the tool's names and shapes, never a value.
-Code writes every label and value on the card, keeps every argument and price outside the tabs, and fixes text that is too faint to read.
+The HTTP route requires `resolveTool` before it calls a card model.
+The model sees schema metadata including descriptions and every declared choice.
+Keep private information out of that metadata.
+The React hook keeps call values and undeclared keys local.
+Code writes the values, keeps arguments and recognized prices outside tabs, and adjusts faint text.
+Add any other consequential fact names to `pinnedFacts`, especially prices with custom names or units.
 
 A drawn list is a model's HTML, so it is kept apart from your page.
 It opens in a frame that runs no scripts and loads nothing from outside, and the app writes every value into it as text.
 Before it shows, the browser checks that every value is there and can be read, and that the piece adds no words of its own.
-Anything the tool will send, the total and lists of names are never drawn.
+Arguments, pinned facts, recognized totals and lists of plain names are never drawn.
 If a piece fails, the plain list stays.
 
 A card cannot tell whether the tool's own description is honest, so only show cards for tools you trust.

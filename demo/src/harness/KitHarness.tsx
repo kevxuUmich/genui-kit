@@ -1,8 +1,8 @@
 import type { DesignAnswer, DesignRequest, DrawRequest, JsonObject, KitLook } from "@kevinxu-cmd/genui-kit";
-import { DrawnCard, FieldPreview, useDrawnCard, type DesignTransport, type DrawTransport } from "@kevinxu-cmd/genui-kit/react";
+import { DrawnCard, fetchTransport, FieldPreview, useDrawnCard, type DesignTransport, type DrawTransport } from "@kevinxu-cmd/genui-kit/react";
 import { useState, type ReactElement } from "react";
 import "../../../src/react/kit/kit.css";
-import { everything, later, rooms } from "./drawn";
+import { access, everything, later, rooms } from "./drawn";
 
 declare global {
   interface Window {
@@ -15,7 +15,7 @@ declare global {
 }
 
 const RATE = 45;
-const REQUESTS = { first: { tool: rooms.tool, values: rooms.first }, next: { tool: rooms.tool, values: rooms.next }, everything, later };
+const REQUESTS = { access, first: { tool: rooms.tool, values: rooms.first }, next: { tool: rooms.tool, values: rooms.next }, everything, later };
 window.designed = [];
 window.pieced = [];
 window.errors = [];
@@ -36,13 +36,15 @@ export function KitHarness({ params }: { params: URLSearchParams }): ReactElemen
   const { tool, values } = REQUESTS[params.get("kit") as keyof typeof REQUESTS];
   const [fields, setFields] = useState<JsonObject>(values.fields);
   const facts = { ...values.facts, ...("cost" in (values.facts ?? {}) ? { cost: `$${String(RATE * Number(fields["hours"]))}` } : {}) };
-  const card = useDrawnCard(tool, fields, { facts, onError: (op, error) => { window.errors.push(`${op}: ${String(error)}`); }, ...(params.has("models") ? { transport } : {}) });
+  const source = params.has("http") ? fetchTransport("/api/genui") : params.has("models") ? transport : undefined;
+  const card = useDrawnCard(tool, fields, { facts, onError: (op, error) => { window.errors.push(`${op}: ${String(error)}`); }, ...(source ? { transport: source } : {}) });
   const look = JSON.parse(params.get("look") ?? "{}") as Partial<KitLook>;
+  if (card.status === "unavailable") return <main data-status={card.status}>Tool unavailable</main>;
   return (
     <main data-status={card.status}>
       {card.status === "ready"
         ? <DrawnCard card={card} title="Review" look={look} onChange={(patch) => { setFields((before) => ({ ...before, ...patch })); }} />
-        : <FieldPreview toolName={tool.name} schema={tool.schema} args={card.values} />}
+        : <FieldPreview toolName={tool.name} schema={tool.schema} args={fields} />}
       <pre data-testid="fields">{JSON.stringify(fields, null, 2)}</pre>
     </main>
   );

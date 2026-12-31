@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { drawnSpec, type DrawnSpec, type KitParts } from "../../src/core";
+import { drawnSpec, type DrawnSpec, type JsonObject, type KitParts } from "../../src/core";
 import { createHandler, WriterAuthError, type Bindings, type Picker, type Styler } from "../../src/server";
 import { claudeStyler } from "../../src/server/claude";
 import { config } from "../fixtures/config";
@@ -13,11 +13,13 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const schema = { type: "object", properties: { room: { type: "string", enum: ["maple", "cedar"] }, day: { type: "string", format: "date" }, note: { type: "string" } } };
 const values = { fields: { room: "cedar", day: "2027-01-08", note: "Bring cake" }, facts: { cost: "$45", people: ["Nora Lee"] } };
-const tool: DrawnSpec = drawnSpec({ name: "book_room", app: "Acme Rooms", description: "Books a room.", schema }, values);
+const room = { name: "book_room", app: "Acme Rooms", description: "Books a room.", schema, factsSchema: { properties: { cost: {}, people: { type: "array" } } } };
+const tool: DrawnSpec = drawnSpec(room, values);
+const resolveTool = () => drawnSpec(room);
 const usual: KitParts = { cost: "total", people: "chips", room: "segments", day: "box", note: "line" };
 const ask = (extra: object = {}) => post({ op: "design", tool, timeZone: "UTC", ...extra });
 const answer = async (bound: Partial<Bindings>, request = ask()) => {
-  const response = await createHandler(config, bindings(bound))(request);
+  const response = await createHandler(config, bindings({ resolveTool, ...bound }))(request);
   return { status: response.status, body: (await response.json()) as unknown };
 };
 const quiet = () => vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -47,12 +49,14 @@ test("each field with a choice of parts is one question, and no value is in the 
 });
 
 test("a list may need its own drawing only when the app can draw one", async () => {
-  const files = drawnSpec({ name: "review", description: "Reviews.", schema: {} }, { fields: {}, facts: { files: [{ path: "a.ts", lines: [{ text: "x" }] }] } });
+  const review = (properties: JsonObject) => ({ name: "review", description: "Reviews.", schema: {}, factsSchema: { properties: { files: { type: "array", items: { properties } } } } });
+  const nested = review({ path: {}, lines: { type: "array", items: { properties: { text: {} } } } });
+  const files = drawnSpec(nested);
   const pick = vi.fn<Picker>(() => Promise.resolve({ files: "drawn" }));
-  expect(await answer({ pick, style: () => Promise.resolve({}), draw: () => Promise.resolve("") }, ask({ tool: files }))).toMatchObject({ body: { parts: { files: "drawn" } } });
+  expect(await answer({ resolveTool: () => drawnSpec(nested), pick, style: () => Promise.resolve({}), draw: () => Promise.resolve("") }, ask({ tool: files }))).toMatchObject({ body: { parts: { files: "drawn" } } });
   expect(pick.mock.calls[0]?.[0].questions.map(({ options }) => options.map(({ name }) => name))).toEqual([["rows", "drawn"]]);
-  const flat = drawnSpec({ name: "review", description: "Reviews.", schema: {} }, { fields: {}, facts: { files: [{ path: "a.ts" }] } });
-  expect(await answer({ pick }, ask({ tool: flat }))).toMatchObject({ body: { parts: { files: "rows" } } });
+  const flat = review({ path: {} });
+  expect(await answer({ resolveTool: () => drawnSpec(flat), pick }, ask({ tool: drawnSpec(flat) }))).toMatchObject({ body: { parts: { files: "rows" } } });
   expect(pick.mock.calls[1]?.[0].questions.map(({ options }) => options.map(({ name }) => name))).toEqual([["rows", "table"]]);
 });
 
@@ -65,8 +69,8 @@ test.each<[string, Partial<Bindings>, object]>([
 
 test("a tool with nothing to pick never asks the picker", async () => {
   const pick = vi.fn<Picker>();
-  const plain = drawnSpec({ name: "wait", description: "Waits.", schema: { type: "object", properties: { minutes: { type: "integer" } } } }, { fields: {} });
-  expect(await answer({ pick }, ask({ tool: plain }))).toMatchObject({ status: 200, body: { complete: true } });
+  const plain = { name: "wait", description: "Waits.", schema: { type: "object", properties: { minutes: { type: "integer" } } } };
+  expect(await answer({ resolveTool: () => drawnSpec(plain), pick }, ask({ tool: drawnSpec(plain) }))).toMatchObject({ status: 200, body: { complete: true } });
   expect(pick).not.toHaveBeenCalled();
 });
 
@@ -85,7 +89,7 @@ test("an app with neither model answers 501", async () => {
 });
 
 test("a binding can refuse with its own response", async () => {
-  const response = await createHandler(config, bindings({ style: vi.fn<Styler>().mockRejectedValue(new Response("Paused", { status: 503 })) }))(ask());
+  const response = await createHandler(config, bindings({ resolveTool, style: vi.fn<Styler>().mockRejectedValue(new Response("Paused", { status: 503 })) }))(ask());
   expect([response.status, await response.text()]).toEqual([503, "Paused"]);
 });
 

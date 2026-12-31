@@ -20,7 +20,7 @@ export type ObserveEvent = {
 };
 export type ObserveRequest = { op: "observe"; event: ObserveEvent; timeZone: string };
 export type GenerateRequest = { op: "generate"; text: string; previous?: View | undefined; timeZone: string };
-export type DesignRequest = { op: "design"; tool: DrawnSpec; timeZone: string };
+export type DesignRequest = { op: "design"; tool: DrawnSpec; timeZone: string; checkOnly?: true | undefined };
 export type DrawRequest = { op: "draw"; tool: PieceTool; piece: DrawnPiece; look: PieceLook; timeZone: string };
 export type DrawAnswer = { html: string };
 export type AllowancesRequest = { op: "allowances"; timeZone: string };

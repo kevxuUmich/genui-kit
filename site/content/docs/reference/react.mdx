@@ -80,13 +80,16 @@ Identify a part of the field preview for styling.
 ## Cards for unknown tools
 
 ### `useDrawnCard`
-Get an editable card for a tool that has none.
-It asks once for the parts and the look, and saves the answer in this browser for the tool's next request.
-Show `FieldPreview` until `status` is `ready`.
-A failed request still ends with a working card.
+Pass the host's current tool definition and availability.
+Show a read-only preview during `drawing` and hide approval when the status is `unavailable`.
+A model failure after verification leaves the usual parts in place.
+The HTTP transport verifies saved designs with the server before reuse.
+Only enable approval after the card is `ready` and the host has validated the edited arguments and loaded current facts.
 When the transport can `draw`, a list that needs its own drawing shows plain first and is swapped once the piece passes a check in the browser.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="useDrawnCard" />
 ### `DrawnOptions`
+Set `available` to false whenever the host cannot confirm the connection or permission, even with a cached design.
+Omitting it means the host has already resolved this tool for the current user.
 Pass `facts` as null while you are still looking them up.
 Leave out `transport` to use no models.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawnOptions" />
@@ -98,7 +101,7 @@ Show the card, and hear each edit as a patch of arguments.
 Import `@kevinxu-cmd/genui-kit/kit.css` once for its look, or style the class names yourself.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawnCard" />
 ### `DrawnCardProps`
-Give the card a title for screen readers.
+Give the card a title for screen readers and show the trusted tool name beside the approval button.
 `look` sets your own colors, sizes and font, and `parts` swaps in your own components.
 Keep the approve button in your own page, outside the card.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawnCardProps" />
@@ -134,6 +137,8 @@ Implement this operation to stream views from a custom transport.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="ViewTransport" />
 ### `DesignTransport`
 Supply your own way to ask for a card's parts and look.
+Implement `checkTool` to check access before displaying a saved design.
+Without this method, your app must verify access before calling the hook, including on cache hits.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DesignTransport" />
 ### `DrawTransport`
 Supply your own way to ask for a drawn piece.

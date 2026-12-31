@@ -1,6 +1,6 @@
 import { useId, type ReactElement } from "react";
 import { isJsonObject, type DrawnItems, type JsonObject, type JsonValue } from "../../core";
-import { choicesOf, readable, rowsOf, shown } from "../../core/drawing";
+import { readable, rowsOf, shown } from "../../core/drawing";
 import { NOTHING } from "./facts";
 import type { KitPartProps } from "./part";
 
@@ -9,7 +9,7 @@ const objectOf = (item: JsonValue): JsonObject => (isJsonObject(item) ? item : {
 
 function wordOf(value: JsonValue | undefined, { values }: Item): string {
   const text = shown(value);
-  return values?.includes(text) && choicesOf({ enum: values }).length > 0 ? readable(text) : text;
+  return values?.includes(text) ? readable(text) : text;
 }
 
 function Detail({ item, value }: { item: Item; value: JsonValue | undefined }): ReactElement | null {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { DrawRequest } from "../../src/core";
+import { drawnSpec, type DrawRequest } from "../../src/core";
 import { createHandler, WriterAuthError, type Drawer } from "../../src/server";
 import { claudeDrawer } from "../../src/server/claude";
 import { config } from "../fixtures/config";
@@ -16,8 +16,11 @@ const asked: Omit<DrawRequest, "op" | "timeZone"> = {
   piece: { name: "files", label: "Files changed", items: { path: { label: "Path" }, lines: { label: "Lines", items: { kind: { label: "Kind", values: ["add", "remove"] }, "a\"b": { label: "Odd" } } } } },
   look: { dark: true, ground: "#0d1117", text: "#e6edf3", quiet: "#8d96a0", line: "#30363d", accent: "#2f81f7" },
 };
+const lines = { type: "array", items: { properties: { kind: { enum: ["add", "remove"] }, 'a"b': { title: "Odd" } } } };
+const factsSchema = { properties: { files: { type: "array", title: "Files changed", items: { properties: { path: {}, lines } } } } };
+const resolveTool = () => drawnSpec({ name: "review", app: "Acme Code", description: "Reviews files", schema: {}, factsSchema });
 const ask = (extra: object = {}) => post({ op: "draw", ...asked, timeZone: "UTC", ...extra });
-const answer = (draw: Drawer | undefined, request = ask()) => createHandler(config, bindings(draw ? { draw } : {}))(request);
+const answer = (draw: Drawer | undefined, request = ask()) => createHandler(config, bindings(draw ? { draw, resolveTool } : {}))(request);
 const says = (text: string, stop = "end_turn") => { sdk.create.mockResolvedValueOnce({ content: [{ type: "text", text }], stop_reason: stop } as never); };
 const draw = () => claudeDrawer({ apiKey: "sk-test" })(asked, testCtx());
 

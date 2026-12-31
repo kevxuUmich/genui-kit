@@ -14,6 +14,7 @@ import { createRun } from "./ops/run";
 import { createUndo } from "./ops/undo";
 import { defaultRateLimit } from "./rate-limit";
 import { requestSchema } from "./schemas";
+import { toolAccess } from "./tool-access";
 import { validateConfig } from "./validate";
 
 const DEFAULT_MAX_TEXT = 2000;
@@ -57,6 +58,7 @@ function createAnswer(config: GenuiConfig, bindings: Bindings): (route: RouteReq
   const context = createContext(bindings);
   const run = createRun(config, bindings);
   const generate = createGenerate(bindings.generate);
+  const verify = toolAccess(config, bindings);
   const design = createDesign(bindings);
   const draw = createDraw(bindings.draw);
   const allowances = createAllowances(config, bindings.allowances);
@@ -76,8 +78,11 @@ function createAnswer(config: GenuiConfig, bindings: Bindings): (route: RouteReq
       case "generate":
         return generate(route, ctx);
       case "design":
+        if (route.checkOnly || bindings.pick || bindings.style) await verify(route, ctx);
+        if (route.checkOnly) return new Response(null, { status: 204 });
         return design(route, ctx);
       case "draw":
+        if (bindings.draw) await verify(route, ctx);
         return draw(route, ctx);
       case "allowances":
       case "grant":

@@ -74,6 +74,24 @@ test("a saved design opens the next request at once, with its own values", async
   expect(await page.evaluate(() => window.designed.length)).toBe(0);
 });
 
+test("revoking access blocks a saved card until the server verifies the tool again", async ({ page }) => {
+  const requests: unknown[] = [];
+  await page.route("**/api/genui", (route) => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) return route.fulfill({ json: { parts: {}, style: {}, complete: true } });
+    return route.fulfill({ status: 403, json: { error: "forbidden" } });
+  });
+  await page.goto("/harness.html?kit=first&http");
+  await expect(card(page)).toBeVisible();
+  await page.reload();
+  await expect(page.locator("main")).toHaveText("Tool unavailable");
+  await expect(card(page)).toHaveCount(0);
+  expect(requests).toEqual([
+    expect.objectContaining({ op: "design", tool: drawnSpec(rooms.tool) }),
+    expect.objectContaining({ op: "design", tool: drawnSpec(rooms.tool), checkOnly: true }),
+  ]);
+});
+
 test("the plain rows stay until the request ends, and a failed one still gives a card", async ({ page }) => {
   await openWith(page, "kit=first&models");
   await expect(card(page)).toBeVisible();
@@ -133,4 +151,26 @@ test("an app's own elements keep their look beside a card", async ({ page }) => 
     return [getComputedStyle(own).margin, getComputedStyle(own.querySelector("p") ?? own).marginTop];
   });
   expect(margins).toEqual(["0px", "14px"]);
+});
+
+test("a sharing approval shows the recipient, URL, invalid date and price without exposing runtime data", async ({ page }) => {
+  const images: string[] = [];
+  await page.route("https://images.example.test/**", (route) => {
+    images.push(route.request().url());
+    return route.abort();
+  });
+  const style = { tabs: [{ fields: ["notes"] }, { fields: ["total"] }] };
+  await openWith(page, "kit=access&models", [{ parts: { total: "drawn" }, style, complete: true }]);
+  await expect(card(page)).toContainText("person@example.test");
+  await expect(card(page)).toContainText("viewer");
+  await expect(card(page).getByLabel("Destination")).toHaveValue("https://images.example.test/test.png");
+  await expect(card(page).getByLabel("Day")).toHaveValue("2027-02-30");
+  await expect(card(page).getByRole("radio", { name: "Null" })).toBeChecked();
+  await card(page).getByText("1 (string)", { exact: true }).click();
+  expect(await fields(page)).toMatchObject({ role: "1" });
+  await expect(card(page).locator("[data-field=total]")).toBeVisible();
+  await expect(card(page)).toContainText("450");
+  expect(images).toEqual([]);
+  expect(await page.evaluate(() => window.pieced)).toEqual([]);
+  expect(await page.evaluate(() => JSON.stringify([window.designed, localStorage]))).not.toContain("person@example.test");
 });
