@@ -79,7 +79,7 @@ Use the timing checks to detect the loss of that shortcut.
 
 ## Size and speed
 
-The package check caps the actual compressed npm archive at 172,000 bytes.
+The package check caps the actual compressed npm archive at 225,000 bytes.
 `scripts/bundles.mjs` bundles each ESM export separately with esbuild, leaving optional peers external, then measures gzip bytes.
 It also sums independently gzipped files for the production demo's JavaScript, CSS and Worker.
 An export with no budget, a missing asset group or a test harness in the production build fails the check.

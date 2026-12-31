@@ -26,6 +26,68 @@ export function Approval({ call, schema }: { call: Call; schema: JsonObject }) {
 `FieldPreview` shows a tool with no card of its own as labelled rows.
 It needs the tool's parameter schema in the browser.
 
+## Make a card for any tool
+
+Rows are safe but plain, and nobody can edit them.
+`useDrawnCard` builds an editable card from shared parts instead, styled like the product the tool acts in.
+
+```tsx title="drawn-approval.tsx"
+import type { DrawnTool, JsonObject } from "@kevinxu-cmd/genui-kit";
+import { DrawnCard, FieldPreview, useDrawnCard } from "@kevinxu-cmd/genui-kit/react";
+import "@kevinxu-cmd/genui-kit/kit.css";
+import { useState } from "react";
+
+type Props = { tool: DrawnTool; args: JsonObject; facts: JsonObject | null; approve: (args: JsonObject) => void };
+
+export function DrawnApproval({ tool, args, facts, approve }: Props) {
+  const [fields, setFields] = useState(args);
+  const card = useDrawnCard(tool, fields, { transport, facts });
+  return (
+    <section>
+      {card.status === "ready"
+        ? <DrawnCard card={card} title={tool.name} onChange={(patch) => setFields((now) => ({ ...now, ...patch }))} />
+        : <FieldPreview toolName={tool.name} schema={tool.schema} args={fields} />}
+      <button type="button" onClick={() => approve(fields)}>Approve</button>
+    </section>
+  );
+}
+```
+
+- `tool` is the definition your agent already has, plus the product's name as `app`.
+- `facts` is what you looked up, such as the price or the files changed.
+  Pass null while it loads, and work it out again from `fields` so the price follows an edit.
+- Give each call its own `key`, so the next one starts from its own arguments.
+- Pass [`pick` and `style`](/docs/models#design-a-card-for-an-unknown-tool) to the handler to have models choose the parts and the look.
+  They get the tool's names and shapes, never a value.
+- Pass `draw` too, and a list the shared parts cannot show well, such as code changes or a seat map, gets its own drawing.
+  It shows as a plain list first and is swapped a few seconds later, so the card can change height once.
+  Lists of more than 1,000 items stay plain.
+- Leave out `transport` to use no models.
+  The card then opens at once with the usual part for each field.
+- The first request for a tool waits a second or two with the rows on screen.
+  The browser keeps the design, so later requests open at once with their own values.
+- The person can change text, numbers, dates and choices.
+  Lists are read-only.
+
+The approve button stays in your page, so a card can never press it.
+Read [what the models can and cannot change](/docs/concepts/limits-and-trust#trust-a-card-for-an-unknown-tool).
+
+### Match your own app
+
+Set any color, size or font with `look`, and the model fills in the rest.
+Swap a part for your own component with `parts`.
+
+```tsx title="acme-card.tsx"
+import type { KitPartProps } from "@kevinxu-cmd/genui-kit/react";
+
+const Total = ({ field, value }: KitPartProps) => <strong>{field.label}: {String(value)}</strong>;
+
+<DrawnCard card={card} title={tool.name} onChange={change} look={{ accent: "#5b21b6", radius: 8 }} parts={{ total: Total }} />
+```
+
+`kit.css` is optional.
+Without it the parts are plain HTML with class names, ready for your own styles.
+
 ## Run it with the person's edits
 
 - `preview.props.fields` holds the arguments as the person left them.

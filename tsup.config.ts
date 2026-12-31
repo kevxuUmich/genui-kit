@@ -1,3 +1,4 @@
+import { copyFile } from "node:fs/promises";
 import { defineConfig } from "tsup";
 
 export default defineConfig({
@@ -15,4 +16,5 @@ export default defineConfig({
   dts: true,
   clean: true,
   external: ["react", "@typesafe-ai/sdk", "@anthropic-ai/sdk"],
+  onSuccess: () => copyFile("src/react/kit/kit.css", "dist/kit.css"),
 });

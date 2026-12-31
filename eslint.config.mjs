@@ -12,7 +12,7 @@ const SDKS = {
   },
   claude: {
     regex: "^@anthropic-ai/sdk(/|$)",
-    message: "Only src/server/claude.ts imports @anthropic-ai/sdk. Every fill goes through the write binding, and every view through the generate binding.",
+    message: "Only src/server/claude.ts imports @anthropic-ai/sdk. Every fill goes through the write binding, every view through the generate binding, every card's look through the style binding, and every drawn piece through the draw binding.",
   },
 };
 const HOOKS = ["src/react/use-*.ts", "src/react/use-*.tsx"];
@@ -104,6 +104,10 @@ export default defineConfig(
           selector: "CallExpression[callee.object.name='vi'][callee.property.name='mock'][arguments.0.value='@anthropic-ai/sdk']:not([arguments.1.body.type='ImportExpression'])",
           message: 'Fake the Claude SDK with vi.mock("@anthropic-ai/sdk", () => import("./claude-sdk")). The mutation run shares modules between test files, so a second fake breaks the first.',
         },
+        {
+          selector: "CallExpression[callee.object.name='vi'][callee.property.name='mock'][arguments.0.value=/^\\./]",
+          message: "Import the file as a namespace and replace what you need with vi.spyOn. The mutation run shares modules between test files, so a file may already be loaded and vi.mock is ignored.",
+        },
       ],
     },
   },
@@ -154,13 +158,13 @@ export default defineConfig(
   },
   {
     files: ["src/react/**/*.tsx"],
-    ignores: TESTS,
+    ignores: [...TESTS, "src/react/kit/**"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
           selector: "JSXAttribute[name.name='style'], JSXAttribute[name.name='className'][value.type='Literal']",
-          message: "The package ships unstyled parts. Take className from the app's props and pass it through.",
+          message: "The package ships unstyled parts, and only src/react/kit carries a look, in the optional kit.css. Take className from the app's props and pass it through.",
         },
       ],
     },

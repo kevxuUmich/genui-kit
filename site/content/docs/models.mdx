@@ -34,6 +34,19 @@ Pass `claudeGenerator()` from the same module as `generate` for requests like â€
 Without a generator, the route returns HTTP 501 for that operation.
 See [Build a view when no card fits](/docs/guides/build-a-view) for the React setup.
 
+## Design a card for an unknown tool
+
+Three bindings turn a tool that has no card into one that looks like its product.
+Pass `geminiPicker()` or `typesafePicker()` as `pick` to choose a part for each field.
+Pass `claudeStyler()` from `@kevinxu-cmd/genui-kit/server/claude` as `style` to choose the colors, sizes and order.
+Pass `claudeDrawer()` from the same entry as `draw` to draw a list the shared parts cannot show well, such as code changes or a seat map.
+Without any of them, code fills in the usual part, a neutral look or a plain list.
+
+`claudeDrawer()` uses Claude Haiku 5.5 unless you pass a `model`.
+Claude Sonnet 5.6 draws closer to the real product, but it costs more and takes longer.
+
+See [Make a card for any tool](/docs/guides/preview-a-tool-call#make-a-card-for-any-tool) for the React setup.
+
 ## Set the credentials
 
 Install only the SDKs you use, and keep every key on the server.
@@ -44,6 +57,10 @@ Install only the SDKs you use, and keep every key on the server.
 | `geminiClassifier()` | `GEMINI_API_KEY` | The offline matcher decides. |
 | `claudeWriter()` | `ANTHROPIC_API_KEY`, or `ant auth login` on your own machine | The person fills in names and text. |
 | `claudeGenerator()` | The same as `claudeWriter()` | No view is built. |
+| `geminiPicker()` | `GEMINI_API_KEY` | Each field gets its usual part. |
+| `typesafePicker()` | `TYPESAFE_API_KEY` | Each field gets its usual part. |
+| `claudeStyler()` | The same as `claudeWriter()` | The card has a neutral look. |
+| `claudeDrawer()` | The same as `claudeWriter()` | Every list stays plain. |
 
 `TYPESAFE_BASE_URL` and `TYPESAFE_DEFAULT_MODEL` replace the TypeSafe SDK's defaults.
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { ClassifyInput } from "../../src/server";
-import { geminiClassifier } from "../../src/server/gemini";
+import type { ClassifyInput, PickInput } from "../../src/server";
+import { geminiClassifier, geminiPicker } from "../../src/server/gemini";
 import { testCtx } from "./request";
 
 const input: ClassifyInput = {
@@ -92,4 +92,33 @@ test("a refusal, a blocked input or probabilities it did not ask for throw", asy
     fetch.mockResolvedValueOnce(answered({ answers: { action: { type: "choice", probabilities: wrong } } }));
     await expect(classifier.classify(input, ctx)).rejects.toThrow("no valid probabilities");
   }
+});
+
+const picking: PickInput = {
+  text: "{\"tool\":\"book_room\"}",
+  questions: [
+    { field: "naïve.name", question: "Which part shows the name?", options: [{ name: "row", definition: "One detail" }, { name: "title", definition: "Shown large" }] },
+    { field: "note", question: "Which part shows the note?", options: [{ name: "line", definition: "Short" }, { name: "note", definition: "Long" }] },
+  ],
+};
+
+test("a picker asks one numbered question per field, since a field's own name may not be allowed", async () => {
+  fetch.mockResolvedValueOnce(answered({ answers: { q0: { type: "choice", choice: "title" }, q1: { type: "choice", choice: "line" } } }));
+  expect(await geminiPicker({ apiKey: "g-test" })(picking, ctx)).toEqual({ "naïve.name": "title", note: "line" });
+  expect(sent().body).toEqual({
+    model: "gemini-decision-2",
+    input: picking.text,
+    questions: {
+      q0: { type: "choice", instructions: "Which part shows the name?", criteria: { row: "One detail", title: "Shown large" } },
+      q1: { type: "choice", instructions: "Which part shows the note?", criteria: { line: "Short", note: "Long" } },
+    },
+  });
+});
+
+test("a picker keeps the answers it got, throws when there are none, and declines without a key", async () => {
+  fetch.mockResolvedValueOnce(answered({ answers: { q1: { choice: "note" } } }));
+  expect(await geminiPicker({ apiKey: "g-test" })(picking, ctx)).toEqual({ note: "note" });
+  fetch.mockResolvedValueOnce(answered({ prompt_feedback: { block_reason: "safety" } }));
+  await expect(geminiPicker({ apiKey: "g-test" })(picking, ctx)).rejects.toThrow("no valid picks, blocked for safety");
+  expect(await geminiPicker()(picking, ctx)).toBeNull();
 });

@@ -1,9 +1,11 @@
 import type { JsonObject, JsonValue } from "./json";
+import type { DrawnSpec } from "./drawing";
+import type { DrawnPiece, PieceLook, PieceTool } from "./piece";
 import type { AllowanceDraft, AllowanceStatus, Allowance, Reason } from "./policy";
 import type { Candidate, Source } from "./types";
 import type { Part, View } from "./view";
 
-export type Op = "decide" | "fill" | "context" | "run" | "observe" | "generate" | "allowances" | "grant" | "revoke" | "undo";
+export type Op = "decide" | "fill" | "context" | "run" | "observe" | "generate" | "design" | "draw" | "allowances" | "grant" | "revoke" | "undo";
 export type DecideRequest = { op: "decide"; text: string; timeZone: string };
 export type FillRequest = { op: "fill"; text: string; action: string; timeZone: string };
 export type ContextRequest = { op: "context"; action: string; query: JsonValue | null; timeZone: string };
@@ -18,6 +20,9 @@ export type ObserveEvent = {
 };
 export type ObserveRequest = { op: "observe"; event: ObserveEvent; timeZone: string };
 export type GenerateRequest = { op: "generate"; text: string; previous?: View | undefined; timeZone: string };
+export type DesignRequest = { op: "design"; tool: DrawnSpec; timeZone: string };
+export type DrawRequest = { op: "draw"; tool: PieceTool; piece: DrawnPiece; look: PieceLook; timeZone: string };
+export type DrawAnswer = { html: string };
 export type AllowancesRequest = { op: "allowances"; timeZone: string };
 export type GrantRequest = { op: "grant"; allowance: AllowanceDraft; timeZone: string };
 export type RevokeRequest = { op: "revoke"; id: string; timeZone: string };
@@ -26,7 +31,7 @@ export type AllowancesAnswer = { allowances: AllowanceStatus[] };
 export type GrantAnswer = { allowance: Allowance };
 export type UndoAnswer = { ok: true } | { ok: false; error: string };
 export type ViewLine = { title: string } | { part: Part } | { lead: string } | { end: "done" | "none" | "cut" };
-export type RouteRequest = DecideRequest | FillRequest | ContextRequest | RunRequest | ObserveRequest | GenerateRequest | AllowancesRequest | GrantRequest | RevokeRequest | UndoRequest;
+export type RouteRequest = DecideRequest | FillRequest | ContextRequest | RunRequest | ObserveRequest | GenerateRequest | DesignRequest | DrawRequest | AllowancesRequest | GrantRequest | RevokeRequest | UndoRequest;
 export type Account = { id: string; label: string };
 export type ContextAnswer = { context: JsonValue | null; account: Account | null };
 export type StepName = "parse" | "entities" | "lookup" | "texts";

@@ -163,10 +163,11 @@ One npm package with subpath exports, so an app installs one thing:
 |---|---|---|
 | `@kevinxu-cmd/genui-kit` | `defineConfig`, types, the offline matcher, pin matching, the state machine, `fieldsFromSchema`, and `judge`, the rule for what may run alone | anywhere |
 | `@kevinxu-cmd/genui-kit/server` | `createHandler(config, bindings)`: one Web `Request` in, a `Response` out, for every step; `createGate(config, bindings)`, which the app's agent tools call; `memoryAllowances()`; config validation | the app's server |
-| `@kevinxu-cmd/genui-kit/server/typesafe` | `typesafeClassifier()`, the default `classify` binding | the app's server |
-| `@kevinxu-cmd/genui-kit/server/gemini` | `geminiClassifier()`, a `classify` binding over Google's Gemini Decisions API, with no SDK | the app's server |
-| `@kevinxu-cmd/genui-kit/server/claude` | `claudeWriter()`, the default `write` binding, and `claudeGenerator()`, the default `generate` binding | the app's server |
-| `@kevinxu-cmd/genui-kit/react` | `useComposer`, `useGenerated`, `usePreview(toolName, args)`, `useAllowances`, `useCorrections`, `FieldPreview` (unstyled), and the `LookAlikeProps` type | the browser |
+| `@kevinxu-cmd/genui-kit/server/typesafe` | `typesafeClassifier()`, the default `classify` binding, and `typesafePicker()`, a `pick` binding | the app's server |
+| `@kevinxu-cmd/genui-kit/server/gemini` | `geminiClassifier()`, a `classify` binding over Google's Gemini Decisions API, and `geminiPicker()`, a `pick` binding over the same API, with no SDK | the app's server |
+| `@kevinxu-cmd/genui-kit/server/claude` | `claudeWriter()`, the default `write` binding, `claudeGenerator()`, the default `generate` binding, `claudeStyler()`, the default `style` binding, and `claudeDrawer()`, the default `draw` binding | the app's server |
+| `@kevinxu-cmd/genui-kit/react` | `useComposer`, `useGenerated`, `usePreview(toolName, args)`, `useAllowances`, `useCorrections`, `FieldPreview` (unstyled), `useDrawnCard` with `DrawnCard`, and the `LookAlikeProps` type | the browser |
+| `@kevinxu-cmd/genui-kit/kit.css` | the look of the parts in a `DrawnCard`, for an app that does not write its own | the browser |
 | `genui` (bin) | `genui eval` | the developer's terminal and CI |
 
 The two defaults are the only files that import a model SDK, so an app with a model gateway of its own passes its own bindings and never installs either SDK.
@@ -181,6 +182,8 @@ It is answered as newline-delimited JSON: one line per step with the fields it s
 - `{ "op": "context", "action", "query" }` when an action's context query changes, answered with one JSON result.
 - `{ "op": "run", "action", "fields", "key" }` on confirm, where `key` is the card's idempotency key, answered with the action's result.
 - `{ "op": "generate", "text", "previous" }` when a message is sent with no card, answered as newline-delimited JSON: the title, each part as it closes, then a last line with `done`, `none` or `cut`.
+- `{ "op": "design", "tool" }` when a tool has no card, answered with one JSON result: a part for each field, the look, and whether both models answered.
+- `{ "op": "draw", "tool", "piece", "look" }` when a list on such a card needs its own drawing, answered with one piece as HTML.
 - `{ "op": "allowances" }`, `{ "op": "grant", "allowance" }` and `{ "op": "revoke", "id" }` list, grant and take back the person's limits.
 - `{ "op": "undo", "action", "key" }` undoes a run, through the action's `undo` binding.
 
@@ -231,8 +234,8 @@ Every binding receives `ctx = { request, signal, org, user, timeZone, now, key, 
 - `timeZone` is the zone the request carried, the person's own, never the server's.
 - A binding may throw a `Response`, such as a redirect to log in, and `createHandler` returns it unchanged.
 - `setHeader` adds a header to the route's response, such as a refreshed session cookie.
-- Without `classify` the offline matcher decides, without `write` the person fills the fields, and without `generate` the route answers 501 and no view is built.
-Either may also return null to decline, for instance when an org's data settings do not allow that model provider, with the same result.
+- Without `classify` the offline matcher decides, without `write` the person fills the fields, without `generate` the route answers 501 and no view is built, and without `pick` or `style` a tool with no card gets the usual part for each field or a neutral look.
+Each may also return null to decline, for instance when an org's data settings do not allow that model provider, with the same result.
 - `context` answers what is around an action, from the query its config computes (see What is around an action).
 The query comes from the browser, so the binding treats it the way a lookup treats its query: it answers only what this person may see, as the app's own screens would.
 - `record` writes what ran, the message and the action's result, into the app's conversation, so the agent's next turn knows it happened.
@@ -574,13 +577,19 @@ The default store has it; a store without it is read when a composer mounts and 
 
 ### Previews for tool calls
 
-Which preview to show is a lookup, not a decision: the exact tool name the agent calls maps to a look-alike if the app registered one, otherwise to `FieldPreview`.
+Which preview to show is a lookup, not a decision: the exact tool name the agent calls maps to a look-alike if the app registered one, otherwise to a card built from shared parts if the app uses `useDrawnCard`, or `FieldPreview`.
 
 - **`FieldPreview`** renders the tool's name and icon, the action, the account it acts as, and one row per field that will be written, with before and after for an edit.
 `fieldsFromSchema(jsonSchema, args)` builds the rows from the tool's parameter schema and the call's arguments, using each parameter's `title` or `description` as its label.
 It takes a resolved JSON Schema; a caller holding an AI SDK schema passes `await asSchema(schema).jsonSchema`.
 - A preview needs the tool's parameter schema in the browser.
 An app whose browser does not have it serves it from a route, or adds it to the tool list it already sends.
+- **Drawn cards** are for a tool with no look-alike.
+One model picks a shared part for each field and another picks the look, from the tool's names and shapes, never its values.
+A background list the parts cannot show well, such as code changes, starts as a plain list.
+A model then draws that one piece, and the browser fills it in a frame that runs no scripts, checks it and keeps it for the next request.
+The plain list stays if the piece fails.
+[The shared card kit design](https://github.com/kevxuUmich/genui-kit/blob/main/docs/superpowers/specs/2026-12-30-shared-card-kit-design.md) lists what the check covers.
 - **Look-alikes** are the app's own components, registered by tool name (see Look-alikes).
 - Field values render as text; a look-alike that renders Markdown or HTML uses the app's sanitizer.
 - A preview belongs before the action: in the card, or at an approval pause.
@@ -655,7 +664,7 @@ A new model id starts in shadow again, because its numbers are not the old model
 An edit is plain data too, a patch of fields.
 That keeps a later `toA2UI(result)` a mapping, rather than a rewrite: an action to a catalog component, its fields and context to the data model, and an edit to the renderer's `action` message.
 What would break this seam: a look-alike that reads anything other than its props, such as by fetching its own data, or a result carrying a component.
-- **Models.** Every decision-model call goes through the `classify` binding, every writer call through `write` and every view through `generate`.
+- **Models.** Every decision-model call goes through the `classify` binding, every writer call through `write`, every view through `generate`, every card's parts through `pick`, its look through `style` and every drawn piece through `draw`.
 Each has a default, and only `src/server/typesafe.ts` and `src/server/claude.ts` import a model SDK, which lint holds.
 Swapping Haiku 5.5 for another fast model, or TypeSafe for another System One provider, is a change to a binding, nowhere else.
 - **Acting.** The package never calls a tool or reads an app's data itself; `lookup`, `context`, `run`, `record`, `account`, `effects`, `undo` and `allowances` are the app's bindings.
@@ -670,8 +679,8 @@ Only the bindings genui-kit ships read credentials; an app that passes its own n
 | `TYPESAFE_API_KEY` | the default `classify` | the offline matcher decides |
 | `TYPESAFE_BASE_URL` | the default `classify`, for another System One provider | TypeSafe's own endpoint |
 | `TYPESAFE_DEFAULT_MODEL` | the default `classify` | the SDK's default model |
-| `GEMINI_API_KEY` | `geminiClassifier()` | the offline matcher decides |
-| an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write` and `generate` | `entity` and `text` fields are filled by hand, and no view is built |
+| `GEMINI_API_KEY` | `geminiClassifier()` and `geminiPicker()` | the offline matcher decides, and each field gets its usual part |
+| an Anthropic credential: `ANTHROPIC_API_KEY`, or `ant auth login` on a developer's machine | the default `write`, `generate`, `style` and `draw` | `entity` and `text` fields are filled by hand, no view is built, and a card for an unknown tool looks neutral and keeps its plain lists |
 
 The demo's hosted route holds its two keys as Worker secrets (see Models on the page).
 

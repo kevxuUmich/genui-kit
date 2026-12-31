@@ -1,6 +1,6 @@
 import { keepCorrection, normalise, type Correction, type CorrectionStore } from "../core";
 
-function browserStorage(): Storage | undefined {
+export function browserStorage(): Storage | undefined {
   try {
     return typeof window === "undefined" ? undefined : window.localStorage;
   } catch {

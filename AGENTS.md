@@ -14,9 +14,9 @@ The package is four layers, one per entry it exports, and lint holds the boundar
 | `src/react` | `@kevinxu-cmd/genui-kit/react` | core |
 | `src/cli` | the `genui` bin | core, server |
 
-- Every model call goes through the `classify`, `write` and `generate` bindings; only `src/server/typesafe.ts` and `src/server/claude.ts` import a model SDK, and lint holds it.
+- Every model call goes through the `classify`, `write`, `generate`, `pick`, `style` and `draw` bindings; only `src/server/typesafe.ts` and `src/server/claude.ts` import a model SDK, and lint holds it.
 - Effects and timers live in `src/react/use-*.ts` hooks. A component derives what it needs during render, resets with `key`, and acts in its event handlers.
-- The package ships behaviour and unstyled parts. Styling comes from the app through `className`.
+- The package ships behaviour and unstyled parts. Styling comes from the app through `className`; only `src/react/kit` carries a look, in the optional `kit.css`.
 - A file stays under 300 lines and a function under 60. Past that, split by what each part does.
 
 ## When something goes wrong
@@ -60,7 +60,7 @@ These can't be checked yet. Each is a check waiting to be written.
 Don't call a change done from the diff alone.
 
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run eval`, and `npm run site:e2e` when the site changes.
-- After changing an action's wording, run `npm run eval -- --online` and keep every margin above 0.15. After changing `src/server/view-prompt.ts`, build and run `node --env-file=demo/.dev.vars node_modules/.bin/jiti demo/scripts/try-views.ts`.
+- After changing an action's wording, run `npm run eval -- --online` and keep every margin above 0.15. After changing `src/server/view-prompt.ts`, build and run `node --env-file=demo/.dev.vars node_modules/.bin/jiti demo/scripts/try-views.ts`; for `src/server/style-prompt.ts`, `src/server/pick-input.ts` or `src/server/draw-prompt.ts`, run `demo/scripts/try-cards.ts` the same way.
 - Run `npm run demo` and check each state the change touches: input, ghost, choose, committed, the open card and its panel, and the tool preview.
 
 ## This file

@@ -351,6 +351,63 @@ Over a chart that means a multiple such as fivefold, or steadily when every line
 Return a clean copy of a whole view or null if any part is invalid.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="checkView" />
 
+## A card for a tool that has none
+### `drawnSpec`
+Read a tool definition and a call into the fields its card must show.
+Only names, labels and shapes are kept, so a model that gets it never sees a value.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="drawnSpec" />
+### `drawnWords`
+List the words a model may write on a card: the tool's own, plus a few plain headings.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="drawnWords" />
+### `strangeWords`
+Find the words in a text that a model may not write.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="strangeWords" />
+### `DrawnTool`
+Pass the definition your agent already has, with the product's name as `app`.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawnTool" />
+### `DrawnValues`
+Pass the call's arguments as `fields` and what you looked up, such as the price, as `facts`.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawnValues" />
+### `DrawnSpec`
+Read what the model is told about a tool.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawnSpec" />
+### `DrawnField`
+Read how one field is shown.
+A field with `stays` can never be only inside a tab.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawnField" />
+### `DrawnItems`
+Read the parts of each item in a list.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawnItems" />
+### `kitDesign`
+Turn the models' answers into a card that always works.
+It fills in what is missing, drops what does not fit, keeps sizes inside their limits and fixes faint text.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="kitDesign" />
+### `kitParts`
+Choose the part for each field, keeping each pick that fits.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="kitParts" />
+### `partsFor`
+List the parts a field can use, with the usual one first for most fields.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="partsFor" />
+### `KitDesign`
+Read the parts, look, colors and layout of one card.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KitDesign" />
+### `KitPart`
+Name one of the shared parts.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KitPart" />
+### `KitParts`
+Map each field to its part.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KitParts" />
+### `KitLayout`
+Read where each field goes.
+`tabsAfter` is how many rows come before the tabs.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KitLayout" />
+### `KitLook`
+Set any of these to keep a card in your own style.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KitLook" />
+### `KitColors`
+Read the colors the parts use, each one readable on what is behind it.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="KitColors" />
+
 ## Route messages
 
 ### `Op`
@@ -380,6 +437,29 @@ Ask for a view and pass the last one when the message may change it.
 ### `ViewLine`
 Read one update from the view stream.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ViewLine" />
+### `DesignRequest`
+Ask for the parts and the look of a tool's card.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DesignRequest" />
+### `DesignAnswer`
+Read a part for each field and the look.
+Save it only when `complete` is true.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DesignAnswer" />
+### `DrawRequest`
+Ask for one list of a card to be drawn.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawRequest" />
+### `DrawAnswer`
+Read the piece as HTML.
+It has not been checked, so never put it straight on a page.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawAnswer" />
+### `DrawnPiece`
+Read the name, label and items of the list to draw.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawnPiece" />
+### `PieceLook`
+Read the card's colors, so the piece matches what is around it.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="PieceLook" />
+### `PieceTool`
+Read the names of the tool and its product.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="PieceTool" />
 ### `ContextRequest`
 Ask for supporting data for the current fields.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ContextRequest" />

@@ -24,6 +24,9 @@ Only `identify`, `origins` and `run` are required.
 | `classify` | Scores the actions. Without it, the offline matcher decides. |
 | `write` | Finds names in the message and drafts text. Without it, the person fills those fields. |
 | `generate` | Builds a view when no card fits. |
+| `pick` | Chooses a part for each field of a tool that has no card. Without it, each field gets its usual part. |
+| `style` | Chooses the colors, sizes and order of that card. Without it, the look is neutral. |
+| `draw` | Draws one list of that card when the shared parts cannot show it well. Without it, the list stays plain. |
 | `lookup` | Finds the records a name could mean, only from what this person may see. |
 | `context` | Answers what surrounds an action, such as a calendar's busy times. |
 | `run` | Performs the action, after your own permission check. |
@@ -102,6 +105,27 @@ Read the message and the view it may be changing.
 Yield the title first and each part as it is ready.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="GenerateChunk" />
 
+## A card for an unknown tool
+
+### `Picker`
+Return a part for each field, or null to decline.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="Picker" />
+### `PickInput`
+Read each question and the answers to choose from.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="PickInput" />
+### `Styler`
+Return the settings of the look, or null to decline.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="Styler" />
+### `StyleInput`
+Read the tool and the part each field got.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="StyleInput" />
+### `Drawer`
+Return one piece as HTML.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="Drawer" />
+### `DrawInput`
+Read the tool's name, the list to draw and the card's colors.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="DrawInput" />
+
 ## Execution
 
 ### `RunNotStartedError`
@@ -147,6 +171,9 @@ It works for one process, and a restart forgets every limit and every use.
 ### `typesafeClassifier`
 Use TypeSafe to choose from the configured options.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/typesafe" export="typesafeClassifier" />
+### `typesafePicker`
+Use TypeSafe to choose the part for each field.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server/typesafe" export="typesafePicker" />
 ### `TypesafeOptions`
 Customize the endpoint, credentials, model or timeout.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/typesafe" export="TypesafeOptions" />
@@ -156,6 +183,9 @@ Customize the endpoint, credentials, model or timeout.
 ### `geminiClassifier`
 Ask Gemini Decisions to classify the message.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/gemini" export="geminiClassifier" />
+### `geminiPicker`
+Use Gemini Decisions to choose the part for each field.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server/gemini" export="geminiPicker" />
 ### `GeminiOptions`
 Select the model, credentials and timeout for Gemini.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/gemini" export="GeminiOptions" />
@@ -174,6 +204,18 @@ Stream structured view data for your React components.
 ### `ClaudeGeneratorOptions`
 Set the model, credentials and timeout for a view.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="ClaudeGeneratorOptions" />
+### `claudeStyler`
+Ask Claude how a card should look and in what order its fields go.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="claudeStyler" />
+### `ClaudeStylerOptions`
+Set the model, credentials and timeout for a look.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="ClaudeStylerOptions" />
+### `claudeDrawer`
+Ask Claude to draw one list of a card from its names and states.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="claudeDrawer" />
+### `ClaudeDrawerOptions`
+Set the model, credentials and timeout for a drawn piece.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="ClaudeDrawerOptions" />
 
 ## @kevinxu-cmd/genui-kit/server/testing
 

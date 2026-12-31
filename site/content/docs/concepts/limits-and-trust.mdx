@@ -18,7 +18,7 @@ If the handler rejects a request, check its HTTP status.
 | 413 | The body is over 16 KB. |
 | 415 | The body is not JSON. |
 | 429 | The person passed a rate limit. |
-| 501 | The app has no binding for the request, such as `generate`, `allowances` or `undo`. |
+| 501 | The app has no binding for the request, such as `generate`, `draw`, `allowances` or `undo`, or neither `pick` nor `style` for a card. |
 
 Pass a function as `origins` to accept a request that has no origin.
 
@@ -43,10 +43,24 @@ Read [what agents do alone](/docs/concepts/what-agents-do-alone) for the rule.
 For generated views, the server discards parts that violate the format or size limits.
 Say that numbers in a view come from the model and were not looked up.
 
+## Trust a card for an unknown tool
+
+The models choose only the parts, the look and the order, and can draw a background list.
+They get the tool's names and shapes, never a value.
+Code writes every label and value on the card, keeps every argument and price outside the tabs, and fixes text that is too faint to read.
+
+A drawn list is a model's HTML, so it is kept apart from your page.
+It opens in a frame that runs no scripts and loads nothing from outside, and the app writes every value into it as text.
+Before it shows, the browser checks that every value is there and can be read, and that the piece adds no words of its own.
+Anything the tool will send, the total and lists of names are never drawn.
+If a piece fails, the plain list stays.
+
+A card cannot tell whether the tool's own description is honest, so only show cards for tools you trust.
+
 ## Limit each operation
 
 These are rate limits, separate from the limits a person grants an agent.
-The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events, 20 views, 60 limit lists, 20 grants, 60 revokes and 20 undos.
+The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events, 20 views, 20 designs, 20 drawings, 60 limit lists, 20 grants, 60 revokes and 20 undos.
 Each process maintains its own counters and loses them on restart.
 If requests can reach multiple instances, supply a shared rate limiter through [`Bindings`](/docs/reference/server#bindings).
 

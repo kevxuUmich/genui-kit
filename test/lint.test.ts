@@ -20,6 +20,11 @@ test("tests share one fake of the Claude SDK", async () => {
   expect(await rules("test/server/claude.test.ts", 'import { vi } from "vitest";\nvi.mock("@anthropic-ai/sdk", () => import("./claude-sdk"));\n')).not.toContain("no-restricted-syntax");
 });
 
+test("a test spies on the package's own files and never replaces them", async () => {
+  expect(await rules("test/react/piece.test.tsx", 'import { vi } from "vitest";\nvi.mock("../../src/react/drawing/check", () => ({ pieceProblems: vi.fn() }));\n')).toContain("no-restricted-syntax");
+  expect(await rules("test/react/piece.test.tsx", 'import { vi } from "vitest";\nimport * as checking from "../../src/react/drawing/check";\nvi.spyOn(checking, "pieceProblems");\n')).not.toContain("no-restricted-syntax");
+});
+
 test("server code runs on Web APIs alone", async () => {
   expect(await rules("src/server/index.ts", 'import "node:crypto";\n')).toContain("no-restricted-imports");
 });

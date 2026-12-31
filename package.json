@@ -99,7 +99,8 @@
         "types": "./dist/react.d.cts",
         "default": "./dist/react.cjs"
       }
-    }
+    },
+    "./kit.css": "./dist/kit.css"
   },
   "scripts": {
     "build": "tsup",

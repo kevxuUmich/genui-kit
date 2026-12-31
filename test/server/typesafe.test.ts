@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { ClassifyInput } from "../../src/server";
-import { typesafeClassifier } from "../../src/server/typesafe";
+import { typesafeClassifier, typesafePicker } from "../../src/server/typesafe";
 import { testCtx } from "./request";
 
 const sdk = vi.hoisted(() => {
@@ -80,4 +80,13 @@ test("a key, an address and a model left out are read by the SDK, and other fail
   expect(sdk.configs).toEqual([{ defaultModel: "jev-2", timeout: 1800, retry: { maxRetries: 0 } }]);
   sdk.systemOne.mockRejectedValueOnce(new sdk.TypeSafeError("boom"));
   await expect(classifier.classify(input, ctx)).rejects.toThrow("boom");
+});
+
+test("a picker asks one numbered question per field and maps the answers back", async () => {
+  sdk.systemOne.mockResolvedValue({ model: "jev-1", answers: { q0: { type: "choice", choice: "title" } } });
+  const questions = ["place", "note"].map((field) => ({ field, question: `Which part shows the ${field}?`, options: [{ name: "row", definition: "One detail" }, { name: "title", definition: "Shown large" }] }));
+  expect(await typesafePicker({ apiKey: "ts-test" })({ text: "{}", questions }, ctx)).toEqual({ place: "title" });
+  const criteria = { row: "One detail", title: "Shown large" };
+  expect(sdk.systemOne).toHaveBeenCalledWith({ state: "{}", questions: { q0: { type: "choice", instructions: "Which part shows the place?", criteria }, q1: { type: "choice", instructions: "Which part shows the note?", criteria } } }, { signal: ctx.signal });
+  expect(await typesafePicker()({ text: "{}", questions }, ctx)).toBeNull();
 });

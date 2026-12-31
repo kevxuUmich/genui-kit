@@ -6,6 +6,7 @@ import config from "../genui.config";
 import { CardFrame, type FrameComposer } from "../screens/CardFrame";
 import { viewFixture } from "../views/fixture";
 import { ViewCard } from "../views/ViewCard";
+import { KitHarness } from "./KitHarness";
 import { answer, fill, scenario } from "./scenarios";
 import "../tokens.css";
 
@@ -73,6 +74,6 @@ const root = document.getElementById("root");
 if (!root) throw new Error("The harness has no #root to draw into.");
 createRoot(root).render(
   <StrictMode>
-    {shown ? <ViewHarness name={shown} /> : <Harness />}
+    {params.has("kit") ? <KitHarness params={params} /> : shown ? <ViewHarness name={shown} /> : <Harness />}
   </StrictMode>,
 );
