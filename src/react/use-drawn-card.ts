@@ -1,16 +1,15 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { drawnSpec, isJsonObject, type DesignAnswer, type DrawnSpec, type DrawnTool, type JsonObject, type JsonValue } from "../core";
 import { newId } from "./id";
-import { savedText, saveText } from "./saved";
-import type { DesignTransport, OnError } from "./transport";
+import { saveText } from "./saved";
+import type { DesignTransport, DrawTransport, OnError } from "./transport";
 import { useLatest } from "./use-latest";
+import type { PieceDrawer } from "./use-piece";
+import { useSaved } from "./use-saved";
 
-export type DrawnOptions = { transport?: DesignTransport; facts?: JsonObject | null; timeZone?: string; onError?: OnError };
-export type Drawn = { status: "drawing" | "ready"; answer: Pick<DesignAnswer, "parts" | "style"> | null; tool: DrawnTool; spec: DrawnSpec; values: JsonObject };
+export type DrawnOptions = { transport?: DesignTransport & Partial<DrawTransport>; facts?: JsonObject | null; timeZone?: string; onError?: OnError };
+export type Drawn = { status: "drawing" | "ready"; answer: Pick<DesignAnswer, "parts" | "style"> | null; tool: DrawnTool; spec: DrawnSpec; values: JsonObject; drawer: PieceDrawer | null };
 type Settled = { key: string; tool: string; answer: Drawn["answer"] };
-
-const KIT = "kit-1";
-const never = () => () => undefined;
 
 function answerIn(text: string | null): Drawn["answer"] {
   try {
@@ -24,8 +23,8 @@ function answerIn(text: string | null): Drawn["answer"] {
 export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: DrawnOptions = {}): Drawn {
   const { transport, facts = {}, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } = options;
   const spec = drawnSpec(tool, { fields, facts: facts ?? {} });
-  const key = facts === null ? null : `${KIT}:${JSON.stringify(spec)}`;
-  const kept = answerIn(useSyncExternalStore(never, () => (key === null ? null : savedText(key)), () => null));
+  const key = facts === null ? null : JSON.stringify(spec);
+  const kept = answerIn(useSaved(key));
   const [settled, setSettled] = useState<Settled | null>(null);
   const [messageId] = useState(newId);
   const latest = useLatest({ ...options, spec, timeZone });
@@ -48,5 +47,7 @@ export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: Drawn
   }, [asks, key, messageId, latest]);
   const last = settled?.tool === tool.name ? settled : null;
   const ready = key !== null && (transport === undefined || last !== null);
-  return { status: ready ? "ready" : "drawing", answer: last?.answer ?? null, tool, spec, values: { ...facts, ...fields } };
+  const draw = transport?.draw?.bind(transport);
+  const drawer = draw ? { ask: (request, signal) => draw(request, { signal, messageId, timeZone }), onError: (error) => { options.onError?.("draw", error); } } satisfies PieceDrawer : null;
+  return { status: ready ? "ready" : "drawing", answer: last?.answer ?? null, tool, spec, values: { ...facts, ...fields }, drawer };
 }

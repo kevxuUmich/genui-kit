@@ -78,9 +78,9 @@ Turn the answer into a card with [`useDrawnCard`](/docs/reference/react#usedrawn
 
 ## `draw`
 
-Send a tool's shape and read back one drawing as JSON.
+Send one list's names and states with the card's colors, and read back one drawn piece as JSON.
 The answer is a model's HTML and has not been checked, so never put it straight on a page.
-No hook in the package sends this request yet.
+[`DrawnCard`](/docs/reference/react#drawncard) sends this request, then fills and checks the piece in a frame that runs no scripts.
 
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawRequest" />
 

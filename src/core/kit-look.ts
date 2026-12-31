@@ -50,7 +50,7 @@ function mix(from: string, to: string, share: number): string {
   return `#${channels(from).map((channel, index) => Math.round(channel + ((end[index] ?? 0) - channel) * share).toString(16).padStart(2, "0")).join("")}`;
 }
 
-function readable(ink: string, ground: string, need = CLEAR): string {
+export function legible(ink: string, ground: string, need = CLEAR): string {
   const end = light(ground) < DARK ? WHITE : BLACK;
   for (let step = 0; step < 20; step += 1) {
     const color = mix(ink, end, step / 20);
@@ -76,7 +76,7 @@ export function kitLook(style: JsonValue | undefined, own: { [Name in keyof KitL
   const color = (name: string, usual: string) => hex(mine[name]) ?? hex(asked[name]) ?? usual;
   const pick = <T extends string>(name: string, first: T, ...others: T[]): T => [first, ...others].find((option) => option === set[name]) ?? first;
   const background = color("background", WHITE);
-  const text = color("text", readable("#111111", background));
+  const text = color("text", legible("#111111", background));
   return {
     background,
     field: color("field", background),
@@ -99,22 +99,22 @@ export function kitLook(style: JsonValue | undefined, own: { [Name in keyof KitL
 }
 
 export function kitColors({ background: ground, field, text, quiet, line, accent }: KitLook): KitColors {
-  const ink = readable(text, ground, CLEARER);
+  const ink = legible(text, ground, CLEARER);
   const tint = mix(ground, accent, 0.12);
   return {
     ground,
     field,
     text: ink,
-    quiet: readable(quiet, ground),
+    quiet: legible(quiet, ground),
     line: ratio(line, ground) < 1.15 ? mix(ground, ink, 0.15) : line,
     accent,
     onAccent: ratio(WHITE, accent) >= 4.5 ? WHITE : BLACK,
     tint,
-    onTint: readable(text, tint, CLEARER),
-    quietOnTint: readable(quiet, tint),
-    onField: readable(text, field, CLEARER),
-    quietOnField: readable(quiet, field),
-    mark: readable(accent, ground),
+    onTint: legible(text, tint, CLEARER),
+    quietOnTint: legible(quiet, tint),
+    onField: legible(text, field, CLEARER),
+    quietOnField: legible(quiet, field),
+    mark: legible(accent, ground),
     dark: light(ground) < DARK,
   };
 }

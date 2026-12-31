@@ -46,6 +46,16 @@ test("each field with a choice of parts is one question, and no value is in the 
   for (const value of ["$45", "Nora", "Bring cake", "2027"]) expect(sent).not.toContain(value);
 });
 
+test("a list may need its own drawing only when the app can draw one", async () => {
+  const files = drawnSpec({ name: "review", description: "Reviews.", schema: {} }, { fields: {}, facts: { files: [{ path: "a.ts", lines: [{ text: "x" }] }] } });
+  const pick = vi.fn<Picker>(() => Promise.resolve({ files: "drawn" }));
+  expect(await answer({ pick, style: () => Promise.resolve({}), draw: () => Promise.resolve("") }, ask({ tool: files }))).toMatchObject({ body: { parts: { files: "drawn" } } });
+  expect(pick.mock.calls[0]?.[0].questions.map(({ options }) => options.map(({ name }) => name))).toEqual([["rows", "drawn"]]);
+  const flat = drawnSpec({ name: "review", description: "Reviews.", schema: {} }, { fields: {}, facts: { files: [{ path: "a.ts" }] } });
+  expect(await answer({ pick }, ask({ tool: flat }))).toMatchObject({ body: { parts: { files: "rows" } } });
+  expect(pick.mock.calls[1]?.[0].questions.map(({ options }) => options.map(({ name }) => name))).toEqual([["rows", "table"]]);
+});
+
 test.each<[string, Partial<Bindings>, object]>([
   ["only a picker", { pick: () => Promise.resolve({ note: "note" }) }, { parts: { ...usual, note: "note" }, style: {} }],
   ["only a styler", { style: () => Promise.resolve({ gap: 9 }) }, { parts: usual, style: { gap: 9 } }],

@@ -3,7 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { Ctx, Drawer, Generator, Styler, Writer, WriterInput } from "./bindings";
 import { closedParts } from "./closed-parts";
-import { DRAW_PROMPT, drawTurns, fragmentOf } from "./draw-prompt";
+import { DRAW_PROMPT, drawRequest, fragmentOf } from "./draw-prompt";
 import { WriterAuthError } from "./errors";
 import { STYLE_PROMPT, styleRequest, styleSchema } from "./style-prompt";
 import { partOf, VIEW_PROMPT, viewSchema } from "./view-prompt";
@@ -160,7 +160,7 @@ export function claudeDrawer(options: ClaudeDrawerOptions = {}): Drawer {
   const open = opener(options);
   return async (input, ctx) => {
     const message = await open().messages.create(
-      { ...quick(options.model), max_tokens: DRAW_TOKENS, output_config: { effort: "low" }, system: DRAW_PROMPT, messages: drawTurns(input) },
+      { ...quick(options.model), max_tokens: DRAW_TOKENS, output_config: { effort: "low" }, system: DRAW_PROMPT, messages: [{ role: "user", content: drawRequest(input) }] },
       { signal: ctx.signal, timeout: options.timeoutMs ?? DRAW_MS },
     ).catch((error: unknown) => {
       failed(error);

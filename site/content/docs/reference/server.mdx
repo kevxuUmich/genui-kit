@@ -26,7 +26,7 @@ Only `identify`, `origins` and `run` are required.
 | `generate` | Builds a view when no card fits. |
 | `pick` | Chooses a part for each field of a tool that has no card. Without it, each field gets its usual part. |
 | `style` | Chooses the colors, sizes and order of that card. Without it, the look is neutral. |
-| `draw` | Draws HTML from a tool's names and shapes. No hook in the package uses it yet. |
+| `draw` | Draws one list of that card when the shared parts cannot show it well. Without it, the list stays plain. |
 | `lookup` | Finds the records a name could mean, only from what this person may see. |
 | `context` | Answers what surrounds an action, such as a calendar's busy times. |
 | `run` | Performs the action, after your own permission check. |
@@ -120,10 +120,10 @@ Return the settings of the look, or null to decline.
 Read the tool and the part each field got.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="StyleInput" />
 ### `Drawer`
-Return HTML for a tool.
+Return one piece as HTML.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="Drawer" />
 ### `DrawInput`
-Read the tool, and the last drawing with its problems when it needs fixing.
+Read the tool's name, the list to draw and the card's colors.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server" export="DrawInput" />
 
 ## Execution
@@ -211,10 +211,10 @@ Ask Claude how a card should look and in what order its fields go.
 Set the model, credentials and timeout for a look.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="ClaudeStylerOptions" />
 ### `claudeDrawer`
-Ask Claude to draw HTML from a tool's names and shapes.
+Ask Claude to draw one list of a card from its names and states.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="claudeDrawer" />
 ### `ClaudeDrawerOptions`
-Set the model, credentials and timeout for a drawing.
+Set the model, credentials and timeout for a drawn piece.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/server/claude" export="ClaudeDrawerOptions" />
 
 ## @kevinxu-cmd/genui-kit/server/testing

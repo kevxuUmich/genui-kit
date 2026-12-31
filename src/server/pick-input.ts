@@ -19,11 +19,12 @@ const SHOWS: Record<KitPart, string> = {
   lines: "Longer entries, shown one under another",
   rows: "Items with a name and one or two short details, such as songs, prices or tasks",
   table: "Items with three or more details that people compare in columns",
+  drawn: "Items this product draws in its own special way that everyone knows and that no other option can do, such as colored code changes, a seat map or a train line with its stops",
 };
 
-export function pickInput({ name, app, does, fields }: DrawnSpec): PickInput {
+export function pickInput({ name, app, does, fields }: DrawnSpec, draws: boolean): PickInput {
   const questions = Object.entries(fields).flatMap(([field, spec]) => {
-    const options = partsFor(spec).map((part) => ({ name: part, definition: SHOWS[part] }));
+    const options = partsFor(spec).filter((part) => draws || part !== "drawn").map((part) => ({ name: part, definition: SHOWS[part] }));
     return options.length > 1 ? [{ field, question: `Which part of the card shows the field "${field}" (${spec.label}) the way ${app ?? "this kind of app"} does?`, options }] : [];
   });
   return { text: JSON.stringify({ tool: name, product: app, does, fields }), questions };

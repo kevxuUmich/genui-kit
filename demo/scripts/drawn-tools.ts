@@ -1,7 +1,8 @@
 import type { DrawnTool, DrawnValues, JsonObject } from "@kevinxu-cmd/genui-kit";
 import { rooms } from "../src/harness/drawn";
+import { listed } from "./drawn-lists";
 
-export type Tried = { tool: DrawnTool; first: DrawnValues; next: DrawnValues };
+export type Tried = { tool: DrawnTool; first: DrawnValues; next: DrawnValues; piece?: string };
 
 const text = (description: string): JsonObject => ({ type: "string", description });
 const schema = (properties: JsonObject): JsonObject => ({ type: "object", properties });
@@ -78,4 +79,13 @@ const spotify: Tried = {
   next: { fields: { name: "Rainy Sunday", description: "", public: true, shared_with: ["Nora Lee"] }, facts: { cover: picture("#33475b"), songs: [{ title: "Kettle On", artist: "Marlowe", length: "3:11" }] } },
 };
 
-export const tried: Tried[] = [github, uber, airbnb, spotify, rooms];
+export const tried: Tried[] = [
+  { ...github, piece: "files" },
+  { ...listed.seat, piece: "seats" },
+  { ...listed.train, piece: "stops" },
+  { ...listed.chat, piece: "messages" },
+  uber,
+  airbnb,
+  spotify,
+  rooms,
+];

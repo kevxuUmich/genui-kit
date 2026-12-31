@@ -1,9 +1,8 @@
 # A shared card kit
 
-Status: step 1 is built as `useDrawnCard`, `DrawnCard` and the `pick` and `style` bindings.
-Step 2 is not built.
-It replaces the whole-card drawing in `2026-12-30-generated-cards-design.md`.
-The live demo passes neither binding, so it does not use this yet.
+Status: both steps are built, as `useDrawnCard`, `DrawnCard` and the `pick`, `style` and `draw` bindings.
+It replaces the whole-card drawing in `2026-12-30-generated-cards-design.md`, which is removed.
+The live demo passes none of these bindings, so it does not use this yet.
 
 ## Why
 
@@ -18,7 +17,7 @@ An agent asks to book a ride.
 The plain rows show at once.
 In under 2 seconds they become a card in Uber's black and white, with the ride types to pick from and the price at the bottom.
 The next ride request opens as that card straight away.
-In step 2, a part the kit does not have, such as colored code changes, shows as a plain list first and is swapped for a drawn one when it is ready.
+A part the kit does not have, such as colored code changes, shows as a plain list first and is swapped for a drawn one when it is ready.
 
 ## Goals
 
@@ -37,7 +36,7 @@ In step 2, a part the kit does not have, such as colored code changes, shows as 
 
 | Approach | Wait | What it gives up |
 | --- | --- | --- |
-| Draw every card from scratch (built now) | 5.3 s | Slow, and 3 of 25 needed a redo or failed |
+| Draw every card from scratch (the first version) | 5.3 s | Slow, and 3 of 25 needed a redo or failed |
 | Kit only | 1.6 s | Anything the kit lacks looks plain |
 | **Kit, then drawn pieces (picked)** | 1.6 s, special pieces later | Two steps to build |
 
@@ -85,7 +84,7 @@ Each step is a function the app passes in, so any model works.
 | --- | --- | --- |
 | `pick` | One answer per field from a list | The Gemini and TypeSafe decision models |
 | `style` | The settings for the look | Claude, Haiku unless the app names another |
-| `draw` | One missing piece, in step 2 | Claude, see below |
+| `draw` | One missing piece | Claude, Haiku unless the app names another |
 
 ### The app's own look
 
@@ -100,13 +99,33 @@ A tool from a company the model does not know got different colors on each try, 
 
 ## Step 2: drawn pieces
 
-- The decision model can answer that a fact needs its own drawing. In the test it said so for GitHub's code changes and for nothing else.
-- The model gets a plain fragment that already has every mark, and only arranges and styles it.
-- The frame and the browser check already built are used for this piece alone.
-- Code fixes faint text before the check runs.
-- If the piece fails, the plain list stays.
+1. The decision model can answer that a background list needs its own drawing. It is never offered for anything the tool will send, the total or a list of names, or when the app passes no `draw`.
+2. The card shows at once with the plain list.
+3. The browser asks for the piece. It sends names, labels, the possible states and the card's colors, never a value.
+4. Code writes a plain fragment that already has a mark for every value, and the model only arranges and styles it.
+5. The browser opens the piece in a frame that runs no scripts and loads nothing, writes the values in as text and fixes faint text.
+6. It checks the piece at two widths. If it passes, it replaces the list and is saved. If it fails, the list stays, and the next card asks again.
 
-Both steps land on this branch before it is pushed, as two commits, so the drawing code already there moves straight into step 2.
+### What the check covers
+
+- Every value is there once, can be seen, and is not cut off, covered, wider than the box around it or run into the next value.
+- The piece adds no words or numbers of its own, in its HTML or its CSS.
+- Each state looks different from the others.
+- The piece fits a card 300 pixels wide and one 640 pixels wide.
+
+Every value goes through each of these, except that covering is tried on up to 40 of each kind, spread over the list, because it is slow.
+A list of more than 1,000 items stays plain, because checking it would freeze the page for more than half a second.
+
+### What code does so that more pieces pass
+
+- A state's own colors win over any other rule in the piece.
+- A short value stays on one line, and its box is never narrower than its text.
+- A bare number can get its name in front, such as Row 14, when the model asks for it.
+
+### What a piece cannot do
+
+A piece shows text and states.
+A value cannot set a size, such as the height of a bar, so charts and calendars stay a list or a table.
 
 ## What the tests showed
 
@@ -126,13 +145,24 @@ Two special pieces, a code change and a seat map, also in Chromium only:
 | Sonnet 5.6, clearer instructions | 8 of 8 | 5.2 s | $0.009 |
 | Opus 5.6, clearer instructions | 6 of 6 | 8.0 s | $0.024 |
 
-Haiku's pieces pass but look less like the product: in the one pictured, it marked added code in blue instead of green.
+Once step 2 was built, `demo/scripts/try-cards.ts` made real pieces for four made-up requests: a code change, a seat map, a train line and a chat.
+Each was checked in Chromium and WebKit, at both widths, with two sets of values.
+
+| Model | Passed on the first try | Wait |
+| --- | --- | --- |
+| Haiku 5.5 | 20 of 20 | 2.3 s |
+| Sonnet 5.6 | 8 of 8 | 4.0 s |
+
+The same run made 40 cards. The decision model asked for a drawing for those four lists every time, and never for the price list, the songs or the other tools.
+
+Haiku's pieces pass but look less like the product: two of its five chats put the person's own messages on the left.
 Sonnet is the better choice for pieces in a real app, and Haiku keeps a demo cheap.
 
 ## Done when
 
 - Every part is tested in light and dark, at 300 and 640 pixels, in Chromium and WebKit, with the keyboard and the accessibility rules.
-- A script makes five cards for each of the five tools: all 25 pass, with a median under 2 seconds.
+- A script makes five cards for each tool: all pass, with a median under 2 seconds.
+- The same script makes 20 pieces with Haiku: at least 18 pass, with a median under 3.5 seconds.
 - No value is ever in a request to a model.
 - With no models at all, every tool still gets a working card.
 - The docs, size limits and the old design note are updated in the same change.

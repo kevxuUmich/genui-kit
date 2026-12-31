@@ -1,60 +1,49 @@
-import { canonicalJson, isJsonObject, type DrawnItems, type DrawnSpec, type JsonObject, type JsonValue } from "../../core";
-import { IMAGE, idOf, rowsOf, shown } from "../../core/drawing";
-import { outer } from "./slots";
+import { isJsonObject, type DrawnItems, type JsonObject, type JsonValue } from "../../core";
+import { idOf, readable, rowsOf, shown } from "../../core/drawing";
+import { isState, pathOf } from "../../core/piece";
+import { innerList, own } from "./marks";
 
-type Fill = (values: JsonObject) => void;
-const PICTURE = /^(?:data:image\/|https:\/\/)/iu;
+const HIDDEN = "all:unset;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+const SHORT = 12;
+const BARE = /^\d+$/u;
+const EMPTY_NAME = /^(?:number|value|count|id)$/iu;
+const WHOLE = ";white-space:pre!important;flex-shrink:0!important;min-width:max-content!important;max-width:none!important";
 
-const SITE = /^https:\/\/[\w.-]+(?::\d+)?(?=\/)/iu;
+export const countItems = (value: JsonValue | undefined, items: DrawnItems): number =>
+  rowsOf(value).reduce<number>((count, item) => count + 1 + Object.entries(items).reduce((inner, [key, { items: deeper }]) => inner + (deeper && isJsonObject(item) ? countItems(item[key], deeper) : 0), 0), 0);
 
-function picturesIn(value: JsonValue | undefined, known = false): string[] {
-  if (typeof value === "string") return PICTURE.test(value) && (known || IMAGE.test(value)) ? [value] : [];
-  if (typeof value !== "object" || value === null) return [];
-  return Object.values(value).flatMap((item) => picturesIn(item, known));
+function said(copy: HTMLElement, states: [string, DrawnItems[string]][], row: JsonObject): void {
+  const words = states.map(([key, { label }]) => {
+    const value = row[key];
+    return typeof value === "boolean" ? `${label}: ${shown(value)}` : readable(shown(value));
+  }).filter((word) => word !== "");
+  if (words.length === 0) return;
+  const hidden = copy.ownerDocument.createElement("span");
+  hidden.style.cssText = HIDDEN;
+  hidden.textContent = `${words.join(", ")} `;
+  copy.prepend(hidden);
 }
 
-export function pictureSites(spec: DrawnSpec, values: JsonObject): string {
-  const pictures = Object.entries(values).flatMap(([field, value]) => picturesIn(value, spec.fields[field]?.kind === "image"));
-  return [...new Set(pictures.flatMap((url) => (url.startsWith("data:") ? "data:" : SITE.exec(url)?.[0] ?? [])))].sort().join(" ") || "'none'";
-}
-
-function fillShow(element: HTMLElement, value: JsonValue | undefined): void {
+function write(element: HTMLElement, item: DrawnItems[string] | undefined, value: JsonValue | undefined): void {
   const text = shown(value);
-  if (element.localName !== "img") {
-    if (element.textContent !== text) element.textContent = text;
-  } else if (!PICTURE.test(text)) element.removeAttribute("src");
-  else if (element.getAttribute("src") !== text) element.setAttribute("src", text);
+  element.textContent = item && BARE.test(text) && !EMPTY_NAME.test(item.label) && element.matches("[data-named]") ? `${item.label} ${text}` : text;
+  if (element.textContent.length <= SHORT) element.style.cssText += WHOLE;
+  element.after(" ");
 }
 
-function bindList(list: HTMLElement, items: DrawnItems | undefined): Fill {
-  const key = list.dataset.each ?? "";
-  const end = list.ownerDocument.createComment("");
-  const kinds = Object.entries(items ?? {}).filter(([name, { values }]) => values && /^(?!(?:show|each|field)$)[a-z][\w-]*$/iu.test(name)).map(([name]) => name);
-  let copies: HTMLElement[] = [];
-  let last: string | null = null;
-  list.replaceWith(end);
-  return (values) => {
-    const next = canonicalJson(values[key] ?? null);
-    if (next === last) return;
-    last = next;
-    for (const copy of copies) copy.remove();
-    copies = rowsOf(values[key]).map((item) => {
-      const copy = list.cloneNode(true) as HTMLElement;
-      const row: JsonObject = isJsonObject(item) ? item : { ".": item };
-      for (const kind of kinds) for (const element of [copy, ...copy.querySelectorAll(`[data-${kind}]`)]) element.setAttribute(`data-${kind}`, idOf(row[kind] ?? null));
-      bindScope(copy, items ?? {})(row);
-      return copy;
-    });
-    end.before(...copies);
-  };
-}
-
-export function bindScope(root: HTMLElement, items: Record<string, { items?: DrawnItems | undefined }>): Fill {
-  const shows = outer(root, "[data-show]").filter((element) => !element.matches("[data-each]"));
-  if (root.matches("[data-each][data-show]")) shows.push(root);
-  const fills = outer(root, "[data-each]").map((list) => bindList(list, items[list.dataset.each ?? ""]?.items));
-  return (values) => {
-    for (const element of shows) fillShow(element, values[element.dataset.show ?? ""]);
-    for (const fill of fills) fill(values);
-  };
+export function fillList(list: HTMLElement, path: string, items: DrawnItems, value: JsonValue | undefined): void {
+  const entries = Object.entries(items);
+  const states = entries.filter(([key, item]) => isState(key, item));
+  list.replaceWith(...rowsOf(value).map((item) => {
+    const copy = list.cloneNode(true) as HTMLElement;
+    const row = isJsonObject(item) ? item : {};
+    for (const [key] of states) for (const element of [copy, ...copy.querySelectorAll(`[data-${key}]`)]) element.setAttribute(`data-${key}`, idOf(row[key] ?? null));
+    for (const element of own(copy, "[data-show]")) write(element, items[element.dataset.show ?? ""], row[element.dataset.show ?? ""]);
+    for (const [key, { items: inner }] of entries) {
+      const each = inner && innerList(copy, path, key);
+      if (each) fillList(each, pathOf(path, key), inner, row[key]);
+    }
+    said(copy, states, row);
+    return copy;
+  }));
 }

@@ -59,6 +59,9 @@ export function DrawnApproval({ tool, args, facts, approve }: Props) {
 - Give each call its own `key`, so the next one starts from its own arguments.
 - Pass [`pick` and `style`](/docs/models#design-a-card-for-an-unknown-tool) to the handler to have models choose the parts and the look.
   They get the tool's names and shapes, never a value.
+- Pass `draw` too, and a list the shared parts cannot show well, such as code changes or a seat map, gets its own drawing.
+  It shows as a plain list first and is swapped a few seconds later, so the card can change height once.
+  Lists of more than 1,000 items stay plain.
 - Leave out `transport` to use no models.
   The card then opens at once with the usual part for each field.
 - The first request for a tool waits a second or two with the rows on screen.

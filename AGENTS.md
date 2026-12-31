@@ -60,7 +60,7 @@ These can't be checked yet. Each is a check waiting to be written.
 Don't call a change done from the diff alone.
 
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run eval`, and `npm run site:e2e` when the site changes.
-- After changing an action's wording, run `npm run eval -- --online` and keep every margin above 0.15. After changing `src/server/view-prompt.ts`, build and run `node --env-file=demo/.dev.vars node_modules/.bin/jiti demo/scripts/try-views.ts`; for `src/server/style-prompt.ts` or `pick-input.ts`, run `try-cards.ts` the same way, and for `src/server/draw-prompt.ts`, `try-drawings.ts`.
+- After changing an action's wording, run `npm run eval -- --online` and keep every margin above 0.15. After changing `src/server/view-prompt.ts`, build and run `node --env-file=demo/.dev.vars node_modules/.bin/jiti demo/scripts/try-views.ts`; for `src/server/style-prompt.ts`, `src/server/pick-input.ts` or `src/server/draw-prompt.ts`, run `demo/scripts/try-cards.ts` the same way.
 - Run `npm run demo` and check each state the change touches: input, ghost, choose, committed, the open card and its panel, and the tool preview.
 
 ## This file

@@ -84,6 +84,7 @@ Get an editable card for a tool that has none.
 It asks once for the parts and the look, and saves the answer in this browser for the tool's next request.
 Show `FieldPreview` until `status` is `ready`.
 A failed request still ends with a working card.
+When the transport can `draw`, a list that needs its own drawing shows plain first and is swapped once the piece passes a check in the browser.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="useDrawnCard" />
 ### `DrawnOptions`
 Pass `facts` as null while you are still looking them up.
@@ -135,7 +136,7 @@ Implement this operation to stream views from a custom transport.
 Supply your own way to ask for a card's parts and look.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DesignTransport" />
 ### `DrawTransport`
-Supply your own way to ask for a drawing.
+Supply your own way to ask for a drawn piece.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawTransport" />
 ### `ViewRequest`
 Send the message with the view it may be changing.

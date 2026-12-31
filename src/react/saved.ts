@@ -1,7 +1,8 @@
 import { browserStorage } from "./local-store";
 
 const NAME = "genui:drawings";
-const KEPT = 20;
+const KEPT = 40;
+const KIT = "kit-1";
 type Saved = [key: string, text: string][];
 
 function read(): Saved {
@@ -13,11 +14,12 @@ function read(): Saved {
   }
 }
 
-export const savedText = (key: string): string | null => read().find(([name]) => name === key)?.[1] ?? null;
+export const savedText = (key: string): string | null => read().find(([name]) => name === `${KIT}:${key}`)?.[1] ?? null;
 
 export function saveText(key: string, text: string): void {
+  const own = `${KIT}:${key}`;
   try {
-    browserStorage()?.setItem(NAME, JSON.stringify([[key, text], ...read().filter(([name]) => name !== key)].slice(0, KEPT)));
+    browserStorage()?.setItem(NAME, JSON.stringify([[own, text], ...read().filter(([name]) => name !== own)].slice(0, KEPT)));
   } catch {
     return;
   }

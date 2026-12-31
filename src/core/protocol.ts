@@ -1,5 +1,6 @@
 import type { JsonObject, JsonValue } from "./json";
 import type { DrawnSpec } from "./drawing";
+import type { DrawnPiece, PieceLook, PieceTool } from "./piece";
 import type { AllowanceDraft, AllowanceStatus, Allowance, Reason } from "./policy";
 import type { Candidate, Source } from "./types";
 import type { Part, View } from "./view";
@@ -20,7 +21,7 @@ export type ObserveEvent = {
 export type ObserveRequest = { op: "observe"; event: ObserveEvent; timeZone: string };
 export type GenerateRequest = { op: "generate"; text: string; previous?: View | undefined; timeZone: string };
 export type DesignRequest = { op: "design"; tool: DrawnSpec; timeZone: string };
-export type DrawRequest = { op: "draw"; tool: DrawnSpec; previous?: { html: string; problems: string[] } | undefined; timeZone: string };
+export type DrawRequest = { op: "draw"; tool: PieceTool; piece: DrawnPiece; look: PieceLook; timeZone: string };
 export type DrawAnswer = { html: string };
 export type AllowancesRequest = { op: "allowances"; timeZone: string };
 export type GrantRequest = { op: "grant"; allowance: AllowanceDraft; timeZone: string };

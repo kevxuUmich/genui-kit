@@ -446,6 +446,12 @@
   border-bottom: 0;
 }
 
+.genui-piece {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
 .genui-tabbed,
 .genui-panel {
   display: flex;

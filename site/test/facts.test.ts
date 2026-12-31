@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { correctable, keepCorrection, type Op } from "../../src/core";
 import { limitOf, NAMED } from "../../test/server/limits";
@@ -43,6 +43,12 @@ test("the server page explains every binding createHandler takes", () => {
   const page = read("site/content/docs/reference/server.mdx");
   expect(names.length).toBeGreaterThan(10);
   expect(names.filter((name) => !page.includes(`| \`${name}\` |`))).toEqual([]);
+});
+
+test("AGENTS.md points only at files that exist", () => {
+  const files = read("AGENTS.md").match(/\b(?:src|demo|site|scripts|test)\/[\w./-]+\.tsx?\b/gu) ?? [];
+  expect(files.length).toBeGreaterThan(5);
+  expect(files.filter((file) => !existsSync(new URL(`../../${file}`, import.meta.url)))).toEqual([]);
 });
 
 test("the verification guide states the package size limit the check enforces", () => {

@@ -62,7 +62,9 @@ const drawnField = z.strictObject({
   items: items.optional(),
 });
 const drawn = z.strictObject({ name: z.string().min(1).max(200), app: z.string().max(200).nullable(), does: z.string().max(600), fields: z.record(z.string(), drawnField) });
-const drawing = z.strictObject({ html: z.string(), problems: z.array(z.string()) });
+const color = z.string().regex(/^#[0-9a-f]{6}$/u);
+const piece = z.strictObject({ name: z.string().min(1).max(200), label: z.string().max(200), items });
+const look = z.strictObject({ dark: z.boolean(), ground: color, text: color, quiet: color, line: color, accent: color });
 
 export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<RouteRequest> {
   const text = z.string().min(1).max(maxText);
@@ -84,7 +86,7 @@ export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<R
     z.strictObject({ op: z.literal("observe"), event, timeZone }),
     z.strictObject({ op: z.literal("generate"), text, previous: view.optional(), timeZone }),
     z.strictObject({ op: z.literal("design"), tool: drawn, timeZone }),
-    z.strictObject({ op: z.literal("draw"), tool: drawn, previous: drawing.optional(), timeZone }),
+    z.strictObject({ op: z.literal("draw"), tool: drawn.pick({ name: true, app: true }), piece, look, timeZone }),
     z.strictObject({ op: z.literal("allowances"), timeZone }),
     z.strictObject({ op: z.literal("grant"), allowance, timeZone }),
     z.strictObject({ op: z.literal("revoke"), id: z.string().min(1).max(200), timeZone }),

@@ -1,8 +1,9 @@
 import { strangeWords, type DrawnField, type DrawnSpec } from "./drawing";
 import { isJsonObject, type JsonObject, type JsonValue } from "./json";
 import { kitColors, kitLook, within, type KitColors, type KitLook } from "./kit-look";
+import { canBeDrawn } from "./piece";
 
-export type KitPart = "title" | "line" | "note" | "box" | "tiles" | "list" | "segments" | "subtitle" | "total" | "row" | "paragraph" | "banner" | "thumb" | "chips" | "lines" | "rows" | "table";
+export type KitPart = "title" | "line" | "note" | "box" | "tiles" | "list" | "segments" | "subtitle" | "total" | "row" | "paragraph" | "banner" | "thumb" | "chips" | "lines" | "rows" | "table" | "drawn";
 export type KitParts = Record<string, KitPart>;
 export type KitLayout = {
   banner: string | null;
@@ -29,10 +30,12 @@ const PARTS: Record<Exclude<DrawnField["kind"], "list"> | "names" | "items", Kit
   items: ["rows", "table"],
 };
 
-export function partsFor({ kind, items }: DrawnField): KitPart[] {
+export function partsFor(field: DrawnField): KitPart[] {
+  const { kind, items } = field;
   if (kind !== "list") return PARTS[kind];
   if (!items) return PARTS.names;
-  return Object.values(items).some((item) => item.items) ? ["rows"] : PARTS.items;
+  const plain: KitPart[] = Object.values(items).some((item) => item.items) ? ["rows"] : PARTS.items;
+  return canBeDrawn(field) ? [...plain, "drawn"] : plain;
 }
 
 function usualPart(field: DrawnField): KitPart {

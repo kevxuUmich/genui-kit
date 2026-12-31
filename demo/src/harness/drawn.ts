@@ -62,7 +62,8 @@ const kitchen: DrawnTool = {
 };
 const picture = (color: string, width: number, height: number) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(width)} ${String(height)}"><rect width="${String(width)}" height="${String(height)}" fill="${color}"/><circle cx="${String(width / 2)}" cy="${String(height / 2)}" r="${String(height / 4)}" fill="#ffffff" opacity=".35"/></svg>`)}`;
 
-export const everything = {
+const courses = (...list: [string, ...[string, string][]][]) => list.map(([course, ...steps]) => ({ course, steps: steps.map(([kind, step]) => ({ kind, text: step })) }));
+const dinner = {
   tool: kitchen,
   values: {
     fields: { occasion: "Dinner for Nora", address: "500 S State St", message: "Two of us arrive late, so please hold the first course until everyone is seated.", guests: 6, day: "2027-02-12", start: "19:30", menu: "coast", seating: "in_the_garden_room", music: false, invites: ["Nora Lee", "Sam Patel", "Maya Chen"] },
@@ -76,8 +77,11 @@ export const everything = {
       rules: ["No candles of your own", "The room closes at midnight"],
       dishes: [{ dish: "Charred leeks", cook: "Ana", minutes: 12 }, { dish: "Halibut with brown butter", cook: "Tom", minutes: 25 }],
       wines: [{ wine: "Chenin Blanc", year: 2023, region: "Loire", glass: "Yes" }, { wine: "Pinot Noir", year: 2021, region: "Willamette Valley", glass: "No" }],
-      courses: [{ course: "First", steps: [{ kind: "prepare", text: "Char the leeks" }, { kind: "serve", text: "Serve on warm plates" }] }],
+      courses: courses(["First", ["prepare", "Char the leeks"], ["serve", "Serve on warm plates"]]),
       total: "$486",
     },
   } satisfies DrawnValues,
 };
+
+export const everything = dinner;
+export const later = { tool: kitchen, values: { fields: dinner.values.fields, facts: { ...dinner.values.facts, courses: courses(["Second", ["prepare", "Brown the butter slowly, stirring until it smells of hazelnuts and turns the color of toast"], ["prepare", "Rest the halibut"], ["serve", "Spoon it over"]], ["Dessert", ["serve", "Cut the tart at the table"]]) } } satisfies DrawnValues };

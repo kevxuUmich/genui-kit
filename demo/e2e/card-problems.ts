@@ -24,7 +24,7 @@ function expected(spec: DrawnSpec, values: JsonObject): [string, string[]][] {
 const look = (page: Page) => page.evaluate((): { seen: Seen[]; cut: string[] } => {
   const card = document.querySelector<HTMLElement>(".genui-card");
   const parts = [...(card?.querySelectorAll<HTMLElement>("[data-field]") ?? [])].filter((part) => part.offsetParent !== null);
-  const text = (part: HTMLElement) => [part.innerText, ...Array.from(part.querySelectorAll<HTMLInputElement>("input:not([type=radio]),textarea"), ({ value }) => value)].join(" ");
+  const text = (part: HTMLElement) => [part.innerText, ...Array.from(part.querySelectorAll("iframe"), (frame) => frame.contentDocument?.body.innerText ?? ""), ...Array.from(part.querySelectorAll<HTMLInputElement>("input:not([type=radio]),textarea"), ({ value }) => value)].join(" ");
   const tooWide = [card, ...(card?.querySelectorAll<HTMLElement>("*") ?? [])].filter((element) => element && element.offsetParent !== null && element.clientWidth > 1 && element.scrollWidth > element.clientWidth + 1);
   const boxes = parts.map((part) => ({ field: part.dataset.field ?? "", ...part.getBoundingClientRect().toJSON() as Record<"left" | "right" | "top" | "bottom", number> }));
   const over = boxes.flatMap((one, index) => boxes.slice(index + 1).flatMap((other) => (Math.min(one.right, other.right) - Math.max(one.left, other.left) > 1 && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 1 ? [`${other.field}: it lies over ${one.field}.`] : [])));
@@ -33,6 +33,28 @@ const look = (page: Page) => page.evaluate((): { seen: Seen[]; cut: string[] } =
     cut: [...over, ...tooWide.map((element) => `${element?.closest<HTMLElement>("[data-field]")?.dataset.field ?? "the card"}: it is wider than its place.`), ...(document.documentElement.scrollWidth > innerWidth ? ["the page scrolls sideways."] : [])],
   };
 });
+
+const violationsIn = async (page: Page, root: string) => {
+  const { violations } = await new AxeBuilder({ page }).include(root).withTags(RULES).analyze();
+  return violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`);
+};
+
+export async function frameProblems(page: Page): Promise<string[]> {
+  const drawn = await page.locator(".genui-card iframe:visible").evaluateAll((all) => all.map((frame) => {
+    const root = (frame as HTMLIFrameElement).contentDocument?.documentElement.cloneNode(true) as HTMLElement;
+    root.querySelector("meta")?.remove();
+    return { html: root.outerHTML, width: frame.clientWidth };
+  }));
+  const problems: string[] = [];
+  for (const { html, width } of drawn) {
+    const copy = await page.context().newPage();
+    await copy.setViewportSize({ width, height: 900 });
+    await copy.setContent(`<!doctype html>${html}`);
+    problems.push(...await violationsIn(copy, "body"));
+    await copy.close();
+  }
+  return problems;
+}
 
 export async function cardProblems(page: Page, spec: DrawnSpec, values: JsonObject): Promise<string[]> {
   const problems = new Set<string>();
@@ -43,8 +65,7 @@ export async function cardProblems(page: Page, spec: DrawnSpec, values: JsonObje
     const now = await look(page);
     for (const { field, text } of now.seen) seen.set(field, `${seen.get(field) ?? ""} ${text}`);
     for (const cut of now.cut) problems.add(cut);
-    const { violations } = await new AxeBuilder({ page }).include(".genui-card").withTags(RULES).analyze();
-    for (const { id, nodes } of violations) problems.add(`${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`);
+    for (const problem of [...await violationsIn(page, ".genui-card"), ...await frameProblems(page)]) problems.add(problem);
   }
   const plain = (text: string) => text.replace(/\s+/gu, " ").toLowerCase();
   for (const [field, texts] of expected(spec, values)) {

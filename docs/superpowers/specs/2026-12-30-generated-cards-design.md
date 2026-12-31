@@ -1,8 +1,8 @@
 # Drawn cards: a card for a tool nobody has designed one for
 
 Status: replaced by `2026-12-30-shared-card-kit-design.md`.
-`useDrawnCard` and `DrawnCard` now build the card from shared parts.
-The `draw` binding, the frame and the check described here stay for the single drawn pieces of that design's step 2, and no exported hook uses them yet.
+`useDrawnCard` and `DrawnCard` now build the card from shared parts, and a model draws only a list those parts cannot show well.
+The whole-card drawing described here is removed.
 
 ## Why
 
@@ -49,7 +49,7 @@ The frame's own policy blocks scripts, and every outside request except the pict
 
 ## Measured
 
-`demo/scripts/try-drawings.ts` asks Haiku 5.5 for five drawings of each of five tools.
+A script, removed with this version, asked Haiku 5.5 for five drawings of each of five tools.
 In the last run 22 of 25 passed at once, 24 passed within three tries, and the median wait was 5.4 seconds.
 No drawing that passed in Chromium failed in WebKit.
 

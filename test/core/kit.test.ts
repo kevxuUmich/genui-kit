@@ -41,6 +41,13 @@ describe("parts", () => {
     const nested = { path: { label: "Path" }, lines: { label: "Lines", items: { text: { label: "Text" } } } };
     expect(kitParts({ ...spec, fields: { x: { label: "X", kind: "list", stays: false, items: nested } } }, { x: "table" })).toEqual({ x: "rows" });
   });
+
+  test("only a background list of items can be drawn, and never without being picked", () => {
+    const sent = drawnSpec({ ...tool, schema: object({ seats: { type: "array", items: object({ id: { type: "string" } }) } }) }, { fields: { seats: [{ id: "A" }] }, facts });
+    const all = Object.fromEntries(Object.keys(sent.fields).map((name) => [name, "drawn"]));
+    expect(kitParts(sent, all)).toMatchObject({ fees: "drawn", seats: "rows", people: "chips", total: "total" });
+    expect(Object.values(kitParts(sent, {}))).not.toContain("drawn");
+  });
 });
 
 describe("layout", () => {

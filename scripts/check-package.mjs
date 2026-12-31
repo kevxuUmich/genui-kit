@@ -18,7 +18,7 @@ const consumers = {
   gemini: [],
 };
 const peers = Object.keys(pkg.peerDependencies);
-const archiveLimit = 211_000;
+const archiveLimit = 225_000;
 
 function run(cwd, program, args, expected = 0) {
   const result = spawnSync(program, args, { cwd, env, encoding: "utf8" });

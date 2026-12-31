@@ -1,9 +1,11 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { DrawnSpec, JsonObject, JsonValue, KitDesign, KitPart } from "../../core";
+import type { PieceDrawer } from "../use-piece";
 import { Fact, Names, Picture, Title } from "./facts";
 import { Box, Options, Writing } from "./inputs";
 import { ItemRows, ItemTable } from "./items";
 import type { KitPartProps, PartView } from "./part";
+import { DrawnPiece } from "./piece";
 import { Tabs } from "./tabs";
 
 const VIEWS: Record<KitPart, PartView> = {
@@ -24,6 +26,7 @@ const VIEWS: Record<KitPart, PartView> = {
   lines: Names,
   rows: ItemRows,
   table: ItemTable,
+  drawn: ItemRows,
 };
 
 export type KitCardProps = {
@@ -33,6 +36,7 @@ export type KitCardProps = {
   title: string;
   className?: string | undefined;
   views?: Partial<Record<KitPart, PartView>> | undefined;
+  drawer: PieceDrawer | null;
   onChange: (field: string, value: JsonValue) => void;
 };
 
@@ -42,13 +46,15 @@ function variables({ look, colors: { dark, ...colors } }: KitDesign): CSSPropert
   return { ...Object.fromEntries<string>(named), ...sizes, colorScheme: dark ? "dark" : "light" };
 }
 
-export function KitCard({ design, spec, values, title, className, views, onChange }: KitCardProps): ReactElement {
+export function KitCard({ design, spec, values, title, className, views, drawer, onChange }: KitCardProps): ReactElement {
   const { parts, look, layout: { banner, thumb, head, rows, tabs, tabsAfter } } = design;
   const draw = (name: string) => {
     const [field, part] = [spec.fields[name], parts[name]];
     if (!field || !part) return null;
     const View: (props: KitPartProps) => ReturnType<PartView> = views?.[part] ?? VIEWS[part];
-    return <div key={name} className="genui-part" data-part={part} data-field={name}><View name={name} field={field} value={values[name]} onChange={(value) => { onChange(name, value); }} /></div>;
+    const props = { name, field, value: values[name], onChange: (value: JsonValue) => { onChange(name, value); } };
+    const piece = part === "drawn" && drawer && !views?.drawn;
+    return <div key={name} className="genui-part" data-part={part} data-field={name}>{piece ? <DrawnPiece {...props} drawer={drawer} design={design} tool={spec} /> : <View {...props} />}</div>;
   };
   const drawn = rows.map(({ fields, ruled }) => <div key={fields[0]} className="genui-row" data-ruled={ruled || undefined}>{fields.map(draw)}</div>);
   const opened = tabs.map(({ name, fields }) => ({ name, content: fields.length === 1 ? <div className="genui-alone">{fields.map(draw)}</div> : fields.map(draw) }));
