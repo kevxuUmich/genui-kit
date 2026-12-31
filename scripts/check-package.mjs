@@ -18,7 +18,7 @@ const consumers = {
   gemini: [],
 };
 const peers = Object.keys(pkg.peerDependencies);
-const archiveLimit = 172_000;
+const archiveLimit = 211_000;
 
 function run(cwd, program, args, expected = 0) {
   const result = spawnSync(program, args, { cwd, env, encoding: "utf8" });
@@ -39,7 +39,7 @@ function pack(dir) {
   assert.equal(errors.length, 0, errors.join("\n"));
   process.stdout.write(`npm tarball ${archive.size} bytes (limit ${archiveLimit})\n`);
   const paths = new Set(archive.files.map((file) => file.path));
-  const entries = Object.values(pkg.exports).flatMap(({ import: esm, require: cjs }) => [esm.default, esm.types, cjs.default, cjs.types]);
+  const entries = Object.values(pkg.exports).flatMap((entry) => (typeof entry === "string" ? [entry] : [entry.import.default, entry.import.types, entry.require.default, entry.require.types]));
   for (const path of [...entries, ...Object.values(pkg.bin), ...pkg.files.filter((path) => path.endsWith(".md"))]) {
     assert(paths.has(path.replace(/^\.\//u, "")), `Missing ${path} in ${archive.filename}`);
   }

@@ -5,6 +5,8 @@ import { guard } from "./guard";
 import { createAllowances } from "./ops/allowances";
 import { createContext } from "./ops/context";
 import { createDecide } from "./ops/decide";
+import { createDesign } from "./ops/design";
+import { createDraw } from "./ops/draw";
 import { createFill } from "./ops/fill";
 import { createGenerate } from "./ops/generate";
 import { createObserve } from "./ops/observe";
@@ -55,6 +57,8 @@ function createAnswer(config: GenuiConfig, bindings: Bindings): (route: RouteReq
   const context = createContext(bindings);
   const run = createRun(config, bindings);
   const generate = createGenerate(bindings.generate);
+  const design = createDesign(bindings);
+  const draw = createDraw(bindings.draw);
   const allowances = createAllowances(config, bindings.allowances);
   const undo = createUndo(bindings);
   return async (route, ctx) => {
@@ -71,6 +75,10 @@ function createAnswer(config: GenuiConfig, bindings: Bindings): (route: RouteReq
         return observe(route, ctx);
       case "generate":
         return generate(route, ctx);
+      case "design":
+        return design(route, ctx);
+      case "draw":
+        return draw(route, ctx);
       case "allowances":
       case "grant":
       case "revoke":

@@ -6,12 +6,13 @@ import { totalGzip } from "./limits.mjs";
 
 const root = join(import.meta.dirname, "..");
 const limits = {
-  ".": 12_300,
-  "./react": 24_400,
-  "./server": 42_700,
-  "./server/testing": 43_200,
+  ".": 16_000,
+  "./react": 31_100,
+  "./kit.css": 2_300,
+  "./server": 44_200,
+  "./server/testing": 44_200,
   "./server/claude": 103_000,
-  "./server/typesafe": 700,
+  "./server/typesafe": 750,
   "./server/gemini": 1_050,
 };
 
@@ -44,11 +45,11 @@ export async function bundles() {
   const size = (name, chunks, limit) => ({ name, actual: totalGzip(chunks), limit, unit: "gzip bytes" });
   const entries = await Promise.all(Object.entries(pkg.exports).map(async ([name, entry]) => {
     const label = name === "." ? pkg.name : pkg.name + name.slice(1);
-    return size(label, await bundled(entry.import.default), limits[name]);
+    return size(label, await bundled(entry.import?.default ?? entry), limits[name]);
   }));
   return [
     ...entries,
-    size("Demo JavaScript", assets("client", /\.m?js$/u), 198_000),
+    size("Demo JavaScript", assets("client", /\.m?js$/u), 198_500),
     size("Demo CSS", assets("client", /\.css$/u), 21_600),
     size("Worker JavaScript", assets(worker.name.replaceAll("-", "_"), /\.m?js$/u), 390_000),
   ];

@@ -77,6 +77,38 @@ Supply the arguments and rendering options for the fallback.
 Identify a part of the field preview for styling.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="FieldPreviewPart" />
 
+## Cards for unknown tools
+
+### `useDrawnCard`
+Get an editable card for a tool that has none.
+It asks once for the parts and the look, and saves the answer in this browser for the tool's next request.
+Show `FieldPreview` until `status` is `ready`.
+A failed request still ends with a working card.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="useDrawnCard" />
+### `DrawnOptions`
+Pass `facts` as null while you are still looking them up.
+Leave out `transport` to use no models.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawnOptions" />
+### `Drawn`
+Read whether the card is ready, and pass it to `DrawnCard`.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="Drawn" />
+### `DrawnCard`
+Show the card, and hear each edit as a patch of arguments.
+Import `@kevinxu-cmd/genui-kit/kit.css` once for its look, or style the class names yourself.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawnCard" />
+### `DrawnCardProps`
+Give the card a title for screen readers.
+`look` sets your own colors, sizes and font, and `parts` swaps in your own components.
+Keep the approve button in your own page, outside the card.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawnCardProps" />
+### `PartView`
+Write your own component for a part.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="PartView" />
+### `KitPartProps`
+Read the field and its value, and call `onChange` with a new value.
+For a choice, pass the id of the option.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="KitPartProps" />
+
 ## Agent limits
 
 ### `useAllowances`
@@ -99,6 +131,12 @@ Implement these operations to supply a custom transport.
 ### `ViewTransport`
 Implement this operation to stream views from a custom transport.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="ViewTransport" />
+### `DesignTransport`
+Supply your own way to ask for a card's parts and look.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DesignTransport" />
+### `DrawTransport`
+Supply your own way to ask for a drawing.
+<Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DrawTransport" />
 ### `ViewRequest`
 Send the message with the view it may be changing.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="ViewRequest" />

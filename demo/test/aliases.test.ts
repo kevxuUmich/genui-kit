@@ -22,7 +22,7 @@ function demoAliases(): unknown {
 
 test("the alias map, Vite and TypeScript agree with package.json's exports", () => {
   const entries: Record<string, string> = typeof tsup === "object" && !Array.isArray(tsup) && typeof tsup.entry === "object" && !Array.isArray(tsup.entry) ? tsup.entry : {};
-  const exported = Object.entries(pkg.exports).map(([key, entry]) => [specifier(key), entries[entryOf(entry.import.default)]]);
+  const exported = Object.entries(pkg.exports).flatMap(([key, entry]) => (typeof entry === "string" ? [] : [[specifier(key), entries[entryOf(entry.import.default)]]]));
   expect(SOURCES).toEqual(Object.fromEntries(exported));
   for (const { compilerOptions } of [app, node, worker]) expect(compilerOptions.paths).toEqual(Object.fromEntries(Object.entries(SOURCES).map(([name, path]) => [name, [`../${path}`]])));
   expect(viteAliases.map(({ replacement }) => existsSync(replacement))).toEqual(viteAliases.map(() => true));

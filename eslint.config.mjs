@@ -12,7 +12,7 @@ const SDKS = {
   },
   claude: {
     regex: "^@anthropic-ai/sdk(/|$)",
-    message: "Only src/server/claude.ts imports @anthropic-ai/sdk. Every fill goes through the write binding, and every view through the generate binding.",
+    message: "Only src/server/claude.ts imports @anthropic-ai/sdk. Every fill goes through the write binding, every view through the generate binding, every card's look through the style binding, and every drawing through the draw binding.",
   },
 };
 const HOOKS = ["src/react/use-*.ts", "src/react/use-*.tsx"];
@@ -154,13 +154,13 @@ export default defineConfig(
   },
   {
     files: ["src/react/**/*.tsx"],
-    ignores: TESTS,
+    ignores: [...TESTS, "src/react/kit/**"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
           selector: "JSXAttribute[name.name='style'], JSXAttribute[name.name='className'][value.type='Literal']",
-          message: "The package ships unstyled parts. Take className from the app's props and pass it through.",
+          message: "The package ships unstyled parts, and only src/react/kit carries a look, in the optional kit.css. Take className from the app's props and pass it through.",
         },
       ],
     },

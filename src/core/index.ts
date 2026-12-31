@@ -1,5 +1,10 @@
 export { arrange } from "./arrange";
 export { attachment, canConfirm, contextQueryOf, fillWanted } from "./composer/view";
+export { drawnSpec, drawnWords, strangeWords } from "./drawing";
+export type { DrawnField, DrawnItems, DrawnSpec, DrawnTool, DrawnValues } from "./drawing";
+export { kitDesign, kitParts, partsFor } from "./kit";
+export type { DesignAnswer, KitDesign, KitLayout, KitPart, KitParts } from "./kit";
+export type { KitColors, KitLook } from "./kit-look";
 export { draftFor, hasValue, validField } from "./fields";
 export { flowRows } from "./flow";
 export type { FlowArrow, FlowBox, FlowLink, FlowRow } from "./flow";
@@ -41,6 +46,9 @@ export type {
   ContextAnswer,
   ContextRequest,
   DecideRequest,
+  DesignRequest,
+  DrawAnswer,
+  DrawRequest,
   FillLine,
   FillRequest,
   GenerateRequest,

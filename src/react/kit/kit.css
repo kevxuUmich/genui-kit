@@ -1,0 +1,573 @@
+.genui-card,
+.genui-card *,
+.genui-card ::before,
+.genui-card ::after {
+  box-sizing: border-box;
+}
+
+.genui-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--genui-gap);
+  padding: 20px;
+  overflow-wrap: anywhere;
+  color: var(--genui-text);
+  font: 400 15px/1.4 var(--genui-font);
+  background: var(--genui-ground);
+  border: 1px solid var(--genui-line);
+  border-radius: min(calc(var(--genui-radius) + 4px), 20px);
+}
+
+.genui-card :is(p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.genui-card :is(p, span, li, td) {
+  white-space: pre-wrap;
+}
+
+.genui-card [hidden] {
+  display: none;
+}
+
+.genui-card :is(button, input, textarea) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.genui-part {
+  min-width: 0;
+}
+
+.genui-label {
+  color: var(--genui-quiet);
+  font-size: 13px;
+}
+
+.genui-card[data-capitals] .genui-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.genui-value {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.genui-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: var(--genui-gap);
+}
+
+.genui-row[data-ruled] {
+  padding-top: var(--genui-gap);
+  border-top: 1px solid var(--genui-line);
+}
+
+.genui-head {
+  display: grid;
+  gap: var(--genui-gap);
+}
+
+.genui-head[data-thumb] {
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+}
+
+.genui-head[data-thumb] > :only-child {
+  grid-column: 1 / -1;
+}
+
+.genui-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.genui-title,
+.genui-part[data-part="title"] .genui-input,
+.genui-part[data-part="title"] .genui-grow::after {
+  font-size: var(--genui-title-size);
+  font-weight: var(--genui-title-weight);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.genui-part[data-part="banner"] {
+  margin: -20px -20px 0;
+}
+
+.genui-picture {
+  display: block;
+  object-fit: cover;
+}
+
+.genui-part[data-part="banner"] .genui-picture {
+  width: 100%;
+  height: 200px;
+  border-radius: min(calc(var(--genui-radius) + 3px), 19px) min(calc(var(--genui-radius) + 3px), 19px) 0 0;
+}
+
+.genui-part[data-part="banner"]:has(.genui-fact) {
+  margin: 0;
+}
+
+.genui-part[data-part="thumb"] .genui-picture {
+  width: 96px;
+  height: 96px;
+  border-radius: min(var(--genui-radius), 14px);
+}
+
+.genui-fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.genui-part[data-part="subtitle"] .genui-fact {
+  display: block;
+  color: var(--genui-quiet);
+  font-size: 14px;
+}
+
+.genui-part[data-part="subtitle"] .genui-label {
+  font-size: inherit;
+}
+
+.genui-part[data-part="total"] .genui-fact {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.genui-part[data-part="total"] .genui-label {
+  color: inherit;
+  font-size: inherit;
+}
+
+.genui-part[data-part="paragraph"] .genui-fact,
+.genui-field {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 5px;
+  align-items: stretch;
+}
+
+.genui-input,
+.genui-grow::after {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--genui-line);
+  border-radius: min(var(--genui-radius), 14px);
+}
+
+.genui-card .genui-input {
+  color: var(--genui-on-field);
+  background: var(--genui-field);
+  appearance: none;
+}
+
+.genui-input:not(textarea) {
+  height: 42px;
+}
+
+.genui-input::-webkit-datetime-edit,
+.genui-input::-webkit-datetime-edit-fields-wrapper {
+  margin: 0;
+  padding: 0;
+}
+
+.genui-grow {
+  display: grid;
+}
+
+.genui-grow > .genui-input,
+.genui-grow::after {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  resize: none;
+}
+
+.genui-grow::after {
+  visibility: hidden;
+  white-space: pre-wrap;
+  content: attr(data-text) " ";
+}
+
+.genui-part[data-part="note"] .genui-input,
+.genui-part[data-part="note"] .genui-grow::after {
+  min-height: 68px;
+}
+
+.genui-card[data-labels="inside"] .genui-part:is([data-part="box"], [data-part="line"], [data-part="note"]) > .genui-field {
+  gap: 1px;
+  padding: 8px 12px;
+  background: var(--genui-field);
+  border: 1px solid var(--genui-line);
+  border-radius: min(var(--genui-radius), 14px);
+}
+
+.genui-card[data-labels="inside"] .genui-part:is([data-part="box"], [data-part="line"], [data-part="note"]) .genui-label {
+  color: var(--genui-quiet-on-field);
+}
+
+.genui-card[data-labels="inside"] .genui-part:is([data-part="box"], [data-part="line"], [data-part="note"]) .genui-input,
+.genui-card[data-labels="inside"] .genui-part:is([data-part="box"], [data-part="line"], [data-part="note"]) .genui-grow::after {
+  height: auto;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.genui-card[data-labels="beside"] .genui-part:is([data-part="box"], [data-part="line"], [data-part="note"]):only-child > .genui-field {
+  display: grid;
+  grid-template-columns: minmax(84px, 30%) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.genui-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.genui-part[data-part="segments"] .genui-options {
+  flex-flow: row wrap;
+}
+
+.genui-card[data-options="grid"] .genui-part[data-part="tiles"] .genui-options {
+  flex-flow: row wrap;
+}
+
+.genui-card[data-options="grid"] .genui-part[data-part="tiles"] .genui-option {
+  flex: 1 1 max(140px, 30%);
+  align-items: flex-start;
+}
+
+.genui-card[data-options="grid"] .genui-part[data-part="tiles"] [data-count="even"] > .genui-option {
+  flex-basis: max(140px, 40%);
+}
+
+.genui-option {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 14px;
+  background: var(--genui-ground);
+  border: 1px solid var(--genui-line);
+  border-radius: var(--genui-radius);
+  cursor: pointer;
+}
+
+.genui-part[data-part="segments"] .genui-option {
+  padding: 8px 18px;
+}
+
+.genui-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.genui-card[data-radios] .genui-option input {
+  position: static;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--genui-mark);
+  opacity: 1;
+}
+
+.genui-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.genui-option-label {
+  font-weight: 600;
+}
+
+.genui-option-detail {
+  color: var(--genui-quiet);
+  font-size: 13px;
+}
+
+.genui-option:has(input:checked) {
+  border-color: var(--genui-mark);
+  box-shadow: inset 0 0 0 1px var(--genui-mark);
+}
+
+.genui-card[data-chosen="tint"] .genui-option:has(input:checked) {
+  color: var(--genui-on-tint);
+  background: var(--genui-tint);
+}
+
+.genui-card[data-chosen="tint"] .genui-option:has(input:checked) .genui-option-detail {
+  color: var(--genui-quiet-on-tint);
+}
+
+.genui-card[data-chosen="fill"] .genui-option:has(input:checked) {
+  color: var(--genui-on-accent);
+  background: var(--genui-accent);
+}
+
+.genui-card[data-chosen="fill"] .genui-option:has(input:checked) .genui-option-detail {
+  color: inherit;
+}
+
+.genui-card[data-chosen="fill"] .genui-option input {
+  accent-color: var(--genui-on-accent);
+}
+
+.genui-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.genui-part[data-part="chips"] .genui-names > li {
+  padding: 4px 11px;
+  color: var(--genui-on-tint);
+  font-size: 14px;
+  background: var(--genui-tint);
+  border-radius: 16px;
+}
+
+.genui-part[data-part="lines"] .genui-names {
+  flex-direction: column;
+  gap: 0;
+}
+
+.genui-part[data-part="lines"] .genui-names > li,
+.genui-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--genui-line);
+}
+
+.genui-part[data-part="lines"] .genui-names > li:first-child,
+.genui-item:first-child {
+  padding-top: 2px;
+}
+
+.genui-part[data-part="lines"] .genui-names > li:last-child,
+.genui-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.genui-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+}
+
+.genui-item-main {
+  flex: 1 1 14ch;
+  min-width: 0;
+}
+
+.genui-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.genui-details:empty {
+  display: none;
+}
+
+.genui-detail {
+  color: var(--genui-quiet);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.genui-item > .genui-items {
+  flex: 1 0 100%;
+  margin-top: 4px;
+  padding-left: 12px;
+  font-size: 13.5px;
+  border-left: 2px solid var(--genui-line);
+}
+
+.genui-item > .genui-items > .genui-item {
+  gap: 2px 10px;
+  padding: 2px 0;
+  border-bottom: 0;
+}
+
+.genui-item > .genui-items .genui-detail {
+  font-size: 13px;
+}
+
+.genui-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.genui-table :is(th, td) {
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--genui-line);
+}
+
+.genui-table th {
+  color: var(--genui-quiet);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.genui-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.genui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.genui-tabbed,
+.genui-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--genui-gap);
+}
+
+.genui-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  border-bottom: 1px solid var(--genui-line);
+}
+
+.genui-tab {
+  margin-bottom: -1px;
+  padding: 8px 0;
+  color: var(--genui-quiet);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.genui-card .genui-tab {
+  color: var(--genui-quiet);
+  font-size: 14px;
+}
+
+.genui-card .genui-tab[aria-selected="true"] {
+  color: var(--genui-text);
+  font-weight: 600;
+  border-bottom-color: var(--genui-mark);
+}
+
+.genui-card[data-tabs="pill"] .genui-tabs {
+  gap: 8px;
+  border-bottom: 0;
+}
+
+.genui-card[data-tabs="pill"] .genui-tab {
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--genui-line);
+  border-radius: 99px;
+}
+
+.genui-card[data-tabs="pill"] .genui-tab[aria-selected="true"] {
+  color: var(--genui-on-accent);
+  background: var(--genui-accent);
+  border-color: var(--genui-mark);
+}
+
+.genui-alone > .genui-part > :is(.genui-field, .genui-fact) > .genui-label {
+  display: none;
+}
+
+.genui-card :is(.genui-input, .genui-tab, .genui-panel):focus-visible,
+.genui-option:has(input:focus) {
+  outline: 2px solid var(--genui-mark);
+  outline-offset: 2px;
+}
+
+.genui-card[data-labels="inside"] .genui-part:is([data-part="box"], [data-part="line"], [data-part="note"]) > .genui-field:has(:focus-visible) {
+  outline: 2px solid var(--genui-mark);
+  outline-offset: 2px;
+}
+
+.genui-card[data-labels="inside"] .genui-part:is([data-part="box"], [data-part="line"], [data-part="note"]) .genui-input:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) {
+  .genui-option:not(:has(input:checked)):hover {
+    border-color: var(--genui-quiet);
+  }
+
+  .genui-card .genui-tab:hover {
+    color: var(--genui-text);
+  }
+}
+
+@media (pointer: coarse) {
+  .genui-card .genui-input,
+  .genui-grow::after {
+    font-size: max(16px, 1em);
+  }
+}
+
+@container (width < 420px) {
+  .genui-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .genui-table :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .genui-table tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--genui-line);
+  }
+
+  .genui-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .genui-table td {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 2px 0;
+    border-bottom: 0;
+  }
+
+  .genui-table td[data-label]::before {
+    color: var(--genui-quiet);
+    font-size: 13px;
+    content: attr(data-label);
+  }
+}

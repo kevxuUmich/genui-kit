@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { checkView, validField, type ActionSpec, type GenuiConfig, type JsonObject, type JsonValue, type RouteRequest, type View } from "../core";
+import { checkView, validField, type ActionSpec, type DrawnItems, type GenuiConfig, type JsonObject, type JsonValue, type RouteRequest, type View } from "../core";
 import { isRequired } from "../core/fields";
 
 export const jsonValue: z.ZodType<JsonValue> = z.json();
@@ -53,6 +53,17 @@ const allowance = z.strictObject({
   days: z.number(),
 });
 
+const items: z.ZodType<DrawnItems> = z.lazy(() => z.record(z.string(), z.strictObject({ label: z.string(), values: z.array(z.string()).optional(), items: items.optional() })));
+const drawnField = z.strictObject({
+  label: z.string(),
+  kind: z.enum(["text", "number", "date", "time", "choice", "list", "image", "fact"]),
+  stays: z.boolean(),
+  choices: z.array(z.strictObject({ id: z.string(), label: z.string(), detail: z.string() })).optional(),
+  items: items.optional(),
+});
+const drawn = z.strictObject({ name: z.string().min(1).max(200), app: z.string().max(200).nullable(), does: z.string().max(600), fields: z.record(z.string(), drawnField) });
+const drawing = z.strictObject({ html: z.string(), problems: z.array(z.string()) });
+
 export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<RouteRequest> {
   const text = z.string().min(1).max(maxText);
   const action = z.string().refine((id) => Object.hasOwn(config.actions, id));
@@ -72,6 +83,8 @@ export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<R
     z.strictObject({ op: z.literal("run"), action, fields: z.record(z.string(), jsonValue), key: runKey, text, timeZone, checkOnly: z.literal(true).optional(), auto: z.literal(true).optional() }),
     z.strictObject({ op: z.literal("observe"), event, timeZone }),
     z.strictObject({ op: z.literal("generate"), text, previous: view.optional(), timeZone }),
+    z.strictObject({ op: z.literal("design"), tool: drawn, timeZone }),
+    z.strictObject({ op: z.literal("draw"), tool: drawn, previous: drawing.optional(), timeZone }),
     z.strictObject({ op: z.literal("allowances"), timeZone }),
     z.strictObject({ op: z.literal("grant"), allowance, timeZone }),
     z.strictObject({ op: z.literal("revoke"), id: z.string().min(1).max(200), timeZone }),

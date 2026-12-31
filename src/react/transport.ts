@@ -1,8 +1,8 @@
 import * as z from "zod/mini";
-import { checkPart, readNdjson, uncertainRun, uncertainStatus, type Allowance, type AllowanceDraft, type AllowanceStatus, type ContextAnswer, type Decision, type FillLine, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer, type RunRequest, type UndoAnswer, type View, type ViewLine } from "../core";
+import { checkPart, readNdjson, uncertainRun, uncertainStatus, type Allowance, type AllowanceDraft, type AllowanceStatus, type ContextAnswer, type Decision, type DesignAnswer, type DesignRequest, type DrawAnswer, type DrawRequest, type FillLine, type JsonValue, type ObserveEvent, type RouteRequest, type RunAnswer, type RunRequest, type UndoAnswer, type View, type ViewLine } from "../core";
 
 export type TransportOptions = { signal: AbortSignal; messageId: string; timeZone: string };
-export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections" | "generate" | "allowances" | "grant" | "revoke" | "undo";
+export type ErrorOp = "decide" | "fill" | "context" | "run" | "observe" | "corrections" | "generate" | "design" | "draw" | "allowances" | "grant" | "revoke" | "undo";
 export type OnError = (op: ErrorOp, error: unknown) => void;
 export type Transport = {
   decide(text: string, o: TransportOptions): Promise<Decision>;
@@ -14,6 +14,8 @@ export type Transport = {
 
 export type ViewRequest = { text: string; previous?: View };
 export type ViewTransport = { generate(request: ViewRequest, o: TransportOptions): AsyncIterable<ViewLine> };
+export type DesignTransport = { design(request: Omit<DesignRequest, "op" | "timeZone">, o: TransportOptions): Promise<DesignAnswer> };
+export type DrawTransport = { draw(request: Omit<DrawRequest, "op" | "timeZone">, o: TransportOptions): Promise<DrawAnswer> };
 export type AllowanceTransport = {
   allowances(o: TransportOptions): Promise<AllowanceStatus[]>;
   grant(allowance: AllowanceDraft, o: TransportOptions): Promise<Allowance>;
@@ -75,6 +77,8 @@ const runAnswer = z.discriminatedUnion("ok", [
 ]);
 const allowancesAnswer = z.object({ allowances: z.array(z.object({ allowance, used: z.object({ times: z.number(), amount: z.number() }) })) });
 const grantAnswer = z.object({ allowance });
+const designAnswer = z.object({ parts: z.record(z.string(), z.string()), style: fields, complete: z.boolean() });
+const drawAnswer = z.object({ html: z.string() });
 const okAnswer = z.object({ ok: z.literal(true) });
 const undoAnswer = z.discriminatedUnion("ok", [okAnswer, z.object(failed)]);
 const fillLine = z.discriminatedUnion("step", [
@@ -122,7 +126,7 @@ async function* linesOf<T>(response: Response, schema: z.ZodMiniType): AsyncGene
   }
 }
 
-export function fetchTransport(url: string, options: { fetch?: typeof fetch; headers?: Record<string, string> } = {}): Transport & ViewTransport & AllowanceTransport {
+export function fetchTransport(url: string, options: { fetch?: typeof fetch; headers?: Record<string, string> } = {}): Transport & ViewTransport & DesignTransport & DrawTransport & AllowanceTransport {
   const send = options.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   async function post(request: RouteRequest, signal: AbortSignal): Promise<Response> {
     const headers = { ...options.headers, "Content-Type": "application/json" };
@@ -138,6 +142,8 @@ export function fetchTransport(url: string, options: { fetch?: typeof fetch; hea
     async *generate(request, o) {
       yield* linesOf<ViewLine>(await post({ op: "generate", ...request, timeZone: o.timeZone }, o.signal), viewLine);
     },
+    design: async (request, o) => answerOf(await post({ op: "design", ...request, timeZone: o.timeZone }, o.signal), designAnswer),
+    draw: async (request, o) => answerOf(await post({ op: "draw", ...request, timeZone: o.timeZone }, o.signal), drawAnswer),
     context: async (request, o) => answerOf(await post({ op: "context", ...request, timeZone: o.timeZone }, o.signal), contextAnswer),
     run: async (request, o) => answerOf(await post({ op: "run", ...request, timeZone: o.timeZone }, o.signal), runAnswer),
     observe: async (event, o) => {

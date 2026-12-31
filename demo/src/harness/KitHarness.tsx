@@ -1,0 +1,39 @@
+import type { DesignAnswer, DesignRequest, JsonObject, KitLook } from "@kevinxu-cmd/genui-kit";
+import { DrawnCard, FieldPreview, useDrawnCard, type DesignTransport } from "@kevinxu-cmd/genui-kit/react";
+import { useState, type ReactElement } from "react";
+import "../../../src/react/kit/kit.css";
+import { everything, rooms } from "./drawn";
+
+declare global {
+  interface Window {
+    designs?: DesignAnswer[];
+    designed: Pick<DesignRequest, "tool">[];
+  }
+}
+
+const RATE = 45;
+const REQUESTS = { first: { tool: rooms.tool, values: rooms.first }, next: { tool: rooms.tool, values: rooms.next }, everything };
+window.designed = [];
+const transport: DesignTransport = {
+  design(request) {
+    window.designed.push(request);
+    const design = window.designs?.shift();
+    return design ? Promise.resolve(design) : Promise.reject(new Error("There are no more designs."));
+  },
+};
+
+export function KitHarness({ params }: { params: URLSearchParams }): ReactElement {
+  const { tool, values } = REQUESTS[params.get("kit") as keyof typeof REQUESTS];
+  const [fields, setFields] = useState<JsonObject>(values.fields);
+  const facts = { ...values.facts, ...("cost" in (values.facts ?? {}) ? { cost: `$${String(RATE * Number(fields["hours"]))}` } : {}) };
+  const card = useDrawnCard(tool, fields, { facts, ...(params.has("models") ? { transport } : {}) });
+  const look = JSON.parse(params.get("look") ?? "{}") as Partial<KitLook>;
+  return (
+    <main data-status={card.status}>
+      {card.status === "ready"
+        ? <DrawnCard card={card} title="Review" look={look} onChange={(patch) => { setFields((before) => ({ ...before, ...patch })); }} />
+        : <FieldPreview toolName={tool.name} schema={tool.schema} args={card.values} />}
+      <pre data-testid="fields">{JSON.stringify(fields, null, 2)}</pre>
+    </main>
+  );
+}

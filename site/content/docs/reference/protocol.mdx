@@ -65,6 +65,28 @@ The stream starts with the title and delivers each part as it becomes available.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="ViewLine" />
 
 
+## `design`
+
+Send a tool's shape and read back a part for each field and the look as JSON.
+`complete` is false when a model failed or has no key, so ask again next time instead of saving the answer.
+Turn the answer into a card with [`useDrawnCard`](/docs/reference/react#usedrawncard) or [`kitDesign`](/docs/reference/genui-kit#kitdesign), which repair what does not fit.
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DesignRequest" />
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DesignAnswer" />
+
+
+## `draw`
+
+Send a tool's shape and read back one drawing as JSON.
+The answer is a model's HTML and has not been checked, so never put it straight on a page.
+No hook in the package sends this request yet.
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawRequest" />
+
+<Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawAnswer" />
+
+
 ## `allowances`
 
 List the signed-in person's limits with what has been used.
