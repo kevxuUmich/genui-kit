@@ -1,15 +1,13 @@
 import { act, render, screen } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterAll, beforeEach, expect, test, vi } from "vitest";
 import type { DesignAnswer, DrawAnswer, DrawnTool, JsonObject, KitLook } from "../../src/core";
 import { DrawnCard, TransportError, useDrawnCard, type DesignTransport, type DrawTransport, type DrawnCardProps } from "../../src/react";
-import { pieceProblems } from "../../src/react/drawing/check";
-import { openPage } from "../../src/react/drawing/page";
+import * as checking from "../../src/react/drawing/check";
+import * as pages from "../../src/react/drawing/page";
 import { deferred, type Deferred } from "../schedule";
 
-vi.mock("../../src/react/drawing/check", () => ({ pieceProblems: vi.fn(() => []) }));
-vi.mock("../../src/react/drawing/page", () => ({ LOCKED: "allow-same-origin", openPage: vi.fn(() => ({ doc: document.implementation.createHTMLDocument(), problems: [] })) }));
-const check = vi.mocked(pieceProblems);
-const page = vi.mocked(openPage);
+const check = vi.spyOn(checking, "pieceProblems");
+const page = vi.spyOn(pages, "openPage");
 
 const tool: DrawnTool = { name: "review", app: "Acme Code", description: "Reviews.", schema: { type: "object", properties: { note: { type: "string" } } } };
 const files = [{ path: "src/pay.ts", lines: [{ text: "return;" }] }];
@@ -20,8 +18,13 @@ const HTML = "<div class=\"own\"></div>";
 beforeEach(() => {
   localStorage.clear();
   check.mockReset().mockReturnValue([]);
-  page.mockClear();
+  page.mockReset().mockImplementation(() => ({ doc: document.implementation.createHTMLDocument(), problems: [] }));
   vi.stubGlobal("ResizeObserver", class { observe = vi.fn(); disconnect = vi.fn(); });
+});
+
+afterAll(() => {
+  check.mockRestore();
+  page.mockRestore();
 });
 
 type Props = { facts?: JsonObject; look?: Partial<KitLook>; parts?: DrawnCardProps["parts"]; draws?: boolean };

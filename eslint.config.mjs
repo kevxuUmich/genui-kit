@@ -104,6 +104,10 @@ export default defineConfig(
           selector: "CallExpression[callee.object.name='vi'][callee.property.name='mock'][arguments.0.value='@anthropic-ai/sdk']:not([arguments.1.body.type='ImportExpression'])",
           message: 'Fake the Claude SDK with vi.mock("@anthropic-ai/sdk", () => import("./claude-sdk")). The mutation run shares modules between test files, so a second fake breaks the first.',
         },
+        {
+          selector: "CallExpression[callee.object.name='vi'][callee.property.name='mock'][arguments.0.value=/^\\./]",
+          message: "Import the file as a namespace and replace what you need with vi.spyOn. The mutation run shares modules between test files, so a file may already be loaded and vi.mock is ignored.",
+        },
       ],
     },
   },
