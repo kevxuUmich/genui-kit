@@ -9,10 +9,34 @@ import type { PieceDrawer } from "./use-piece";
 import { useSaved } from "./use-saved";
 
 export type DrawnOptions = { available?: boolean; transport?: DesignTransport & Partial<DrawTransport>; facts?: JsonObject | null; timeZone?: string; onError?: OnError };
-export type Drawn = { status: "drawing" | "ready" | "unavailable"; answer: Pick<DesignAnswer, "parts" | "style"> | null; tool: DrawnTool; spec: DrawnSpec; values: JsonObject; drawer: PieceDrawer | null };
+export type Drawn = { status: "drawing" | "ready" | "refreshing" | "unavailable"; answer: Pick<DesignAnswer, "parts" | "style"> | null; tool: DrawnTool; spec: DrawnSpec; values: JsonObject; drawer: PieceDrawer | null };
 type Settled = { key: string; answer: Drawn["answer"]; denied: boolean };
 
 const refused = (error: unknown) => error instanceof TransportError && [401, 403, 404].includes(error.status);
+const ACCESS_INTERVAL = 60_000;
+
+function watchAccess(check: () => Promise<void>, deny: (error: unknown) => void) {
+  let pending = false;
+  const verify = () => {
+    if (pending || document.hidden) return;
+    pending = true;
+    check().then(() => { pending = false; }, deny);
+  };
+  const timer = setInterval(verify, ACCESS_INTERVAL);
+  document.addEventListener("visibilitychange", verify);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", verify);
+  };
+}
+
+function useDesignKey(spec: DrawnSpec, available: boolean, loading: boolean) {
+  const name = available ? JSON.stringify(spec) : null;
+  const [started, setStarted] = useState(loading ? null : name);
+  const key = loading && started !== name ? null : name;
+  if (started !== key) setStarted(key);
+  return key;
+}
 
 function answerIn(text: string | null): Drawn["answer"] {
   try {
@@ -26,23 +50,29 @@ function answerIn(text: string | null): Drawn["answer"] {
 export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: DrawnOptions = {}): Drawn {
   const { available = true, transport, facts = {}, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } = options;
   const spec = drawnSpec(tool);
-  const key = available && facts !== null ? JSON.stringify(spec) : null;
+  const key = useDesignKey(spec, available, facts === null);
   const kept = answerIn(useSaved(transport ? key : null));
   const [settled, setSettled] = useState<Settled | null>(null);
   const [messageId] = useState(newId);
   const latest = useLatest({ ...options, spec, kept, timeZone });
   if (settled && settled.key !== key) setSettled(null);
   const current = settled?.key === key ? settled : null;
-  const asks = key !== null && transport !== undefined && (kept === null || !!transport.checkTool) && current === null;
+  const enabled = !!transport && (!kept || !!transport.checkTool) && !current?.denied;
   useEffect(discardLegacy, []);
   useEffect(() => {
-    if (!asks) return;
+    if (!enabled || key === null) return;
     const controller = new AbortController();
     const { signal } = controller;
     const { spec: asked, transport: by, kept: saved, timeZone: zone } = latest.current;
     if (!by) return;
+    let stop: (() => void) | undefined;
     const request = { tool: asked };
     const context = { signal, messageId, timeZone: zone };
+    const failed = (error: unknown) => {
+      if (signal.aborted) return;
+      setSettled({ key, answer: null, denied: !!by.checkTool || refused(error) });
+      latest.current.onError?.("design", error);
+    };
     const result = saved && by.checkTool
       ? by.checkTool(request, context).then(() => ({ ...saved, complete: false }))
       : by.design(request, context);
@@ -50,14 +80,14 @@ export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: Drawn
       if (signal.aborted) return;
       if (answer.complete) saveText(key, JSON.stringify(answer));
       setSettled({ key, answer, denied: false });
-    }, (error: unknown) => {
-      if (signal.aborted) return;
-      setSettled({ key, answer: null, denied: !!by.checkTool || refused(error) });
-      latest.current.onError?.("design", error);
-    });
-    return () => { controller.abort(); };
-  }, [asks, key, messageId, latest]);
-  const status = !available || current?.denied ? "unavailable" : key === null || asks ? "drawing" : "ready";
+      if (by.checkTool) stop = watchAccess(async () => latest.current.transport?.checkTool?.(request, context), failed);
+    }, failed);
+    return () => {
+      controller.abort();
+      stop?.();
+    };
+  }, [enabled, key, messageId, latest]);
+  const status = !available || current?.denied ? "unavailable" : key === null || (enabled && !current) ? "drawing" : facts === null ? "refreshing" : "ready";
   const draw = transport?.draw?.bind(transport);
   const drawer: PieceDrawer | null = draw && key !== null && status === "ready" ? {
     ask: (request, signal) => draw(request, { signal, messageId, timeZone }),
@@ -66,5 +96,6 @@ export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: Drawn
       options.onError?.("draw", error);
     },
   } : null;
-  return { status, answer: transport && status === "ready" ? current?.answer ?? kept : null, tool, ...cardData(tool, { fields, facts: facts ?? {} }), drawer };
+  const answer = transport && (status === "ready" || status === "refreshing") ? current?.answer ?? kept : null;
+  return { status, answer, tool, ...cardData(tool, { fields, facts: facts ?? {} }), drawer };
 }

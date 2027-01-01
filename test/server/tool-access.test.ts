@@ -63,3 +63,12 @@ test("a saved design can be checked without a model and configured actions keep 
   expect(await blocked.status({ ...draw, tool: { ...draw.tool, name: mail.name } })).toBe(403);
   expect(blocked.calls()).toBe(0);
 });
+
+test("checking open cards has its own limit and leaves the design allowance intact", async () => {
+  const host = app({ resolveTool: () => spec });
+  const check = { ...design, checkOnly: true };
+  for (let n = 0; n < 60; n++) expect(await host.status(check)).toBe(204);
+  expect(await host.status(check)).toBe(429);
+  expect(host.calls()).toBe(0);
+  expect(await host.status(design)).toBe(200);
+});

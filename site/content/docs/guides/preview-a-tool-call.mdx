@@ -80,8 +80,9 @@ export function DrawnApproval({ tool, available, fields, facts, change, validate
     <section>
       <h2>{tool.name}</h2>
       <DrawnCard card={card} title={tool.name} onChange={change} />
+      {card.status === "refreshing" && <p role="status">Updating details…</p>}
       {error && <p role="alert">{error}</p>}
-      <button type="button" disabled={facts === null || error !== null} onClick={() => approve(fields)}>
+      <button type="button" disabled={card.status !== "ready" || error !== null} onClick={() => approve(fields)}>
         Approve
       </button>
     </section>
@@ -92,6 +93,7 @@ export function DrawnApproval({ tool, available, fields, facts, change, validate
 - `tool` comes from the same trusted source as the resolver.
   Never use a definition invented by the agent.
 - Pass null for `facts` until the latest lookup for these exact fields finishes.
+  Keep the editor mounted during `refreshing` and discard responses for earlier edits.
   Use an empty object if no lookup is needed.
   Declare fact shapes in `factsSchema` and list critical facts in `pinnedFacts`.
 - Give each call and session its own React `key`.
@@ -106,6 +108,8 @@ export function DrawnApproval({ tool, available, fields, facts, change, validate
   The card then opens at once with the usual part for each field.
 - The first request for a tool waits a second or two with the rows on screen.
   The browser keeps the design and checks access before reusing it without another model call.
+  The HTTP transport rechecks open cards once a minute while the tab is visible and whenever the tab becomes visible again.
+  Set `available` to false as soon as your app learns of a disconnection.
 - The person can change text, numbers, dates and choices.
   Lists are read-only.
 

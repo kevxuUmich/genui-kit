@@ -112,3 +112,17 @@ export const access = {
     facts: { total: { amount: 450, currency: "USD" }, notes: "Team" },
   },
 };
+
+export function membership(operation: "add" | "remove") {
+  const tool: DrawnTool = {
+    name: "manage_member",
+    description: "Edit membership",
+    schema: { properties: {
+      member: { type: "object", properties: { add: text("Add"), remove: text("Remove") } },
+      account: { enum: ["WORK", "work"] },
+      note: text("Note"),
+    } },
+    factsSchema: { properties: { price: text("Price") } },
+  };
+  return { tool, values: { fields: { member: { [operation]: "ada@example.test" }, account: "WORK", note: "" }, facts: { price: "$4" } } };
+}

@@ -15,10 +15,10 @@ export type DrawnCardProps = {
 };
 
 export function DrawnCard({ card: { status, answer, spec, tool, values, drawer }, title, onChange, className, look, parts }: DrawnCardProps): ReactElement | null {
-  if (status !== "ready") return null;
+  if (status === "drawing" || status === "unavailable") return null;
   const edit = (field: string, value: JsonValue) => {
     const choice = spec.fields[field]?.kind === "choice" ? choicesOf(propertiesOf(tool.schema)[field]).find(({ id }) => id === value) : undefined;
     onChange({ [field]: choice ? choice.value : value });
   };
-  return <KitCard design={kitDesign(spec, answer ?? {}, look)} spec={spec} values={values} title={title} className={className} views={parts} drawer={drawer} onChange={edit} />;
+  return <KitCard design={kitDesign(spec, answer ?? {}, look)} spec={spec} values={values} title={title} className={className} views={parts} drawer={drawer} onChange={edit} refreshing={status === "refreshing"} />;
 }

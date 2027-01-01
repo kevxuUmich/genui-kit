@@ -65,6 +65,8 @@ A card cannot tell whether the tool's own description is honest, so only show ca
 
 These are rate limits, separate from the limits a person grants an agent.
 The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events, 20 views, 20 designs, 20 drawings, 60 limit lists, 20 grants, 60 revokes and 20 undos.
+The default limiter counts up to 60 tool access checks per minute separately from designs.
+Custom rate limiters receive both as `design` operations.
 Each process maintains its own counters and loses them on restart.
 If requests can reach multiple instances, supply a shared rate limiter through [`Bindings`](/docs/reference/server#bindings).
 

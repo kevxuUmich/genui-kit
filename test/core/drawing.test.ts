@@ -63,6 +63,17 @@ test("choices keep the tool's own wording, and their real values", () => {
   expect(choicesOf({ enum: [{ a: 1 }] })).toEqual([]);
 });
 
+test("choices that read alike show the exact values that distinguish them", () => {
+  const values = ["WORK", "work", "read-only", "read_only", "personal"];
+  const choices = choicesOf({ enum: values });
+  expect(new Set(choices.map(({ label }) => label)).size).toBe(values.length);
+  for (const choice of choices.slice(0, 4)) expect(choice.label).toContain(choice.id);
+  expect(choices.at(-1)?.label).toBe("Personal");
+  const titles = choicesOf({ oneOf: [{ const: 10, title: "Team" }, { const: 11, title: "Team" }] });
+  expect(titles[0]?.label).toContain("10");
+  expect(titles[1]?.label).toContain("11");
+});
+
 test("shared definitions are read, and one that contains itself stops", () => {
   const defs = { Size: { type: "string", enum: ["s", "m"] }, Tree: { type: "object", properties: { child: { $ref: "#/$defs/Tree" } } } };
   const properties = propertiesOf(schema({ size: { $ref: "#/$defs/Size", title: "Shirt size" }, maybe: { anyOf: [{ $ref: "#/$defs/Size" }, { type: "null" }] }, tree: { $ref: "#/$defs/Tree" } }, { $defs: defs }));

@@ -37,6 +37,7 @@ export type KitCardProps = {
   className?: string | undefined;
   views?: Partial<Record<KitPart, PartView>> | undefined;
   drawer: PieceDrawer | null;
+  refreshing: boolean;
   onChange: (field: string, value: JsonValue) => void;
 };
 
@@ -46,11 +47,12 @@ function variables({ look, colors: { dark, ...colors } }: KitDesign): CSSPropert
   return { ...Object.fromEntries<string>(named), ...sizes, colorScheme: dark ? "dark" : "light" };
 }
 
-export function KitCard({ design, spec, values, title, className, views, drawer, onChange }: KitCardProps): ReactElement {
+export function KitCard({ design, spec, values, title, className, views, drawer, onChange, refreshing }: KitCardProps): ReactElement {
   const { parts, look, layout: { banner, thumb, head, rows, tabs, tabsAfter } } = design;
   const draw = (name: string) => {
     const [field, part] = [spec.fields[name], parts[name]];
     if (!field || !part) return null;
+    if (refreshing && !Object.hasOwn(values, name) && ["image", "fact", "list"].includes(field.kind)) return null;
     const View: (props: KitPartProps) => ReturnType<PartView> = views?.[part] ?? VIEWS[part];
     const props = { name, field, value: values[name], onChange: (value: JsonValue) => { onChange(name, value); } };
     const piece = part === "drawn" && drawer && !views?.drawn;
@@ -63,6 +65,7 @@ export function KitCard({ design, spec, values, title, className, views, drawer,
       className={["genui-card", className].filter(Boolean).join(" ")}
       style={variables(design)}
       aria-label={title}
+      aria-busy={refreshing || undefined}
       data-labels={look.labels}
       data-capitals={look.capitals || undefined}
       data-chosen={look.chosen}

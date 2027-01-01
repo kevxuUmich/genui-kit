@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { DrawnTool, JsonObject } from "../../src/core";
 import { DrawnCard, fetchTransport, TransportError, useDrawnCard, type DesignTransport, type DrawnOptions } from "../../src/react";
 
@@ -7,6 +7,7 @@ const tool: DrawnTool = {
   name: "grant", description: "Grants access",
   schema: { properties: {
     access: { type: "object", additionalProperties: { type: "string" } },
+    member: { type: "object", properties: { add: {}, remove: {}, teams: { type: "array", items: { properties: { invite: {} } } } } },
     destination: { type: "string" }, cost: { type: "number" }, role: { enum: [1, "1", null] },
     day: { type: "string", format: "date" }, time: { type: "string", format: "time" },
   } },
@@ -23,6 +24,52 @@ beforeEach(() => {
   localStorage.clear();
   change.mockClear();
   design.mockReset().mockResolvedValue({ complete: true, parts: { files: "drawn" }, style: {} });
+});
+
+afterEach(() => { vi.useRealTimers(); });
+
+test("structured edits include the specific operation and every nested label", () => {
+  const target = "ada@example.test";
+  const h = render(<Card fields={{ member: { add: target } }} />);
+  const member = () => h.container.querySelector("[data-field=member]")?.textContent;
+  expect(member()).toContain("Add");
+  expect(member()).not.toContain("Remove");
+  h.rerender(<Card fields={{ member: { remove: target, teams: [{ invite: "James" }] } }} />);
+  expect(member()).not.toContain("Add");
+  for (const value of ["Remove", target, "Teams", "Invite", "James"]) expect(member()).toContain(value);
+});
+
+test("refreshing facts keeps focus, hides old facts and makes no access or model requests", async () => {
+  const checkTool = vi.fn(async () => undefined);
+  const transport = { design, checkTool };
+  const h = render(<Card transport={transport} facts={{ price: "$4" }} />);
+  const input = await screen.findByLabelText("Destination");
+  input.focus();
+  for (let i = 0; i < 25; i++) {
+    h.rerender(<Card transport={transport} facts={null} />);
+    expect(h.container.textContent).toContain("refreshing");
+    expect(h.container.textContent).not.toContain("$4");
+    expect(document.activeElement).toBe(input);
+    h.rerender(<Card transport={transport} facts={{ price: "$4" }} />);
+    expect(document.activeElement).toBe(input);
+    expect(h.container.textContent).toContain("ready");
+  }
+  expect(design).toHaveBeenCalledTimes(1);
+  expect(checkTool).not.toHaveBeenCalled();
+});
+
+test("an open card verifies access without another design and disappears when permission expires", async () => {
+  vi.useFakeTimers();
+  const checkTool = vi.fn(async () => undefined).mockRejectedValueOnce(new TransportError(403, "forbidden"));
+  const h = render(<Card transport={{ design, checkTool }} />);
+  await act(async () => undefined);
+  expect(h.container.textContent).toContain("ready");
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  expect(h.container.textContent).toBe("unavailable");
+  expect(h.container.querySelector("section")).toBeNull();
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  expect(checkTool).toHaveBeenCalledTimes(1);
+  expect(design).toHaveBeenCalledTimes(1);
 });
 
 test("runtime keys stay visible locally and out of the design, the drawing and storage", async () => {

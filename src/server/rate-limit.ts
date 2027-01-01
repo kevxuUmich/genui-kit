@@ -2,10 +2,11 @@ import { LRU, type Op } from "../core";
 import type { Ctx } from "./bindings";
 import { routeError } from "./errors";
 
-const PER_MINUTE: Record<Op, number> = { decide: 120, fill: 30, context: 60, run: 20, observe: 120, generate: 20, design: 20, draw: 20, allowances: 60, grant: 20, revoke: 60, undo: 20 };
+type Operation = Op | "checkTool";
+const PER_MINUTE: Record<Operation, number> = { decide: 120, fill: 30, context: 60, run: 20, observe: 120, generate: 20, design: 20, checkTool: 60, draw: 20, allowances: 60, grant: 20, revoke: 60, undo: 20 };
 const WINDOW_MS = 60_000;
 
-export function defaultRateLimit(): (op: Op, ctx: Ctx) => Promise<Response | null> {
+export function defaultRateLimit(): (op: Operation, ctx: Ctx) => Promise<Response | null> {
   const windows = new LRU<string, { start: number; count: number }>(10_000);
   return (op, ctx) => {
     const key = [ctx.org, ctx.user, op].join("\u0000");

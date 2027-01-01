@@ -112,7 +112,8 @@ export function createHandler(config: GenuiConfig, bindings: Bindings): (request
       op = route.op;
       const headers = new Headers();
       const ctx = contextFor(request, who, route, headers, bindings.now?.() ?? new Date());
-      const limited = await (bindings.rateLimit ? bindings.rateLimit(route.op, ctx) : fallbackLimit(route.op, ctx));
+      const operation = route.op === "design" && route.checkOnly ? "checkTool" : route.op;
+      const limited = await (bindings.rateLimit ? bindings.rateLimit(route.op, ctx) : fallbackLimit(operation, ctx));
       if (limited) return withHeaders(limited, headers);
       return withHeaders(await answer(route, ctx), headers);
     } catch (error) {
