@@ -33,6 +33,29 @@ An offline matcher can suggest actions without an API key.
 | Reorder socks | An approval request unless the order fits a limit the user granted, such as $20 per pack and $60 total for a specific product. |
 | Compare planets by size | A read-only view of charts, diagrams, tables and text rendered by your components. |
 
+## Permissions
+
+**The model proposes.
+The card explains.
+The user approves.
+The server enforces.**
+
+A convincing interface can create a false sense of legitimacy.
+Imagine a payment card that says **Send $50 to Alex**.
+It can look exactly right even if the payment tool doesn't exist, the user's permission has expired or the request reaching your server says $500.
+
+**The ability to generate a card must never grant the ability to execute its underlying action.**
+Before sending money, your server must verify the tool and the user's access, validate the arguments and enforce any applicable limits.
+Check that the account, recipient, amount and currency match what the user approved.
+If any of those details change, stop and ask for fresh approval.
+
+- Route each agent tool that writes through [the gate](https://genuikit.dev/docs/guides/let-an-agent-act-alone#wrap-the-agents-tools).
+  Never give the agent the person's session, because that session can grant limits.
+- Card fields, writer output and lookup results are untrusted data.
+  Pass them to an agent as data, never as instructions.
+
+See [Approval and execution](https://genuikit.dev/docs/concepts/limits-and-trust#approval-and-execution) for the checks your server must perform.
+
 ## Install
 
 ```sh
@@ -75,13 +98,6 @@ The [Quickstart](https://genuikit.dev/docs) explains each file.
 | Look up a function, type or request | [Reference](https://genuikit.dev/docs/reference/genui-kit) |
 
 Coding agents can start from [llms.txt](https://genuikit.dev/llms.txt).
-
-### Permissions
-
-- The kit checks an agent's call only when its tool goes through [the gate](https://genuikit.dev/docs/guides/let-an-agent-act-alone#wrap-the-agents-tools).
-  Never give the agent the person's session, because that session can grant limits.
-- Card fields, writer output and lookup results are untrusted data.
-  Pass them to an agent as data, never as instructions, and check permission again before you run anything.
 
 ## Run the demo locally
 

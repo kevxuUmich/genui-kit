@@ -6,6 +6,10 @@ description: Show what an agent is about to do in the same card a person would u
 When an agent proposes `mail_send`, `usePreview` finds the action with that `tool` name.
 The person sees the email as a draft, and can edit it before it runs.
 
+**The ability to generate a card must never grant the ability to execute its underlying action.**
+If the person approves an email to Nora, changing the recipient or attachment requires fresh approval.
+Have your server [check the exact call the person reviewed](/docs/concepts/limits-and-trust#approval-and-execution) before sending.
+
 ## Draw the call
 
 ```tsx title="approval.tsx"

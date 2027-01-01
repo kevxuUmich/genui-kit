@@ -454,7 +454,16 @@ It is a suggestion and not a forced tool call, because the agent may need to loo
 - An open popover in the composer (mentions, commands) takes a key first, an Enter that commits IME composition never reaches the card, and Tab promotes a ghost to the card.
 A key that a look-alike uses to edit, such as an arrow on a focused event, belongs to the look-alike while it has focus.
 
-**The agent path keeps the person in charge.**
+**The model proposes.
+The card explains.
+The user approves.
+The server enforces.**
+
+The ability to generate a card must never grant the ability to execute its underlying action.
+If someone approves a $50 payment to Alex, that approval covers only the account, recipient, amount and currency they reviewed.
+The app must verify the tool is still connected, check current permissions and limits, and compare the final call with the approved details before sending.
+If the call changes, the app must ask again.
+
 What the composer attaches to a message is a suggestion, and its fields are untrusted data.
 When the agent calls a tool, the app passes the call to the gate, `createGate`, before anything runs.
 The gate runs the call when it is private and reversible or inside a limit the person granted, and the app shows a receipt.

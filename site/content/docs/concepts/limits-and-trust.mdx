@@ -3,6 +3,37 @@ title: Limits and trust
 description: What the handler checks and which permissions your app must enforce.
 ---
 
+## Approval and execution
+
+**The model proposes.
+The card explains.
+The user approves.
+The server enforces.**
+
+A convincing interface can create a false sense of legitimacy.
+Suppose a user approves **Send $50 to Alex**.
+The card can look exactly the same after the payment tool disconnects, the user's permission expires or the agent changes the amount to $500.
+The user approved a specific transfer to a specific person.
+
+**The ability to generate a card must never grant the ability to execute its underlying action.**
+
+Your server must perform five checks before execution.
+
+1. **Resolve the tool** from the user's current connections.
+   If it doesn't exist or has disconnected, stop.
+2. **Check permission** for the signed-in user to perform the action from the selected account.
+3. **Validate the arguments** against the trusted tool schema and look up the recipient in your own records.
+4. **Enforce guardrails** such as spending limits, recipient restrictions and the rules for when an agent may act alone.
+5. **Verify approval** when confirmation is required.
+   Bind it to the user, tool, account and exact arguments they reviewed, including their edits.
+   Compare the recipient's ID, amount and currency with that approval immediately before sending.
+   If any of them changed, stop and ask again.
+
+The card route uses [`resolveTool`](/docs/reference/server#bindings) to check access before calling a card model.
+Your app owns the execution checks, even when the browser has a saved card.
+A tool outside `config.actions` can have a preview, but the gate returns `ask` with `action: null` for it.
+Your app must resolve and authorize that call independently before it can run.
+
 ## Validate requests
 
 Restrict origins to the sites your app serves and read the organization and user from the authenticated session.
