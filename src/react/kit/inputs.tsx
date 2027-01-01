@@ -1,12 +1,12 @@
 import { useId, type ReactElement } from "react";
 import type { DrawnField } from "../../core";
-import { idOf, shown } from "../../core/drawing";
+import { choiceId, shown } from "../../core/drawing";
 import type { KitPartProps } from "./part";
 
 const WRITTEN: Partial<Record<DrawnField["kind"], RegExp>> = {
-  number: /^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu,
+  number: /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/iu,
   date: /^\d{4}-\d{2}-\d{2}$/u,
-  time: /^\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/u,
+  time: /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/u,
 };
 
 export function Writing({ field, value, onChange }: KitPartProps): ReactElement {
@@ -23,7 +23,8 @@ export function Writing({ field, value, onChange }: KitPartProps): ReactElement 
 
 export function Box({ field: { kind, label }, value, onChange }: KitPartProps): ReactElement {
   const text = shown(value);
-  const type = text === "" || WRITTEN[kind]?.test(text) ? kind : "text";
+  const valid = WRITTEN[kind]?.test(text) && (kind !== "date" || (!text.startsWith("0000") && new Date(text).toJSON() === `${text}T00:00:00.000Z`));
+  const type = text === "" || valid ? kind : "text";
   const changed = (next: string) => { onChange(next === "" ? null : type === "number" ? Number(next) : next); };
   return (
     <label className="genui-field">
@@ -35,8 +36,8 @@ export function Box({ field: { kind, label }, value, onChange }: KitPartProps): 
 
 export function Options({ field: { label, choices = [] }, value, onChange }: KitPartProps): ReactElement {
   const id = useId();
-  const chosen = value === undefined || value === null ? null : idOf(value);
-  const unlisted = chosen === null || choices.some((choice) => choice.id === chosen) ? [] : [{ id: chosen, label: shown(value), detail: "" }];
+  const chosen = value === undefined ? null : choiceId(value);
+  const unlisted = chosen === null || choices.some((choice) => choice.id === chosen) ? [] : [{ id: chosen, label: shown(value) || "Null", detail: "" }];
   const options = [...choices, ...unlisted];
   return (
     <div className="genui-field" role="radiogroup" aria-labelledby={id}>

@@ -9,7 +9,8 @@ import { deferred, type Deferred } from "../schedule";
 const check = vi.spyOn(checking, "pieceProblems");
 const page = vi.spyOn(pages, "openPage");
 
-const tool: DrawnTool = { name: "review", app: "Acme Code", description: "Reviews.", schema: { type: "object", properties: { note: { type: "string" } } } };
+const factsSchema = { properties: { files: { type: "array", items: { properties: { path: {}, lines: { type: "array", items: { properties: { text: {} } } } } } } } };
+const tool: DrawnTool = { factsSchema, name: "review", app: "Acme Code", description: "Reviews.", schema: { type: "object", properties: { note: { type: "string" } } } };
 const files = [{ path: "src/pay.ts", lines: [{ text: "return;" }] }];
 const later = [{ path: "src/address.ts", lines: [{ text: "return last;" }] }];
 const answer: DesignAnswer = { parts: { files: "drawn" }, style: { background: "#0d1117" }, complete: true };
@@ -140,4 +141,10 @@ test.each<[string, Props]>([
 ])("nothing is asked for when %s", async (_, props) => {
   const h = await open(props);
   expect([h.draw.mock.calls.length, frame()]).toEqual([0, null]);
+});
+
+test("a draw denied after the design removes the card", async () => {
+  const h = await open();
+  await h.fail(0, new TransportError(403, "forbidden"));
+  expect(h.container.querySelector(".genui-card")).toBeNull();
 });

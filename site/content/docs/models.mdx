@@ -36,7 +36,9 @@ See [Build a view when no card fits](/docs/guides/build-a-view) for the React se
 
 ## Design a card for an unknown tool
 
-Three bindings turn a tool that has no card into one that looks like its product.
+Supply `resolveTool` to look up a tool the user can access before a model designs its card.
+Without this binding, requests to enabled card models return HTTP 403.
+The host can discover tools dynamically.
 Pass `geminiPicker()` or `typesafePicker()` as `pick` to choose a part for each field.
 Pass `claudeStyler()` from `@kevinxu-cmd/genui-kit/server/claude` as `style` to choose the colors, sizes and order.
 Pass `claudeDrawer()` from the same entry as `draw` to draw a list the shared parts cannot show well, such as code changes or a seat map.

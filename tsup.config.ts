@@ -13,6 +13,7 @@ export default defineConfig({
     cli: "src/cli/index.ts",
   },
   format: ["esm", "cjs"],
+  splitting: true,
   dts: true,
   clean: true,
   external: ["react", "@typesafe-ai/sdk", "@anthropic-ai/sdk"],

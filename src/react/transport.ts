@@ -14,7 +14,10 @@ export type Transport = {
 
 export type ViewRequest = { text: string; previous?: View };
 export type ViewTransport = { generate(request: ViewRequest, o: TransportOptions): AsyncIterable<ViewLine> };
-export type DesignTransport = { design(request: Omit<DesignRequest, "op" | "timeZone">, o: TransportOptions): Promise<DesignAnswer> };
+export type DesignTransport = {
+  design(request: Pick<DesignRequest, "tool">, o: TransportOptions): Promise<DesignAnswer>;
+  checkTool?(request: Pick<DesignRequest, "tool">, o: TransportOptions): Promise<void>;
+};
 export type DrawTransport = { draw(request: Omit<DrawRequest, "op" | "timeZone">, o: TransportOptions): Promise<DrawAnswer> };
 export type AllowanceTransport = {
   allowances(o: TransportOptions): Promise<AllowanceStatus[]>;
@@ -141,6 +144,10 @@ export function fetchTransport(url: string, options: { fetch?: typeof fetch; hea
     },
     async *generate(request, o) {
       yield* linesOf<ViewLine>(await post({ op: "generate", ...request, timeZone: o.timeZone }, o.signal), viewLine);
+    },
+    checkTool: async (request, o) => {
+      const response = await post({ op: "design", ...request, timeZone: o.timeZone, checkOnly: true }, o.signal);
+      if (response.status !== 204) throw new TransportError(response.status, "bad_response");
     },
     design: async (request, o) => answerOf(await post({ op: "design", ...request, timeZone: o.timeZone }, o.signal), designAnswer),
     draw: async (request, o) => answerOf(await post({ op: "draw", ...request, timeZone: o.timeZone }, o.signal), drawAnswer),

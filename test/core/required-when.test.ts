@@ -71,3 +71,9 @@ test("a rule reads a list field as a list while the fill is still arriving", asy
   expect((await lines(await handler(fill("nora", "answer")))).at(-1)).toMatchObject({ missing: [] });
   expect((await lines(await handler(fill("nora sam", "answer")))).at(-1)).toMatchObject({ missing: ["room"] });
 });
+
+test("the end of a fill preserves explicit empty values when evaluating conditions", async () => {
+  const action = { ...spec((fields) => fields.answer === null), parse: () => ({ answer: null }) };
+  const handler = createHandler(configOf(action), bindings());
+  expect((await lines(await handler(fill("no", "answer")))).at(-1)).toMatchObject({ missing: ["answer", "reply"] });
+});

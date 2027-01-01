@@ -3,6 +3,37 @@ title: Limits and trust
 description: What the handler checks and which permissions your app must enforce.
 ---
 
+## Approval and execution
+
+**The model proposes.
+The card explains.
+The user approves.
+The server enforces.**
+
+A convincing interface can create a false sense of legitimacy.
+Suppose a user approves **Send $50 to Alex**.
+The card can look exactly the same after the payment tool disconnects, the user's permission expires or the agent changes the amount to $500.
+The user approved a specific transfer to a specific person.
+
+**The ability to generate a card must never grant the ability to execute its underlying action.**
+
+Your server must perform five checks before execution.
+
+1. **Resolve the tool** from the user's current connections.
+   If it doesn't exist or has disconnected, stop.
+2. **Check permission** for the signed-in user to perform the action from the selected account.
+3. **Validate the arguments** against the trusted tool schema and look up the recipient in your own records.
+4. **Enforce guardrails** such as spending limits, recipient restrictions and the rules for when an agent may act alone.
+5. **Verify approval** when confirmation is required.
+   Bind it to the user, tool, account and exact arguments they reviewed, including their edits.
+   Compare the recipient's ID, amount and currency with that approval immediately before sending.
+   If any of them changed, stop and ask again.
+
+The card route uses [`resolveTool`](/docs/reference/server#bindings) to check access before calling a card model.
+Your app owns the execution checks, even when the browser has a saved card.
+A tool outside `config.actions` can have a preview, but the gate returns `ask` with `action: null` for it.
+Your app must resolve and authorize that call independently before it can run.
+
 ## Validate requests
 
 Restrict origins to the sites your app serves and read the organization and user from the authenticated session.
@@ -12,7 +43,7 @@ If the handler rejects a request, check its HTTP status.
 | --- | --- |
 | 400 | The body is not a valid request, such as an unknown action, a bad time zone or a message over `maxText`, 2,000 characters by default. |
 | 401 | `identify` returned null. |
-| 403 | The origin is missing or not in `origins`, or `allowed` said no. |
+| 403 | The origin is missing or not in `origins`, or the app denied access to the action or tool. |
 | 405 | The method is not POST. |
 | 409 | The same key arrived with a different action, message or fields. |
 | 413 | The body is over 16 KB. |
@@ -46,13 +77,17 @@ Say that numbers in a view come from the model and were not looked up.
 ## Trust a card for an unknown tool
 
 The models choose only the parts, the look and the order, and can draw a background list.
-They get the tool's names and shapes, never a value.
-Code writes every label and value on the card, keeps every argument and price outside the tabs, and fixes text that is too faint to read.
+The HTTP route requires `resolveTool` before it calls a card model.
+The model sees schema metadata including descriptions and every declared choice.
+Keep private information out of that metadata.
+The React hook keeps call values and undeclared keys local.
+Code writes the values, keeps arguments and recognized prices outside tabs, and adjusts faint text.
+Add any other consequential fact names to `pinnedFacts`, especially prices with custom names or units.
 
 A drawn list is a model's HTML, so it is kept apart from your page.
 It opens in a frame that runs no scripts and loads nothing from outside, and the app writes every value into it as text.
 Before it shows, the browser checks that every value is there and can be read, and that the piece adds no words of its own.
-Anything the tool will send, the total and lists of names are never drawn.
+Arguments, pinned facts, recognized totals and lists of plain names are never drawn.
 If a piece fails, the plain list stays.
 
 A card cannot tell whether the tool's own description is honest, so only show cards for tools you trust.
@@ -61,6 +96,8 @@ A card cannot tell whether the tool's own description is honest, so only show ca
 
 These are rate limits, separate from the limits a person grants an agent.
 The defaults per person per minute are 120 decides, 30 fills, 60 context answers, 20 runs, 120 observe events, 20 views, 20 designs, 20 drawings, 60 limit lists, 20 grants, 60 revokes and 20 undos.
+The default limiter counts up to 60 tool access checks per minute separately from designs.
+Custom rate limiters receive both as `design` operations.
 Each process maintains its own counters and loses them on restart.
 If requests can reach multiple instances, supply a shared rate limiter through [`Bindings`](/docs/reference/server#bindings).
 

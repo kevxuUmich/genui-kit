@@ -6,6 +6,7 @@ export type Tried = { tool: DrawnTool; first: DrawnValues; next: DrawnValues; pi
 
 const text = (description: string): JsonObject => ({ type: "string", description });
 const schema = (properties: JsonObject): JsonObject => ({ type: "object", properties });
+const image = { type: "string", contentMediaType: "image/svg+xml" };
 const picture = (color: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="${color}"/></svg>`)}`;
 const line = (kind: string, number: number, code: string) => ({ kind, number, text: code });
 
@@ -21,7 +22,13 @@ const github: Tried = {
       event: { type: "string", enum: ["APPROVE", "REQUEST_CHANGES", "COMMENT"], description: "Review action to perform." },
       body: { type: "string", title: "Comment", description: "Review comment text" },
     }),
-    factsSchema: schema({ files: { type: "array", title: "Files changed", items: { type: "object", properties: { path: text("Path"), added: { type: "integer" }, removed: { type: "integer" }, lines: { type: "array", items: { type: "object", properties: { kind: { type: "string", enum: ["add", "remove", "same"] }, number: { type: "integer" }, text: text("Code") } } } } } } }),
+    factsSchema: schema({
+      title: text("Title"), author: text("Author"), base: text("Base"), head: text("Head"), description: text("Description"),
+      files: { type: "array", title: "Files changed", items: schema({
+        path: text("Path"), added: { type: "integer" }, removed: { type: "integer" },
+        lines: { type: "array", items: schema({ kind: { type: "string", enum: ["add", "remove", "same"] }, number: { type: "integer" }, text: text("Code") }) },
+      }) },
+    }),
   },
   first: {
     fields: { owner: "acme", repo: "store", pullNumber: 482, event: "APPROVE", body: "" },
@@ -52,6 +59,7 @@ const uber: Tried = {
       payment: { type: "string", oneOf: [{ const: "visa", title: "Visa 4242" }, { const: "cash", title: "Uber Cash" }] },
       note: { anyOf: [{ type: "string" }, { type: "null" }], title: "Note to driver" },
     }),
+    factsSchema: schema({ arrives: text("Arrives"), price: text("Price") }),
   },
   first: { fields: { pickup: "500 S State St", dropoff: "Detroit Metro Airport, McNamara Terminal", ride: "uberx", payment: "visa", note: "Two suitcases" }, facts: { arrives: "4:52 PM", price: "$18.40" } },
   next: { fields: { pickup: "Union Station, Great Hall entrance", dropoff: "1901 W Madison St", ride: "xl", payment: "cash", note: null }, facts: { arrives: "7:18 PM", price: "$31.75" } },
@@ -62,6 +70,11 @@ const airbnb: Tried = {
     name: "book_stay",
     app: "Airbnb",
     description: "Books an Airbnb stay and charges the guest.",
+    factsSchema: schema({
+      photo: image, listing: text("Listing"), rating: text("Rating"),
+      price_details: { type: "array", items: schema({ label: text("Label"), amount: text("Amount") }) },
+      cancellation: text("Cancellation"), total: text("Total"),
+    }),
     schema: schema({ check_in: { type: "string", format: "date", title: "Check-in" }, check_out: { type: "string", format: "date", title: "Checkout" }, guests: { type: "integer" }, message: { type: "string", title: "Message to host" } }),
   },
   first: { fields: { check_in: "2027-01-15", check_out: "2027-01-18", guests: 2, message: "" }, facts: { photo: picture("#b98f68"), listing: "Loft near Eastern Market", rating: "4.92 (118 reviews)", price_details: [{ label: "$142 x 3 nights", amount: "$426" }, { label: "Cleaning fee", amount: "$60" }], cancellation: "Free cancellation until January 10", total: "$486" } },
@@ -73,6 +86,7 @@ const spotify: Tried = {
     name: "create_playlist",
     app: "Spotify",
     description: "Creates a Spotify playlist and shares it with people.",
+    factsSchema: schema({ cover: image, songs: { type: "array", items: schema({ title: text("Title"), artist: text("Artist"), length: text("Length") }) } }),
     schema: schema({ name: text("Playlist name"), description: text("Playlist description"), public: { type: "boolean" }, shared_with: { type: "array", items: { type: "string" } } }),
   },
   first: { fields: { name: "Drive to Denver", description: "Fourteen hours, no skips", public: false, shared_with: ["Sam Patel", "Maya Chen"] }, facts: { cover: picture("#e8743b"), songs: [{ title: "Paper Lanterns", artist: "The Low Hours", length: "3:42" }, { title: "Mile Marker", artist: "June Avery", length: "4:05" }] } },

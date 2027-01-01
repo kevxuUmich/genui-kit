@@ -454,7 +454,16 @@ It is a suggestion and not a forced tool call, because the agent may need to loo
 - An open popover in the composer (mentions, commands) takes a key first, an Enter that commits IME composition never reaches the card, and Tab promotes a ghost to the card.
 A key that a look-alike uses to edit, such as an arrow on a focused event, belongs to the look-alike while it has focus.
 
-**The agent path keeps the person in charge.**
+**The model proposes.
+The card explains.
+The user approves.
+The server enforces.**
+
+The ability to generate a card must never grant the ability to execute its underlying action.
+If someone approves a $50 payment to Alex, that approval covers only the account, recipient, amount and currency they reviewed.
+The app must verify the tool is still connected, check current permissions and limits, and compare the final call with the approved details before sending.
+If the call changes, the app must ask again.
+
 What the composer attaches to a message is a suggestion, and its fields are untrusted data.
 When the agent calls a tool, the app passes the call to the gate, `createGate`, before anything runs.
 The gate runs the call when it is private and reversible or inside a limit the person granted, and the app shows a receipt.
@@ -585,7 +594,11 @@ It takes a resolved JSON Schema; a caller holding an AI SDK schema passes `await
 - A preview needs the tool's parameter schema in the browser.
 An app whose browser does not have it serves it from a route, or adds it to the tool list it already sends.
 - **Drawn cards** are for a tool with no look-alike.
-One model picks a shared part for each field and another picks the look, from the tool's names and shapes, never its values.
+The app resolves the tool and checks permission for the current user before displaying it and before running it.
+The server calls `resolveTool` for each design and drawing and rejects requests that do not match the trusted definition.
+Dynamic tools need no entry in `config.actions`.
+The HTTP transport rechecks cached designs without calling models.
+Only schema metadata goes to the models that pick the parts and the look.
 A background list the parts cannot show well, such as code changes, starts as a plain list.
 A model then draws that one piece, and the browser fills it in a frame that runs no scripts, checks it and keeps it for the next request.
 The plain list stays if the piece fails.

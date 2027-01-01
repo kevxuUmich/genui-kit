@@ -17,14 +17,14 @@ test.each([
   [{ anyOf: [{ type: "string" }, { type: "null" }] }, "text"],
   [{ type: "array", items: { type: "string" } }, "list"],
   [{ type: "object" }, "list"],
-  [{ type: "string", contentMediaType: "image/png" }, "image"],
+  [{ type: "string", contentMediaType: "image/png" }, "text"],
   [{}, "fact"],
 ] as [JsonObject, string][])("an argument described as %j is drawn as a %s", (property, kind) => {
   expect(spec({ it: property }).it).toMatchObject({ kind, stays: true });
 });
 
 test("every argument stays in view, even one the tool never described", () => {
-  expect(spec({ note: { type: "string" } }, { note: "Hi", surprise: "yes", nested: { a: 1 } })).toMatchObject({ note: { stays: true }, surprise: { kind: "fact", stays: true }, nested: { kind: "list", stays: true, items: { a: { label: "A" } } } });
+  expect(spec({ note: { type: "string" } }, { note: "Hi", surprise: "yes", nested: { a: 1 } })).toMatchObject({ note: { stays: true }, surprise: { kind: "fact", stays: true }, nested: { kind: "list", stays: true } });
 });
 
 test("an argument that does not match its type is shown as what it is", () => {
@@ -34,13 +34,21 @@ test("an argument that does not match its type is shown as what it is", () => {
 test("a background fact may go in a tab, but a price or a list of names may not", () => {
   const facts = { listing: "Loft", total: 554, fare: "$18.40", owed: "18 €", people: ["Nora Lee"], files: [{ path: "a.ts", lines: [{ kind: "add", text: "x" }] }], cover: "https://a.example/x.png" };
   const fields = spec({}, {}, facts);
-  expect(Object.entries(fields).filter(([, { stays }]) => stays).map(([name]) => name)).toEqual(["total", "fare", "owed", "people"]);
-  expect(fields.cover?.kind).toBe("image");
-  expect(fields.files?.items).toEqual({ path: { label: "Path" }, lines: { label: "Lines", items: { kind: { label: "Kind" }, text: { label: "Text" } } } });
+  expect(Object.entries(fields).filter(([, { stays }]) => stays).map(([name]) => name)).toEqual(["total", "fare", "owed", "people", "files"]);
+  expect(fields.cover?.kind).toBe("fact");
+  expect(fields.files?.items).toBeUndefined();
 });
 
 test("an argument wins over a fact with the same name", () => {
   expect(spec({ total: { type: "integer" } }, { total: 5 }, { total: "$9" }).total).toMatchObject({ kind: "number", stays: true });
+});
+
+test("a code call is drawable while a price in the same shape stays in view", () => {
+  const tool = { name: "review", description: "Reviews changes", schema: {}, factsSchema: schema({ lines: { type: "array", items: schema({ text: {} }) } }) };
+  const stays = (text: string) => drawnSpec(tool, { fields: {}, facts: { lines: [{ text }] } }).fields.lines?.stays;
+  expect(stays("const result = await charge(card);")).toBe(false);
+  expect(stays("Total: 450 USD")).toBe(true);
+  expect(stays("€450")).toBe(true);
 });
 
 test("choices keep the tool's own wording, and their real values", () => {
@@ -53,6 +61,17 @@ test("choices keep the tool's own wording, and their real values", () => {
   expect(choicesOf({ type: "boolean" }).map(({ label, value }) => [label, value])).toEqual([["Yes", true], ["No", false]]);
   expect(choicesOf({ anyOf: [{ const: "a" }, { type: "string" }] })).toEqual([]);
   expect(choicesOf({ enum: [{ a: 1 }] })).toEqual([]);
+});
+
+test("choices that read alike show the exact values that distinguish them", () => {
+  const values = ["WORK", "work", "read-only", "read_only", "personal"];
+  const choices = choicesOf({ enum: values });
+  expect(new Set(choices.map(({ label }) => label)).size).toBe(values.length);
+  for (const choice of choices.slice(0, 4)) expect(choice.label).toContain(choice.id);
+  expect(choices.at(-1)?.label).toBe("Personal");
+  const titles = choicesOf({ oneOf: [{ const: 10, title: "Team" }, { const: 11, title: "Team" }] });
+  expect(titles[0]?.label).toContain("10");
+  expect(titles[1]?.label).toContain("11");
 });
 
 test("shared definitions are read, and one that contains itself stops", () => {

@@ -21,6 +21,10 @@ const handler = createHandler({ question: "?", none: "?", actions: {} }, {
   origins: () => true,
   identify: () => ({ org: "try", user: crypto.randomUUID() }),
   run: {},
+  resolveTool: (name) => {
+    const found = tried.find(({ tool }) => tool.name === name);
+    return found ? drawnSpec(found.tool) : null;
+  },
   pick: geminiPicker(),
   style: claudeStyler(),
   draw: claudeDrawer(MODEL === undefined ? {} : { model: MODEL }),
@@ -34,7 +38,7 @@ async function asked(request: object): Promise<{ answer: unknown; ms: number }> 
 }
 
 async function made(one: Tried, run: number) {
-  const spec = drawnSpec(one.tool, one.first);
+  const spec = drawnSpec(one.tool);
   const { answer: designed, ms } = await asked({ op: "design", tool: spec });
   const answer = designed as DesignAnswer;
   const chosen = Object.keys(spec.fields).filter((name) => answer.parts[name] === "drawn");

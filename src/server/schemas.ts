@@ -85,7 +85,7 @@ export function requestSchema(config: GenuiConfig, maxText: number): z.ZodType<R
     z.strictObject({ op: z.literal("run"), action, fields: z.record(z.string(), jsonValue), key: runKey, text, timeZone, checkOnly: z.literal(true).optional(), auto: z.literal(true).optional() }),
     z.strictObject({ op: z.literal("observe"), event, timeZone }),
     z.strictObject({ op: z.literal("generate"), text, previous: view.optional(), timeZone }),
-    z.strictObject({ op: z.literal("design"), tool: drawn, timeZone }),
+    z.strictObject({ op: z.literal("design"), tool: drawn, timeZone, checkOnly: z.literal(true).optional() }),
     z.strictObject({ op: z.literal("draw"), tool: drawn.pick({ name: true, app: true }), piece, look, timeZone }),
     z.strictObject({ op: z.literal("allowances"), timeZone }),
     z.strictObject({ op: z.literal("grant"), allowance, timeZone }),

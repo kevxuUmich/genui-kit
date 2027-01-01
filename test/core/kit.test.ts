@@ -3,7 +3,9 @@ import { drawnSpec, kitDesign, kitParts, type DrawnField, type DrawnSpec, type J
 import { ratio } from "../../src/core/kit-look";
 
 const object = (properties: JsonObject): JsonObject => ({ type: "object", properties });
+const image = { type: "string", contentMediaType: "image/png" };
 const tool = {
+  factsSchema: object({ photo: image, place: {}, reviews: { type: "array", items: object({ label: {}, stars: {} }) } }),
   name: "book_stay",
   app: "Acme Stays",
   description: "Books a stay.",
@@ -14,7 +16,7 @@ const tool = {
     note: { type: "string" },
   }),
 };
-const facts: JsonObject = { photo: "https://x.test/a.png", place: "Loft", rating: "4.9", total: "$90", rules: "No smoking", fees: [{ label: "Cleaning", amount: "$20" }], people: ["Nora"] };
+const facts: JsonObject = { photo: "https://x.test/a.png", place: "Loft", rating: "4.9", total: "$90", rules: "No smoking", reviews: [{ label: "Clean", stars: 5 }], people: ["Nora"] };
 const spec: DrawnSpec = drawnSpec(tool, { fields: { room: "a", day: "2027-01-08", nights: 2, note: "" }, facts });
 const names = Object.keys(spec.fields).sort();
 const design = (style: JsonObject = {}, parts: JsonObject = {}, own = {}) => kitDesign(spec, { parts, style }, own);
@@ -24,7 +26,7 @@ const one = (field: Partial<DrawnField>) => kitParts({ ...spec, fields: { x: { l
 
 describe("parts", () => {
   test("with no model, every field gets the usual part for what it is", () => {
-    expect(kitParts(spec, {})).toEqual({ photo: "banner", place: "row", rating: "row", total: "total", rules: "row", fees: "rows", people: "chips", room: "tiles", day: "box", nights: "box", note: "line" });
+    expect(kitParts(spec, {})).toEqual({ photo: "banner", place: "row", rating: "row", total: "total", rules: "row", reviews: "rows", people: "chips", room: "tiles", day: "box", nights: "box", note: "line" });
     const choices = (...labels: string[]) => labels.map((label) => ({ id: label, label, detail: "" }));
     expect(one({ kind: "choice", choices: choices("Yes", "No") })).toBe("segments");
     expect(one({ kind: "choice", choices: choices("Everyone in the company", "No") })).toBe("list");
@@ -32,8 +34,8 @@ describe("parts", () => {
   });
 
   test("a pick that does not fit the field is replaced, and one for no field is dropped", () => {
-    const parts = kitParts(spec, { place: "title", rating: "tiles", day: "banner", note: 7, fees: "table", ghost: "row" });
-    expect(parts).toMatchObject({ place: "title", rating: "row", day: "box", note: "line", fees: "table" });
+    const parts = kitParts(spec, { place: "title", rating: "tiles", day: "banner", note: 7, reviews: "table", ghost: "row" });
+    expect(parts).toMatchObject({ place: "title", rating: "row", day: "box", note: "line", reviews: "table" });
     expect(parts).not.toHaveProperty("ghost");
   });
 
@@ -45,7 +47,7 @@ describe("parts", () => {
   test("only a background list of items can be drawn, and never without being picked", () => {
     const sent = drawnSpec({ ...tool, schema: object({ seats: { type: "array", items: object({ id: { type: "string" } }) } }) }, { fields: { seats: [{ id: "A" }] }, facts });
     const all = Object.fromEntries(Object.keys(sent.fields).map((name) => [name, "drawn"]));
-    expect(kitParts(sent, all)).toMatchObject({ fees: "drawn", seats: "rows", people: "chips", total: "total" });
+    expect(kitParts(sent, all)).toMatchObject({ reviews: "drawn", seats: "rows", people: "chips", total: "total" });
     expect(Object.values(kitParts(sent, {}))).not.toContain("drawn");
   });
 });
@@ -56,7 +58,7 @@ describe("layout", () => {
     ["text", "rows"],
     ["an empty answer", {}],
     ["the wrong shapes", { rows: { a: 1 }, lineAbove: "total", tabs: "none", tabsAfterRow: "2" }],
-    ["fields that do not exist, and one twice", { rows: [["place", "ghost"], ["place", "total"], [null, 4]], tabs: [{ name: "Rules", fields: ["rules", "ghost"] }, { name: "Fees", fields: ["fees", "rules"] }] }],
+    ["fields that do not exist, and one twice", { rows: [["place", "ghost"], ["place", "total"], [null, 4]], tabs: [{ name: "Rules", fields: ["rules", "ghost"] }, { name: "Reviews", fields: ["reviews", "rules"] }] }],
     ["everything in tabs", { tabs: [{ name: "Room", fields: names }, { name: "Note", fields: names }] }],
     ["half a tab", { tabs: [null, { name: 4 }, { fields: "rules" }] }],
   ];
@@ -67,19 +69,19 @@ describe("layout", () => {
   });
 
   test("an argument, a price or a list of names is never in a tab", () => {
-    const { layout } = design({ tabs: [{ name: "Rules", fields: ["rules", "total", "people", "note"] }, { name: "Fees", fields: ["fees"] }] });
-    expect(layout.tabs).toEqual([{ name: "Rules", fields: ["rules"] }, { name: "Fees", fields: ["fees"] }]);
+    const { layout } = design({ tabs: [{ name: "Rules", fields: ["rules", "total", "people", "note"] }, { name: "Reviews", fields: ["reviews"] }] });
+    expect(layout.tabs).toEqual([{ name: "Rules", fields: ["rules"] }, { name: "Reviews", fields: ["reviews"] }]);
   });
 
   test("one tab alone is no tab, and a tab may use only the tool's own words", () => {
     expect(design({ tabs: [{ name: "Rules", fields: ["rules"] }] }).layout.tabs).toEqual([]);
-    const { tabs } = design({ tabs: [{ name: "Best deal", fields: ["rules", "rating"] }, { name: "Price details", fields: ["fees", "place"] }] }).layout;
+    const { tabs } = design({ tabs: [{ name: "Best deal", fields: ["rules", "rating"] }, { name: "Price details", fields: ["reviews", "place"] }] }).layout;
     expect(tabs.map(({ name }) => name)).toEqual(["Rules", "Price details"]);
   });
 
   test("a tab with one field is named after it, so no label is lost", () => {
-    const { tabs } = design({ tabs: [{ name: "Details", fields: ["rules"] }, { name: "Overview", fields: ["fees"] }] }).layout;
-    expect(tabs.map(({ name }) => name)).toEqual(["Rules", "Fees"]);
+    const { tabs } = design({ tabs: [{ name: "Details", fields: ["rules"] }, { name: "Overview", fields: ["reviews"] }] }).layout;
+    expect(tabs.map(({ name }) => name)).toEqual(["Rules", "Reviews"]);
   });
 
   test("a field the model forgot goes above a total that closes the card, and last when none does", () => {
@@ -97,7 +99,7 @@ describe("layout", () => {
   });
 
   test("a card has one wide picture, and the next one is small beside the title", () => {
-    const two = drawnSpec(tool, { fields: {}, facts: { photo: "https://x.test/a.png", logo: "https://x.test/b.png", map: "https://x.test/c.png" } });
+    const two = drawnSpec({ ...tool, factsSchema: object({ photo: image, logo: image, map: image }) }, { fields: {}, facts: { photo: "https://x.test/a.png", logo: "https://x.test/b.png", map: "https://x.test/c.png" } });
     const { parts, layout } = kitDesign(two);
     expect([parts["photo"], parts["logo"], parts["map"]]).toEqual(["banner", "thumb", "thumb"]);
     expect(layout).toMatchObject({ banner: "photo", thumb: "logo" });
@@ -153,4 +155,17 @@ describe("look", () => {
     expect(look).toMatchObject({ background: "#ffffff", accent: "#5b21b6", font: "Inter, sans-serif", radius: 0 });
     expect(ratio(colors.quiet, colors.ground)).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+test("structured prices and pinned facts are never drawn or put behind tabs", () => {
+  const price = { type: "object", properties: { amount: {}, currency: {} } };
+  const quote = { type: "array", items: object({ value: {} }) };
+  const factsSchema = object({ total: price, quote, fees: quote, invoices: { type: "array", items: price }, notes: {}, info: {} });
+  const priced = drawnSpec({ ...tool, factsSchema, pinnedFacts: ["quote"] }, { fields: {}, facts: { total: { amount: 450, currency: "USD" } } });
+  const protectedNames = ["total", "quote", "fees", "invoices"];
+  const parts = Object.fromEntries(protectedNames.map((name) => [name, "drawn"]));
+  const style = { tabs: [{ fields: ["notes"] }, { fields: ["info", ...protectedNames] }] };
+  const card = kitDesign(priced, { parts, style });
+  expect(Object.values(card.parts)).not.toContain("drawn");
+  expect(card.layout.tabs.flatMap(({ fields }) => fields)).toEqual(["notes", "info"]);
 });

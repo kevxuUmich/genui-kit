@@ -8,7 +8,6 @@ import { channel, ndjsonResponse } from "../ndjson";
 const QUERIES_PER_FIELD = 10;
 type Run = { request: FillRequest; spec: ActionSpec; ctx: Ctx; push: (line: FillLine) => void; filled: JsonObject; picks: Set<string>; choice?: NonNullable<Draft["choice"]> };
 
-const valuesIn = (fields: JsonObject): JsonObject => Object.fromEntries(Object.entries(fields).filter(([, value]) => hasValue(value)));
 const since = (start: number) => Math.round(performance.now() - start);
 const fieldsOf = (spec: ActionSpec, kind: FieldSpec["kind"]) => Object.entries(spec.fields).filter(([, field]) => field.kind === kind);
 
@@ -48,7 +47,7 @@ function parseStep(steps: Steps, run: Run): void {
   } catch (error) {
     steps.log(`the draft function for ${run.request.action}`, error);
   }
-  Object.assign(run.filled, valuesIn(fields));
+  Object.assign(run.filled, fields);
   run.push({ step: "parse", fields, ms: since(start) });
 }
 
@@ -155,14 +154,14 @@ async function textsStep(steps: Steps, run: Run): Promise<void> {
   const fields: JsonObject = Object.fromEntries(Object.entries(texts).filter(([name, value]) => names.has(name) && typeof value === "string" && hasValue(value)));
   const selected = choice && texts[choice.field];
   if (choice && selected && Object.hasOwn(choice.options, selected)) Object.assign(fields, choice.options[selected]);
-  Object.assign(run.filled, valuesIn(fields));
+  Object.assign(run.filled, fields);
   run.push({ step: "texts", fields, ms: since(start) });
 }
 
 function endLine(run: Run): FillLine {
   const picks = Object.keys(run.spec.fields).filter((name) => run.picks.has(name));
   const required = Object.entries(run.spec.fields).filter(([, field]) => isRequired(field, run.filled)).map(([name]) => name);
-  const missing = required.filter((name) => !Object.hasOwn(run.filled, name) && !run.picks.has(name));
+  const missing = required.filter((name) => !hasValue(run.filled[name]) && !run.picks.has(name));
   return { step: "end", complete: missing.length === 0 && picks.length === 0, missing, picks };
 }
 

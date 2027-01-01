@@ -353,8 +353,9 @@ Return a clean copy of a whole view or null if any part is invalid.
 
 ## A card for a tool that has none
 ### `drawnSpec`
-Read a tool definition and a call into the fields its card must show.
-Only names, labels and shapes are kept, so a model that gets it never sees a value.
+Call `drawnSpec(tool)` with the trusted definition alone for a design request.
+Pass values as a second argument only for local display.
+That form can include private keys from a call and must stay in the browser.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="drawnSpec" />
 ### `drawnWords`
 List the words a model may write on a card: the tool's own, plus a few plain headings.
@@ -363,7 +364,11 @@ List the words a model may write on a card: the tool's own, plus a few plain hea
 Find the words in a text that a model may not write.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="strangeWords" />
 ### `DrawnTool`
-Pass the definition your agent already has, with the product's name as `app`.
+Pass the definition your app resolved for this user, with the product's name as `app`.
+Describe background fields in `factsSchema` to let a model choose their parts.
+List important fact names in `pinnedFacts` to keep them outside tabs and drawings.
+Use an image `contentMediaType` on a trusted fact to opt into HTTPS image loads.
+URL arguments stay visible as text.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit" export="DrawnTool" />
 ### `DrawnValues`
 Pass the call's arguments as `fields` and what you looked up, such as the price, as `facts`.

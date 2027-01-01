@@ -67,7 +67,10 @@ The stream starts with the title and delivers each part as it becomes available.
 
 ## `design`
 
-Send a tool's shape and read back a part for each field and the look as JSON.
+Send `drawnSpec(tool)` from the trusted definition alone and read back a part for each field and the look as JSON.
+The server calls `resolveTool` and rejects unrecognized tools or mismatched definitions with HTTP 403.
+Pass `checkOnly: true` to verify a cached design or recheck an open card without calling models.
+A successful check returns HTTP 204 with no body.
 `complete` is false when a model failed or has no key, so ask again next time instead of saving the answer.
 Turn the answer into a card with [`useDrawnCard`](/docs/reference/react#usedrawncard) or [`kitDesign`](/docs/reference/genui-kit#kitdesign), which repair what does not fit.
 
@@ -79,6 +82,7 @@ Turn the answer into a card with [`useDrawnCard`](/docs/reference/react#usedrawn
 ## `draw`
 
 Send one list's names and states with the card's colors, and read back one drawn piece as JSON.
+The server resolves the tool again and accepts only a matching, drawable list declared in `factsSchema`.
 The answer is a model's HTML and has not been checked, so never put it straight on a page.
 [`DrawnCard`](/docs/reference/react#drawncard) sends this request, then fills and checks the piece in a frame that runs no scripts.
 

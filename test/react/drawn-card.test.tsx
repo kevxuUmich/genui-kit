@@ -10,6 +10,7 @@ const tool: DrawnTool = {
   name: "book_room",
   app: "Acme Rooms",
   description: "Books a room.",
+  factsSchema: { properties: { place: {}, cost: {}, agenda: { type: "array", items: { properties: { topic: {}, minutes: {} } } }, rules: {} } },
   schema: { type: "object", properties: { seats: { enum: [4, 8, 12] }, private: { type: "boolean" }, day: { type: "string", format: "date" }, hours: { type: "integer" }, note: { type: "string" } } },
 };
 const fields: JsonObject = { seats: 8, private: false, day: "2027-01-08", hours: 1, note: "Design review" };
@@ -145,7 +146,7 @@ test("the app can set the look and swap in its own part", () => {
 });
 
 test("a picture loads only from https or its own data, and anything else is shown as text", () => {
-  const own = { ...tool, factsSchema: { type: "object", properties: { photo: { type: "string" } } } };
+  const own = { ...tool, factsSchema: { type: "object", properties: { photo: { type: "string", contentMediaType: "image/png" } } } };
   const Card = ({ photo }: { photo: string }) => <DrawnCard card={useDrawnCard(own, fields, { facts: { photo } })} title="Book a room" onChange={() => undefined} />;
   const { rerender, container } = render(<Card photo="https://x.test/a.png" />);
   expect(container.querySelector("img")?.referrerPolicy).toBe("no-referrer");
