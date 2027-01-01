@@ -1,6 +1,7 @@
 html[data-preview="light"] { color-scheme: light; }
 html[data-preview="dark"] { color-scheme: dark; }
 html[data-preview] body { display: block; min-height: 0; }
+html[data-preview], html[data-preview] * { overscroll-behavior-y: auto !important; }
 .sample {
   box-sizing: border-box;
   padding: clamp(16px, 4vw, 36px);

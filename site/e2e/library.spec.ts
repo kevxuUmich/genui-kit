@@ -17,6 +17,20 @@ test("the gallery links every part to a built page with its own preview", async 
   await expect.poll(async () => page.locator("iframe").evaluate((frame) => frame.getBoundingClientRect().height)).toBeGreaterThan(1000);
 });
 
+for (const path of ["", "/foundations/colors", "/components/panel", "/components/sidebar", "/screens/chat-assistant"]) {
+  test(`the wheel scrolls the page from over the preview on /design-system${path}`, async ({ page }) => {
+    await page.goto(`/design-system${path}`);
+    await expect(page.frameLocator("iframe").locator("main").first()).toBeVisible();
+    await page.locator("iframe").hover();
+    const scrolled = () => page.evaluate(() => window.scrollY);
+    const start = await scrolled();
+    await expect.poll(async () => {
+      await page.mouse.wheel(0, 400);
+      return scrolled();
+    }).toBeGreaterThan(start);
+  });
+}
+
 test("the details preview fits every activity column on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/preview/details");
