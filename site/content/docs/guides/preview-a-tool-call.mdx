@@ -112,6 +112,7 @@ export function DrawnApproval({ tool, available, fields, facts, change, validate
   The card then opens at once with the usual part for each field.
 - The first request for a tool waits a second or two with the rows on screen.
   The browser keeps the design and checks access before reusing it without another model call.
+  A new price on an option reuses it too.
   The HTTP transport rechecks open cards once a minute while the tab is visible and whenever the tab becomes visible again.
   Set `available` to false as soon as your app learns of a disconnection.
 - If a check cannot get an answer, such as when the network drops, the card stays on screen as `refreshing` and tries again until a check passes.

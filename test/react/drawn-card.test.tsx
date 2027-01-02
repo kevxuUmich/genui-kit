@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-li
 import { useLayoutEffect } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
-import type { DesignAnswer, DrawnTool, JsonObject } from "../../src/core";
+import { drawnSpec, type DesignAnswer, type DrawnTool, type JsonObject } from "../../src/core";
 import { DrawnCard, TransportError, useDrawnCard, type DesignTransport, type DrawnCardProps, type DrawnOptions } from "../../src/react";
 import { deferred, type Deferred } from "../schedule";
 
@@ -64,6 +64,28 @@ test("the next request for the tool opens as a card at once", async () => {
   });
   expect(new Set(seen)).toEqual(new Set(["ready"]));
   expect(design).not.toHaveBeenCalled();
+});
+
+const ride = (...options: [id: string, detail: string][]): DrawnTool => ({
+  ...tool,
+  schema: { type: "object", properties: { ride: { type: "string", oneOf: options.map(([id, description]) => ({ const: id, title: id, description })) } } },
+});
+const rides = ride(["Standard", "$18.40"], ["Large", "$31.75"]);
+
+test.each([
+  ["a new price", ride(["Standard", "$19.10"], ["Large", "$31.75"])],
+  ["another option", ride(["Standard", "$18.40"], ["Large", "$31.75"], ["Black", "$52.00"])],
+])("a saved card is reused with %s, and shows it", async (_, next) => {
+  await open({ tool: rides }).reply(0);
+  const h = open({ tool: next, fields: { ride: "Standard" } });
+  expect(h.status()).toBe("ready");
+  expect(h.design).not.toHaveBeenCalled();
+  expect(h.result.current.spec).toEqual(drawnSpec(next));
+});
+
+test("options that now need another part get a new card", async () => {
+  await open({ tool: rides }).reply(0);
+  expect(open({ tool: ride(["Standard", ""], ["Large", ""]) }).status()).toBe("drawing");
 });
 
 test("a design that a failed model left incomplete is shown but not saved", async () => {
