@@ -72,6 +72,80 @@ test("an open card verifies access without another design and disappears when pe
   expect(design).toHaveBeenCalledTimes(1);
 });
 
+const offline = new TypeError("Failed to fetch");
+const busy = new TransportError(503, "server");
+const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+
+test("an open card whose check fails keeps its text and turns approval off until a check passes", async () => {
+  vi.useFakeTimers();
+  const checkTool = vi.fn(async () => undefined).mockRejectedValueOnce(offline).mockRejectedValueOnce(busy);
+  const onError = vi.fn();
+  const h = render(<Card transport={{ design, checkTool }} onError={onError} fields={{ destination: "Cedar" }} />);
+  await wait(0);
+  const input = screen.getByLabelText("Destination");
+  input.focus();
+  for (const [ms, status, checks] of [[60_000, "refreshing", 1], [1_999, "refreshing", 1], [1, "refreshing", 2], [3_999, "refreshing", 2], [1, "ready", 3], [59_999, "ready", 3], [1, "ready", 4]] as const) {
+    await wait(ms);
+    expect([h.container.querySelector("output")?.textContent, checkTool.mock.calls.length]).toEqual([status, checks]);
+    expect(document.activeElement).toBe(input);
+    expect(input).toHaveProperty("value", "Cedar");
+  }
+  expect(onError).toHaveBeenCalledExactlyOnceWith("design", offline);
+  expect(design).toHaveBeenCalledTimes(1);
+});
+
+test("checks slow down to one a minute while they fail, and start again at once when the network returns", async () => {
+  vi.useFakeTimers();
+  const checkTool = vi.fn(() => Promise.reject(offline));
+  const h = render(<Card transport={{ design, checkTool }} />);
+  await wait(60_000);
+  const waits = [2, 4, 8, 16, 32, 60, 60];
+  for (const [index, seconds] of waits.entries()) {
+    await wait(seconds * 1000 - 1);
+    expect(checkTool).toHaveBeenCalledTimes(index + 1);
+    await wait(1);
+    expect(checkTool).toHaveBeenCalledTimes(index + 2);
+  }
+  checkTool.mockResolvedValue(undefined as never);
+  act(() => { window.dispatchEvent(new Event("online")); });
+  await wait(0);
+  expect(h.container.textContent).toContain("ready");
+  h.unmount();
+  await wait(120_000);
+  expect(checkTool).toHaveBeenCalledTimes(waits.length + 2);
+});
+
+test.each([
+  ["the network is down", offline], ["the route is busy", busy],
+  ["the person asked too often", new TransportError(429, "rate_limited")], ["the server has no card models", new TransportError(501, "unsupported")],
+])("when %s, the card opens with the usual parts once its access is checked", async (_, error) => {
+  design.mockRejectedValue(error);
+  const checkTool = vi.fn(async () => undefined);
+  const h = render(<Card transport={{ design, checkTool }} />);
+  await screen.findByText("ready");
+  expect(h.container.querySelector("section")).not.toBeNull();
+  h.unmount();
+  checkTool.mockRejectedValue(new TransportError(403, "forbidden"));
+  const refused = render(<Card transport={{ design, checkTool }} />);
+  await screen.findByText("unavailable");
+  expect(refused.container.querySelector("section")).toBeNull();
+});
+
+test("a saved design waits for its check without asking a model again", async () => {
+  vi.useFakeTimers();
+  const checkTool = vi.fn(async () => undefined);
+  const first = render(<Card transport={{ design, checkTool }} />);
+  await wait(0);
+  first.unmount();
+  checkTool.mockRejectedValueOnce(offline);
+  const h = render(<Card transport={{ design, checkTool }} />);
+  await wait(0);
+  expect(h.container.textContent).toContain("refreshing");
+  await wait(2_000);
+  expect(h.container.textContent).toContain("ready");
+  expect(design).toHaveBeenCalledTimes(1);
+});
+
 test("runtime keys stay visible locally and out of the design, the drawing and storage", async () => {
   localStorage.setItem("genui:drawings", JSON.stringify([["kit-1:old-private-data", "{}"]]));
   const name = "Person@example.test";
