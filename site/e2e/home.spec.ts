@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import config from "../../demo/src/genui.config";
 import { expectNoHorizontalOverflow } from "./layout";
+import { openPage } from "./open-page";
 
 test("each example selects its own tool and fits a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   const group = page.getByRole("group", { name: "Choose an action" });
   const actions = Object.values(config.actions);
   await expect(group.getByRole("button")).toHaveCount(actions.length);
@@ -25,7 +26,7 @@ test("the introduction has a complete Markdown copy and a working mobile menu", 
   expect(text).toContain("mail_send");
   expect(text).not.toMatch(/<(?:Install|Pathways|Examples)/u);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   await expect(page.locator("#nd-nav")).toHaveCSS("padding-inline-start", "16px");
   await page.getByRole("button", { name: "Navigation" }).click();
   await page.getByRole("link", { name: "Quickstart", exact: true }).click();
@@ -35,7 +36,7 @@ test("the introduction has a complete Markdown copy and a working mobile menu", 
 test("the desktop reading layout keeps the active section, theme and search accessible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   await expect(page.getByRole("link", { name: "Docs", exact: true })).toHaveAttribute("aria-current", "location");
   await expect(page.locator("#nd-nav")).toHaveCSS("padding-inline-start", "20px");
   await expect(page.locator("#nd-sidebar [aria-current=page]")).toHaveText("Introduction");
@@ -48,7 +49,7 @@ test("the desktop reading layout keeps the active section, theme and search acce
 
 test("the install command stays on one line when the tablet sidebar appears", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   const command = page.getByRole("link", { name: /Quickstart.*Build your first card/u }).locator("code");
   await expect(command).toHaveText("npm install @kevinxu-cmd/genui-kit");
   expect(await command.evaluate((element) => element.scrollHeight)).toBeLessThanOrEqual(24);

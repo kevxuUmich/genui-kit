@@ -3,6 +3,7 @@ import { readChecks } from "../generate/checks";
 import { layers, readLint } from "../generate/lint";
 import { repoFile } from "../generate/repo";
 import { expectNoHorizontalOverflow } from "./layout";
+import { openPage } from "./open-page";
 
 const GENERATED = ["/governance/rules/lint-rules", "/governance/rules/layers", "/governance/checks/ci"];
 
@@ -30,7 +31,7 @@ test("on a phone, no generated page scrolls sideways", async ({ page }) => {
 });
 
 test("search finds words only a generator wrote", async ({ page }) => {
-  await page.goto("/docs", { waitUntil: "networkidle" });
+  await openPage(page, "/docs");
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByRole("dialog").getByRole("combobox").fill("bottom layer");
   await expect(page.getByRole("dialog").getByRole("option", { name: /Lint rules|Layers/u }).first()).toBeVisible();

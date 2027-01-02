@@ -112,6 +112,15 @@ export default defineConfig(
     },
   },
   {
+    files: ["site/e2e/**", "demo/e2e/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "Literal[value='networkidle']", message: "WebKit sometimes never reports networkidle, so the test hangs. Open the page with openPage from site/e2e/open-page.ts, or wait for what the test needs to see." },
+      ],
+    },
+  },
+  {
     files: ["src/**"],
     ignores: TESTS,
     rules: {

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { builtPages } from "./built";
+import { openPage } from "./open-page";
 
 test("the reading column uses 15px prose and 13px labels without scaling the root in either theme", async ({ page }) => {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -35,7 +36,7 @@ test("no page logs an error or asks another origin for anything", async ({ page,
   page.on("console", (message) => { if (message.type() === "error") problems.push(`${page.url()}: ${message.text()}`); });
   page.on("pageerror", (error) => problems.push(`${page.url()}: ${error.message}`));
   page.on("request", (request) => { if (request.url().startsWith("http") && new URL(request.url()).origin !== origin) problems.push(`${page.url()} asked ${request.url()}`); });
-  for (const path of ["/", ...builtPages()]) await page.goto(path, { waitUntil: "networkidle" });
+  for (const path of ["/", ...builtPages()]) await openPage(page, path);
   expect(problems).toEqual([]);
 });
 
