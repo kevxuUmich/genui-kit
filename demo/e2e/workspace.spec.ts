@@ -299,3 +299,18 @@ test("the agenda follows the approved time and task search opens the selected pr
   await expect(search).toBeHidden();
   await expect(page.getByRole("textbox", { name: "Ask the agent" })).toHaveValue("lunch with sam friday at noon");
 });
+
+test("the docs open in their own tab from the sidebar and from the drawer", async ({ page }) => {
+  await page.goto("/");
+  const docs = page.getByRole("link", { name: "Docs" });
+  const opensDocs = async () => {
+    await expect(docs).toBeInViewport({ ratio: 1 });
+    await expect(docs).toHaveAttribute("href", "https://genuikit.dev");
+    await expect(docs).toHaveAttribute("target", "_blank");
+  };
+  await opensDocs();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(docs).toBeHidden();
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await opensDocs();
+});

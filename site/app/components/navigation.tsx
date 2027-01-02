@@ -1,11 +1,11 @@
-import { GitHubLogoIcon, HamburgerMenuIcon, Half2Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
+import { ArrowTopRightIcon, GitHubLogoIcon, HamburgerMenuIcon, Half2Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { useNotebookLayout } from "fumadocs-ui/layouts/notebook";
 import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { Mark } from "../../../demo/src/screens/Symbol";
-import { AREAS, NAME, REPO } from "@/lib/site";
+import { AREAS, DEMO_URL, NAME, REPO } from "@/lib/site";
 
 export function Areas({ className }: { className: string }) {
   const { pathname } = useLocation();
@@ -46,6 +46,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
           <span className="max-md:sr-only">Search</span>
           <kbd aria-hidden="true" className="hidden md:block">⌘ K</kbd>
         </button>
+        <a className="icon-button flex min-w-fit gap-1 px-2" href={DEMO_URL}>Demo <ArrowTopRightIcon /></a>
         <a className="icon-button hidden md:flex" href={REPO} aria-label="GitHub"><GitHubLogoIcon /></a>
         <button type="button" className="icon-button flex" aria-label="Toggle theme" onClick={() => { setTheme(resolvedTheme === "dark" ? "light" : "dark"); }}>
           <Half2Icon />
