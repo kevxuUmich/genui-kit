@@ -3,4 +3,4 @@ import { savedText } from "./saved";
 
 const never = () => () => undefined;
 
-export const useSaved = (key: string | null): string | null => useSyncExternalStore(never, () => (key === null ? null : savedText(key)), () => null);
+export const useSaved = (key: string): string | null => useSyncExternalStore(never, () => savedText(key), () => null);

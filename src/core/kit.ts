@@ -46,6 +46,11 @@ function usualPart(field: DrawnField): KitPart {
   return partsFor(field)[0] ?? "row";
 }
 
+export const designKey = (spec: DrawnSpec): string => JSON.stringify({
+  ...spec,
+  fields: Object.fromEntries(Object.entries(spec.fields).map(([name, field]) => [name, { ...field, choices: usualPart(field) }])),
+});
+
 export function kitParts(spec: DrawnSpec, picks: JsonObject): KitParts {
   return Object.fromEntries(Object.entries(spec.fields).map(([name, field]) => {
     const pick = Object.hasOwn(picks, name) ? picks[name] : undefined;

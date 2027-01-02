@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { drawnSpec, isJsonObject, type DesignAnswer, type DrawnSpec, type DrawnTool, type JsonObject, type JsonValue } from "../core";
 import { cardData } from "../core/drawing";
+import { designKey } from "../core/kit";
 import { newId } from "./id";
 import { discardLegacy, saveText } from "./saved";
 import { TransportError, type DesignTransport, type DrawTransport, type OnError } from "./transport";
@@ -69,7 +70,7 @@ export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: Drawn
   const { available = true, transport, facts = {}, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone } = options;
   const spec = drawnSpec(tool);
   const key = useDesignKey(spec, available, facts === null);
-  const kept = answerIn(useSaved(transport ? key : null));
+  const kept = answerIn(useSaved(designKey(spec)));
   const [settled, setSettled] = useState<Settled | null>(null);
   const [messageId] = useState(newId);
   const latest = useLatest({ ...options, spec, kept, timeZone });
@@ -96,7 +97,7 @@ export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: Drawn
     const check = by.checkTool && (async () => latest.current.transport?.checkTool?.(request, context));
     const design = async () => {
       const drawn = await by.design(request, context);
-      if (drawn.complete && !signal.aborted) saveText(key, JSON.stringify(drawn));
+      if (drawn.complete && !signal.aborted) saveText(designKey(asked), JSON.stringify(drawn));
       answer = drawn;
     };
     watchAccess({ first: saved && check ? check : design, check, settle, signal });
