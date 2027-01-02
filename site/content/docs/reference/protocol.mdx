@@ -69,7 +69,7 @@ The stream starts with the title and delivers each part as it becomes available.
 
 Send `drawnSpec(tool)` from the trusted definition alone and read back a part for each field and the look as JSON.
 The server calls `resolveTool` and rejects unrecognized tools or mismatched definitions with HTTP 403.
-Pass `checkOnly: true` to verify a cached design without calling models.
+Pass `checkOnly: true` to verify a cached design or recheck an open card without calling models.
 A successful check returns HTTP 204 with no body.
 `complete` is false when a model failed or has no key, so ask again next time instead of saving the answer.
 Turn the answer into a card with [`useDrawnCard`](/docs/reference/react#usedrawncard) or [`kitDesign`](/docs/reference/genui-kit#kitdesign), which repair what does not fit.

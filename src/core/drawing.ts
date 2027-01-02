@@ -71,17 +71,23 @@ export function choicesOf(property: JsonValue | undefined): Candidate[] {
   const values = property["type"] === "boolean" ? [true, false] : listed(property["enum"]);
   if (!options.length && values.some(nested)) return [];
   const choices: Candidate[] = [];
-  const labels = new Map<string, number>();
+  const labels = new Map<string, string[]>();
   const entries: JsonValue[] = options.length ? options : values.map((value) => ({ const: value }));
   for (const option of entries) {
     if (!isJsonObject(option) || option["const"] === undefined) return [];
     const value = option["const"];
     const label = text(option["title"]) || (typeof value === "boolean" ? shown(value) : readable(idOf(value)));
-    labels.set(label, (labels.get(label) ?? 0) + 1);
+    const types = labels.get(label) ?? [];
+    types.push(value === null ? "null" : typeof value);
+    labels.set(label, types);
     choices.push({ id: choiceId(value), label, detail: text(option["description"]), value });
   }
   for (const choice of choices) {
-    if (labels.get(choice.label) !== 1) choice.label += ` (${choice.value === null ? "null" : typeof choice.value})`;
+    const types = labels.get(choice.label) ?? [];
+    if (types.length < 2) continue;
+    const kind = choice.value === null ? "null" : typeof choice.value;
+    const suffix = types.indexOf(kind) === types.lastIndexOf(kind) ? kind : canonicalJson(choice.value);
+    choice.label += ` (${suffix})`;
   }
   return choices;
 }

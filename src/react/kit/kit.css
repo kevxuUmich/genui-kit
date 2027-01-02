@@ -386,16 +386,6 @@
   min-width: 0;
 }
 
-.genui-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-}
-
-.genui-details:empty {
-  display: none;
-}
-
 .genui-detail {
   color: var(--genui-quiet);
   font-size: 14px;

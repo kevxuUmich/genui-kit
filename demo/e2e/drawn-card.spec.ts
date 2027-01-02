@@ -174,3 +174,39 @@ test("a sharing approval shows the recipient, URL, invalid date and price withou
   expect(await page.evaluate(() => window.pieced)).toEqual([]);
   expect(await page.evaluate(() => JSON.stringify([window.designed, localStorage]))).not.toContain("person@example.test");
 });
+
+test("membership changes and case-sensitive account names are distinguishable", async ({ page }) => {
+  for (const action of ["Add", "Remove"]) {
+    await openWith(page, `kit=${action.toLowerCase()}`);
+    const member = card(page).locator("[data-field=member]");
+    await expect(member).toContainText(`${action} ada@example.test`);
+    await expect(member).not.toContainText(action === "Add" ? "Remove" : "Add");
+    await expect(card(page).getByRole("radio", { name: /"WORK"/u })).toBeChecked();
+    await card(page).getByText(/"work"/u).click();
+    expect(await fields(page)).toMatchObject({ account: "work" });
+  }
+});
+
+test("editing through a pending lookup keeps focus without rechecking access on every keystroke", async ({ page }) => {
+  const requests: unknown[] = [];
+  await page.route("**/api/genui", (route) => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) return route.fulfill({ json: { parts: { note: "note" }, style: {}, complete: true } });
+    return route.fulfill({ status: 403, json: { error: "forbidden" } });
+  });
+  await page.goto("/harness.html?kit=add&http&refresh");
+  const note = card(page).getByLabel("Note");
+  await note.focus();
+  await page.keyboard.type("hello");
+  await expect(note).toBeFocused();
+  await expect(note).toHaveValue("hello");
+  await expect(page.locator("main")).toHaveAttribute("data-status", "refreshing");
+  await expect(card(page)).not.toContainText("$4");
+  await page.getByRole("button", { name: "Finish lookup" }).click();
+  await expect(card(page)).toContainText("$4");
+  await expect(note).toHaveValue("hello");
+  expect(requests).toHaveLength(1);
+  await page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); });
+  await expect(page.locator("main")).toHaveText("Tool unavailable");
+  expect(requests[1]).toMatchObject({ op: "design", checkOnly: true });
+});
