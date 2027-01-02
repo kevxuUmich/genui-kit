@@ -62,6 +62,9 @@ export function Sidebar({ current, profile, dark, setTheme, onPick, onSettings, 
           </a>
         </details>
       </nav>
+      <a className="rail-docs" href="https://genuikit.dev" target="_blank" rel="noreferrer">
+        <SymbolIcon name="files" />Docs<small aria-hidden="true">↗</small>
+      </a>
       <div className="rail-bottom">
         <button type="button" className="account" onClick={settings} aria-haspopup="dialog">
           <Avatar name={profile} /><span>{profile || "Guest"}</span>

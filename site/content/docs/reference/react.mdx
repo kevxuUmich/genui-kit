@@ -82,11 +82,13 @@ Identify a part of the field preview for styling.
 ### `useDrawnCard`
 Pass the host's current tool definition and availability.
 Show a read-only preview during `drawing` and hide approval when the status is `unavailable`.
-Keep `DrawnCard` mounted during `refreshing` so edits keep their focus while the host reloads facts.
-A model failure after verification leaves the usual parts in place.
+Keep `DrawnCard` mounted during `refreshing` so edits keep their focus while the host reloads facts or a check is being retried.
+If the design request fails, the card uses the usual parts once its access is checked.
 The HTTP transport verifies saved designs with the server before reuse.
 It also checks open cards every minute while the tab is visible and when it becomes visible again.
-If verification fails, the card becomes unavailable.
+A 401, 403 or 404 makes the card `unavailable`.
+After any other failure it stays `refreshing`, and checks again after two seconds, then less often, up to once a minute.
+It also checks as soon as the browser is back online.
 Only enable approval after the card is `ready` and the host has validated the edited arguments and loaded current facts.
 When the transport can `draw`, a list that needs its own drawing shows plain first and is swapped once the piece passes a check in the browser.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="useDrawnCard" />
@@ -141,6 +143,8 @@ Implement this operation to stream views from a custom transport.
 ### `DesignTransport`
 Supply your own way to ask for a card's parts and look.
 Implement `checkTool` to check access before displaying a saved design and while the card is open.
+Reject with a `TransportError` of 401, 403 or 404 to refuse access, and the card closes.
+Any other rejection is retried.
 Without this method, your app must verify access before calling the hook, including on cache hits.
 <Generated name="api" entry="@kevinxu-cmd/genui-kit/react" export="DesignTransport" />
 ### `DrawTransport`

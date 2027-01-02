@@ -10,24 +10,42 @@ import { useSaved } from "./use-saved";
 
 export type DrawnOptions = { available?: boolean; transport?: DesignTransport & Partial<DrawTransport>; facts?: JsonObject | null; timeZone?: string; onError?: OnError };
 export type Drawn = { status: "drawing" | "ready" | "refreshing" | "unavailable"; answer: Pick<DesignAnswer, "parts" | "style"> | null; tool: DrawnTool; spec: DrawnSpec; values: JsonObject; drawer: PieceDrawer | null };
-type Settled = { key: string; answer: Drawn["answer"]; denied: boolean };
+type Access = "allowed" | "unsure" | "denied";
+type Settled = { key: string; answer: Drawn["answer"]; access: Access };
+type Watch = { first: () => Promise<void>; check: (() => Promise<void>) | undefined; settle: (access: Access, error?: unknown) => void; signal: AbortSignal };
 
 const refused = (error: unknown) => error instanceof TransportError && [401, 403, 404].includes(error.status);
-const ACCESS_INTERVAL = 60_000;
+const RECHECK_MS = 60_000;
+const RETRY_MS = 2_000;
 
-function watchAccess(check: () => Promise<void>, deny: (error: unknown) => void) {
+function watchAccess({ first, check, settle, signal }: Watch) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let pending = false;
-  const verify = () => {
-    if (pending || document.hidden) return;
+  let attempt = first;
+  let retry = first === check ? RETRY_MS : 0;
+  const verify = async () => {
+    clearTimeout(timer);
     pending = true;
-    check().then(() => { pending = false; }, deny);
+    let wait = RECHECK_MS;
+    try {
+      await attempt();
+      settle("allowed");
+      retry = RETRY_MS;
+    } catch (error) {
+      settle(refused(error) ? "denied" : check ? "unsure" : "allowed", error);
+      wait = retry;
+      retry = Math.min(retry * 2 || RETRY_MS, RECHECK_MS);
+    }
+    pending = false;
+    if (!check || signal.aborted) return;
+    attempt = check;
+    timer = setTimeout(recheck, wait);
   };
-  const timer = setInterval(verify, ACCESS_INTERVAL);
-  document.addEventListener("visibilitychange", verify);
-  return () => {
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", verify);
-  };
+  const recheck = () => { if (check && !pending && !document.hidden) void verify(); };
+  document.addEventListener("visibilitychange", recheck, { signal });
+  window.addEventListener("online", recheck, { signal });
+  signal.addEventListener("abort", () => { clearTimeout(timer); });
+  void verify();
 }
 
 function useDesignKey(spec: DrawnSpec, available: boolean, loading: boolean) {
@@ -57,7 +75,7 @@ export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: Drawn
   const latest = useLatest({ ...options, spec, kept, timeZone });
   if (settled && settled.key !== key) setSettled(null);
   const current = settled?.key === key ? settled : null;
-  const enabled = !!transport && (!kept || !!transport.checkTool) && !current?.denied;
+  const enabled = !!transport && (!kept || !!transport.checkTool) && current?.access !== "denied";
   useEffect(discardLegacy, []);
   useEffect(() => {
     if (!enabled || key === null) return;
@@ -65,34 +83,31 @@ export function useDrawnCard(tool: DrawnTool, fields: JsonObject, options: Drawn
     const { signal } = controller;
     const { spec: asked, transport: by, kept: saved, timeZone: zone } = latest.current;
     if (!by) return;
-    let stop: (() => void) | undefined;
     const request = { tool: asked };
     const context = { signal, messageId, timeZone: zone };
-    const failed = (error: unknown) => {
+    let answer: Drawn["answer"] = saved;
+    let access: Access | undefined;
+    const settle: Watch["settle"] = (next, error) => {
       if (signal.aborted) return;
-      setSettled({ key, answer: null, denied: !!by.checkTool || refused(error) });
-      latest.current.onError?.("design", error);
+      setSettled({ key, answer: next === "denied" ? null : answer, access: next });
+      if (error !== undefined && next !== access) latest.current.onError?.("design", error);
+      access = next;
     };
-    const result = saved && by.checkTool
-      ? by.checkTool(request, context).then(() => ({ ...saved, complete: false }))
-      : by.design(request, context);
-    result.then((answer) => {
-      if (signal.aborted) return;
-      if (answer.complete) saveText(key, JSON.stringify(answer));
-      setSettled({ key, answer, denied: false });
-      if (by.checkTool) stop = watchAccess(async () => latest.current.transport?.checkTool?.(request, context), failed);
-    }, failed);
-    return () => {
-      controller.abort();
-      stop?.();
+    const check = by.checkTool && (async () => latest.current.transport?.checkTool?.(request, context));
+    const design = async () => {
+      const drawn = await by.design(request, context);
+      if (drawn.complete && !signal.aborted) saveText(key, JSON.stringify(drawn));
+      answer = drawn;
     };
+    watchAccess({ first: saved && check ? check : design, check, settle, signal });
+    return () => { controller.abort(); };
   }, [enabled, key, messageId, latest]);
-  const status = !available || current?.denied ? "unavailable" : key === null || (enabled && !current) ? "drawing" : facts === null ? "refreshing" : "ready";
+  const status = !available || current?.access === "denied" ? "unavailable" : key === null || (enabled && !current) ? "drawing" : facts === null || current?.access === "unsure" ? "refreshing" : "ready";
   const draw = transport?.draw?.bind(transport);
   const drawer: PieceDrawer | null = draw && key !== null && status === "ready" ? {
     ask: (request, signal) => draw(request, { signal, messageId, timeZone }),
     onError: (error) => {
-      if (refused(error)) setSettled({ key, answer: null, denied: true });
+      if (refused(error)) setSettled({ key, answer: null, access: "denied" });
       options.onError?.("draw", error);
     },
   } : null;

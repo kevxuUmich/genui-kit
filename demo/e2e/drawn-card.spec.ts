@@ -210,3 +210,24 @@ test("editing through a pending lookup keeps focus without rechecking access on 
   await expect(page.locator("main")).toHaveText("Tool unavailable");
   expect(requests[1]).toMatchObject({ op: "design", checkOnly: true });
 });
+
+test("a dropped connection keeps the card and what was typed, without approval until access is checked again", async ({ page }) => {
+  let online = true;
+  await page.route("**/api/genui", (route) => {
+    if (!online) return route.abort("internetdisconnected");
+    return (route.request().postDataJSON() as { checkOnly?: true }).checkOnly ? route.fulfill({ status: 204 }) : route.fulfill({ json: { parts: { note: "note" }, style: {}, complete: true } });
+  });
+  await page.goto("/harness.html?kit=add&http");
+  const status = page.locator("main");
+  const note = card(page).getByLabel("Note");
+  await note.fill("hello");
+  await expect(status).toHaveAttribute("data-status", "ready");
+  online = false;
+  await page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); });
+  await expect(status).toHaveAttribute("data-status", "refreshing");
+  await expect(note).toBeFocused();
+  await expect(note).toHaveValue("hello");
+  online = true;
+  await expect(status).toHaveAttribute("data-status", "ready");
+  await expect(note).toHaveValue("hello");
+});

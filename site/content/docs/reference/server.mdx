@@ -109,6 +109,7 @@ Yield the title first and each part as it is ready.
 ## A card for a connected tool
 
 If you enable `pick`, `style` or `draw`, supply `resolveTool(name, ctx)`.
+Supply it without them too if the page passes `fetchTransport` to `useDrawnCard`, because the card checks access before it opens.
 It can query an MCP connection or another host catalog without adding an action to `config.actions`.
 Check both `ctx.org` and `ctx.user` and return null for missing, disconnected or unauthorized tools.
 Return `drawnSpec(tool)` from the trusted definition alone.

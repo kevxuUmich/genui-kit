@@ -725,7 +725,7 @@ See the [design system](https://github.com/kevxuUmich/genui-kit/blob/main/docs/d
 
 Agent Home opens first.
 The header switches between Agent Home and Chat Assistant in place, preserving each composer, card and history while the page is open.
-The sidebar links to pending decisions, completed work and the conversation.
+The sidebar links to pending decisions, completed work, the conversation and the docs site.
 It collapses on desktop and opens as a drawer on narrow screens.
 Settings at the bottom of the sidebar let a visitor choose an appearance and enter a display name for a local demo profile.
 That name stays in the browser and has no effect on the sample account used by tools.

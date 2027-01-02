@@ -28,6 +28,7 @@ test("the introduction has a complete Markdown copy and a working mobile menu", 
   await page.setViewportSize({ width: 390, height: 844 });
   await openPage(page, "/");
   await expect(page.locator("#nd-nav")).toHaveCSS("padding-inline-start", "16px");
+  await expect(page.locator("#nd-nav").getByRole("link", { name: "Demo" })).toHaveAttribute("href", "https://demo.genuikit.dev");
   await page.getByRole("button", { name: "Navigation" }).click();
   await page.getByRole("link", { name: "Quickstart", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Quickstart", level: 1 })).toBeVisible();

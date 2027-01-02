@@ -93,7 +93,7 @@
   background: var(--surface-2);
 }
 
-.rail nav button small {
+.rail nav button small, .rail-docs small {
   margin-left: auto;
   font-size: 12px;
   color: var(--ink-3);
@@ -108,8 +108,12 @@
   display: flex;
   align-items: center;
   padding-block: 10px max(10px, env(safe-area-inset-bottom));
-  margin-top: auto;
   border-top: 1px solid var(--line);
+}
+
+.rail .rail-docs {
+  flex: none;
+  margin-block: auto 6px;
 }
 
 .account span, .profile-row strong {

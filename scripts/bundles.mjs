@@ -7,7 +7,7 @@ import { totalGzip } from "./limits.mjs";
 const root = join(import.meta.dirname, "..");
 const limits = {
   ".": 16_400,
-  "./react": 36_800,
+  "./react": 37_000,
   "./kit.css": 2_300,
   "./server": 44_700,
   "./server/testing": 44_700,

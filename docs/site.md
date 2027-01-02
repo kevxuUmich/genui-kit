@@ -83,7 +83,7 @@ It fails, even if it works, if:
 
 ### Header and areas
 
-The header is on every page: `genui-kit · Docs · Design system · Governance · Search ⌘K · GitHub`.
+The header is on every page: `genui-kit · Docs · Design system · Governance · Search ⌘K · Demo · GitHub`.
 
 Each area is its own sidebar, showing only its own pages, with every group open, so a reader sees the whole area at once.
 Each area's header link lands on its first page.
